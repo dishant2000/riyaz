@@ -1493,4 +1493,4 @@ html[data-style="studio"] .btn.big::before,html[data-style="studio"] .hero .btn.
 .fc-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
 .fc-hd h3{margin:0}
 .fc-more{margin:10px 0 0;font-size:13px}
-#focusBox .focus li{padding:8px 0}
+#focusBox .focus li{padding:8px 0 8px 14px}
