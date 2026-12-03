@@ -450,10 +450,12 @@ function exBlock(box, st) {
 function focusBlock(box, st) {
   const list = S.focus[st.id];
   const missF = st.focus.filter(t => !list.includes(t));
-  box.innerHTML = '<h3>KEEP IN MIND</h3><ul class="focus">' + list.map((t, i) => '<li><span>' + esc(t) + '</span><button class="x" data-fd="' + i + '">✕</button></li>').join('') +
-    '</ul><div class="form"><input id="fcT" placeholder="WRITE A NEW POINT"><button class="btn hot" id="fcAdd">ADD</button></div>' +
-    (missF.length ? '<details class="restore"><summary class="btn sm">↺ RESTORE REMOVED (' + missF.length + ')</summary><ul class="focus">' + missF.map((t, i) => '<li><span>' + esc(t) + '</span><button class="btn sm" data-fr="' + i + '">+ RESTORE</button></li>').join('') + '</ul><button class="btn sm" id="fcRestAll">RESTORE ALL</button></details>' : '') +
-    '<button class="link" id="fcReset">reset everything to defaults (items you added will be removed)</button>';
+  const ed = !!box._ed;
+  box.classList.toggle('fc-editing', ed);
+  box.innerHTML = '<div class="fc-hd"><h3>KEEP IN MIND</h3><button class="btn sm" id="fcEd" data-noic>' + (ed ? '\u2713 DONE' : '\u270E EDIT') + '</button></div><ul class="focus">' + list.map((t, i) => '<li><span>' + esc(t) + '</span>' + (ed ? '<button class="x" data-fd="' + i + '" aria-label="Remove">\u2715</button>' : '') + '</li>').join('') +
+    '</ul>' + (ed ? '<div class="form"><input id="fcT" placeholder="WRITE A NEW POINT"><button class="btn hot" id="fcAdd" data-noic>ADD</button></div>' +
+    (missF.length ? '<details class="restore"><summary class="btn sm">\u21BA RESTORE REMOVED (' + missF.length + ')</summary><ul class="focus">' + missF.map((t, i) => '<li><span>' + esc(t) + '</span><button class="btn sm" data-fr="' + i + '">+ RESTORE</button></li>').join('') + '</ul><button class="btn sm" id="fcRestAll">RESTORE ALL</button></details>' : '') +
+    '<button class="link" id="fcReset">reset to defaults (items you added will be removed)</button>' : '<p class="mut fc-more">More on voice care: <a href="#tips">TIPS tab</a></p>');
   const add = () => { const v = $('#fcT', box).value.trim(); if (!v) return; S.focus[st.id].push(v); save(); focusBlock(box, st); };
   box.onclick = e => {
     const d = e.target.closest('[data-fd]');
@@ -461,10 +463,11 @@ function focusBlock(box, st) {
     const fr = e.target.closest('[data-fr]');
     if (fr) { S.focus[st.id].push(missF[+fr.dataset.fr]); save(); focusBlock(box, st); return; }
     if (e.target.id === 'fcRestAll') { missF.forEach(t => S.focus[st.id].push(t)); save(); focusBlock(box, st); return; }
+    if (e.target.id === 'fcEd') { box._ed = !box._ed; focusBlock(box, st); return; }
     if (e.target.id === 'fcAdd') add();
     if (e.target.id === 'fcReset') uiAsk('Reset these points to the defaults? Ones you added will be removed.', { ok: 'RESET', danger: 1 }).then(y => { if (y) { S.focus[st.id] = st.focus.slice(); save(); focusBlock(box, st); } });
   };
-  $('#fcT', box).onkeydown = e => { if (e.key === 'Enter') add(); };
+  if ($('#fcT', box)) $('#fcT', box).onkeydown = e => { if (e.key === 'Enter') add(); };
 }
 function noteBlock(box, st) {
   const d = D(); const n = d.notes[st.id] || (d.notes[st.id] = { feel: '', improve: '', next: '', rating: 0 });
@@ -487,18 +490,14 @@ function stagePage(el, st) {
     '<div class="stats"><div><b>' + (r && r.on ? r.min : 0) + '</b><span>PLAN MIN</span></div><div><b id="hdLog">' + fmt(d.secs[st.id] || 0) + '</b><span>LOGGED TODAY</span></div><div><b>' + wk + '</b><span>MIN THIS WEEK</span></div></div>' +
     '<div class="row"><button class="btn hot big" id="doneBtn"></button></div></section>' +
     '<div class="grid2"><section class="box" id="exBox"></section><section class="box" id="focusBox"></section></div>' +
-    '<section class="box" id="toolBox"></section><section class="box" id="tipBox"></section><section class="box" id="noteBox"></section>';
+    '<section class="box" id="toolBox"></section><section class="box" id="noteBox"></section>';
   const db = $('#doneBtn');
   const paint = () => { const x = !!D().done[st.id]; db.textContent = x ? '✔ AAJ HO GAYA' : '○ MARK DONE'; db.classList.toggle('on', x); };
   db.onclick = () => { const dd = D(); dd.done[st.id] = !dd.done[st.id]; save(); paint(); if (dd.done[st.id] && window.fxCelebrate) { fxCelebrate(db); toast('Shabash! ' + st.short + ' done \u2714'); } };
   paint();
-  exBlock($('#exBox'), st); focusBlock($('#focusBox'), st); noteBlock($('#noteBox'), st); tipBlock($('#tipBox'), st);
+  exBlock($('#exBox'), st); focusBlock($('#focusBox'), st); noteBlock($('#noteBox'), st);
   const tb = $('#toolBox'); tb.innerHTML = '<h3>TOOL</h3><div id="toolIn"></div>';
   el.classList.add('stagepg');
-  if (window.matchMedia && matchMedia('(max-width:720px)').matches) ['focusBox', 'tipBox'].forEach(id => {
-    const b = document.getElementById(id); if (!b) return; b.classList.add('fold', 'closed');
-    b.addEventListener('click', e => { const h = e.target.closest('h3'); if (h && b.contains(h) && h === b.querySelector('h3') && !e.target.closest('button,a,input')) b.classList.toggle('closed'); });
-  });
   const fn = TOOLS[st.id];
   return fn ? fn($('#toolIn')) : null;
 }

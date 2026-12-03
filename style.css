@@ -1488,3 +1488,9 @@ html[data-style="studio"] .runbar .btn.hot{background:linear-gradient(180deg,#ff
 html[data-style="studio"] .runbar .rb-time{border-radius:3px}
 html[data-style="studio"] .runbar .rb-bar,html[data-style="studio"] .runbar .rb-bar i{border-radius:2px}
 html[data-style="studio"] .btn.big::before,html[data-style="studio"] .hero .btn.hot::before,html[data-style="studio"] #goBtn::before,html[data-style="studio"] #doneBtn::before,html[data-style="studio"] #a-play::before,html[data-style="studio"] #toolBox .row>.btn.hot:first-child::before{border-radius:8px;inset:-4px}
+
+/* keep-in-mind: one calm list, edit mode on demand */
+.fc-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.fc-hd h3{margin:0}
+.fc-more{margin:10px 0 0;font-size:13px}
+#focusBox .focus li{padding:8px 0}
