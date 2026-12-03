@@ -321,8 +321,12 @@ function zenLine() {
   z.hidden = !Run.on; z.classList.toggle('paused', !!Run.paused); z.classList.toggle('ask', !!Run.ask);
   return z;
 }
+function zenSync() { /* one shared 8 s breath, phase-locked to the elapsed time of the running stage */
+  const el = Run.on ? (Run.planned * 1000 - Math.max(0, runLeft())) / 1000 : 0;
+  document.documentElement.style.setProperty('--zp', (-(el % 8)).toFixed(2) + 's');
+}
 function drawRunbar() {
-  zenLine();
+  zenSync(); zenLine();
   const r = $('#runbar');
   if (!Run.on) {
     r.classList.remove('ask', 'paused');

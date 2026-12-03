@@ -1891,15 +1891,15 @@ html[data-style="vice"] .sgx-card,html[data-style="vice"] .sgd{border-radius:0;b
 .runbar{position:relative;overflow:hidden;isolation:isolate}
 .runbar::before{content:"";position:absolute;inset:-40% -10%;z-index:-1;pointer-events:none;
   background:radial-gradient(40% 70% at 20% 50%,rgba(255,255,255,.42),transparent 70%),radial-gradient(35% 60% at 80% 40%,rgba(255,255,255,.3),transparent 70%);
-  animation:zenDrift 16s ease-in-out infinite alternate,zenBreathe 8s ease-in-out infinite}
+  animation:zenDrift 16s ease-in-out infinite alternate,zenBreathe 8s ease-in-out var(--zp,0s) infinite}
 .runbar .rb-time{position:relative}
 .runbar .rb-time::before,.runbar .rb-time::after{content:"";position:absolute;left:50%;top:50%;width:100%;height:100%;border-radius:50%;z-index:-1;pointer-events:none;
-  border:2px solid color-mix(in srgb,var(--ink) 55%,transparent);opacity:0;transform:translate(-50%,-50%) scale(1);animation:zenRipple 6s ease-out infinite}
-.runbar .rb-time::after{animation-delay:3s}
+  border:2px solid color-mix(in srgb,var(--ink) 55%,transparent);opacity:0;transform:translate(-50%,-50%) scale(1);animation:zenRipple 8s ease-out var(--zp,0s) infinite}
+.runbar .rb-time::after{animation-delay:calc(var(--zp,0s) - 4s)}
 .runbar .rb-bar{overflow:visible}
 .runbar .rb-bar i{position:relative;background-image:linear-gradient(90deg,transparent 0,rgba(255,255,255,.45) 50%,transparent 100%);background-size:60% 100%;background-repeat:no-repeat;background-color:inherit;animation:zenShimmer 5s linear infinite}
 .runbar .rb-bar i::after{content:"";position:absolute;right:-5px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:inherit;box-shadow:0 0 10px 3px color-mix(in srgb,var(--ink) 45%,transparent);animation:zenDot 4s ease-in-out infinite}
-.runbar .rb-time{animation:zenDigit 8s ease-in-out infinite}
+.runbar .rb-time{animation:zenDigit 8s ease-in-out var(--zp,0s) infinite}
 .runbar.paused::before,.runbar.paused .rb-time,.runbar.paused .rb-time::before,.runbar.paused .rb-time::after,.runbar.paused .rb-bar i,.runbar.paused .rb-bar i::after{animation-play-state:paused}
 .runbar.paused .rb-time::before,.runbar.paused .rb-time::after{opacity:0!important}
 .runbar.ask .rb-time::before,.runbar.ask .rb-time::after,.runbar.ask::before{display:none}
@@ -1912,10 +1912,10 @@ html[data-style="vice"] .sgx-card,html[data-style="vice"] .sgd{border-radius:0;b
 
 /* the OS "reduce motion" switch must not kill this: it is a slow fade/ripple, not movement. Only the app's own MOTION = OFF stops it. */
 @media(prefers-reduced-motion:reduce){
-  html:not([data-motion="off"]) .runbar::before{animation:zenDrift 16s ease-in-out infinite alternate,zenBreathe 8s ease-in-out infinite!important}
-  html:not([data-motion="off"]) .runbar .rb-time{animation:zenDigit 8s ease-in-out infinite!important}
-  html:not([data-motion="off"]) .runbar .rb-time::before{animation:zenRipple 6s ease-out infinite!important}
-  html:not([data-motion="off"]) .runbar .rb-time::after{animation:zenRipple 6s ease-out 3s infinite!important}
+  html:not([data-motion="off"]) .runbar::before{animation:zenDrift 16s ease-in-out infinite alternate,zenBreathe 8s ease-in-out var(--zp,0s) infinite!important}
+  html:not([data-motion="off"]) .runbar .rb-time{animation:zenDigit 8s ease-in-out var(--zp,0s) infinite!important}
+  html:not([data-motion="off"]) .runbar .rb-time::before{animation:zenRipple 8s ease-out var(--zp,0s) infinite!important}
+  html:not([data-motion="off"]) .runbar .rb-time::after{animation:zenRipple 8s ease-out calc(var(--zp,0s) - 4s) infinite!important}
   html:not([data-motion="off"]) .runbar .rb-bar i{animation:zenShimmer 5s linear infinite!important}
   html:not([data-motion="off"]) .runbar .rb-bar i::after{animation:zenDot 4s ease-in-out infinite!important}
   html:not([data-motion="off"]) .runbar.paused::before,html:not([data-motion="off"]) .runbar.paused .rb-time,html:not([data-motion="off"]) .runbar.paused .rb-time::before,html:not([data-motion="off"]) .runbar.paused .rb-time::after,html:not([data-motion="off"]) .runbar.paused .rb-bar i,html:not([data-motion="off"]) .runbar.paused .rb-bar i::after{animation-play-state:paused!important}
@@ -1929,7 +1929,7 @@ html[data-style="vice"] .sgx-card,html[data-style="vice"] .sgd{border-radius:0;b
 #zenLine[hidden]{display:none}
 #zenLine i{display:block;width:100%;height:100%;position:relative;
   background:linear-gradient(90deg,transparent 0,var(--hot) 14%,var(--hot2,var(--hot)) 50%,var(--hot) 86%,transparent 100%);
-  animation:zenBreath 8s ease-in-out infinite}
+  animation:zenBreath 8s ease-in-out var(--zp,0s) infinite}
 #zenLine i::after{content:"";position:absolute;left:0;top:50%;width:22%;height:9px;margin-top:-4.5px;border-radius:50%;
   background:radial-gradient(closest-side,var(--hot2,#fff),transparent);opacity:.7;animation:zenGlide 16s ease-in-out infinite alternate}
 #zenLine.paused i{animation-play-state:paused;opacity:.3;filter:saturate(.4)}
@@ -1943,4 +1943,4 @@ html[data-style="brutal"] #zenLine i::after{display:none}
 html[data-style="paper"] #zenLine{height:2px}html[data-style="paper"] #zenLine i{background:linear-gradient(90deg,transparent,var(--ink) 20%,var(--ink) 80%,transparent);box-shadow:none!important}
 html[data-style="vice"] #zenLine{height:4px}
 html[data-style="vice"] #zenLine i{background:linear-gradient(90deg,var(--hot),var(--hot2,var(--hot)),var(--blue,var(--hot)))}
-@media(prefers-reduced-motion:reduce){html:not([data-motion="off"]) #zenLine i{animation:zenBreath 8s ease-in-out infinite!important}html:not([data-motion="off"]) #zenLine.ask i{animation:zenBreath 1.6s ease-in-out infinite!important}html:not([data-motion="off"]) #zenLine i::after{animation:zenGlide 16s ease-in-out infinite alternate!important}html:not([data-motion="off"]) #zenLine.paused i{animation-play-state:paused!important}}
+@media(prefers-reduced-motion:reduce){html:not([data-motion="off"]) #zenLine i{animation:zenBreath 8s ease-in-out var(--zp,0s) infinite!important}html:not([data-motion="off"]) #zenLine.ask i{animation:zenBreath 1.6s ease-in-out infinite!important}html:not([data-motion="off"]) #zenLine i::after{animation:zenGlide 16s ease-in-out infinite alternate!important}html:not([data-motion="off"]) #zenLine.paused i{animation-play-state:paused!important}}
