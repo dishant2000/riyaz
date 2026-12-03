@@ -223,7 +223,7 @@ function defaults() {
   return {
     v: 3,
     cfg: {
-      sa: 50, inst: 'harmonium', theme: 'cream', drone: { vol: 0.5, tune: 'Pa', useFile: false, file: '', real: true }, sync: { clientId: '', auto: false, consented: false, last: 0, lastRemote: 0 }, metro: { bpm: 80, sub: '1', bar: 4 }, inv: false,
+      sa: 50, inst: 'harmonium', theme: 'cream', drone: { vol: 0.5, tune: 'Pa', useFile: false, file: '', real: true }, sync: { clientId: '', auto: false, consented: false, last: 0, lastRemote: 0 }, metro: { bpm: 80, sub: '1', bar: 4, taal: 'click' }, inv: false,
       routine: STAGES.map(s => ({ id: s.id, on: s.id !== 'ear', min: s.min }))
     },
     ex: {}, focus: {}, days: {}, best: { breath: 0 },

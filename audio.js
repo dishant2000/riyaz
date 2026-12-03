@@ -82,10 +82,13 @@ function killVoices() {
 function refTone(semi, dur) { const a = ac(); tone(semiFreq(semi), a.currentTime + 0.03, dur || 4, 0.22); }
 
 function click(t, f, v) {
-  const a = ac(); const o = a.createOscillator(), g = a.createGain();
-  o.type = 'square'; o.frequency.value = f;
-  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
-  o.connect(g); g.connect(MASTER); o.start(t); o.stop(t + 0.05);
+  // soft "FL Studio"-like tick: short sine blip with a woody 2nd partial + tiny noise transient
+  const a = ac(), pitch = f >= 1800 ? 1500 : f >= 1200 ? 1000 : 720;
+  const o = a.createOscillator(), o2 = a.createOscillator(), g = a.createGain(), g2 = a.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(pitch * 1.04, t); o.frequency.exponentialRampToValueAtTime(pitch, t + 0.012);
+  o2.type = 'sine'; o2.frequency.value = pitch * 2.41; g2.gain.value = 0.28;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v * 1.7, t + 0.0015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(MASTER); o.start(t); o2.start(t); o.stop(t + 0.09); o2.stop(t + 0.09);
 }
 function beep(f, d, v) {
   const a = ac(); const t = a.currentTime;
@@ -191,7 +194,14 @@ function droneStop(quiet) {
 const MT = { on: false, timer: null, next: 0, n: 0 };
 function metTick() {
   const a = AC; const sub = parseFloat(S.cfg.metro.sub) || 1; const bar = S.cfg.metro.bar || 4;
+  const taal = S.cfg.metro.taal && S.cfg.metro.taal !== 'click' && typeof TAALS !== 'undefined' ? TAALS[S.cfg.metro.taal] : null;
   while (MT.next < a.currentTime + 0.12) {
+    if (taal) {
+      const n = taal.cells.length, m = MT.n % n, cell = taal.cells[m], beat = 60 / S.cfg.metro.bpm, ahead = Math.max(0, (MT.next - a.currentTime) * 1000);
+      cell.forEach((bol, j) => tablaPlay(bol, MT.next + j * beat / cell.length, m === 0 ? 1.15 : 0.95));
+      setTimeout(() => { if (typeof pulseMetro === 'function') pulseMetro(); if (typeof taalMark === 'function') taalMark(m); }, ahead);
+      MT.next += beat; MT.n++; continue;
+    }
     const tpb = Math.max(1, Math.round(bar * sub));
     const accent = MT.n % tpb === 0; const beatHit = sub >= 1 && MT.n % Math.round(sub) === 0;
     click(MT.next, accent ? 2000 : beatHit ? 1400 : 900, accent ? 0.3 : beatHit ? 0.22 : 0.1);
@@ -234,7 +244,7 @@ function detectPitch(buf, sr) {
   const N = buf.length, half = N >> 1;
   let rms = 0; for (let i = 0; i < N; i++) rms += buf[i] * buf[i];
   rms = Math.sqrt(rms / N); if (rms < 0.012) return null;
-  const minTau = Math.floor(sr / 1000), maxTau = Math.min(half - 1, Math.floor(sr / 70));
+  const minTau = Math.floor(sr / 1400), maxTau = Math.min(half - 1, Math.floor(sr / 70));
   for (let tau = 1; tau <= maxTau; tau++) {
     let sum = 0;
     for (let i = 0; i < half; i++) { const x = buf[i] - buf[i + tau]; sum += x * x; }

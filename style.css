@@ -502,3 +502,23 @@ body.has-mini{padding-bottom:84px}
   .tracks .ytbox iframe{position:absolute;inset:0}
   .tr-ctl{flex-wrap:wrap}
 }
+
+/* ===== taal display + minimized top bar ===== */
+.taalvis{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 100%;margin:2px 0}
+.tm{display:flex;flex-direction:column;align-items:center;min-width:42px;padding:3px 4px;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);border-radius:8px;font-size:11px;line-height:1.15}
+.tm b{font-size:12px}.tm i{font-style:normal;font-size:10px;opacity:.75}.tm u{text-decoration:none;font-weight:800;font-size:11px;min-height:12px;color:var(--hot)}
+.tm.sam{border-width:2.5px}
+.tm.kh{border-style:dashed}
+.tm.now{background:var(--hot);color:#000;transform:translateY(-2px)}
+.tm.now u,.tm.now i{color:#000;opacity:1}
+.dock.min .dock-row>*:not(#droneBtn):not(#metBtn):not(#dockMin):not(#trkBtn){display:none!important}
+.dock.min .dock-adv{display:none!important}
+.dock.min .dock-row{padding:3px 8px;gap:6px;flex-wrap:nowrap}
+.dock.min .dock-row>button{min-height:34px;padding:2px 8px}
+.dock.min .dock-row>button .lb{display:none}
+.dock.min .dock-row>button .ic{margin:0}
+#dockMin{min-width:42px}
+.dock-row{position:relative}
+@media(max-width:720px){#dockMin{flex:0 0 42px}.dock.min .dock-row>button{flex:1}.dock.min #dockMin{flex:0 0 46px}}
+.dock-adv .taalvis{grid-column:1/-1}
+@media(max-width:720px){.dock-row>button .lb{display:none}.dock-row>button .ic{margin:0}.dock-row>button{min-width:0}}

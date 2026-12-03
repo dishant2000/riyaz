@@ -37,7 +37,7 @@ function applyTheme(t) {
 /* ---------- dock ---------- */
 function buildDock() {
   const sel = $('#saSel');
-  for (let m = 41; m <= 67; m++) { const o = document.createElement('option'); o.value = m; o.textContent = midiName(m) + ' · ' + midiHz(m).toFixed(0) + 'Hz'; sel.appendChild(o); }
+  for (let m = 41; m <= 72; m++) { const o = document.createElement('option'); o.value = m; o.textContent = midiName(m) + ' · ' + midiHz(m).toFixed(0) + 'Hz'; sel.appendChild(o); }
   sel.value = S.cfg.sa;
   sel.onchange = () => { S.cfg.sa = +sel.value; save(); if (DR.on) droneStart(); };
   $('#droneBtn').onclick = () => { if (DR.on) droneStop(); else droneStart(); };
@@ -48,6 +48,9 @@ function buildDock() {
   $('#metBtn').onclick = () => { if (MT.on) metStop(); else metStart(); };
   const b = $('#metBpm'); b.value = S.cfg.metro.bpm;
   b.onchange = () => { S.cfg.metro.bpm = clamp(+b.value || 80, 30, 240); b.value = S.cfg.metro.bpm; save(); };
+  const tl = $('#metTaal'); tl.value = S.cfg.metro.taal || 'click';
+  tl.onchange = () => { S.cfg.metro.taal = tl.value; save(); taalVis(); if (MT.on) metStart(); };
+  taalVis();
   const su = $('#metSub'); su.value = S.cfg.metro.sub;
   su.onchange = () => { S.cfg.metro.sub = su.value; save(); if (MT.on) metStart(); };
   const th = $('#themeSel'); th.value = S.cfg.theme || 'cream';
@@ -77,6 +80,9 @@ function buildDock() {
     e.target.value = '';
   };
   if (S.cfg.drone.useFile) tanpuraRestore().then(ok => { if (!ok) { S.cfg.drone.useFile = false; tps.value = S.cfg.drone.real ? 'real' : 'synth'; } });
+  const applyMin = () => { const m = !!S.cfg.dockMin; $('#dock').classList.toggle('min', m); const b = $('#dockMin'); b.innerHTML = ic(m ? 'down' : 'up', 'solo'); b.setAttribute('aria-expanded', m ? 'false' : 'true'); };
+  $('#dockMin').onclick = () => { S.cfg.dockMin = !S.cfg.dockMin; save(); applyMin(); };
+  applyMin();
   $('#dockTog').onclick = () => { const o = $('#dock').classList.toggle('open'); $('#dockTog').setAttribute('aria-expanded', o ? 'true' : 'false'); };
   syncDock();
 }
