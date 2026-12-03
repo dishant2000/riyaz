@@ -773,3 +773,16 @@ html[data-theme="aurora"] .dock{background:rgba(10,15,31,.5)}
 html[data-theme="aurora"] .tracks,html[data-theme="aurora"] .tk-mini,html[data-theme="aurora"] .tk-sheet,html[data-theme="aurora"] .runbar,html[data-theme="aurora"] #infoPop,html[data-theme="aurora"] #toast,html[data-theme="aurora"] #midiPill{background:rgba(18,24,48,.62)}
 html[data-theme="aurora"] .heat-bar{background:linear-gradient(90deg,rgba(255,255,255,.1),var(--hot))}
 @media(max-width:720px){html[data-theme="aurora"] nav#tabs{background:rgba(14,20,42,.7)}}
+
+/* ===== heatmap: clearer ramp per theme + tap-to-edit ===== */
+html[data-theme="sage"]{--heat:#5fb27d}html[data-theme="sky"]{--heat:#4f93f0}html[data-theme="lavender"]{--heat:#9a78ee}html[data-theme="sakura"]{--heat:#ff6397}html[data-theme="ocean"]{--heat:#12a8c9}html[data-theme="cream"]{--heat:#ff5f93}
+.heat i::before{background:var(--heat,var(--hot))}
+.heat-bar{background:linear-gradient(90deg,var(--paper),var(--heat,var(--hot)))}
+.heat i.act{border-color:var(--heat,var(--hot))}
+.heat i.tap{cursor:pointer;transition:transform .12s}
+.heat i.tap:hover{transform:scale(1.07)}
+.heat i.tap:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.dlg-back{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg{width:min(420px,100%);margin:0!important;max-height:90vh;overflow:auto}
+.dlg .fld{display:block;margin:10px 0}.dlg .fld input{width:100%;margin-top:4px}
+.dlg .chkl small,.chkl span small{display:block}

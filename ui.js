@@ -215,11 +215,39 @@ PAGES.today = el => {
     const cells = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => '<b class="hd">' + x + '</b>');
     for (let i = 0; i < 35; i++) {
       const key = dkey(d), m = Math.round(daySecs(key) / 60), on = dayActive(key), fut = d > today;
-      const a = !on ? 0 : Math.max(0.22, Math.min(1, m / 30));
-      cells.push('<i class="' + (fut ? 'fut ' : '') + (a > 0.5 ? 'hi ' : '') + (d.getDate() === 1 ? 'first ' : '') + (key === k ? 'now' : '') + '" style="--a:' + a.toFixed(2) + '" title="' + key + ' · ' + (on ? m + ' min' : 'no riyaz') + '">' + d.getDate() + '</i>');
+      const a = !on ? 0 : Math.max(0.28, Math.min(1, 0.28 + 0.72 * m / 30));
+      cells.push('<i ' + (fut ? '' : 'role="button" tabindex="0" data-k="' + key + '" ') + 'class="' + (fut ? 'fut ' : 'tap ') + (on ? 'act ' : '') + (a > 0.55 ? 'hi ' : '') + (d.getDate() === 1 ? 'first ' : '') + (key === k ? 'now' : '') + '" style="--a:' + a.toFixed(2) + '" title="' + key + ' · ' + (on ? m + ' min' : 'no riyaz') + (fut ? '' : ' · tap to edit') + '">' + d.getDate() + '</i>');
       d.setDate(d.getDate() + 1);
     }
-    $('#heat').innerHTML = '<div class="heat">' + cells.join('') + '</div><div class="heat-leg"><span>0</span><i class="heat-bar"></i><span>30+ min</span></div><p class="mut">Stronger colour = more minutes that day. Faint = marked done with little time. Outlined = today.</p>';
+    $('#heat').innerHTML = '<div class="heat">' + cells.join('') + '</div><div class="heat-leg"><span>0</span><i class="heat-bar"></i><span>30+ min</span></div><p class="mut">Stronger colour = more minutes that day. Faint = marked done with little time. Outlined = today. <b>Tap a day to edit it</b> (if you forgot to log).</p>';
+    const hh = $('#heat'); hh.onclick = e => { const c = e.target.closest('[data-k]'); if (c) dayEdit(c.dataset.k); };
+    hh.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { const c = e.target.closest('[data-k]'); if (c) { e.preventDefault(); dayEdit(c.dataset.k); } } };
+  }
+  function dayEdit(key) {
+    const x = S.days[key] || { done: {}, secs: {}, notes: {} };
+    const others = Math.ceil(Object.keys(x.secs || {}).filter(z => z !== 'manual').reduce((a, z) => a + x.secs[z], 0) / 60), mins = Math.round(daySecs(key) / 60);
+    const nm = new Date(key + 'T12:00:00').toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' });
+    const bk = document.createElement('div'); bk.className = 'dlg-back'; bk.id = 'dayDlg';
+    bk.innerHTML = '<div class="box dlg" role="dialog" aria-modal="true"><h3>EDIT DAY \u00B7 ' + esc(nm) + '</h3><p class="mut">Forgot to log this day? Set how many minutes you practised.</p>' +
+      '<label class="fld">MINUTES PRACTISED<input type="number" id="deMin" min="' + others + '" max="300" step="1" value="' + mins + '"></label>' +
+      (others ? '<p class="mut">Stage timers already logged ' + others + ' min that day, so you can only go up from there. CLEAR DAY resets it.</p>' : '') +
+      '<label class="chkl"><input type="checkbox" id="deDone"' + (dayActive(key) ? ' checked' : '') + '><span>Count this as a riyaz day<small>Keeps your streak going even with 0 minutes.</small></span></label>' +
+      '<div class="row"><button class="btn hot" id="deSave" data-noic>SAVE</button><button class="btn danger" id="deClr" data-noic>CLEAR DAY</button><button class="btn" id="deCan" data-noic>CANCEL</button></div></div>';
+    document.body.appendChild(bk);
+    const close = () => { bk.remove(); document.removeEventListener('keydown', esc2); }, esc2 = e => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', esc2);
+    const done = () => { close(); const y = window.scrollY; setTab('today', false); window.scrollTo(0, y); };
+    bk.onclick = e => { if (e.target === bk) close(); };
+    $('#deCan', bk).onclick = close;
+    $('#deSave', bk).onclick = () => {
+      const v = Math.max(others, Math.min(300, Math.round(+$('#deMin', bk).value || 0))), dd = D(key);
+      dd.secs = dd.secs || {}; dd.done = dd.done || {};
+      const man = v * 60 - others * 60; if (man > 0) dd.secs.manual = man; else delete dd.secs.manual;
+      if ($('#deDone', bk).checked) dd.done.manual = true; else delete dd.done.manual;
+      save(); toast('Saved ' + key + ' \u00B7 ' + v + ' min'); done();
+    };
+    $('#deClr', bk).onclick = () => { if (!confirm('Clear minutes and done-marks for this day? Notes are kept.')) return; const dd = D(key); dd.secs = {}; dd.done = {}; dd.ex = {}; save(); toast('Day cleared'); done(); };
+    $('#deMin', bk).focus(); $('#deMin', bk).select();
   }
   const plan = $('#plan');
   plan.onclick = e => {
