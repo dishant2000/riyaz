@@ -1995,3 +1995,25 @@ body.sb .dock.min .dock-row{flex-wrap:wrap;padding:8px 12px}
 html[data-style="studio"] .tipPop{background:linear-gradient(180deg,#26282b,#17191b);color:#e9e9ea;border-color:#000;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 12px 30px rgba(0,0,0,.65)}
 html[data-style="glass"] .tipPop{background:rgba(24,20,100,.55);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:#fff}
 @media(prefers-reduced-motion:reduce){.tipPop{transition:none}}
+
+/* ALANKAR: live pattern hint + a proper MY SAVED panel */
+.al-phint{grid-column:1/-1;font-size:13px;line-height:1.4;padding:8px 10px;border-radius:8px;background:rgba(128,128,128,.12);border-left:3px solid var(--hot);word-break:break-word}
+.al-phint.bad{border-left-color:#e5484d}
+.al-saved{margin:10px 0;border:1px solid var(--line,rgba(128,128,128,.4));border-radius:12px;padding:6px 12px;background:var(--paper)}
+.al-saved>summary{cursor:pointer;font-weight:700;letter-spacing:.06em;padding:8px 0;display:flex;align-items:center;gap:8px;list-style:none}
+.al-saved>summary::-webkit-details-marker{display:none}
+.al-saved>summary::after{content:'\25BE';margin-left:auto;opacity:.6;transition:transform .2s}
+.al-saved[open]>summary::after{transform:rotate(180deg)}
+.al-saved.flash{animation:alflash 1.2s ease}
+@keyframes alflash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px var(--hot)}}
+.al-saved .saved{display:flex;flex-direction:column;gap:8px;margin:6px 0 8px}
+.al-saved .saved .it{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px;border:1px solid var(--line,rgba(128,128,128,.4));border-radius:10px;background:transparent}
+.al-saved .saved .it.cur{border-color:var(--hot)}
+.al-saved .it-b{flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.al-saved .it-b small{opacity:.7}
+.al-saved .it-n{font-size:13px;opacity:.9;word-break:break-word}
+.al-saved .it-a{display:flex;gap:6px;flex:0 0 auto}
+.al-saved .saved .it button{padding:6px 10px;border:1px solid var(--line,rgba(128,128,128,.5));background:transparent;color:inherit}
+.al-saved .saved .it button.hot{background:var(--hot);color:#000}
+.al-saved .saved .it button:hover{background:var(--hot);color:#000}
+#a-mine b{margin-left:4px}
