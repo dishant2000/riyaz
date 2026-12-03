@@ -1,0 +1,253 @@
+'use strict';
+/* ============ audio engine (Web Audio, no files needed) ============ */
+let AC = null, MASTER = null;
+function ac() {
+  if (!AC) {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    MASTER = AC.createGain(); MASTER.gain.value = 0.9;
+    const comp = AC.createDynamicsCompressor();
+    MASTER.connect(comp); comp.connect(AC.destination);
+  }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+const saFreq = () => midiHz(S.cfg.sa);
+const semiFreq = s => saFreq() * Math.pow(2, s / 12);
+
+/* ---- sampled instruments (samples/*.js, base64 mp3, file:// pe bhi chalte hain) ---- */
+const INST = { synth: { label: 'SYNTH' }, harmonium: { label: 'HARMONIUM', gain: 2.6, rel: 0.12 }, piano: { label: 'GRAND PIANO', gain: 2.4, rel: 0.35 }, epiano: { label: 'E-PIANO', gain: 2.4, rel: 0.3 } };
+const BUF = {}, LOADING = {};
+function instStatus(t) { const e = document.getElementById('instStat'); if (e) e.textContent = t; }
+function b64buf(b) { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
+function loadInst(name) {
+  if (name === 'synth' || BUF[name]) return Promise.resolve(true);
+  if (LOADING[name]) return LOADING[name];
+  const a = ac();
+  LOADING[name] = new Promise(res => {
+    const done = ok => { delete LOADING[name]; res(ok); };
+    const go = () => {
+      const D = window.SAMPLES && window.SAMPLES[name]; if (!D) { done(false); return; }
+      Promise.all(Object.keys(D.roots).map(Number).map(m => new Promise(r2 => { try { a.decodeAudioData(b64buf(D.roots[m]), b => r2({ m: m, buf: b }), () => r2(null)); } catch (e) { r2(null); } }))).then(list => {
+        list = list.filter(Boolean).sort((x, y) => x.m - y.m);
+        if (!list.length) { done(false); return; }
+        BUF[name] = { loop: D.loop, list: list }; done(true);
+      });
+    };
+    if (window.SAMPLES && window.SAMPLES[name]) go();
+    else { const s = document.createElement('script'); s.src = 'samples/' + name + '.js'; s.onload = go; s.onerror = () => done(false); document.head.appendChild(s); }
+  });
+  return LOADING[name];
+}
+function sampTone(freq, t, dur, vol, I, B) {
+  const a = ac(), m = 69 + 12 * Math.log2(freq / 440);
+  let best = B.list[0]; for (const x of B.list) if (Math.abs(x.m - m) < Math.abs(best.m - m)) best = x;
+  const src = a.createBufferSource(), g = a.createGain(), v = vol * I.gain, rel = Math.min(I.rel, dur / 3);
+  src.buffer = best.buf; src.playbackRate.value = Math.pow(2, (m - best.m) / 12);
+  if (B.loop) { src.loop = true; src.loopStart = 0; src.loopEnd = best.buf.duration; }
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.02);
+  g.gain.setValueAtTime(v, Math.max(t + 0.02, t + dur - rel)); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+  src.connect(g); g.connect(MASTER); src.start(t); src.stop(t + dur + 0.05);
+  const vo = { g: g, o1: src, o2: { stop: function () { } } }; VOICES.add(vo);
+  src.onended = () => { VOICES.delete(vo); try { g.disconnect(); } catch (e) { /* ignore */ } };
+  return vo;
+}
+
+/* ---- harmonium-ish note (synth fallback) ---- */
+const VOICES = new Set();
+function tone(freq, t, dur, vol) {
+  const a = ac(); vol = vol == null ? 0.2 : vol;
+  const nm = S.cfg.inst;
+  if (nm && nm !== 'synth' && BUF[nm]) return sampTone(freq, t, dur, vol, INST[nm], BUF[nm]);
+  const o1 = a.createOscillator(), o2 = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter();
+  o1.type = 'sawtooth'; o2.type = 'triangle';
+  o1.frequency.value = freq; o2.frequency.value = freq; o2.detune.value = 6;
+  f.type = 'lowpass'; f.frequency.value = Math.min(freq * 7, 3500); f.Q.value = 0.7;
+  const atk = Math.min(0.02, dur / 4), rel = Math.min(0.07, dur / 3);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(vol, t + atk);
+  g.gain.setValueAtTime(vol, Math.max(t + atk, t + dur - rel));
+  g.gain.linearRampToValueAtTime(0.0001, t + dur);
+  o1.connect(f); o2.connect(f); f.connect(g); g.connect(MASTER);
+  o1.start(t); o2.start(t); o1.stop(t + dur + 0.03); o2.stop(t + dur + 0.03);
+  const v = { g, o1, o2 }; VOICES.add(v);
+  o1.onended = () => { VOICES.delete(v); try { g.disconnect(); f.disconnect(); } catch (e) { /* ignore */ } };
+  return v;
+}
+function killVoices() {
+  if (!AC) return;
+  const n = AC.currentTime;
+  VOICES.forEach(v => { try { v.g.gain.cancelScheduledValues(n); v.g.gain.setTargetAtTime(0.0001, n, 0.015); v.o1.stop(n + 0.08); v.o2.stop(n + 0.08); } catch (e) { /* ignore */ } });
+  VOICES.clear();
+}
+function refTone(semi, dur) { const a = ac(); tone(semiFreq(semi), a.currentTime + 0.03, dur || 4, 0.22); }
+
+function click(t, f, v) {
+  const a = ac(); const o = a.createOscillator(), g = a.createGain();
+  o.type = 'square'; o.frequency.value = f;
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
+  o.connect(g); g.connect(MASTER); o.start(t); o.stop(t + 0.05);
+}
+function beep(f, d, v) {
+  const a = ac(); const t = a.currentTime;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = 'square'; o.frequency.value = f || 880;
+  g.gain.setValueAtTime(v || 0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t + (d || 0.12));
+  o.connect(g); g.connect(MASTER); o.start(t); o.stop(t + (d || 0.12) + 0.02);
+}
+function fanfare() { const a = ac(); [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.18, 0.12), i * 140)); }
+
+/* ---- glide: [{semi,sec}...] first sec ignored ---- */
+function glidePath(points, amp) {
+  const a = ac(); amp = amp || 0.16;
+  const t0 = a.currentTime + 0.05; let t = t0;
+  const o = a.createOscillator(), g = a.createGain(); o.type = 'sine';
+  o.frequency.setValueAtTime(semiFreq(points[0].semi), t);
+  for (let i = 1; i < points.length; i++) { t += points[i].sec; o.frequency.exponentialRampToValueAtTime(semiFreq(points[i].semi), t); }
+  g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(amp, t0 + 0.1);
+  g.gain.setValueAtTime(amp, Math.max(t0 + 0.1, t - 0.1)); g.gain.linearRampToValueAtTime(0.0001, t);
+  o.connect(g); g.connect(MASTER); o.start(t0); o.stop(t + 0.05);
+  const v = { g, o1: o, o2: o }; VOICES.add(v); o.onended = () => VOICES.delete(v);
+  return t - t0;
+}
+
+/* ============ TANPURA ============ */
+const DR = { on: false, gain: null, timer: null, next: 0, i: 0, src: null };
+const TP = { buf: null };
+function idbDo(mode, fn) { return new Promise((res, rej) => { const r = indexedDB.open('riyaz', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => { const tx = r.result.transaction('kv', mode), q = fn(tx.objectStore('kv')); tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error); }; r.onerror = () => rej(r.error); }); }
+async function tanpuraLoad(f) { const ab = await f.arrayBuffer(), copy = ab.slice(0); TP.buf = await ac().decodeAudioData(ab); try { await idbDo('readwrite', st => st.put({ name: f.name, data: copy }, 'tanpura')); } catch (e) { /* ignore */ } }
+async function tanpuraRestore() { try { const o = await idbDo('readonly', st => st.get('tanpura')); if (o && o.data) { TP.buf = await ac().decodeAudioData(o.data.slice(0)); return true; } } catch (e) { /* ignore */ } return false; }
+const TUNE = { Pa: 0.75, Ma: 2 / 3 };
+function pluck(f, t, out) {
+  const a = ac();
+  const o1 = a.createOscillator(), o2 = a.createOscillator(), g = a.createGain(), lp = a.createBiquadFilter();
+  const o3 = a.createOscillator(); o3.type = 'triangle'; o3.frequency.value = f * 2; const g3 = a.createGain(); g3.gain.value = 0.35; o3.connect(g3); g3.connect(lp);
+  o1.type = o2.type = 'sawtooth'; o1.frequency.value = f; o2.frequency.value = f; o2.detune.value = 5; o1.detune.value = -3;
+  lp.type = 'lowpass'; lp.Q.value = 3.5;
+  lp.frequency.setValueAtTime(f * 9, t); lp.frequency.exponentialRampToValueAtTime(f * 2.2, t + 2.5);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.2, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 5.5);
+  o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(out);
+  o1.start(t); o2.start(t); o3.start(t); o1.stop(t + 5.6); o2.stop(t + 5.6); o3.stop(t + 5.6);
+}
+function droneTick() {
+  const a = AC; if (!DR.gain) return;
+  while (DR.next < a.currentTime + 0.4) {
+    const sa = saFreq();
+    const f = [sa * TUNE[S.cfg.drone.tune], sa, sa, sa / 2][DR.i % 4];
+    pluck(f, DR.next, DR.gain); DR.i++; DR.next += 1.15;
+  }
+}
+function droneStart() {
+  const a = ac(); droneStop(true);
+  DR.gain = a.createGain(); DR.gain.gain.value = S.cfg.drone.vol * 0.9; DR.gain.connect(MASTER);
+  if (S.cfg.drone.useFile && TP.buf) {
+    const s = a.createBufferSource(); s.buffer = TP.buf; s.loop = true; s.connect(DR.gain); s.start(); DR.src = s; DR.on = true; syncDock(); return;
+  }
+  DR.on = true; DR.next = a.currentTime + 0.05; DR.i = 0;
+  DR.timer = setInterval(droneTick, 120); droneTick(); syncDock();
+}
+function droneStop(quiet) {
+  if (DR.timer) clearInterval(DR.timer); DR.timer = null;
+  if (DR.gain && AC) {
+    const g = DR.gain;
+    try { g.gain.cancelScheduledValues(AC.currentTime); g.gain.setTargetAtTime(0, AC.currentTime, 0.08); } catch (e) { /* ignore */ }
+    setTimeout(() => { try { g.disconnect(); } catch (e) { /* ignore */ } }, 700);
+  }
+  if (DR.src) { try { DR.src.stop(AC.currentTime + 0.5); } catch (e) { /* ignore */ } DR.src = null; }
+  DR.gain = null; DR.on = false; if (!quiet) syncDock();
+}
+
+/* ============ METRONOME ============ */
+const MT = { on: false, timer: null, next: 0, n: 0 };
+function metTick() {
+  const a = AC; const sub = parseFloat(S.cfg.metro.sub) || 1; const bar = S.cfg.metro.bar || 4;
+  while (MT.next < a.currentTime + 0.12) {
+    const tpb = Math.max(1, Math.round(bar * sub));
+    const accent = MT.n % tpb === 0; const beatHit = sub >= 1 && MT.n % Math.round(sub) === 0;
+    click(MT.next, accent ? 2000 : beatHit ? 1400 : 900, accent ? 0.3 : beatHit ? 0.22 : 0.1);
+    if (beatHit || sub < 1) setTimeout(() => { if (typeof pulseMetro === 'function') pulseMetro(); }, Math.max(0, (MT.next - a.currentTime) * 1000));
+    MT.next += 60 / S.cfg.metro.bpm / sub; MT.n++;
+  }
+}
+function metStart() {
+  const a = ac(); metStop(true);
+  MT.on = true; MT.next = a.currentTime + 0.08; MT.n = 0;
+  MT.timer = setInterval(metTick, 25); metTick(); syncDock();
+}
+function metStop(quiet) { if (MT.timer) clearInterval(MT.timer); MT.timer = null; MT.on = false; if (!quiet) syncDock(); }
+
+/* ============ SEQUENCE PLAYER (alankar / ear) ============ */
+const PL = { timers: [], on: false };
+function plStop() { PL.timers.forEach(clearTimeout); PL.timers = []; PL.on = false; killVoices(); }
+// events: [{semi, beat, dur, amp}]  — o: {click, bar, onNote(e,i), onEnd()}
+function plPlay(events, bpm, o) {
+  o = o || {}; plStop();
+  const a = ac(); PL.on = true;
+  const spb = 60 / bpm; const t0 = a.currentTime + 0.12; let endB = 0;
+  events.forEach((e, i) => {
+    const t = t0 + e.beat * spb;
+    tone(semiFreq(e.semi), t, Math.max(0.05, e.dur * spb * 0.96), e.amp == null ? 0.2 : e.amp);
+    if (o.onNote) PL.timers.push(setTimeout(() => o.onNote(e, i), Math.max(0, (t - a.currentTime) * 1000)));
+    endB = Math.max(endB, e.beat + e.dur);
+  });
+  if (o.click) {
+    const bar = o.bar || 4;
+    for (let b = 0; b < endB; b++) click(t0 + b * spb, b % bar === 0 ? 2000 : 1400, b % bar === 0 ? 0.28 : 0.18);
+  }
+  PL.timers.push(setTimeout(() => { PL.on = false; if (o.onEnd) o.onEnd(); }, (t0 + endB * spb - a.currentTime) * 1000 + 80));
+}
+
+/* ============ MIC + PITCH DETECTION (YIN) ============ */
+const Mic = { on: false, stream: null, src: null, an: null, buf: null, timer: null, subs: new Set(), recent: [] };
+const _yin = new Float32Array(1024);
+function detectPitch(buf, sr) {
+  const N = buf.length, half = N >> 1;
+  let rms = 0; for (let i = 0; i < N; i++) rms += buf[i] * buf[i];
+  rms = Math.sqrt(rms / N); if (rms < 0.012) return null;
+  const minTau = Math.floor(sr / 1000), maxTau = Math.min(half - 1, Math.floor(sr / 70));
+  for (let tau = 1; tau <= maxTau; tau++) {
+    let sum = 0;
+    for (let i = 0; i < half; i++) { const x = buf[i] - buf[i + tau]; sum += x * x; }
+    _yin[tau] = sum;
+  }
+  let run = 0; _yin[0] = 1;
+  for (let tau = 1; tau <= maxTau; tau++) { run += _yin[tau]; _yin[tau] = run ? _yin[tau] * tau / run : 1; }
+  let tau = minTau;
+  while (tau < maxTau) {
+    if (_yin[tau] < 0.18) { while (tau + 1 < maxTau && _yin[tau + 1] < _yin[tau]) tau++; break; }
+    tau++;
+  }
+  if (tau >= maxTau || _yin[tau] >= 0.18) return null;
+  const x0 = _yin[tau - 1], x1 = _yin[tau], x2 = _yin[tau + 1];
+  const den = x0 + x2 - 2 * x1; const better = den ? tau + (x0 - x2) / (2 * den) : tau;
+  return sr / better;
+}
+function micTick() {
+  if (!Mic.an) return;
+  Mic.an.getFloatTimeDomainData(Mic.buf);
+  const f = detectPitch(Mic.buf, AC.sampleRate); const now = performance.now();
+  const st = f ? 12 * Math.log2(f / saFreq()) : null;
+  Mic.recent.push({ t: now, st }); while (Mic.recent.length && now - Mic.recent[0].t > 10000) Mic.recent.shift();
+  Mic.subs.forEach(fn => { try { fn(st, f, now); } catch (e) { console.error(e); } });
+}
+async function micOn() {
+  if (Mic.on) return true;
+  try {
+    const a = ac();
+    if (!Mic.stream) {
+      Mic.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      Mic.src = a.createMediaStreamSource(Mic.stream);
+      Mic.an = a.createAnalyser(); Mic.an.fftSize = 2048; Mic.buf = new Float32Array(2048);
+      Mic.src.connect(Mic.an);
+    }
+    Mic.on = true; Mic.timer = setInterval(micTick, 40); return true;
+  } catch (e) { toast('MIC NAHI MILA: ' + (e.message || e)); return false; }
+}
+function micOff() {
+  clearInterval(Mic.timer); Mic.timer = null; Mic.on = false; Mic.recent = [];
+  if (Mic.stream) { Mic.stream.getTracks().forEach(t => t.stop()); Mic.stream = null; try { Mic.src.disconnect(); } catch (e) { /* ignore */ } Mic.an = null; }
+}
+function micMedian(ms) {
+  const now = performance.now();
+  const v = Mic.recent.filter(r => r.st != null && now - r.t <= ms).map(r => r.st).sort((a, b) => a - b);
+  return v.length >= 5 ? v[v.length >> 1] : null;
+}

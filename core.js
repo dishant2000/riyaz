@@ -1,0 +1,283 @@
+'use strict';
+/* ============ helpers ============ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const dkey = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const fmt = s => { s = Math.max(0, Math.round(s)); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); };
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const uid = () => Math.random().toString(36).slice(2, 8);
+const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const midiName = m => NOTE_NAMES[m % 12] + (Math.floor(m / 12) - 1);
+const midiHz = m => 440 * Math.pow(2, (m - 69) / 12);
+
+/* ============ swara data (index = semitone from Sa) ============ */
+const SW = [
+  { s: 0, n: 'Sa', k: 'stable', feel: 'STABLE · ghar. Koi kheench nahi, poora aaram.' },
+  { s: 1, n: 're', k: 'komal', feel: 'KOMAL RE · dark, bhari, tense (Bhairav / Todi ka rang).' },
+  { s: 2, n: 'Re', k: 'pull', feel: 'PULLING · Sa ya Ga ki taraf utarna / chadhna chahta hai.' },
+  { s: 3, n: 'ga', k: 'komal', feel: 'KOMAL GA · udaas, minor feel (Kafi / Bhairavi).' },
+  { s: 4, n: 'Ga', k: 'restful', feel: 'RESTFUL · meetha, halka thehraav. Semi-stable.' },
+  { s: 5, n: 'Ma', k: 'pull', feel: 'PULLING · Ga ya Pa pe latka hua, aage badhna chahta hai.' },
+  { s: 6, n: 'MA', k: 'tivra', feel: 'TIVRA MA · chamakdaar, bechain, Pa ki taraf dhakka (Kalyan).' },
+  { s: 7, n: 'Pa', k: 'stable', feel: 'STABLE · doosra anchor. Khula aur sthir.' },
+  { s: 8, n: 'dha', k: 'komal', feel: 'KOMAL DHA · bhari, dard bhara (Bhairav / Bhairavi).' },
+  { s: 9, n: 'Dha', k: 'pull', feel: 'PULLING · Pa pe girna chahta hai.' },
+  { s: 10, n: 'ni', k: 'komal', feel: 'KOMAL NI · naram, khula, thoda bluesy.' },
+  { s: 11, n: 'Ni', k: 'pull', feel: "PULLING · Sa' pe resolve hone ko betaab (leading tone)." }
+];
+// unstable swara -> where it wants to resolve (semitone)
+const TEND = { 2: { to: 0, txt: 'Re → Sa (ya Ga)' }, 5: { to: 4, txt: 'Ma → Ga (ya Pa)' }, 9: { to: 7, txt: 'Dha → Pa' }, 11: { to: 12, txt: "Ni → Sa'" } };
+// name of any semitone (negative = mandra '.', >=12 = taar "'")
+const swName = s => { const r = Math.round(s); const p = ((r % 12) + 12) % 12; return SW[p].n + (r < 0 ? '.' : r >= 12 ? "'" : ''); };
+
+/* ============ stage definitions (from the PPT) ============ */
+const STAGES = [
+  {
+    id: 'breath', n: 1, short: 'BREATH', name: 'Breathing & Pranayama', min: 5,
+    goal: 'Breath awareness, comfort and coordination',
+    ex: [
+      { name: 'Anulom Vilom', min: 2, desc: 'Gentle alternate-nostril breathing. Relaxed, controlled airflow.' },
+      { name: 'Kapalbhati (optional)', min: 1, desc: 'Only if familiar and appropriate. Never force the breath.' },
+      { name: 'Vocal breathing', min: 2, desc: 'Silent inhalation; sustained S/F exhalation; gentle rhythmic pulses.' }
+    ],
+    focus: [
+      'Kandhe dheele rakho. Saans neeche (belly / lower ribs) tak jaaye, chest upar na uthe.',
+      'Inhale silent ho. Awaaz ya jhatka nahi.',
+      'Exhale patla aur barabar (even). Beech me toot na jaaye.',
+      'Kapalbhati sirf tab jab comfortable ho. Chakkar aaye to turant ruko.',
+      'Jaw aur gala relaxed. Chehra dheela.'
+    ]
+  },
+  {
+    id: 'stable', n: 2, short: 'STABLE NOTE', name: 'Hold Your Sur', min: 5,
+    goal: 'Stable, repeatable pitch and vocal production',
+    ex: [
+      { name: 'Establish Sa', min: 1, desc: 'Tanpura ya keyboard se Sa lagao.' },
+      { name: 'Sustain with eyes closed', min: 1, desc: 'Aankhein band karke note ko hold karo.' },
+      { name: 'Listen for pitch drift and wobble', min: 1, desc: 'Note upar / neeche khisak raha hai? Unwanted wobble?' },
+      { name: 'Adjust jaw opening, vowel, breath texture', min: 1, desc: 'Jaw, vowel (aa / oo) aur saans ki texture badal ke dekho.' },
+      { name: 'Find the most effortless stable sound', min: 1, desc: 'Sabse kam mehnat wali stable awaaz dhundho.' }
+    ],
+    focus: [
+      'Sa pe pitch drift sunna: upar ya neeche khisakta hai?',
+      'Aankhein band. Drone aur teri awaaz ka "beat" (wobble) khatam hona chahiye.',
+      'Jaw dheela, jeebh neeche. Vowel "aa" ya "oo" try karo.',
+      'Awaaz zor se nahi. Easy awaaz jo dobara repeat ho sake.',
+      'Start se end tak tone ek jaisi rahe.'
+    ]
+  },
+  {
+    id: 'sovt', n: 3, short: 'SOVT', name: 'SOVT & Resonance', min: 5,
+    goal: 'Easier, more resonant voice. Compare BEFORE vs AFTER.',
+    ex: [
+      { name: '1 · Straw bubbles in water', min: 0.5, sec: 45, desc: 'Paani me straw se barabar bubbles.', how: 'Cup me 2-3 cm paani lo, straw ko paani me daalo (cup ke tale se touch na ho). Halki saans se barabar bubbles banao. Pet halka andar jaye, gaal aur jaw dheele.', tip: 'Bubbles ek jaise aur lagataar. Na bahut tez, na ruk ruk ke.' },
+      { name: '2 · Straw "oo" on Sa', min: 0.5, sec: 30, ref: 0, desc: 'Bubbles ke saath Sa pe "oo".', how: 'Bubbles banate hue Sa pe awaaz lagao. Lips straw pe tight seal rakho, naak se hawa na nikle. Gaal aur hothon ke aas paas vibration feel karo.', tip: 'Awaaz halki. Gale me squeeze nahi, buzz aage (lips / chehre) me.' },
+      { name: '3 · Straw siren (glides)', min: 0.5, sec: 45, glide: 'a', desc: 'Neeche se upar aur wapas, smooth.', how: 'Straw me "oo" se low se high pitch tak glide karo, phir high se low. Glide button se reference sunke saath chalo.', tip: 'Beech me koi jhatka ya crack nahi. Break aaye to range chhoti karo.' },
+      { name: '4 · Straw volume swell', min: 0.5, sec: 30, ref: 0, desc: 'Halka se zor se halka.', how: 'Sa pe bahut halke se shuru, dheere dheere zyada loud, phir wapas halka. Pet se saans support karo.', tip: 'Neck me strain nahi hona chahiye. Bubbles ka size badhe, par control me.' },
+      { name: '5 · Lip trill on Sa', min: 0.5, sec: 30, ref: 0, desc: 'Hothon ka buzz (brrr) Sa pe.', how: 'Hothon ko dheela rakho aur "brrr" karte hue Sa pe awaaz lagao. Hothon ko ungli se halka sahara de sakte ho (gaal ke paas).', tip: 'Trill toot jaye to saans ka pressure barabar karo, zor mat lagao.' },
+      { name: '6 · Lip trill glide', min: 0.5, sec: 45, glide: 'b', desc: 'Lip trill me Sa → Sa\' → Sa.', how: 'Lip trill karte hue poori octave glide karo: Sa se Sa\' aur wapas. Comfortable range me hi jao.', tip: 'Upar jate hue gala na kasna chahiye. Awaaz upar bhi halki rahe.' },
+      { name: '7 · Tongue trill (rolled R)', min: 0.5, sec: 30, ref: 0, desc: 'Jeebh ka trill (rrr).', how: 'Jeebh ko taalu ke aage lagake "rrr" karo aur Sa pe hold karo. Roll na ho to lip trill ya straw karo, zabardasti nahi.', tip: 'Jeebh aur jaw dono dheele. Jeebh ki jad (gale ke paas) na kasna.' },
+      { name: '8 · Humming "mm" → "aa"', min: 0.5, sec: 40, ref: 0, desc: 'Hum se khule vowel tak.', how: 'Hothon ko halka band karke "mmm" Sa pe hum karo, naak aur chehre me buzz feel karo. Phir bina buzz chhode "aa" me kholo.', tip: '"aa" par bhi wahi forward buzz bana rahe. Gala open, jaw dheela.' },
+      { name: '9 · Voiced fricatives V / Z / ZH', min: 0.5, sec: 40, ref: 0, desc: 'VVV, ZZZ, ZhZhZh Sa pe.', how: 'Dant aur hothon ke beech "vvv", phir "zzz", phir "zhzhzh" awaaz ke saath Sa pe hold karo. Hawa aur awaaz dono saath chalein.', tip: 'Awaaz band na ho (voiced). Sirf hawa ka sss nahi, buzz bhi hona chahiye.' },
+      { name: '10 · Alankar on straw / lip trill', min: 0.5, sec: 60, ref: 0, desc: 'Sa Re Ga Re Sa pe straw ya trill.', how: 'Tanpura chalu rakho. Straw ya lip trill me simple alankar (Sa Re Ga Re Sa, Sa Re Ga Ma Pa Ma Ga Re Sa) gao. Pehle slow, phir thoda tez. Alankar tab ka generator bhi use kar sakte ho.', tip: 'Har swara clear aur sur me, aur buzz beech me na tute. Ye SOVT ko asli gaane se jodta hai.' }
+    ],
+    focus: [
+      'Straw / lip trill me airflow steady. Lips aur gaal relaxed.',
+      'Pitch glide smooth ho. Koi jhatka ya crack nahi.',
+      'Gale me squeeze nahi. Effort kam, vibration (lips / chehre me buzz) zyada.',
+      'BEFORE vs AFTER compare: stability, tone, effort.',
+      'Straw pe lips ka seal tight, naak se hawa na nikle.',
+      'Dard, sookhapan ya chakkar ho to ruko, paani piyo.'
+    ]
+  },
+  {
+    id: 'alankar', n: 4, short: 'ALANKAR', name: 'Alankars & Beats', min: 10,
+    goal: 'Pitch accuracy + creativity + rhythmic independence',
+    ex: [
+      { name: 'Ascending alankars', min: 3, desc: '1 2 3 | 2 3 4 | 3 4 5 → Sa Re Ga | Re Ga Ma | Ga Ma Pa' },
+      { name: 'Reverse alankars', min: 3, desc: '3 2 1 | 4 3 2 | 5 4 3 → Ga Re Sa | Ma Ga Re | Pa Ma Ga' },
+      { name: 'Add the beat', min: 4, desc: 'Tanpura pitch ke liye, metronome rhythm ke liye. Clap every / alternate beat. Double / halve subdivisions. Triplets aur naye patterns.' }
+    ],
+    focus: [
+      'Pehle slow, phir tempo badhao. Accuracy > speed.',
+      'Har note ko Sa se distance se pehchano, sirf naam se nahi.',
+      'Tanpura ke saath note "lock" hona chahiye.',
+      'Note ka start beat pe ho. Clap karte hue gao.',
+      'Unstable notes (Re, Ma, Dha, Ni) pe khaas dhyan. Resolve hone ki tendency feel karo.'
+    ]
+  },
+  {
+    id: 'ear', n: 5, short: 'EAR TRAINING', name: 'Ear Training', min: 5,
+    goal: 'Har swara ka feel pehchano. Fast phrases pakadna aur bina suney gaana.',
+    ex: [
+      { name: 'Find the Sur', min: 2, desc: 'Note suno, swara pehchano (drone ke saath).' },
+      { name: 'Fast phrases', min: 2, desc: '3-note phrase. Speed dheere dheere badhao.' },
+      { name: 'Sing the Sur', min: 1, desc: 'Naam suno, bina suney gao, phir check karo.' }
+    ],
+    focus: [
+      'Pehle "feel": stable (Sa Pa Ga) ya pulling (Re Ma Dha Ni)?',
+      'Note sunke andar gao (audiate), phir bahar gao.',
+      'Interval Sa se feel karo. Drone hamesha chalu.',
+      'Fast phrase me har note nahi. Pehle shape (upar / neeche), phir detail.',
+      '90% sahi ho tabhi speed badhao.'
+    ]
+  },
+  {
+    id: 'song', n: 6, short: 'SONG', name: 'Song / Swaramalika of the Week', min: 5,
+    goal: 'Ek piece, saat din. Sunna → gaana → record → refine.',
+    ex: [
+      { name: 'Piece of the week', min: 5, desc: 'Day 1 listen · 2 sing & record · 3 review · 4 correct & re-record · 5 refine · 6 expression · 7 final recording.' }
+    ],
+    focus: [
+      'Pehle sunna, phir swara nikalna, phir gaana.',
+      'Recording sunke apni galtiyan khud note karo.',
+      'Saans ki jagah pehle se mark karo.',
+      'Last 2 din expression: dynamics, meend, bhaav.'
+    ]
+  }
+];
+const stageById = id => STAGES.find(s => s.id === id);
+
+/* ============ TIPS (har section ke liye) ============ */
+const TIPS = {
+  all: [
+    'Riyaz se pehle halka warm-up, aur baad me cool-down. SOVT (straw, lip trill, hum) warm-up aur cool-down dono me kaam aata hai.',
+    'Roz thoda (20-30 min) 2 ghante ek din se behtar hai. Regular rehna sabse zaroori hai.',
+    'Paani ghoont ghoont ke piyo, poore din. Bahut thanda paani ya zyada chai / coffee riyaz se pehle avoid karo.',
+    'Gala saaf karne (khakharna) ki aadat mat daalo. Uski jagah paani ka ek ghoont ya halka hum.',
+    'Dard, jalan, awaaz bhaari ya phat jaye to ruko. Zabardasti mat gao. Hoarseness kuch hafte tak na jaye to ENT / voice doctor ko dikhao.',
+    'Posture: seedhe baitho ya khade ho, kandhe dheele, gardan lambi, jaw aur jeebh dheele.',
+    'Neend, aaram aur raat ko bahut der se bhaari khana, dono awaaz par asar daalte hain.',
+    'Apni awaaz ki comfortable range me Sa chuno. Bahut ooncha Sa rakhoge to gala kasega.',
+    'Hafte me ek baar riyaz record karo aur purani recording se compare karo. Improvement wahin dikhta hai.',
+    'Headphones lagao jab tanpura aur mic dono chal rahe ho, warna pitch detection bigad jata hai.',
+    'Har session ke baad notes likho: kya feel hua, kya improve hua, kal kya theek karna hai.'
+  ],
+  breath: [
+    'Saans neeche (pet aur neeche ki pasliyon) tak jaye. Chest aur kandhe upar na uthein.',
+    'Inhale silent aur dheela. Awaaz ya jhatka aaye to kandhe ya gala tight hai.',
+    'Exhale patla aur barabar. Shuruaat me zyada hawa kharch mat karo.',
+    'Kapalbhati sirf tab jab aadat ho aur tabiyat theek ho. Chakkar aaye to turant ruko. BP, hernia ya pregnancy ho to pehle doctor se poocho.',
+    'Anulom vilom me zor se saans mat kheencho. Dheere aur barabar.',
+    'Pet bhara ho to pranayama mat karo. Khali pet ya halke khane ke baad karo.'
+  ],
+  stable: [
+    'Tanpura ke saath Sa lagao aur aankhein band karke suno ki tumhari awaaz aur tanpura ke beech "beat" (wobble) to nahi.',
+    'Note ko dhakka maar ke shuru mat karo. Dheere aur saaf shuru karo, aur end tak ek jaisa rakho.',
+    '"aa" ya "oo" vowel try karo. Jis vowel me sabse kam mehnat lage wahi pakdo.',
+    'Drift sunna seekho: pitch dheere dheere neeche ya upar to nahi ja raha? Aksar saans kam hone par neeche girta hai.',
+    'Awaaz zor se nahi, repeat ho sake aisi chahiye. Aaj ka stable sur kal bhi utna hi easy lagna chahiye.',
+    'Jaw ko bahut chaudha ya bahut tight mat rakho. Seedha, aaram wala khula.'
+  ],
+  sovt: [
+    'SOVT ka matlab hai muh ko aadha band karke gaana (straw, lip trill, hum, V/Z). Isse awaaz ka pressure gale ke upar kam padta hai aur awaaz aasan ho sakti hai.',
+    'Straw me tight lip seal zaroori hai. Seal dheela hoga to hawa leak hogi aur fayda kam hoga.',
+    'Naak se hawa na nikle. Naak se leak ho to resistance gadbad ho jata hai.',
+    'Paani wali straw me shuruaat me paani ki gehrai kam rakho (1-3 cm). Gehrai badhne se resistance badhta hai.',
+    'Patli straw (lagbhag 3.5 mm) research me sabse consistent pressure deti hai. Bahut chaudi straw se resistance kam ho sakta hai.',
+    'Awaaz halki aur aaram wali rakho. SOVT me zor se gaane ki zaroorat nahi.',
+    'NHS ke mutabik lagbhag 5 minute, din me 3-5 baar kaam karta hai. Warm-up, cool-down ya awaaz "reset" karne ke liye bhi use karo.',
+    'Lagataar kai second hum ya trill karte hue chakkar aaye to ruko. Zyada saans bahar nikalne se aisa ho sakta hai.',
+    'Straw hata ke bhi wahi forward buzz aur khula gala banaye rakho. Yehi asli maqsad hai.',
+    'Straw ya cup roz saaf rakho. Sirf apna use karo.',
+    'Sa ke retest se BEFORE vs AFTER compare karo: stability, tone aur effort me kitna farak aaya.'
+  ],
+  alankar: [
+    'Pehle slow, phir tempo badhao. Accuracy speed se pehle.',
+    'Tanpura ke saath har swara "lock" hona chahiye. Beech me tanpura band karke mat practice karo.',
+    'Beat pe note shuru karo. Clap ya metronome ka saath do.',
+    'Re, Ma, Dha, Ni (jo unstable lagte hain) pe zyada dhyan do aur unki resolve hone ki tendency feel karo.',
+    'Alankar ke beech me saans ki jagah pehle se tay karo. Phrase ke beech me saans mat toddo.',
+    'Rhythm badalte raho (double, triplet, syncopated). Pitch pakki hone ke baad hi rhythm aur dynamics ke saath khelo.',
+    'Dynamics (p, mp, mf, f) me bhi sur nahi hilna chahiye. Halki awaaz me aksar sur neeche chala jata hai.'
+  ],
+  ear: [
+    'Pehle "feel" pehchano: stable (Sa Pa Ga) ya pulling (Re Ma Dha Ni). Phir naam pakdo.',
+    'Tanpura hamesha chalu rakho. Note ko Sa ke relation me sunna hai, akele me nahi.',
+    'Note suno, andar gao (audiate), phir bahar gao. Kaan aur awaaz saath train hote hain.',
+    'Fast phrase me har note ki jagah pehle shape pehchano (upar, neeche, ek jagah rukta hua), phir detail.',
+    'Speed tabhi badhao jab lagbhag 90% sahi aa raha ho. Warna dheere ya chhote phrases pe wapas aao.',
+    'Roz thoda karo (5-10 min). Kam time par roz, lamba kabhi kabhi se behtar.',
+    'Galat jawab ke baad sahi note aur apna jawab dono suno. Fark sunna hi training hai.'
+  ],
+  song: [
+    'Pehle gaana ya swaramalika kai baar suno, phir swara nikalo, phir gao.',
+    'Pehle slow tempo me, tanpura ke saath gao. Tez tabhi jab swara pakke ho.',
+    'Apni recording sunke galtiyan khud note karo (pitch, saans, rhythm).',
+    'Saans ki jagah pehle se mark kar lo.',
+    'Aakhri 2 din expression pe dhyan do: dynamics, meend, bhaav.',
+    'Ek hafte me ek hi piece. Alag alag gaane ek saath mat uthao.'
+  ]
+};
+const TIP_SOURCES = [
+  ['NHS (Cambridge University Hospitals): Semi-occluded vocal tract exercises', 'https://cuh.nhs.uk/patient-information/semi-occluded-vocal-tract-exercises'],
+  ['PubMed Central: Oral pressures in semi-occluded vocal tract gestures (straw sizes)', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4970513']
+];
+
+/* ============ state ============ */
+const KEY = 'riyaz-trainer-v1';
+function defaults() {
+  return {
+    v: 3,
+    cfg: {
+      sa: 50, inst: 'harmonium', theme: 'cream', drone: { vol: 0.5, tune: 'Pa', useFile: false, file: '' }, sync: { clientId: '', auto: false, consented: false, last: 0, lastRemote: 0 }, metro: { bpm: 80, sub: '1', bar: 4 }, inv: false,
+      routine: STAGES.map(s => ({ id: s.id, on: s.id !== 'ear', min: s.min }))
+    },
+    ex: {}, focus: {}, days: {}, best: { breath: 0 },
+    alank: { thaat: 'bilawal', lo: 0, hi: 7, pat: '1 2 3', dir: 'asc', rhythm: 'even', dyn: 'flat', rest: '0', bpm: 80, click: true, loop: false, auto: false, hold: true, saved: [] },
+    ear: { set: [0, 2, 4, 5, 7, 9, 11], stats: {}, sing: { c: 0, t: 0 }, ms: 700, len: 3, adapt: true, hist: [], octave: false, auto: true, mode: 'find', startSa: false },
+    song: { cur: null, items: {} },
+    tracks: { list: [], cur: 0, loop: 'off', vol: 80, rate: 1 }
+  };
+}
+function merge(a, b) {
+  if (b === undefined || b === null) return a;
+  const isO = v => v && typeof v === 'object' && !Array.isArray(v);
+  if (!isO(a) || !isO(b)) return b;
+  const o = Object.assign({}, a);
+  for (const k in b) o[k] = (k in a && isO(a[k]) && isO(b[k])) ? merge(a[k], b[k]) : b[k];
+  return o;
+}
+function copyEx(st) { return st.ex.map(e => Object.assign({ id: uid() }, e)); }
+function load() {
+  let j = null;
+  try { j = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { j = null; }
+  const s = merge(defaults(), j || {});
+  if (j && (j.v || 1) < 2) { delete s.ex.sovt; delete s.focus.sovt; }
+  if (j && (j.v || 1) < 3) { const er = s.cfg.routine.find(x => x.id === 'ear'); if (er) er.on = false; }
+  if (s.cfg.inv) { s.cfg.theme = 'night'; s.cfg.inv = false; }
+  s.v = 3;
+  STAGES.forEach(st => {
+    if (!Array.isArray(s.ex[st.id])) s.ex[st.id] = copyEx(st);
+    if (!Array.isArray(s.focus[st.id])) s.focus[st.id] = st.focus.slice();
+    if (!s.cfg.routine.some(r => r.id === st.id)) s.cfg.routine.push({ id: st.id, on: st.id !== 'ear', min: st.min });
+  });
+  return s;
+}
+let S = load();
+let _sv = 0;
+function save() {
+  S.updated = Date.now();
+  clearTimeout(_sv);
+  _sv = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { console.warn('save failed', e); } if (typeof syncAfterSave === 'function') syncAfterSave(); }, 250);
+}
+window.addEventListener('beforeunload', () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } });
+
+function D(k) { k = k || dkey(); return S.days[k] || (S.days[k] = { done: {}, secs: {}, ex: {}, notes: {}, chk: {}, sovt: null }); }
+const daySecs = k => { const x = S.days[k]; return x ? Object.values(x.secs).reduce((a, b) => a + b, 0) : 0; };
+function dayActive(k) { const x = S.days[k]; if (!x) return false; return Object.values(x.done).some(Boolean) || daySecs(k) >= 60; }
+function streak() {
+  let n = 0; const d = new Date();
+  if (!dayActive(dkey(d))) d.setDate(d.getDate() - 1);
+  while (dayActive(dkey(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function logSecs(id, s) { const d = D(); d.secs[id] = (d.secs[id] || 0) + Math.max(0, Math.round(s)); save(); }
+function download(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: type || 'application/json' }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}

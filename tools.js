@@ -1,0 +1,204 @@
+'use strict';
+/* ============ shared widgets: pitch meter, recorder, checklist ============ */
+function makeMeter(box, opts) {
+  opts = opts || {};
+  let tOpts = '<option value="auto">AUTO (nearest note)</option><option value="-12">Sa (mandra)</option><option value="-5">Pa (mandra)</option>';
+  for (let s = 0; s < 12; s++) tOpts += '<option value="' + s + '">' + SW[s].n + (s === 0 ? ' (madhya)' : '') + '</option>';
+  tOpts += '<option value="12">Sa\' (taar)</option>';
+  box.innerHTML =
+    '<div class="meter"><div class="row"><button class="btn hot" id="mBtn">🎤 START MIC</button>' +
+    (opts.noTarget ? '' : '<label><b>TARGET</b> <select id="mT">' + tOpts + '</select></label>') +
+    '</div><p><span class="warn">⚠ HEADPHONES lagao, warna tanpura speaker se mic me aayega aur detection bigad jayega.</span></p>' +
+    '<div class="mread"><div id="mN" class="mnote">--</div><div><div id="mHz" class="big">-- HZ</div><div id="mC" class="big">-- ¢</div></div></div>' +
+    '<div class="mbar"><i class="band"></i><i class="mid"></i><b id="mNeedle"></b></div>' +
+    '<canvas class="trace" id="mCv" width="900" height="180"></canvas>' +
+    '<div class="row"><span class="tag" id="mS1">ON TARGET --%</span><span class="tag" id="mS2">WOBBLE -- ¢</span><span class="tag" id="mS3">BEST HOLD 0.0s</span></div></div>';
+  const sel = $('#mT', box), btn = $('#mBtn', box), cv = $('#mCv', box), g = cv.getContext('2d');
+  if (sel) sel.value = opts.target != null ? String(opts.target) : '0';
+  const hist = []; let hs = 0, lastV = 0, best = 0;
+  const WIN = 8000;
+  function draw(now) {
+    const cs = getComputedStyle(document.documentElement);
+    const ink = cs.getPropertyValue('--ink').trim() || '#000', paper = cs.getPropertyValue('--paper').trim() || '#fff', hot = cs.getPropertyValue('--hot').trim() || '#f0a';
+    const W = cv.width, H = cv.height, y = c => H / 2 - clamp(c, -100, 100) / 100 * (H / 2 - 4);
+    g.fillStyle = paper; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(0,200,100,.25)'; g.fillRect(0, y(25), W, y(-25) - y(25));
+    g.strokeStyle = ink; g.lineWidth = 3; g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
+    g.lineWidth = 4; let pen = false;
+    hist.forEach(h => {
+      if (h.dev == null) { pen = false; return; }
+      const x = W - (now - h.t) / WIN * W, yy = y(h.dev);
+      g.strokeStyle = Math.abs(h.dev) <= 25 ? ink : hot;
+      if (!pen) { g.beginPath(); g.moveTo(x, yy); pen = true; } else { g.lineTo(x, yy); g.stroke(); g.beginPath(); g.moveTo(x, yy); }
+    });
+  }
+  function onPitch(st, f, now) {
+    let dev = null;
+    if (st != null) {
+      const tgt = (!sel || sel.value === 'auto') ? Math.round(st) : +sel.value;
+      dev = (st - tgt) * 100; dev = ((dev + 600) % 1200 + 1200) % 1200 - 600;
+      $('#mN', box).textContent = swName(Math.round(st));
+      $('#mHz', box).textContent = f.toFixed(1) + ' HZ';
+      $('#mC', box).textContent = (dev >= 0 ? '+' : '') + dev.toFixed(0) + ' ¢';
+      $('#mNeedle', box).style.left = (50 + clamp(dev, -100, 100) / 2) + '%';
+      lastV = now;
+      if (Math.abs(dev) <= 25) { if (!hs) hs = now; best = Math.max(best, (now - hs) / 1000); } else hs = 0;
+    } else {
+      if (now - lastV > 250) { $('#mN', box).textContent = '--'; hs = 0; }
+    }
+    hist.push({ t: now, dev: dev }); while (hist.length && now - hist[0].t > WIN) hist.shift();
+    const v = hist.filter(h => h.dev != null && now - h.t < 3000);
+    if (v.length > 8) {
+      const on = v.filter(h => Math.abs(h.dev) <= 25).length / v.length * 100;
+      const mean = v.reduce((a, h) => a + h.dev, 0) / v.length;
+      const sd = Math.sqrt(v.reduce((a, h) => a + (h.dev - mean) * (h.dev - mean), 0) / v.length);
+      $('#mS1', box).textContent = 'ON TARGET ' + on.toFixed(0) + '%';
+      $('#mS2', box).textContent = 'WOBBLE ±' + sd.toFixed(0) + ' ¢';
+    }
+    $('#mS3', box).textContent = 'BEST HOLD ' + best.toFixed(1) + 's';
+    draw(now);
+  }
+  Mic.subs.add(onPitch); draw(performance.now());
+  btn.onclick = async () => {
+    if (Mic.on) { micOff(); btn.textContent = '🎤 START MIC'; btn.classList.add('hot'); }
+    else if (await micOn()) { btn.textContent = '■ STOP MIC'; btn.classList.remove('hot'); }
+  };
+  if (Mic.on) { btn.textContent = '■ STOP MIC'; btn.classList.remove('hot'); }
+  return () => { Mic.subs.delete(onPitch); micOff(); };
+}
+
+function recorderWidget(box) {
+  box.innerHTML = '<div class="row"><button class="btn hot" data-r="rec">● REC</button><button class="btn" data-r="stop" disabled>■ STOP</button><span class="tag" data-r="t">00:00</span></div>' +
+    '<p class="mut">Recording sirf is session me rehti hai. Refresh se pehle DOWNLOAD kar lo.</p><div data-r="list"></div>';
+  let mr = null, stream = null, chunks = [], t0 = 0, iv = 0;
+  const q = k => box.querySelector('[data-r="' + k + '"]');
+  async function start() {
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { toast('MIC NAHI MILA: ' + e.message); return; }
+    chunks = []; mr = new MediaRecorder(stream);
+    mr.ondataavailable = e => chunks.push(e.data);
+    mr.onstop = () => {
+      const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' }), url = URL.createObjectURL(blob);
+      const nm = 'riyaz-' + dkey() + '-' + new Date().toTimeString().slice(0, 8).replace(/:/g, '') + '.webm';
+      q('list').insertAdjacentHTML('afterbegin', '<div class="take"><audio controls src="' + url + '"></audio><a class="btn sm" download="' + nm + '" href="' + url + '">DOWNLOAD</a></div>');
+      stream.getTracks().forEach(t => t.stop()); stream = null;
+    };
+    mr.start(); t0 = Date.now(); q('rec').disabled = true; q('stop').disabled = false;
+    iv = setInterval(() => { q('t').textContent = fmt((Date.now() - t0) / 1000); }, 250);
+  }
+  function stop() { clearInterval(iv); if (mr && mr.state !== 'inactive') mr.stop(); q('rec').disabled = false; q('stop').disabled = true; }
+  box.onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; if (b.dataset.r === 'rec') start(); else if (b.dataset.r === 'stop') stop(); };
+  return () => { clearInterval(iv); try { if (mr && mr.state !== 'inactive') mr.stop(); } catch (e) { /* ignore */ } if (stream) stream.getTracks().forEach(t => t.stop()); };
+}
+
+function chkList(box, key, items) {
+  const d = D(); const st = d.chk[key] || (d.chk[key] = {});
+  box.innerHTML = '<ul class="chk">' + items.map((t, i) => '<li><label><input type="checkbox" data-c="' + i + '" ' + (st[i] ? 'checked' : '') + '><span>' + esc(t) + '</span></label></li>').join('') + '</ul>';
+  box.onchange = e => { const c = e.target.closest('[data-c]'); if (!c) return; st[c.dataset.c] = c.checked; save(); };
+}
+
+/* ============ 1 · BREATH ============ */
+TOOLS.breath = box => {
+  const P = { 'Anulom Vilom': [4, 4, 4, 0], 'Vocal breath': [4, 0, 12, 0], 'Long exhale (S/F hiss)': [4, 0, 20, 0], 'Box 4-4-4-4': [4, 4, 4, 4], 'Pulse 1/sec': [0.5, 0, 0.5, 0] };
+  box.innerHTML =
+    '<h4>BREATH PACER</h4><div class="pacer"><div class="pfill" id="pf"></div><div class="pphase" id="pp">READY</div></div>' +
+    '<div class="row">' + Object.keys(P).map(k => '<button class="btn sm" data-p="' + esc(k) + '">' + esc(k) + '</button>').join('') + '</div>' +
+    '<div class="row"><label>IN <input id="bi" type="number" step="0.5" min="0" value="4"></label><label>HOLD <input id="bh" type="number" step="0.5" min="0" value="0"></label><label>OUT <input id="bo" type="number" step="0.5" min="0" value="8"></label><label>HOLD <input id="bh2" type="number" step="0.5" min="0" value="0"></label>' +
+    '<label><input type="checkbox" id="bc" checked> CUE BEEP</label></div>' +
+    '<div class="row"><button class="btn hot" id="bs">START ▶</button><span class="tag" id="bcnt">CYCLES 0</span></div><hr>' +
+    '<h4>ONE-BREATH CHALLENGE</h4><p>Sa Re Ga Ma Pa Dha Ni Sa\' → Sa\' Ni Dha Pa Ma Ga Re Sa. Poora cycle ek saans me, baar baar. Saans khatam ho to STOP dabao.</p>' +
+    '<div class="bigtime" id="sw">0.0s</div><div class="row"><button class="btn hot" id="ss">START ▶</button><span class="tag" id="sbest">BEST ' + (S.best.breath || 0).toFixed(1) + 's</span><span class="tag" id="slast">LAST --</span></div>';
+  box.querySelector('.row').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; const v = P[b.dataset.p]; $('#bi', box).value = v[0]; $('#bh', box).value = v[1]; $('#bo', box).value = v[2]; $('#bh2', box).value = v[3]; if (run) { stopP(); startP(); } };
+  let run = null, swT = 0, swIv = 0;
+  function stopP() { if (run) cancelAnimationFrame(run.raf); run = null; $('#bs', box).textContent = 'START ▶'; $('#pf', box).style.width = '0'; $('#pp', box).textContent = 'READY'; }
+  function startP() {
+    const seq = [['INHALE', +$('#bi', box).value], ['HOLD', +$('#bh', box).value], ['EXHALE', +$('#bo', box).value], ['HOLD', +$('#bh2', box).value]].filter(x => x[1] > 0);
+    if (!seq.length) { toast('Timings daalo'); return; }
+    ac(); const cyc = seq.reduce((a, x) => a + x[1], 0);
+    run = { t0: performance.now(), seq: seq, cyc: cyc, last: -1, raf: 0 }; $('#bs', box).textContent = 'STOP ■';
+    const frame = now => {
+      if (!run) return;
+      const t = (now - run.t0) / 1000; let r = t % run.cyc, i = 0;
+      while (i < run.seq.length - 1 && r >= run.seq[i][1]) { r -= run.seq[i][1]; i++; }
+      const nm = run.seq[i][0], len = run.seq[i][1], p = clamp(r / len, 0, 1);
+      let lvl; if (nm === 'INHALE') lvl = p; else if (nm === 'EXHALE') lvl = 1 - p; else lvl = (i > 0 && run.seq[i - 1][0] === 'INHALE') ? 1 : 0;
+      $('#pf', box).style.width = (lvl * 100) + '%';
+      $('#pp', box).textContent = nm + ' ' + Math.ceil(len - r);
+      $('#bcnt', box).textContent = 'CYCLES ' + Math.floor(t / run.cyc);
+      if (i !== run.last) { run.last = i; if ($('#bc', box).checked) beep(nm === 'INHALE' ? 520 : nm === 'EXHALE' ? 330 : 420, 0.08, 0.06); }
+      run.raf = requestAnimationFrame(frame);
+    };
+    run.raf = requestAnimationFrame(frame);
+  }
+  $('#bs', box).onclick = () => { if (run) stopP(); else startP(); };
+  let swT0 = 0;
+  $('#ss', box).onclick = () => {
+    if (!swT0) { swT0 = performance.now(); $('#ss', box).textContent = 'STOP ■'; swIv = setInterval(() => { $('#sw', box).textContent = ((performance.now() - swT0) / 1000).toFixed(1) + 's'; }, 100); }
+    else {
+      clearInterval(swIv); const s = (performance.now() - swT0) / 1000; swT0 = 0; $('#ss', box).textContent = 'START ▶';
+      $('#sw', box).textContent = s.toFixed(1) + 's'; $('#slast', box).textContent = 'LAST ' + s.toFixed(1) + 's';
+      if (s > (S.best.breath || 0)) { S.best.breath = s; save(); $('#sbest', box).textContent = 'BEST ' + s.toFixed(1) + 's'; toast('NAYA BEST: ' + s.toFixed(1) + 's'); }
+    }
+  };
+  return () => { stopP(); clearInterval(swIv); };
+};
+
+/* ============ 2 · STABLE NOTE ============ */
+TOOLS.stable = box => {
+  box.innerHTML =
+    '<h4>REFERENCE</h4><div class="row"><button class="btn" data-t="0">PLAY Sa 5s</button><button class="btn" data-t="7">PLAY Pa 5s</button><button class="btn" data-t="12">PLAY Sa\' 5s</button><button class="btn sm" data-t="stop">SILENCE</button></div>' +
+    '<p class="mut">Upar dock se TANPURA chalao, aankhein band karke Sa hold karo. Phir mic on karke dekho pitch kitna stable hai.</p>' +
+    '<h4>LIVE PITCH METER</h4><div id="mt"></div><h4>SELF-CHECK</h4><div id="cl"></div>';
+  box.querySelector('.row').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; if (b.dataset.t === 'stop') killVoices(); else refTone(+b.dataset.t, 5); };
+  const mc = makeMeter($('#mt', box), { target: 0 });
+  chkList($('#cl', box), 'stable', ['Is the pitch stable?', 'Is the tone consistent?', 'Is the jaw relaxed?', 'Can I repeat the same sound?']);
+  return () => { mc(); killVoices(); };
+};
+
+/* ============ 3 · SOVT ============ */
+TOOLS.sovt = box => {
+  const MET = [['stab', 'STABILITY (5 = rock steady)'], ['tone', 'TONE (5 = rich, clear)'], ['ease', 'EASE (5 = effortless)']];
+  const d = D(); if (!d.sovt) d.sovt = { b: {}, a: {} };
+  const opt = v => '<option value="">-</option>' + [1, 2, 3, 4, 5].map(i => '<option ' + (+v === i ? 'selected' : '') + ' value="' + i + '">' + i + '</option>').join('');
+  const list = S.ex.sovt.filter(e => e.how);
+  const doy = Math.floor((new Date(dkey() + 'T00:00:00') - new Date(new Date().getFullYear(), 0, 0)) / 864e5);
+  const pick = new Set(); for (let i = 0; i < Math.min(4, list.length); i++) pick.add(list[(doy * 4 + i) % list.length].id);
+  const GL = { a: 7, b: 12, c: 4 };
+  box.innerHTML =
+    '<h4>10 SOVT EXERCISES (GUIDED)</h4><p class="mut">★ AAJ wale 4 exercises aaj ke liye suggest hain (roz badalte hain). Pura set 10 hai. Timer khatam hone par exercise ka checkbox apne aap tick ho jata hai. Exercise list upar EXERCISES box me edit ho sakti hai.</p>' +
+    '<div class="row"><label>GLIDE SPEED <select id="gs"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label><button class="btn sm" data-g="s">SILENCE</button></div>' +
+    list.map(e => '<details class="gcard ' + (pick.has(e.id) ? 'pick' : '') + '" ' + (pick.has(e.id) ? 'open' : '') + '><summary><b>' + esc(e.name) + '</b> ' + (pick.has(e.id) ? '<span class="tag">★ AAJ</span> ' : '') + '<span class="tag">' + (e.sec || 30) + 's</span></summary>' +
+      '<p>' + esc(e.how) + '</p>' + (e.tip ? '<p class="snip">TIP: ' + esc(e.tip) + '</p>' : '') +
+      '<div class="row"><button class="btn hot sm" data-tm="' + e.id + '">▶ TIMER</button><span class="tag" data-tv="' + e.id + '">' + fmt(e.sec || 30) + '</span>' +
+      (e.ref != null ? '<button class="btn sm" data-rf="' + e.ref + '" data-sec="' + Math.min(8, e.sec || 5) + '">♪ REF Sa</button>' : '') +
+      (e.glide ? '<button class="btn sm" data-gl="' + e.glide + '">~ GLIDE REF</button>' : '') + '</div></details>').join('') +
+    '<hr><h4>BEFORE → AFTER</h4><table class="plan"><tr><td></td><td><b>BEFORE</b></td><td><b>AFTER</b></td><td><b>Δ</b></td></tr>' +
+    MET.map(m => '<tr><td>' + m[1] + '</td><td><select data-ba="b.' + m[0] + '">' + opt(d.sovt.b[m[0]]) + '</select></td><td><select data-ba="a.' + m[0] + '">' + opt(d.sovt.a[m[0]]) + '</select></td><td id="dl-' + m[0] + '">-</td></tr>').join('') + '</table>' +
+    '<h4>LIVE PITCH METER (retest: Sa hold)</h4><div id="mt"></div>';
+  const upd = () => MET.forEach(m => { const b = +d.sovt.b[m[0]], a = +d.sovt.a[m[0]]; const el = $('#dl-' + m[0], box); if (b && a) { const x = a - b; el.textContent = (x > 0 ? '+' : '') + x; el.style.color = x > 0 ? 'green' : x < 0 ? 'red' : ''; el.style.fontWeight = 700; } else el.textContent = '-'; });
+  box.onchange = e => { const s = e.target.closest('[data-ba]'); if (!s) return; const p = s.dataset.ba.split('.'); d.sovt[p[0]][p[1]] = s.value ? +s.value : undefined; save(); upd(); };
+  const tm = {};
+  const stopT = id => { if (tm[id]) { clearInterval(tm[id].iv); delete tm[id]; } const e = S.ex.sovt.find(x => x.id === id); const v = box.querySelector('[data-tv="' + id + '"]'); if (v && e) v.textContent = fmt(e.sec || 30); const b = box.querySelector('[data-tm="' + id + '"]'); if (b) b.textContent = '▶ TIMER'; };
+  box.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.g === 's') { killVoices(); return; }
+    if (b.dataset.rf != null) { refTone(+b.dataset.rf, +b.dataset.sec || 5); return; }
+    if (b.dataset.gl) { const sec = +$('#gs', box).value; killVoices(); glidePath([{ semi: 0 }, { semi: GL[b.dataset.gl], sec: sec }, { semi: 0, sec: sec }]); return; }
+    const id = b.dataset.tm; if (!id) return;
+    if (tm[id]) { stopT(id); return; }
+    const ex = S.ex.sovt.find(x => x.id === id); if (!ex) return;
+    ac(); const end = Date.now() + (ex.sec || 30) * 1000; b.textContent = '■ STOP';
+    beep(660, 0.1, 0.08);
+    tm[id] = { iv: setInterval(() => {
+      const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      const v = box.querySelector('[data-tv="' + id + '"]'); if (v) v.textContent = fmt(left);
+      if (left <= 0) {
+        stopT(id); beep(880, 0.15, 0.1);
+        D().ex[id] = true; save();
+        const c = document.querySelector('[data-ex="' + id + '"]'); if (c) c.checked = true;
+      }
+    }, 250) };
+  };
+  upd();
+  const mc = makeMeter($('#mt', box), { target: 0 });
+  return () => { mc(); killVoices(); Object.keys(tm).forEach(k => clearInterval(tm[k].iv)); };
+};

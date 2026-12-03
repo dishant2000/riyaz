@@ -1,0 +1,107 @@
+'use strict';
+/* ============ BACKING TRACKS: saved YouTube links, player in the top bar ============ */
+const TK = { p: null, api: false, state: -1, open: false, man: false };
+function ytId(u) {
+  u = String(u || '').trim();
+  const m = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/|v\/))([A-Za-z0-9_-]{11})/);
+  if (m) return m[1];
+  return /^[A-Za-z0-9_-]{11}$/.test(u) ? u : null;
+}
+function tkAPI() {
+  return new Promise((res, rej) => {
+    if (window.YT && YT.Player) return res();
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { if (prev) prev(); res(); };
+    if (!TK.api) { TK.api = true; const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { TK.api = false; rej(new Error('YouTube load nahi hua (internet check karo)')); }; document.head.appendChild(s); }
+  });
+}
+const tkT = () => S.tracks;
+function tkRender() {
+  const T = tkT(), c = T.list[T.cur];
+  $('#trTitle').textContent = c ? c.title : 'Koi track nahi. "+ ADD / LIST" se YouTube link jodo.';
+  $('#trLoop').textContent = '↻ ' + ({ off: 'OFF', one: 'ONE', all: 'ALL' }[T.loop] || 'OFF');
+  $('#trLoop').classList.toggle('on', T.loop !== 'off');
+  $('#trPlay').textContent = TK.state === 1 ? '❚❚' : '▶';
+  $('#trRate').value = String(T.rate); $('#trVol').value = T.vol;
+  $('#trHint').textContent = location.protocol.startsWith('http') ? '' : 'Tracks bajane ke liye app ko online link (https) se kholo. File se kholne par YouTube block karta hai.';
+  $('#trManage').hidden = !TK.man;
+  $('#trList').innerHTML = T.list.length ? T.list.map((t, i) => '<li class="' + (i === T.cur ? 'cur' : '') + '"><button class="tl" data-i="' + i + '">♫ ' + esc(t.title) + '</button><button class="x" data-del="' + i + '" title="hatao">✕</button></li>').join('') : '<li class="mut">Abhi koi saved track nahi.</li>';
+  $('#trkBtn').classList.toggle('on', TK.open);
+}
+async function tkPlayIdx(i, user) {
+  const T = tkT(); if (!T.list.length) return;
+  T.cur = ((i % T.list.length) + T.list.length) % T.list.length; save(); tkRender();
+  if (!location.protocol.startsWith('http')) { toast('Tracks sirf online link (https) pe bajte hain'); return; }
+  try { await tkAPI(); } catch (e) { toast(e.message); return; }
+  const vid = T.list[T.cur].vid;
+  if (!TK.p) {
+    TK.p = new YT.Player('ytp', {
+      width: '160', height: '90', videoId: vid,
+      playerVars: { playsinline: 1, rel: 0, modestbranding: 1, origin: location.origin },
+      events: {
+        onReady: e => { e.target.setVolume(T.vol); try { e.target.setPlaybackRate(T.rate); } catch (x) { /* ignore */ } if (user) e.target.playVideo(); },
+        onStateChange: tkState,
+        onError: e => toast('YouTube error ' + e.data + '. Is video ka embed allowed nahi ho sakta. Koi aur link try karo.')
+      }
+    });
+  } else { TK.p.loadVideoById(vid); }
+}
+function tkState(e) {
+  TK.state = e.data;
+  if (e.data === 1) { try { TK.p.setPlaybackRate(tkT().rate); } catch (x) { /* ignore */ } }
+  if (e.data === 0) {
+    const T = tkT();
+    if (T.loop === 'one') { TK.p.seekTo(0); TK.p.playVideo(); }
+    else if (T.loop === 'all') tkPlayIdx(T.cur + 1, true);
+  }
+  tkRender();
+}
+function tkToggle() {
+  const p = TK.p;
+  if (!p) { tkPlayIdx(tkT().cur, true); return; }
+  if (TK.state === 1) p.pauseVideo(); else p.playVideo();
+}
+async function tkAdd() {
+  const url = $('#trUrl'), nm = $('#trName'), vid = ytId(url.value);
+  if (!vid) { toast('Ye YouTube link nahi lag raha. youtu.be, watch?v= ya shorts link paste karo.'); return; }
+  const T = tkT();
+  if (T.list.some(t => t.vid === vid)) { toast('Ye track pehle se saved hai'); return; }
+  let title = nm.value.trim();
+  if (!title) {
+    try { const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + vid)); if (r.ok) title = (await r.json()).title; } catch (e) { /* ignore */ }
+  }
+  T.list.push({ vid: vid, title: title || 'Track ' + (T.list.length + 1), t: Date.now() });
+  if (T.list.length === 1) T.cur = 0;
+  url.value = ''; nm.value = ''; save(); tkRender(); toast('Track save ho gaya');
+}
+function initTracks() {
+  const box = $('#tracks');
+  box.innerHTML =
+    '<div class="tr-main"><div class="ytbox"><div id="ytp"></div></div><div class="tr-side"><b id="trTitle" class="tr-title"></b>' +
+    '<div class="row tr-ctl"><button class="btn sm" id="trPrev" title="Pichla">⏮</button><button class="btn hot sm" id="trPlay" title="Play / Pause">▶</button><button class="btn sm" id="trNext" title="Agla">⏭</button>' +
+    '<button class="btn sm" id="trLoop" title="Loop: OFF / ONE (ek video) / ALL (poori list)">↻ OFF</button>' +
+    '<select id="trRate" title="Speed"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1">1x</option><option value="1.25">1.25x</option></select>' +
+    '<label class="tr-vol">VOL <input id="trVol" type="range" min="0" max="100"></label><button class="btn sm" id="trMan">+ ADD / LIST</button></div>' +
+    '<div class="mut" id="trHint"></div></div></div>' +
+    '<div id="trManage" class="tr-manage" hidden><div class="form"><input id="trUrl" placeholder="YouTube link paste karo" inputmode="url"><input id="trName" placeholder="Naam (optional)"><button class="btn hot" id="trAdd">ADD</button></div><ul id="trList" class="tr-list"></ul></div>';
+  $('#trkBtn').onclick = () => { TK.open = !TK.open; box.hidden = !TK.open; if (TK.open && !tkT().list.length) TK.man = true; tkRender(); };
+  $('#trPlay').onclick = tkToggle;
+  $('#trNext').onclick = () => tkPlayIdx(tkT().cur + 1, true);
+  $('#trPrev').onclick = () => tkPlayIdx(tkT().cur - 1, true);
+  $('#trLoop').onclick = () => { const T = tkT(); T.loop = { off: 'one', one: 'all', all: 'off' }[T.loop] || 'one'; save(); tkRender(); };
+  $('#trRate').onchange = e => { const T = tkT(); T.rate = +e.target.value; save(); try { if (TK.p) TK.p.setPlaybackRate(T.rate); } catch (x) { /* ignore */ } };
+  $('#trVol').oninput = e => { const T = tkT(); T.vol = +e.target.value; save(); try { if (TK.p) TK.p.setVolume(T.vol); } catch (x) { /* ignore */ } };
+  $('#trMan').onclick = () => { TK.man = !TK.man; tkRender(); };
+  $('#trAdd').onclick = tkAdd;
+  $('#trUrl').onkeydown = e => { if (e.key === 'Enter') tkAdd(); };
+  $('#trList').onclick = e => {
+    const p = e.target.closest('[data-i]'), d = e.target.closest('[data-del]');
+    if (p) tkPlayIdx(+p.dataset.i, true);
+    else if (d) {
+      const T = tkT(), i = +d.dataset.del; if (!confirm('"' + T.list[i].title + '" hata du?')) return;
+      T.list.splice(i, 1); if (T.cur >= T.list.length) T.cur = Math.max(0, T.list.length - 1); save(); tkRender();
+    }
+  };
+  tkRender();
+}
+initTracks();

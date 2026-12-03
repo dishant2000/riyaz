@@ -1,0 +1,335 @@
+'use strict';
+/* ============ shell: tabs, dock, runner, Today, Data, generic stage page ============ */
+const TOOLS = {}, PAGES = {};
+let TAB = '', cleanup = null;
+const main = $('#main');
+
+let _tt = 0;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(_tt); _tt = setTimeout(() => { t.hidden = true; }, 2800); }
+function pulseMetro() { const b = $('#metBtn'); if (!b) return; b.classList.add('pulse'); setTimeout(() => b.classList.remove('pulse'), 90); }
+
+/* ---------- tabs ---------- */
+const TABS = [{ id: 'today', label: 'TODAY' }].concat(STAGES.map(s => ({ id: s.id, label: s.n + ' ' + s.short }))).concat([{ id: 'guide', label: 'GUIDE' }, { id: 'tips', label: 'TIPS' }, { id: 'data', label: 'DATA & SYNC' }]);
+function buildTabs() {
+  $('#tabs').innerHTML = TABS.map(t => '<button data-t="' + t.id + '">' + esc(t.label) + '</button>').join('');
+  $('#tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) setTab(b.dataset.t); };
+}
+function setTab(id, push) {
+  if (!PAGES[id]) id = 'today';
+  if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
+  TAB = id;
+  if (push !== false && location.hash.slice(1) !== id) location.hash = id;
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id));
+  main.innerHTML = '';
+  try { cleanup = PAGES[id](main) || null; } catch (e) { console.error(e); main.innerHTML = '<section class="box"><h2>ERROR</h2><pre>' + esc(e.stack || e) + '</pre></section>'; }
+  window.scrollTo(0, 0);
+}
+
+/* ---------- themes ---------- */
+const THEMES = [['cream', 'CREAM (default)'], ['sage', 'SAGE'], ['sky', 'SKY'], ['lavender', 'LAVENDER'], ['night', 'NIGHT'], ['gta', 'GTA 6 · VICE SUNSET']];
+function applyTheme(t) {
+  if (!THEMES.some(x => x[0] === t)) t = 'cream';
+  document.documentElement.setAttribute('data-theme', t);
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) { const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); if (bg) m.setAttribute('content', bg); }
+}
+
+/* ---------- dock ---------- */
+function buildDock() {
+  const sel = $('#saSel');
+  for (let m = 41; m <= 67; m++) { const o = document.createElement('option'); o.value = m; o.textContent = midiName(m) + ' · ' + midiHz(m).toFixed(0) + 'Hz'; sel.appendChild(o); }
+  sel.value = S.cfg.sa;
+  sel.onchange = () => { S.cfg.sa = +sel.value; save(); if (DR.on) droneStart(); };
+  $('#droneBtn').onclick = () => { if (DR.on) droneStop(); else droneStart(); };
+  const v = $('#droneVol'); v.value = S.cfg.drone.vol;
+  v.oninput = () => { S.cfg.drone.vol = +v.value; if (DR.gain) DR.gain.gain.value = S.cfg.drone.vol * 0.9; save(); };
+  const tn = $('#droneTune'); tn.value = S.cfg.drone.tune;
+  tn.onchange = () => { S.cfg.drone.tune = tn.value; save(); if (DR.on) droneStart(); };
+  $('#metBtn').onclick = () => { if (MT.on) metStop(); else metStart(); };
+  const b = $('#metBpm'); b.value = S.cfg.metro.bpm;
+  b.onchange = () => { S.cfg.metro.bpm = clamp(+b.value || 80, 30, 240); b.value = S.cfg.metro.bpm; save(); };
+  const su = $('#metSub'); su.value = S.cfg.metro.sub;
+  su.onchange = () => { S.cfg.metro.sub = su.value; save(); if (MT.on) metStart(); };
+  const th = $('#themeSel'); th.value = S.cfg.theme || 'cream';
+  th.onchange = () => { S.cfg.theme = th.value; applyTheme(th.value); save(); };
+  $('#runbar').onclick = e => {
+    const b2 = e.target.closest('[data-r]'); if (!b2) return;
+    const a = b2.dataset.r;
+    if (a === 'pause') runPause(); else if (a === 'plus') runPlus(); else if (a === 'skip') runFinish(false); else if (a === 'stop') runStop();
+  };
+  const inst = $('#instSel'); inst.value = S.cfg.inst || 'harmonium';
+  const loadNow = (preview) => {
+    if (S.cfg.inst === 'synth') { instStatus('SYNTH'); if (preview) refTone(0, 1); return; }
+    instStatus('LOADING...'); ac();
+    loadInst(S.cfg.inst).then(ok => { instStatus(ok ? 'READY' : 'LOAD FAIL → SYNTH'); if (ok && preview) refTone(0, 1.3); });
+  };
+  inst.onchange = () => { S.cfg.inst = inst.value; save(); loadNow(true); };
+  loadNow(false);
+  const tps = $('#tpSrc'); tps.value = (S.cfg.drone.useFile && S.cfg.drone.file) ? 'file' : 'synth';
+  tps.onchange = () => {
+    if (tps.value === 'file' && !TP.buf) { toast('Pehle LOAD FILE se apna tanpura audio chuno'); tps.value = 'synth'; return; }
+    S.cfg.drone.useFile = tps.value === 'file'; save(); if (DR.on) droneStart();
+  };
+  $('#tpFile').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { await tanpuraLoad(f); S.cfg.drone.useFile = true; S.cfg.drone.file = f.name; save(); tps.value = 'file'; toast('Tanpura file: ' + f.name + '. Upar SA ko file ki key se match karo.'); if (DR.on) droneStart(); }
+    catch (err) { toast('Ye file nahi chali: ' + (err.message || err)); }
+    e.target.value = '';
+  };
+  if (S.cfg.drone.useFile) tanpuraRestore().then(ok => { if (!ok) { S.cfg.drone.useFile = false; tps.value = 'synth'; } });
+  $('#dockTog').onclick = () => { const o = $('#dock').classList.toggle('open'); $('#dockTog').setAttribute('aria-expanded', o ? 'true' : 'false'); };
+  syncDock();
+}
+function syncDock() {
+  const d = $('#droneBtn'); if (!d) return;
+  d.textContent = 'TANPURA ' + (DR.on ? 'ON ■' : 'OFF ▶'); d.classList.toggle('on', DR.on);
+  const m = $('#metBtn'); m.textContent = 'METRO ' + (MT.on ? 'ON ■' : 'OFF ▶'); m.classList.toggle('on', MT.on);
+}
+
+/* ---------- 30-min runner ---------- */
+const Run = { on: false, paused: false, list: [], i: 0, end: 0, left: 0, planned: 0, iv: null, wl: null };
+const runLeft = () => (Run.paused ? Run.left : Run.end - Date.now());
+function runStart() {
+  if (Run.on) { toast('Riyaz already chal raha hai'); return; }
+  const list = S.cfg.routine.filter(r => r.on && r.min > 0).map(r => ({ id: r.id, min: r.min }));
+  if (!list.length) { toast('Routine me kuch ON karo aur minutes daalo'); return; }
+  ac();
+  Object.assign(Run, { on: true, paused: false, list: list, i: 0 });
+  Run.iv = setInterval(() => runTick(), 250);
+  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { Run.wl = w; }).catch(() => { }); } catch (e) { /* ignore */ }
+  runStage(0);
+}
+function runStage(i) {
+  Run.i = i; const it = Run.list[i];
+  Run.planned = it.min * 60; Run.end = Date.now() + Run.planned * 1000; Run.paused = false; Run.left = Run.planned * 1000;
+  beep(660, 0.12); setTimeout(() => beep(880, 0.16), 150);
+  drawRunbar(); setTab(it.id);
+}
+function runTick() {
+  if (!Run.on) return;
+  const left = runLeft();
+  if (left <= 0 && !Run.paused) { runFinish(true); return; }
+  const t = $('#runT'); if (t) t.textContent = fmt(Math.ceil(left / 1000));
+  const b = $('#runBar'); if (b) b.style.width = clamp(100 - left / (Run.planned * 10), 0, 100) + '%';
+}
+function runPause() {
+  if (!Run.on) return;
+  if (Run.paused) { Run.end = Date.now() + Run.left; Run.paused = false; } else { Run.left = Run.end - Date.now(); Run.paused = true; }
+  drawRunbar();
+}
+function runPlus() { if (!Run.on) return; if (Run.paused) Run.left += 60000; else Run.end += 60000; Run.planned += 60; runTick(); }
+function runFinish(completed) {
+  if (!Run.on) return;
+  const it = Run.list[Run.i];
+  const spent = completed ? Run.planned : Run.planned - Math.max(0, runLeft()) / 1000;
+  logSecs(it.id, spent);
+  if (completed) { D().done[it.id] = true; save(); }
+  if (Run.i + 1 < Run.list.length) runStage(Run.i + 1); else runEnd(true);
+}
+function runStop() { if (!Run.on) return; const it = Run.list[Run.i]; logSecs(it.id, Run.planned - Math.max(0, runLeft()) / 1000); runEnd(false); }
+function runEnd(finished) {
+  Run.on = false; clearInterval(Run.iv);
+  try { if (Run.wl) Run.wl.release(); } catch (e) { /* ignore */ } Run.wl = null;
+  drawRunbar();
+  if (finished) { fanfare(); toast('RIYAZ COMPLETE. Shabaash! Ab notes likh lo.'); } else toast('Riyaz roka gaya');
+  if (TAB === 'today' || TAB === 'data') setTab(TAB, false);
+}
+function drawRunbar() {
+  const r = $('#runbar');
+  if (!Run.on) { r.hidden = true; r.innerHTML = ''; return; }
+  const it = Run.list[Run.i], st = stageById(it.id), nx = Run.list[Run.i + 1];
+  r.hidden = false;
+  r.innerHTML = '<div class="rb-main"><span class="tag inv">RIYAZ ' + (Run.i + 1) + '/' + Run.list.length + '</span>' +
+    '<b class="rb-name">' + esc(st.n + ' · ' + st.short) + '</b><span id="runT" class="rb-time">' + fmt(Math.ceil(runLeft() / 1000)) + '</span>' +
+    '<button class="btn sm" data-r="pause">' + (Run.paused ? 'RESUME ▶' : 'PAUSE ❚❚') + '</button>' +
+    '<button class="btn sm" data-r="plus">+1 MIN</button><button class="btn sm" data-r="skip">SKIP ▶▶</button>' +
+    '<button class="btn sm hot" data-r="stop">STOP ■</button></div>' +
+    '<div class="rb-bar"><i id="runBar"></i></div><div class="rb-next">' +
+    (nx ? 'NEXT → ' + esc(stageById(nx.id).short) + ' (' + nx.min + ' MIN)' : 'LAST STAGE') + '</div>';
+  runTick();
+}
+
+/* ---------- TODAY ---------- */
+PAGES.today = el => {
+  const k = dkey();
+  el.innerHTML =
+    '<section class="box hero"><div class="kicker">' + k + ' · ' + new Date().toLocaleDateString('en-IN', { weekday: 'long' }).toUpperCase() + '</div>' +
+    '<h2>AAJ KA RIYAZ</h2><p class="hint">Pehli baar? <a href="#guide">GUIDE</a> padho (2 min). Roz ka kaam: START dabao, timer follow karo, gao, notes likho.</p><div class="stats" id="stats"></div>' +
+    '<div class="row"><button class="btn hot big" id="goBtn">START RIYAZ ▶</button><span id="goInfo" class="tag"></span></div></section>' +
+    '<section class="box"><h3>ROUTINE PLANNER</h3><p class="mut">Jo stages ON hain wahi timer me chalenge. Order, minutes, sab badal sakte ho.</p><div id="plan"></div></section>' +
+    '<div class="grid2"><section class="box"><h3>AAJ KI STATUS</h3><div id="status"></div></section>' +
+    '<section class="box"><h3>PICHLE 5 HAFTE</h3><div id="heat"></div></section></div>';
+
+  function drawStats() {
+    let wk = 0; const d = new Date();
+    for (let i = 0; i < 7; i++) { wk += daySecs(dkey(d)); d.setDate(d.getDate() - 1); }
+    $('#stats').innerHTML = '<div><b>' + streak() + '</b><span>DAY STREAK</span></div><div><b>' + Math.round(daySecs(k) / 60) + '</b><span>MIN AAJ</span></div><div><b>' + Math.round(wk / 60) + '</b><span>MIN IS HAFTE</span></div>';
+    const tot = S.cfg.routine.filter(r => r.on).reduce((a, r) => a + (+r.min || 0), 0);
+    $('#goInfo').textContent = tot + ' MIN · ' + S.cfg.routine.filter(r => r.on && r.min > 0).length + ' STAGES';
+  }
+  function fit(T) {
+    const it = S.cfg.routine.filter(r => r.on && r.min > 0); const sum = it.reduce((a, r) => a + r.min, 0); if (!sum) return;
+    it.forEach(r => { r.min = Math.max(1, Math.round(r.min * T / sum)); });
+    let diff = T - it.reduce((a, r) => a + r.min, 0);
+    const big = it.slice().sort((a, b) => b.min - a.min)[0];
+    if (big) big.min = Math.max(1, big.min + diff);
+  }
+  function drawPlan() {
+    const R = S.cfg.routine; const total = R.filter(r => r.on).reduce((a, r) => a + (+r.min || 0), 0);
+    $('#plan').innerHTML = '<table class="plan">' + R.map((r, i) => {
+      const st = stageById(r.id);
+      return '<tr class="' + (r.on ? '' : 'off') + '"><td><input type="checkbox" data-on="' + r.id + '" ' + (r.on ? 'checked' : '') + '></td>' +
+        '<td><b>' + st.n + '</b> ' + esc(st.short) + '</td>' +
+        '<td class="num"><button class="btn sm" data-m="' + r.id + '" data-d="-1">−</button><input type="number" min="0" max="120" value="' + r.min + '" data-min="' + r.id + '"><button class="btn sm" data-m="' + r.id + '" data-d="1">+</button> MIN</td>' +
+        '<td><button class="btn sm" data-mv="' + i + '" data-d="-1">▲</button><button class="btn sm" data-mv="' + i + '" data-d="1">▼</button> <a class="btn sm" href="#' + r.id + '">OPEN</a></td></tr>';
+    }).join('') + '</table><div class="row"><span class="tag big">TOTAL ' + total + ' MIN</span><button class="btn" data-fit="30">FIT TO 30</button><button class="btn" data-fit="20">FIT TO 20</button><button class="btn" data-fit="10">LIGHT DAY (10)</button><button class="btn sm" data-reset="1">RESET DEFAULT</button></div>';
+    drawStats();
+  }
+  function drawStatus() {
+    const d = D();
+    $('#status').innerHTML = '<ul class="status">' + S.cfg.routine.filter(r => r.on).map(r => {
+      const st = stageById(r.id), done = d.done[r.id], n = d.notes[r.id];
+      return '<li class="' + (done ? 'done' : '') + '"><button class="btn sm ' + (done ? 'on' : '') + '" data-done="' + r.id + '">' + (done ? '✔' : '○') + '</button> <a href="#' + r.id + '"><b>' + st.n + ' ' + esc(st.short) + '</b></a> <span class="tag">' + fmt(d.secs[r.id] || 0) + '</span>' +
+        (n && n.feel ? '<div class="snip">“' + esc(n.feel.slice(0, 90)) + '”</div>' : '') + '</li>';
+    }).join('') + '</ul>';
+  }
+  function drawHeat() {
+    const cells = []; const d = new Date(); d.setDate(d.getDate() - 34);
+    for (let i = 0; i < 35; i++) {
+      const key = dkey(d), m = Math.round(daySecs(key) / 60), on = dayActive(key);
+      const c = !on ? 'h0' : m >= 25 ? 'h3' : m >= 10 ? 'h2' : 'h1';
+      cells.push('<i class="' + c + (key === k ? ' now' : '') + '" title="' + key + ' · ' + m + ' min">' + d.getDate() + '</i>');
+      d.setDate(d.getDate() + 1);
+    }
+    $('#heat').innerHTML = '<div class="heat">' + cells.join('') + '</div><p class="mut">Khali = riyaz nahi · gulabi = hua · kaala = 25+ min</p>';
+  }
+  const plan = $('#plan');
+  plan.onclick = e => {
+    const R = S.cfg.routine; let b;
+    if ((b = e.target.closest('[data-m]'))) { const r = R.find(x => x.id === b.dataset.m); r.min = clamp(r.min + (+b.dataset.d), 0, 120); }
+    else if ((b = e.target.closest('[data-mv]'))) { const i = +b.dataset.mv, j = i + (+b.dataset.d); if (j >= 0 && j < R.length) { const t = R[i]; R[i] = R[j]; R[j] = t; } }
+    else if ((b = e.target.closest('[data-fit]'))) fit(+b.dataset.fit);
+    else if ((b = e.target.closest('[data-reset]'))) { if (!confirm('Routine default (PPT) pe wapas?')) return; S.cfg.routine = STAGES.map(s => ({ id: s.id, on: s.id !== 'ear', min: s.min })); }
+    else return;
+    save(); drawPlan();
+  };
+  plan.onchange = e => {
+    const R = S.cfg.routine; let c;
+    if ((c = e.target.closest('[data-on]'))) R.find(x => x.id === c.dataset.on).on = c.checked;
+    else if ((c = e.target.closest('[data-min]'))) R.find(x => x.id === c.dataset.min).min = clamp(+c.value || 0, 0, 120);
+    else return;
+    save(); drawPlan();
+  };
+  $('#status').onclick = e => { const b = e.target.closest('[data-done]'); if (!b) return; const d = D(); d.done[b.dataset.done] = !d.done[b.dataset.done]; save(); drawStatus(); drawStats(); drawHeat(); };
+  $('#goBtn').onclick = runStart;
+  drawStats(); drawPlan(); drawStatus(); drawHeat();
+};
+
+/* ---------- generic stage page ---------- */
+function exBlock(box, st) {
+  const list = S.ex[st.id], d = D();
+  const tot = list.reduce((a, e) => a + (+e.min || 0), 0);
+  box.innerHTML = '<h3>EXERCISES <span class="tag">' + tot + ' MIN</span></h3><ul class="chk">' + list.map(e =>
+    '<li><label><input type="checkbox" data-ex="' + e.id + '" ' + (d.ex[e.id] ? 'checked' : '') + '><span><b>' + esc(e.name) + '</b> ' + (e.min ? '<em>' + e.min + ' MIN</em>' : '') + '<br><small>' + esc(e.desc || '') + '</small></span></label><button class="x" data-del="' + e.id + '" title="delete">✕</button></li>').join('') +
+    '</ul><details><summary class="btn sm">+ ADD EXERCISE</summary><div class="form"><input id="exN" placeholder="NAME"><input id="exM" type="number" min="0" placeholder="MIN"><input id="exD" placeholder="KAISE KARNA HAI"><button class="btn hot" id="exAdd">ADD</button></div></details>' +
+    '<button class="link" id="exReset">reset defaults</button>';
+  box.onchange = e => { const c = e.target.closest('[data-ex]'); if (c) { D().ex[c.dataset.ex] = c.checked; save(); } };
+  box.onclick = e => {
+    const del = e.target.closest('[data-del]');
+    if (del) { if (!confirm('Is exercise ko hata du?')) return; S.ex[st.id] = S.ex[st.id].filter(x => x.id !== del.dataset.del); save(); exBlock(box, st); return; }
+    if (e.target.id === 'exAdd') {
+      const n = $('#exN', box).value.trim(); if (!n) { toast('Naam likho'); return; }
+      S.ex[st.id].push({ id: uid(), name: n, min: +$('#exM', box).value || 0, desc: $('#exD', box).value.trim() }); save(); exBlock(box, st); return;
+    }
+    if (e.target.id === 'exReset') { if (!confirm('Exercises default (PPT) pe wapas?')) return; S.ex[st.id] = copyEx(st); save(); exBlock(box, st); }
+  };
+}
+function focusBlock(box, st) {
+  const list = S.focus[st.id];
+  box.innerHTML = '<h3>DIMAAG ME RAKHO</h3><ul class="focus">' + list.map((t, i) => '<li><span>' + esc(t) + '</span><button class="x" data-fd="' + i + '">✕</button></li>').join('') +
+    '</ul><div class="form"><input id="fcT" placeholder="NAYA POINT LIKHO"><button class="btn hot" id="fcAdd">ADD</button></div><button class="link" id="fcReset">reset defaults</button>';
+  const add = () => { const v = $('#fcT', box).value.trim(); if (!v) return; S.focus[st.id].push(v); save(); focusBlock(box, st); };
+  box.onclick = e => {
+    const d = e.target.closest('[data-fd]');
+    if (d) { S.focus[st.id].splice(+d.dataset.fd, 1); save(); focusBlock(box, st); return; }
+    if (e.target.id === 'fcAdd') add();
+    if (e.target.id === 'fcReset') { if (!confirm('Points default pe wapas?')) return; S.focus[st.id] = st.focus.slice(); save(); focusBlock(box, st); }
+  };
+  $('#fcT', box).onkeydown = e => { if (e.key === 'Enter') add(); };
+}
+function noteBlock(box, st) {
+  const d = D(); const n = d.notes[st.id] || (d.notes[st.id] = { feel: '', improve: '', next: '', rating: 0 });
+  const past = Object.keys(S.days).sort().reverse().filter(k => k !== dkey()).map(k => ({ k: k, n: S.days[k].notes && S.days[k].notes[st.id] })).filter(x => x.n && (x.n.feel || x.n.improve || x.n.next)).slice(0, 10);
+  box.innerHTML = '<h3>NOTES · ' + dkey() + '</h3>' +
+    '<label class="fld">KYA FEEL HUA?<textarea data-n="feel" rows="3" placeholder="Aaj is stage me kaisa laga...">' + esc(n.feel) + '</textarea></label>' +
+    '<label class="fld">KYA IMPROVE HUA / KYA PAKDA?<textarea data-n="improve" rows="3" placeholder="Pehle se behtar kya laga...">' + esc(n.improve) + '</textarea></label>' +
+    '<label class="fld">KAL KE LIYE (NEXT FOCUS)<textarea data-n="next" rows="2" placeholder="Kal sabse pehle kya theek karna hai...">' + esc(n.next) + '</textarea></label>' +
+    '<div class="row"><b>SESSION RATING</b>' + [1, 2, 3, 4, 5].map(i => '<button class="btn sm ' + (n.rating === i ? 'on' : '') + '" data-rate="' + i + '">' + i + '</button>').join('') + '</div>' +
+    '<details><summary class="btn sm">PICHLE NOTES (' + past.length + ')</summary>' + (past.length ? past.map(p => '<div class="past"><b>' + p.k + '</b> ' + (p.n.rating ? '[' + p.n.rating + '/5]' : '') +
+      (p.n.feel ? '<div>FEEL: ' + esc(p.n.feel) + '</div>' : '') + (p.n.improve ? '<div>IMPROVE: ' + esc(p.n.improve) + '</div>' : '') + (p.n.next ? '<div>NEXT: ' + esc(p.n.next) + '</div>' : '') + '</div>').join('') : '<p class="mut">Abhi koi purana note nahi.</p>') + '</details>';
+  box.oninput = e => { const t = e.target.closest('[data-n]'); if (t) { n[t.dataset.n] = t.value; save(); } };
+  box.onclick = e => { const b = e.target.closest('[data-rate]'); if (!b) return; n.rating = n.rating === +b.dataset.rate ? 0 : +b.dataset.rate; save(); noteBlock(box, st); };
+}
+function stagePage(el, st) {
+  const d = D(); const r = S.cfg.routine.find(x => x.id === st.id);
+  el.innerHTML =
+    '<section class="box head"><div class="kicker">STEP ' + st.n + ' / ' + STAGES.length + '</div><h2>' + esc(st.name) + '</h2><p class="goal">GOAL → ' + esc(st.goal) + '</p>' +
+    '<div class="row"><button class="btn" id="doneBtn"></button><span class="tag">PLAN ' + (r && r.on ? r.min : 0) + ' MIN</span><span class="tag">LOGGED ' + fmt(d.secs[st.id] || 0) + '</span></div></section>' +
+    '<div class="grid2"><section class="box" id="exBox"></section><section class="box" id="focusBox"></section></div>' +
+    '<section class="box" id="toolBox"></section><section class="box" id="tipBox"></section><section class="box" id="noteBox"></section>';
+  const db = $('#doneBtn');
+  const paint = () => { const x = !!D().done[st.id]; db.textContent = x ? '✔ AAJ HO GAYA' : 'MARK DONE'; db.classList.toggle('on', x); };
+  db.onclick = () => { const dd = D(); dd.done[st.id] = !dd.done[st.id]; save(); paint(); };
+  paint();
+  exBlock($('#exBox'), st); focusBlock($('#focusBox'), st); noteBlock($('#noteBox'), st); tipBlock($('#tipBox'), st);
+  const tb = $('#toolBox'); tb.innerHTML = '<h3>TOOL</h3><div id="toolIn"></div>';
+  const fn = TOOLS[st.id];
+  return fn ? fn($('#toolIn')) : null;
+}
+STAGES.forEach(st => { PAGES[st.id] = el => stagePage(el, st); });
+
+/* ---------- TIPS ---------- */
+function tipBlock(box, st) {
+  const t = TIPS[st.id] || [];
+  box.innerHTML = '<h3>TIPS & DHYAAN RAKHNE WALI BAATEIN</h3><ul class="focus tips">' + t.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul><p class="mut">Zyada tips ke liye <a href="#tips">TIPS tab</a> dekho.</p>';
+}
+PAGES.tips = el => {
+  el.innerHTML = '<section class="box hero"><h2>TIPS</h2><p>Har section me kin cheezo ka dhyaan rakhna hai. Ye general vocal care aur practice ki sahi aadatein hain. Kuch bhi dard ya lagataar hoarseness ho to voice doctor se mil lo.</p></section>' +
+    '<section class="box"><h3>SABKE LIYE (VOICE CARE)</h3><ul class="focus tips">' + TIPS.all.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul></section>' +
+    STAGES.map(st => '<section class="box"><h3>' + st.n + ' · ' + esc(st.short) + '</h3><ul class="focus tips">' + (TIPS[st.id] || []).map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul><a class="btn sm" href="#' + st.id + '">OPEN ' + esc(st.short) + '</a></section>').join('') +
+    '<section class="box"><h3>SOURCES</h3><ul>' + TIP_SOURCES.map(s => '<li><a href="' + s[1] + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a></li>').join('') + '</ul><p class="mut">SOVT ki straw size aur dosage wali baatein in sources se hain. Baaki practice tips general vocal-hygiene aur riyaz ke tareeke par based hain.</p></section>';
+};
+
+/* ---------- DATA ---------- */
+PAGES.data = el => {
+  el.innerHTML =
+    '<section class="box"><h2>DATA & BACKUP</h2><p>Sab kuch is browser ke localStorage me save hota hai. Browser data clear karoge to chala jayega, isliye kabhi kabhi <b>EXPORT</b> karke backup rakho.</p>' +
+    '<div class="row"><button class="btn hot" id="exp">EXPORT BACKUP (.json)</button><label class="btn">IMPORT BACKUP<input type="file" id="imp" accept=".json" hidden></label><button class="btn sm" id="wipe">RESET EVERYTHING</button></div></section>' +
+    '<section class="box"><h3>LEKHA JOKHA · NOTES LOG</h3><div id="log"></div></section>';
+  $('#exp').onclick = () => download('riyaz-backup-' + dkey() + '.json', JSON.stringify(S, null, 1));
+  $('#imp').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => { try { const o = JSON.parse(rd.result); localStorage.setItem(KEY, JSON.stringify(merge(defaults(), o))); location.reload(); } catch (err) { toast('File galat hai: ' + err.message); } };
+    rd.readAsText(f);
+  };
+  $('#wipe').onclick = () => { if (confirm('SAB KUCH DELETE? Ye wapas nahi aayega.') && confirm('Pakka? Pehle EXPORT kar liya?')) { localStorage.removeItem(KEY); location.reload(); } };
+  const keys = Object.keys(S.days).sort().reverse().filter(k => daySecs(k) || Object.values(S.days[k].notes || {}).some(n => n && (n.feel || n.improve || n.next))).slice(0, 40);
+  $('#log').innerHTML = keys.length ? keys.map(k => {
+    const x = S.days[k];
+    const parts = Object.keys(x.notes || {}).filter(id => stageById(id) && x.notes[id] && (x.notes[id].feel || x.notes[id].improve || x.notes[id].next)).map(id => {
+      const n = x.notes[id];
+      return '<div class="past"><b>' + esc(stageById(id).short) + '</b> ' + (n.rating ? '[' + n.rating + '/5]' : '') +
+        (n.feel ? '<div>FEEL: ' + esc(n.feel) + '</div>' : '') + (n.improve ? '<div>IMPROVE: ' + esc(n.improve) + '</div>' : '') + (n.next ? '<div>NEXT: ' + esc(n.next) + '</div>' : '') + '</div>';
+    }).join('');
+    return '<div class="logday"><h4>' + k + ' · ' + Math.round(daySecs(k) / 60) + ' MIN</h4>' + parts + '</div>';
+  }).join('') : '<p class="mut">Abhi kuch nahi. Pehla riyaz karo aur notes likho.</p>';
+};
+
+/* ---------- boot ---------- */
+function boot() {
+  applyTheme(S.cfg.theme);
+  buildDock(); buildTabs();
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== TAB) setTab(id, false); });
+  setTab(location.hash.slice(1) || 'today', false);
+}
