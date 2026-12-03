@@ -1060,3 +1060,38 @@ html[data-style="vice"] fieldset{border:1px solid var(--line);border-radius:16px
 html[data-style="vice"] .stychip.on{background:var(--grad)!important;border:0!important;color:#fff!important}
 @media(max-width:720px){html[data-style="vice"] nav#tabs{background:var(--paper)}html[data-style="vice"] nav#tabs button{background:transparent;border-color:transparent}html[data-style="vice"] nav#tabs button.on{background:var(--grad);color:#fff;border:0}}
 .stychip small{color:inherit!important}.stychip.on small{opacity:.95}
+
+/* ===== themed dropdowns: customizable <select> (Chromium); other browsers keep the native list with color-scheme ===== */
+@supports (appearance:base-select){
+  select,select::picker(select){appearance:base-select}
+  select{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;background-image:none!important;padding-right:10px}
+  select::picker-icon{content:'';width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);margin-left:6px;flex:none;transition:transform .18s;opacity:.8}
+  select:open::picker-icon{transform:translateY(2px) rotate(225deg)}
+  select::picker(select){margin-top:6px;padding:6px;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);border-radius:var(--pk-rad,10px);box-shadow:var(--pk-sh,4px 4px 0 var(--ink));max-height:min(60vh,360px);overflow:auto;opacity:0;transform:translateY(-6px) scale(.98);transition:opacity .16s,transform .16s,display .16s allow-discrete,overlay .16s allow-discrete}
+  select:open::picker(select){opacity:1;transform:none}
+  @starting-style{select:open::picker(select){opacity:0;transform:translateY(-6px) scale(.98)}}
+  select option{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:calc(var(--pk-rad,10px) - 3px);font:inherit;font-size:14px;color:var(--ink);background:transparent;cursor:pointer;text-transform:none;letter-spacing:0}
+  select option::checkmark{content:'';width:6px;height:11px;border-right:2.5px solid var(--hot);border-bottom:2.5px solid var(--hot);transform:rotate(40deg) translate(-1px,-2px);order:2;margin-left:auto}
+  select option:not(:checked)::checkmark{display:none}
+  select option:hover,select option:focus-visible{background:color-mix(in srgb,var(--hot) 22%,transparent);outline:0}
+  select option:checked{background:color-mix(in srgb,var(--hot) 14%,transparent);font-weight:700}
+  select option:disabled{opacity:.4}
+  html[data-style="glass"]{--pk-rad:16px;--pk-sh:0 18px 50px rgba(0,0,0,.5)}
+  html[data-style="glass"] select::picker(select){background:color-mix(in srgb,var(--paper) 78%,transparent);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);border:1px solid rgba(255,255,255,.22);color:#fff}
+  html[data-style="glass"] select option{color:#fff}
+  html[data-style="soft"]{--pk-rad:16px;--pk-sh:0 14px 40px rgba(20,30,60,.18)}
+  html[data-style="soft"] select::picker(select){border:0}
+  html[data-style="vice"]{--pk-rad:16px;--pk-sh:0 20px 60px rgba(0,0,0,.6)}
+  html[data-style="vice"] select::picker(select){border:1px solid var(--line);background:var(--paper)}
+  html[data-style="vice"] select option:checked{background:var(--grad);color:#fff}
+  html[data-style="terminal"]{--pk-rad:0px;--pk-sh:0 0 18px var(--glow,rgba(57,255,136,.3))}
+  html[data-style="terminal"] select::picker(select){border:1px solid var(--hot)}
+  html[data-style="paper"]{--pk-rad:8px;--pk-sh:0 8px 24px rgba(60,45,20,.18)}
+  html[data-style="paper"] select::picker(select){border:1px solid rgba(46,42,38,.3)}
+}
+@supports (appearance:base-select){
+  select option{background:transparent!important}
+  select option:hover,select option:focus-visible{background:color-mix(in srgb,var(--hot) 22%,transparent)!important}
+  select option:checked{background:color-mix(in srgb,var(--hot) 14%,transparent)!important}
+  html[data-style="vice"] select option:checked{background:var(--grad)!important}
+}
