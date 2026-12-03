@@ -31,6 +31,7 @@ function setTab(id, push) {
   main.innerHTML = ''; main.classList.remove('stagepg');
   try { cleanup = PAGES[id](main) || null; } catch (e) { console.error(e); main.innerHTML = '<section class="box"><h2>ERROR</h2><pre>' + esc(e.stack || e) + '</pre></section>'; }
   pageHero(id);
+  if (window.fxCount) fxCount(main);
   window.scrollTo(0, 0);
   main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter'); clearTimeout(window._enT); window._enT = setTimeout(() => main.classList.remove('enter'), 900);
 }
@@ -404,7 +405,7 @@ PAGES.today = el => {
     else return;
     save(); drawPlan();
   };
-  $('#status').onclick = e => { const b = e.target.closest('[data-done]'); if (!b) return; const d = D(); d.done[b.dataset.done] = !d.done[b.dataset.done]; save(); drawStatus(); drawStats(); drawHeat(); };
+  $('#status').onclick = e => { const b = e.target.closest('[data-done]'); if (!b) return; const d = D(); d.done[b.dataset.done] = !d.done[b.dataset.done]; const on = d.done[b.dataset.done]; save(); drawStatus(); drawStats(); drawHeat(); if (on && window.fxCelebrate) fxCelebrate($('#status [data-done="' + b.dataset.done + '"]') || b); };
   $('#goBtn').onclick = runStart;
   drawStats(); drawPlan(); drawStatus(); drawHeat();
 };
@@ -476,7 +477,7 @@ function stagePage(el, st) {
     '<section class="box" id="toolBox"></section><section class="box" id="tipBox"></section><section class="box" id="noteBox"></section>';
   const db = $('#doneBtn');
   const paint = () => { const x = !!D().done[st.id]; db.textContent = x ? '✔ AAJ HO GAYA' : '○ MARK DONE'; db.classList.toggle('on', x); };
-  db.onclick = () => { const dd = D(); dd.done[st.id] = !dd.done[st.id]; save(); paint(); };
+  db.onclick = () => { const dd = D(); dd.done[st.id] = !dd.done[st.id]; save(); paint(); if (dd.done[st.id] && window.fxCelebrate) { fxCelebrate(db); toast('Shabash! ' + st.short + ' done \u2714'); } };
   paint();
   exBlock($('#exBox'), st); focusBlock($('#focusBox'), st); noteBlock($('#noteBox'), st); tipBlock($('#tipBox'), st);
   const tb = $('#toolBox'); tb.innerHTML = '<h3>TOOL</h3><div id="toolIn"></div>';

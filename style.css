@@ -1162,3 +1162,52 @@ select selectedcontent{white-space:nowrap;overflow:hidden;text-overflow:ellipsis
 @media(max-width:720px){.fold>h3:first-of-type{justify-content:flex-start}.fold>h3:first-of-type::after{margin-left:auto}}
 html[data-style="vice"] .pacer,html[data-style="soft"] .pacer,html[data-style="glass"] .pacer{border:1px solid var(--line);border-radius:18px}
 .hero .info-i{background:transparent;color:inherit;border-color:currentColor}
+
+/* ===== motion polish: animated border on primary actions, tactile press/hover per style, ripple, confetti ===== */
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes ang{to{--ang:360deg}}
+@keyframes glowp{0%,100%{box-shadow:var(--gl0)}50%{box-shadow:var(--gl1)}}
+@keyframes ripx{from{transform:scale(0);opacity:.45}to{transform:scale(1);opacity:0}}
+@keyframes bitfly{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}100%{transform:translate(var(--x),calc(var(--y) + 90px)) rotate(var(--r)) scale(.6);opacity:0}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+.fx-host{overflow:hidden}
+.fx-rip{position:absolute;border-radius:50%;background:currentColor;pointer-events:none;animation:ripx .6s ease-out forwards;z-index:0}
+.fx-burst{position:fixed;z-index:9999;pointer-events:none;width:0;height:0}
+.fx-burst i{position:absolute;width:8px;height:12px;border-radius:2px;animation:bitfly 1s cubic-bezier(.2,.7,.3,1) forwards}
+/* primary buttons: a light sweeps around the border */
+.btn.big,.hero .btn.hot,#goBtn,#doneBtn,#a-play,#toolBox .row>.btn.hot:first-child,.al-actions>#a-play{position:relative;isolation:isolate;--ring:#fff}
+.btn.big::before,.hero .btn.hot::before,#goBtn::before,#doneBtn::before,#a-play::before,#toolBox .row>.btn.hot:first-child::before{
+  content:'';position:absolute;inset:-4px;border-radius:inherit;padding:3px;pointer-events:none;z-index:2;
+  background:conic-gradient(from var(--ang),transparent 0 62%,var(--ring-a,var(--blue)) 78%,var(--ring,#fff) 92%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude;
+  animation:ang 3.2s linear infinite}
+html[data-motion="lively"] .btn.big::before,html[data-motion="lively"] .hero .btn.hot::before{animation-duration:1.9s}
+html[data-motion="off"] .btn::before{animation:none!important;display:none}
+.btn.on::before{display:none}
+/* hover / press feel, tuned per style */
+html:not([data-motion="off"]) .btn,html:not([data-motion="off"]) nav#tabs button{transition:transform .16s cubic-bezier(.3,1.5,.5,1),background .2s,box-shadow .2s,filter .2s,border-color .2s}
+html:not([data-motion="off"]) .btn:active{transform:scale(.96)}
+html:not([data-motion="off"])[data-style="brutal"] .btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+html:not([data-motion="off"])[data-style="brutal"] .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+html:not([data-motion="off"])[data-style="brutal"] .btn.hot{--ring:#fff;--ring-a:var(--ink)}
+html:not([data-motion="off"])[data-style="soft"] .btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(20,30,60,.16)}
+html:not([data-motion="off"])[data-style="soft"] .btn:active{transform:translateY(0) scale(.97)}
+html[data-style="soft"] .btn.big,html[data-style="soft"] .hero .btn.hot{--ring:var(--hot);--ring-a:#fff}
+html:not([data-motion="off"])[data-style="glass"] .btn:hover{filter:brightness(1.15) saturate(1.1);transform:translateY(-1px)}
+html[data-style="glass"] .btn.big,html[data-style="glass"] .hero .btn.hot{--ring:#fff;--ring-a:var(--hot2)}
+html:not([data-motion="off"])[data-style="vice"] .btn:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--hot) 70%,var(--line))}
+html:not([data-motion="off"])[data-style="vice"] .btn.hot:hover{filter:brightness(1.12);box-shadow:0 14px 34px color-mix(in srgb,var(--hot) 55%,transparent)}
+html[data-style="vice"] .btn.big,html[data-style="vice"] .hero .btn.hot,html[data-style="vice"] #doneBtn{--ring:var(--hot2);--ring-a:var(--blue)}
+html:not([data-motion="off"])[data-style="terminal"] .btn:hover{box-shadow:0 0 14px var(--glow,var(--hot));text-shadow:0 0 6px currentColor}
+html[data-style="terminal"] .btn.big,html[data-style="terminal"] .hero .btn.hot{--ring:var(--hot);--ring-a:var(--hot2)}
+html:not([data-motion="off"])[data-style="paper"] .btn:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(60,45,20,.2)}
+html[data-style="paper"] .btn.big,html[data-style="paper"] .hero .btn.hot{--ring:var(--hot);--ring-a:#fff}
+/* lively: primary buttons breathe */
+html[data-motion="lively"] .btn.big,html[data-motion="lively"] .hero .btn.hot{--gl0:0 0 0 0 color-mix(in srgb,var(--hot) 0%,transparent);--gl1:0 0 0 8px color-mix(in srgb,var(--hot) 22%,transparent);animation:glowp 2.4s ease-in-out infinite}
+/* completion pop */
+#doneBtn.on{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+html[data-motion="off"] #doneBtn.on{animation:none}
+/* tabs / chips tactile */
+html:not([data-motion="off"]) nav#tabs button:active,html:not([data-motion="off"]) .stychip:active,html:not([data-motion="off"]) .tcard:active{transform:scale(.97)}
+html:not([data-motion="off"]) .tcard:hover{transform:translateY(-3px)}
+html:not([data-motion="off"]) .box{transition:box-shadow .25s,transform .25s}
