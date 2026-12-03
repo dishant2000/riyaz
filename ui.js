@@ -38,7 +38,7 @@ function setTab(id, push) {
 }
 
 /* % readout next to every volume slider (values live in S.cfg, so they sync with the rest) */
-const VOLR = '#droneVol,#sfVol,#trVol,#metVol';
+const VOLR = '#droneVol,#sfVol,#trVol,#metVol,#instVol';
 function volSync() {
   document.querySelectorAll(VOLR).forEach(r => {
     if (!r._vb) { const o = document.createElement('output'); o.className = 'vol-pct'; r._vb = o; r.after(o); }

@@ -3,6 +3,7 @@ const INFO_LABEL = [
   [/^SA$/, 'SA (shadja) is your home note. Pick the pitch that suits your voice; the tanpura, pitch meter, ear training and every swara are measured from it.'],
   [/^VOL$/, 'Volume of the tanpura drone.'],
   [/^TAAR$/, 'First string of the tanpura: Pa (most ragas) or Ma (ragas without a pure Pa).'],
+  [/^SOUND VOL$/, 'Volume of the instrument notes only (reference notes, keyboard, alankar). 70% is normal. MASTER knob controls everything.'],
   [/^METRO VOL$/, 'Volume of the metronome click or tabla. 70% is the normal loudness; go higher for louder, 0% is silent.'],
   [/^LANGUAGE$/, 'Hinglish or pure English for the whole app. The page reloads once when you change it.'],
   [/^STYLE$/, 'Overall look of the app: Studio, Brutal, Glass, Soft, Terminal, Paper or Vice. Changes shapes, borders and fonts.'],
