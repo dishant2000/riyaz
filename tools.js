@@ -130,13 +130,25 @@ TOOLS.breath = box => {
     '<h4>BREATH PACER</h4><div class="pacer"><div class="pfill" id="pf"></div><div class="pphase" id="pp">READY</div></div>' +
     '<div class="row">' + Object.keys(P).map(k => '<button class="btn sm" data-p="' + esc(k) + '">' + esc(k) + '</button>').join('') + '</div>' +
     '<div class="row"><label>IN <input id="bi" type="number" step="0.5" min="0" value="4"></label><label>HOLD <input id="bh" type="number" step="0.5" min="0" value="0"></label><label>OUT <input id="bo" type="number" step="0.5" min="0" value="8"></label><label>HOLD <input id="bh2" type="number" step="0.5" min="0" value="0"></label>' +
-    '<label><input type="checkbox" id="bc" checked> CUE BEEP</label></div>' +
+    '<label><input type="checkbox" id="bc" checked> CUE BEEP</label><label><input type="checkbox" id="bv" ' + (S.cfg.breathVoice === false ? '' : 'checked') + '> SOFT VOICE</label></div>' +
     '<div class="row"><button class="btn hot" id="bs">START ▶</button><span class="tag" id="bcnt">CYCLES 0</span></div><hr>' +
     '<h4>ONE-BREATH CHALLENGE</h4><p>Sa Re Ga Ma Pa Dha Ni Sa\' → Sa\' Ni Dha Pa Ma Ga Re Sa. Sing the whole cycle in one breath, again and again. Press STOP when the breath runs out.</p>' +
     '<div class="bigtime" id="sw">0.0s</div><div class="row"><button class="btn hot" id="ss">START ▶</button><span class="tag" id="sbest">BEST ' + (S.best.breath || 0).toFixed(1) + 's</span><span class="tag" id="slast">LAST --</span></div>';
   box.querySelector('.row').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; const v = P[b.dataset.p]; $('#bi', box).value = v[0]; $('#bh', box).value = v[1]; $('#bo', box).value = v[2]; $('#bh2', box).value = v[3]; if (run) { stopP(); startP(); } };
   let run = null, swT = 0, swIv = 0;
-  function stopP() { if (run) cancelAnimationFrame(run.raf); run = null; $('#bs', box).textContent = 'START ▶'; $('#pf', box).style.width = '0'; $('#pp', box).textContent = 'READY'; }
+  /* soft spoken cue for every phase, so you can read the tips while breathing */
+  const bSay = nm => {
+    try {
+      const ss = window.speechSynthesis; if (!ss) return;
+      const vs = ss.getVoices() || [], lg = v => (v.lang || '').replace('_', '-'), want = (S.ear && S.ear.pocket && S.ear.pocket.voice) || '';
+      const pv = vs.find(v => v.name === want) || vs.find(v => /^hi/i.test(lg(v))) || vs.find(v => /^en-IN/i.test(lg(v))) || vs.find(v => /^en/i.test(lg(v))) || null, hi = !!(pv && /^hi/i.test(lg(pv)));
+      const W = hi ? { INHALE: '\u0938\u093E\u0902\u0938 \u0932\u094B', HOLD: '\u0930\u094B\u0915\u094B', EXHALE: '\u0938\u093E\u0902\u0938 \u091B\u094B\u0921\u093C\u094B' } : { INHALE: 'Breathe in', HOLD: 'Hold', EXHALE: 'Breathe out' };
+      const u = new SpeechSynthesisUtterance(W[nm] || nm); if (pv) { u.voice = pv; u.lang = lg(pv); }
+      u.rate = 0.8; u.volume = 0.7; u.pitch = 0.95; ss.cancel(); ss.speak(u);
+    } catch (e) { /* ignore */ }
+  };
+  $('#bv', box).onchange = e => { S.cfg.breathVoice = e.target.checked; save(); if (!e.target.checked) { try { speechSynthesis.cancel(); } catch (x) { /* ignore */ } } };
+  function stopP() { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* ignore */ } if (run) cancelAnimationFrame(run.raf); run = null; $('#bs', box).textContent = 'START ▶'; $('#pf', box).style.width = '0'; $('#pp', box).textContent = 'READY'; }
   function startP() {
     const seq = [['INHALE', +$('#bi', box).value], ['HOLD', +$('#bh', box).value], ['EXHALE', +$('#bo', box).value], ['HOLD', +$('#bh2', box).value]].filter(x => x[1] > 0);
     if (!seq.length) { toast('Timings daalo'); return; }
@@ -151,7 +163,7 @@ TOOLS.breath = box => {
       $('#pf', box).style.width = (lvl * 100) + '%';
       $('#pp', box).textContent = nm + ' ' + Math.ceil(len - r);
       $('#bcnt', box).textContent = 'CYCLES ' + Math.floor(t / run.cyc);
-      if (i !== run.last) { run.last = i; if ($('#bc', box).checked) beep(nm === 'INHALE' ? 520 : nm === 'EXHALE' ? 330 : 420, 0.08, 0.06); }
+      if (i !== run.last) { run.last = i; if ($('#bc', box).checked) beep(nm === 'INHALE' ? 520 : nm === 'EXHALE' ? 330 : 420, 0.08, 0.06); if ($('#bv', box).checked && len >= 1.5) bSay(nm); }
       run.raf = requestAnimationFrame(frame);
     };
     run.raf = requestAnimationFrame(frame);
@@ -193,10 +205,10 @@ TOOLS.sovt = box => {
   const GL = { a: 7, b: 12, c: 4 };
   box.innerHTML =
     '<h4>10 SOVT EXERCISES (GUIDED)</h4><p class="mut">Four exercises are suggested for today (marked ★ TODAY, they change daily). You can choose your own: press ☆ in any exercise to add or remove it from today. When the timer ends the exercise checkbox is ticked automatically. You can edit the list in the EXERCISES box above.</p>' +
-    '<div class="row"><label>GLIDE SPEED <select id="gs"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label><button class="btn sm" data-g="s">SILENCE</button><button class="btn sm" data-pkr="1" data-noic>↺ SUGGESTED FOR TODAY</button></div>' +
+    '<div class="row"><label>GLIDE SPEED <select id="gs"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label><label>REF Sa LENGTH <select id="rl"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label><button class="btn sm" data-g="s">SILENCE</button><button class="btn sm" data-pkr="1" data-noic>↺ SUGGESTED FOR TODAY</button></div>' +
     list.map(e => '<details class="gcard ' + (pick.has(e.id) ? 'pick' : '') + '" ' + (pick.has(e.id) ? 'open' : '') + '><summary><b>' + esc(e.name) + '</b> ' + (pick.has(e.id) ? '<span class="tag today">★ AAJ</span> ' : '') + '<span class="tag">' + (e.sec || 30) + 's</span></summary>' +
       '<p>' + esc(e.how) + '</p>' + (e.tip ? '<p class="snip">TIP: ' + esc(e.tip) + '</p>' : '') +
-      '<div class="row"><button class="btn hot sm" data-tm="' + e.id + '">▶ TIMER</button><button class="btn sm pkb" data-pk="' + e.id + '" data-noic aria-pressed="' + pick.has(e.id) + '">' + (pick.has(e.id) ? '★ TODAY' : '☆ ADD TO TODAY') + '</button><span class="tag" data-tv="' + e.id + '">' + fmt(e.sec || 30) + '</span>' +
+      '<div class="row"><button class="btn hot sm" data-tm="' + e.id + '">▶ TIMER</button><button class="btn sm" data-ps="' + e.id + '" data-noic hidden>❚❚ PAUSE</button><button class="btn sm pkb" data-pk="' + e.id + '" data-noic aria-pressed="' + pick.has(e.id) + '">' + (pick.has(e.id) ? '★ TODAY' : '☆ ADD TO TODAY') + '</button><span class="tag" data-tv="' + e.id + '">' + fmt(e.sec || 30) + '</span>' +
       (e.ref != null ? '<button class="btn sm" data-rf="' + e.ref + '" data-sec="' + Math.min(8, e.sec || 5) + '">♪ REF Sa</button>' : '') +
       (e.glide ? '<button class="btn sm" data-gl="' + e.glide + '">~ GLIDE REF</button>' : '') + '</div></details>').join('') +
     '<hr><h4>BEFORE → AFTER</h4><table class="plan"><tr><td></td><td><b>BEFORE</b></td><td><b>AFTER</b></td><td><b>Δ</b></td></tr>' +
@@ -205,7 +217,7 @@ TOOLS.sovt = box => {
   const upd = () => MET.forEach(m => { const b = +d.sovt.b[m[0]], a = +d.sovt.a[m[0]]; const el = $('#dl-' + m[0], box); if (b && a) { const x = a - b; el.textContent = (x > 0 ? '+' : '') + x; el.style.color = x > 0 ? 'green' : x < 0 ? 'red' : ''; el.style.fontWeight = 700; } else el.textContent = '-'; });
   box.onchange = e => { const s = e.target.closest('[data-ba]'); if (!s) return; const p = s.dataset.ba.split('.'); d.sovt[p[0]][p[1]] = s.value ? +s.value : undefined; save(); upd(); };
   const tm = {};
-  const stopT = id => { if (tm[id]) { clearInterval(tm[id].iv); delete tm[id]; } const e = S.ex.sovt.find(x => x.id === id); const v = box.querySelector('[data-tv="' + id + '"]'); if (v && e) v.textContent = fmt(e.sec || 30); const b = box.querySelector('[data-tm="' + id + '"]'); if (b) b.textContent = '▶ TIMER'; };
+  const stopT = id => { if (tm[id]) { clearInterval(tm[id].iv); delete tm[id]; } const e = S.ex.sovt.find(x => x.id === id); const v = box.querySelector('[data-tv="' + id + '"]'); if (v && e) v.textContent = fmt(e.sec || 30); const b = box.querySelector('[data-tm="' + id + '"]'); if (b) b.textContent = '▶ TIMER'; const pb = box.querySelector('[data-ps="' + id + '"]'); if (pb) { pb.hidden = true; pb.textContent = '❚❚ PAUSE'; } };
   box.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.g === 's') { killVoices(); return; }
@@ -216,15 +228,17 @@ TOOLS.sovt = box => {
       box.querySelectorAll('details.gcard').forEach((c, i) => { const id = list[i].id, on = pick.has(id); c.classList.toggle('pick', on); const sm = c.querySelector('summary'); const tg = sm.querySelector('.tag.today'); if (on && !tg) sm.querySelector('b').insertAdjacentHTML('afterend', ' <span class="tag today">★ AAJ</span>'); else if (!on && tg) tg.remove(); const pb = c.querySelector('.pkb'); pb.textContent = on ? '★ TODAY' : '☆ ADD TO TODAY'; pb.setAttribute('aria-pressed', on); });
       return;
     }
-    if (b.dataset.rf != null) { refTone(+b.dataset.rf, +b.dataset.sec || 5); return; }
+    if (b.dataset.rf != null) { refTone(+b.dataset.rf, +($('#rl', box).value) || 5); return; }
     if (b.dataset.gl) { const sec = +$('#gs', box).value; killVoices(); glidePath([{ semi: 0 }, { semi: GL[b.dataset.gl], sec: sec }, { semi: 0, sec: sec }]); return; }
+    if (b.dataset.ps) { const q = tm[b.dataset.ps]; if (!q) return; if (q.pa) { q.end = Date.now() + q.pa; q.pa = 0; b.textContent = '❚❚ PAUSE'; } else { q.pa = Math.max(0, q.end - Date.now()); b.textContent = '▶ RESUME'; } return; }
     const id = b.dataset.tm; if (!id) return;
     if (tm[id]) { stopT(id); return; }
     const ex = S.ex.sovt.find(x => x.id === id); if (!ex) return;
-    ac(); const end = Date.now() + (ex.sec || 30) * 1000; b.textContent = '■ STOP';
+    ac(); b.textContent = '■ STOP'; const pbt = box.querySelector('[data-ps="' + id + '"]'); if (pbt) pbt.hidden = false;
     beep(660, 0.1, 0.08);
-    tm[id] = { iv: setInterval(() => {
-      const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    tm[id] = { end: Date.now() + (ex.sec || 30) * 1000, pa: 0, iv: setInterval(() => {
+      const q = tm[id]; if (!q) return; if (q.pa) { const v0 = box.querySelector('[data-tv="' + id + '"]'); if (v0) v0.textContent = fmt(Math.ceil(q.pa / 1000)); return; }
+      const left = Math.max(0, Math.ceil((q.end - Date.now()) / 1000));
       const v = box.querySelector('[data-tv="' + id + '"]'); if (v) v.textContent = fmt(left);
       if (left <= 0) {
         stopT(id); beep(880, 0.15, 0.1);

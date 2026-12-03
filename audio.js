@@ -2,7 +2,7 @@
 /* ============ audio engine (Web Audio, no files needed) ============ */
 let AC = null, MASTER = null, NOTEBUS = null, OUTVOL = null;
 /* audio device + mic-cleanup preferences (Settings > Audio) */
-function AU() { const c = S.cfg; if (!c.audio || typeof c.audio !== 'object') c.audio = {}; const u = c.audio; if (u.inDev == null) u.inDev = ''; if (u.outDev == null) u.outDev = ''; if (u.ns == null) u.ns = 1; if (u.gate == null) u.gate = 0; return u; }
+function AU() { const c = S.cfg; if (!c.audio || typeof c.audio !== 'object') c.audio = {}; const u = c.audio; if (u.inDev == null) u.inDev = ''; if (u.outDev == null) u.outDev = ''; if (!u.nsv) { u.nsv = 1; u.ns = 0; } /* noise cancellation is OFF by default (one-time reset of the old default) */ if (u.ns == null) u.ns = 0; if (u.gate == null) u.gate = 0; return u; }
 function micConstraints() { const u = AU(), c = { echoCancellation: false, noiseSuppression: u.ns > 0, autoGainControl: false, channelCount: 1 }; if (u.inDev) c.deviceId = { ideal: u.inDev }; return c; }
 function applySink() { try { const u = AU(); if (AC && AC.setSinkId && u.outDev) AC.setSinkId(u.outDev === 'default' ? '' : u.outDev).catch(() => { }); } catch (e) { /* ignore */ } }
 function ac() {
