@@ -1,5 +1,5 @@
 'use strict';
-const APP_VER = 'v15 · 3 Dec 2026';
+const APP_VER = 'v16 · 3 Dec 2026';
 /* ============ helpers ============ */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -224,7 +224,7 @@ function defaults() {
   return {
     v: 4,
     cfg: {
-      sa: 50, inst: 'harmonium', theme: 'cream', drone: { vol: 0.5, tune: 'Pa', useFile: false, file: '', real: true }, lf: { on: false, auto: true, last: 0 }, sync: { clientId: '', auto: false, consented: false, last: 0, lastRemote: 0 }, metro: { bpm: 80, sub: '1', bar: 4, taal: 'click' }, midi: { sound: true, answer: true, id: '' }, inv: false,
+      sa: 50, inst: 'harmonium', theme: 'cream', drone: { vol: 0.5, tune: 'Pa', useFile: false, file: '', real: true }, lf: { on: false, auto: true, last: 0 }, look: { head: 'theme', body: 'theme', size: 1, motion: 'subtle' }, sync: { clientId: '', auto: false, consented: false, last: 0, lastRemote: 0 }, metro: { bpm: 80, sub: '1', bar: 4, taal: 'click' }, midi: { sound: true, answer: true, id: '' }, inv: false,
       routine: STAGES.map(s => ({ id: s.id, on: s.id !== 'ear', min: s.min }))
     },
     ex: {}, focus: {}, days: {}, best: { breath: 0 },

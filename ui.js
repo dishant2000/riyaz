@@ -31,6 +31,7 @@ function setTab(id, push) {
   main.innerHTML = '';
   try { cleanup = PAGES[id](main) || null; } catch (e) { console.error(e); main.innerHTML = '<section class="box"><h2>ERROR</h2><pre>' + esc(e.stack || e) + '</pre></section>'; }
   window.scrollTo(0, 0);
+  main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter'); clearTimeout(window._enT); window._enT = setTimeout(() => main.classList.remove('enter'), 900);
 }
 
 /* ---------- themes ---------- */
@@ -375,7 +376,7 @@ PAGES.data = el => {
 
 /* ---------- boot ---------- */
 function boot() {
-  applyTheme(S.cfg.theme);
+  applyTheme(S.cfg.theme); if (typeof applyLook === 'function') applyLook();
   buildDock(); buildTabs();
   window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== TAB) setTab(id, false); });
   setTab(location.hash.slice(1) || 'today', false);
