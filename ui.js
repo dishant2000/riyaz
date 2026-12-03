@@ -38,7 +38,7 @@ function setTab(id, push) {
 }
 
 /* % readout next to every volume slider (values live in S.cfg, so they sync with the rest) */
-const VOLR = '#droneVol,#sfVol,#trVol';
+const VOLR = '#droneVol,#sfVol,#trVol,#metVol';
 function volSync() {
   document.querySelectorAll(VOLR).forEach(r => {
     if (!r._vb) { const o = document.createElement('output'); o.className = 'vol-pct'; r._vb = o; r.after(o); }
@@ -204,6 +204,7 @@ function buildDock() {
   const tn = $('#droneTune'); tn.value = S.cfg.drone.tune;
   tn.onchange = () => { S.cfg.drone.tune = tn.value; save(); if (DR.on) droneStart(); };
   $('#metBtn').onclick = () => { if (MT.on) metStop(); else metStart(); };
+  const mvl = $('#metVol'); mvl.value = S.cfg.metro.vol == null ? 0.7 : S.cfg.metro.vol; mvl.oninput = () => { S.cfg.metro.vol = +mvl.value; save(); };
   const b = $('#metBpm'); b.value = S.cfg.metro.bpm;
   b.oninput = () => { const v = +b.value; if (v >= 30 && v <= 300) { S.cfg.metro.bpm = Math.round(v); const ab = document.getElementById('a-bpm'); if (ab) { ab.value = Math.min(240, S.cfg.metro.bpm); const av = document.getElementById('a-bpmv'); if (av) av.textContent = S.cfg.metro.bpm; } } };
   b.onchange = () => { S.cfg.metro.bpm = clamp(+b.value || 80, 30, 300); b.value = S.cfg.metro.bpm; save(); };

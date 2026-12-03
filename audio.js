@@ -299,16 +299,17 @@ const MT = { on: false, timer: null, next: 0, n: 0 };
 function metTick() {
   const a = AC; const sub = parseFloat(S.cfg.metro.sub) || 1; const bar = S.cfg.metro.bar || 4;
   const taal = S.cfg.metro.taal && S.cfg.metro.taal !== 'click' && typeof TAALS !== 'undefined' ? TAALS[S.cfg.metro.taal] : null;
+  const mv = Math.max(0, (S.cfg.metro.vol == null ? 0.7 : S.cfg.metro.vol)) / 0.7; /* 70% = the old loudness */
   while (MT.next < a.currentTime + 0.12) {
     if (taal) {
       const n = taal.cells.length, m = MT.n % n, cell = taal.cells[m], beat = 60 / S.cfg.metro.bpm, ahead = Math.max(0, (MT.next - a.currentTime) * 1000);
-      cell.forEach((bol, j) => tablaPlay(bol, MT.next + j * beat / cell.length, m === 0 ? 1.15 : 0.95, beat / cell.length * 2.4));
+      cell.forEach((bol, j) => tablaPlay(bol, MT.next + j * beat / cell.length, (m === 0 ? 1.15 : 0.95) * mv, beat / cell.length * 2.4));
       setTimeout(() => { if (typeof pulseMetro === 'function') pulseMetro(); if (typeof taalMark === 'function') taalMark(m); }, ahead);
       MT.next += beat; MT.n++; continue;
     }
     const tpb = Math.max(1, Math.round(bar * sub));
     const accent = MT.n % tpb === 0; const beatHit = sub >= 1 && MT.n % Math.round(sub) === 0;
-    click(MT.next, accent ? 2000 : beatHit ? 1400 : 900, accent ? 0.3 : beatHit ? 0.22 : 0.1);
+    click(MT.next, accent ? 2000 : beatHit ? 1400 : 900, (accent ? 0.3 : beatHit ? 0.22 : 0.1) * mv);
     if (beatHit || sub < 1) setTimeout(() => { if (typeof pulseMetro === 'function') pulseMetro(); }, Math.max(0, (MT.next - a.currentTime) * 1000));
     MT.next += 60 / S.cfg.metro.bpm / sub; MT.n++;
   }
