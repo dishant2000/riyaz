@@ -5,6 +5,7 @@ TABS.splice(TABS.findIndex(t => t.id === 'settings'), 0, { id: 'look', label: 'T
 const FONTS = [
   ['theme', 'Theme default', null, null],
   ['system', 'System UI', 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', null],
+  ['helv', 'Helvetica Neue', '"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif', null],
   ['inter', 'Inter', '"Inter",system-ui,sans-serif', 'Inter:wght@400;600;800'],
   ['dm', 'DM Sans', '"DM Sans",system-ui,sans-serif', 'DM+Sans:wght@400;600;800'],
   ['poppins', 'Poppins (round, friendly)', '"Poppins",system-ui,sans-serif', 'Poppins:wght@400;600;800'],
