@@ -268,6 +268,7 @@ function runStart() {
   const list = S.cfg.routine.filter(r => r.on && r.min > 0).map(r => ({ id: r.id, min: r.min }));
   if (!list.length) { toast('Routine me kuch ON karo aur minutes daalo'); return; }
   ac();
+  { const d = D(), l = sessList(d), c = l.find(x => x.id === d.cur) || l[l.length - 1]; const empty = c && !Object.keys(c.secs).length && !Object.keys(c.notes).some(k => hasNote(c.notes[k])); if (empty) d.cur = c.id; else sessNew(d); }
   Object.assign(Run, { on: true, ask: false, paused: false, list: list, i: 0 });
   Run.iv = setInterval(() => runTick(), 250);
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { Run.wl = w; }).catch(() => { }); } catch (e) { /* ignore */ }
@@ -511,17 +512,23 @@ function focusBlock(box, st) {
   if ($('#fcT', box)) $('#fcT', box).onkeydown = e => { if (e.key === 'Enter') add(); };
 }
 function noteBlock(box, st) {
-  const d = D(); const n = d.notes[st.id] || (d.notes[st.id] = { feel: '', improve: '', next: '', rating: 0 });
+  const d = D(); const list = sessList(d); const se = sessCur(d); const si = list.indexOf(se); const n = sessNote(st.id, d);
   const past = Object.keys(S.days).sort().reverse().filter(k => k !== dkey()).map(k => ({ k: k, n: S.days[k].notes && S.days[k].notes[st.id] })).filter(x => x.n && (x.n.feel || x.n.improve || x.n.next)).slice(0, 10);
   box.innerHTML = '<h3>NOTES · ' + dkey() + '</h3>' +
+    '<div class="sess-bar">' + list.map((x, i) => '<button class="btn sm ' + (x === se ? 'on' : '') + '" data-sess="' + x.id + '">' + esc(sessLabel(x, i)) + '</button>').join('') +
+    '<button class="btn sm hot" data-sess="new" title="Another riyaz sitting today">+ NEW SESSION</button></div>' +
     '<label class="fld">HOW DID IT FEEL?<textarea data-n="feel" rows="3" placeholder="How did this stage feel today...">' + esc(n.feel) + '</textarea></label>' +
     '<label class="fld">WHAT IMPROVED / WHAT DID YOU CATCH?<textarea data-n="improve" rows="3" placeholder="What felt better than before...">' + esc(n.improve) + '</textarea></label>' +
     '<label class="fld">FOR TOMORROW (NEXT FOCUS)<textarea data-n="next" rows="2" placeholder="What to fix first tomorrow...">' + esc(n.next) + '</textarea></label>' +
     '<div class="row"><b>SESSION RATING</b>' + [1, 2, 3, 4, 5].map(i => '<button class="btn sm ' + (n.rating === i ? 'on' : '') + '" data-rate="' + i + '">' + i + '</button>').join('') + '</div>' +
     '<details><summary class="btn sm">PICHLE NOTES (' + past.length + ')</summary>' + (past.length ? past.map(p => '<div class="past"><b>' + p.k + '</b> ' + (p.n.rating ? '[' + p.n.rating + '/5]' : '') +
       (p.n.feel ? '<div>FEEL: ' + esc(p.n.feel) + '</div>' : '') + (p.n.improve ? '<div>IMPROVE: ' + esc(p.n.improve) + '</div>' : '') + (p.n.next ? '<div>NEXT: ' + esc(p.n.next) + '</div>' : '') + '</div>').join('') : '<p class="mut">No earlier notes yet.</p>') + '</details>';
-  box.oninput = e => { const t = e.target.closest('[data-n]'); if (t) { n[t.dataset.n] = t.value; save(); } };
-  box.onclick = e => { const b = e.target.closest('[data-rate]'); if (!b) return; n.rating = n.rating === +b.dataset.rate ? 0 : +b.dataset.rate; save(); noteBlock(box, st); };
+  box.oninput = e => { const t = e.target.closest('[data-n]'); if (t) { n[t.dataset.n] = t.value; sessSync(d); save(); } };
+  box.onclick = e => {
+    const sb = e.target.closest('[data-sess]');
+    if (sb) { if (sb.dataset.sess === 'new') { sessNew(d); toast('New session started'); } else d.cur = sb.dataset.sess; save(); noteBlock(box, st); return; }
+    const b = e.target.closest('[data-rate]'); if (!b) return; n.rating = n.rating === +b.dataset.rate ? 0 : +b.dataset.rate; sessSync(d); save(); noteBlock(box, st);
+  };
 }
 function stagePage(el, st) {
   const d = D(); const r = S.cfg.routine.find(x => x.id === st.id);

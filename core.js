@@ -1,5 +1,5 @@
 'use strict';
-const APP_VER = 'v84 · 4 Dec 2026';
+const APP_VER = 'v85 · 4 Dec 2026';
 /* ============ helpers ============ */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -281,7 +281,41 @@ function streak() {
   while (dayActive(dkey(d))) { n++; d.setDate(d.getDate() - 1); }
   return n;
 }
-function logSecs(id, s) { const d = D(); d.secs[id] = (d.secs[id] || 0) + Math.max(0, Math.round(s)); save(); }
+/* ---- Riyaz sessions: a day can hold several sittings. d.sessions=[{id,t,name,secs:{},notes:{stage:{feel,improve,next,rating}}}], d.cur=id.
+   d.notes stays as the merged "latest per stage" view so older readers keep working. ---- */
+const hasNote = n => !!(n && (n.feel || n.improve || n.next || n.rating));
+function sessList(d) {
+  d = d || D();
+  if (!d.sessions) {
+    d.sessions = [];
+    const any = Object.keys(d.notes || {}).some(k => hasNote(d.notes[k])) || Object.keys(d.secs || {}).length;
+    if (any) { const id = 's' + Date.now().toString(36); d.sessions.push({ id: id, t: Date.now(), name: '', secs: Object.assign({}, d.secs || {}), notes: JSON.parse(JSON.stringify(d.notes || {})) }); d.cur = id; }
+  }
+  return d.sessions;
+}
+function sessNew(d, name) {
+  d = d || D(); sessList(d);
+  const id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
+  d.sessions.push({ id: id, t: Date.now(), name: name || '', secs: {}, notes: {} }); d.cur = id; save(); return d.sessions[d.sessions.length - 1];
+}
+function sessCur(d) {
+  d = d || D(); const l = sessList(d);
+  return l.find(x => x.id === d.cur) || l[l.length - 1] || sessNew(d);
+}
+function sessSync(d) {
+  d = d || D(); const nn = {};
+  sessList(d).forEach(se => Object.keys(se.notes || {}).forEach(k => { if (hasNote(se.notes[k])) nn[k] = Object.assign({ feel: '', improve: '', next: '', rating: 0 }, se.notes[k]); }));
+  d.notes = nn;
+  const ss = {}; d.sessions.forEach(se => Object.keys(se.secs || {}).forEach(k => { ss[k] = (ss[k] || 0) + se.secs[k]; }));
+  Object.keys(ss).forEach(k => { d.secs[k] = Math.max(ss[k], 0); });
+}
+function sessNote(id, d) { const se = sessCur(d); return se.notes[id] || (se.notes[id] = { feel: '', improve: '', next: '', rating: 0 }); }
+const sessLabel = (se, i) => se.name || ('Session ' + (i + 1));
+function logSecs(id, s) {
+  const d = D(); s = Math.max(0, Math.round(s)); d.secs[id] = (d.secs[id] || 0) + s;
+  if (s) { const se = sessCur(d); se.secs[id] = (se.secs[id] || 0) + s; }
+  save();
+}
 function download(name, text, type) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text], { type: type || 'application/json' }));

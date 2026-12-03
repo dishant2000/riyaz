@@ -35,6 +35,7 @@ PAGES.notes = el => {
     '<h3>CURRENT FOCUS</h3><div id="nFocus"></div></section>' +
     '<section class="box"><h3>QUICK NOTE</h3><div class="qn"><select id="qnSt"><option value="quick">GENERAL</option>' + STAGES.map(s => '<option value="' + s.id + '">' + esc(s.short) + '</option>').join('') + '</select>' +
     '<input id="qnTx" type="text" placeholder="What did you notice?" maxlength="300"><button class="btn hot" id="qnAdd" data-noic>' + ic('plus') + '<span class="lb">ADD</span></button></div></section>' +
+    '<section class="box" id="nSess"><h3>RIYAZ SESSIONS <small class="mut">(each sitting of the day, editable)</small></h3><div id="nsesBody"></div></section>' +
     '<section class="box" id="nSong"><h3>SONG NOTES <small class="mut">(history per piece)</small></h3><div id="nsBody"></div></section>' +
     '<section class="box"><div class="nfilters" id="nFlt"></div><input id="nSearch" type="search" placeholder="Search notes..."><div id="nList"></div></section>';
   $('#nFocus', el).innerHTML = focus();
@@ -57,6 +58,35 @@ PAGES.notes = el => {
     host.onclick = e => { const b = e.target.closest('[data-nsd]'); if (!b) return; p.log = p.log.filter(x => x.id !== b.dataset.nsd); save(); nsDraw(); };
   };
   nsDraw();
+  /* ---- riyaz sessions per day: rename, edit time, edit feel/improve/next/rating, delete ---- */
+  const sesDraw = () => {
+    const host = $('#nsesBody', el);
+    const days = Object.keys(S.days).sort().reverse().filter(k => { const x = S.days[k]; sessList(x); return x.sessions.length; }).slice(0, 14);
+    host.innerHTML = days.length ? days.map(k => { const x = S.days[k]; return '<div class="logday"><h4>' + k + ' <small class="mut">' + x.sessions.length + ' session' + (x.sessions.length > 1 ? 's' : '') + '</small></h4>' +
+      x.sessions.map((se, i) => { const mins = Math.round(Object.values(se.secs || {}).reduce((a, b) => a + b, 0) / 60); const tm = new Date(se.t).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        const ids = STAGES.filter(st => (se.secs && se.secs[st.id]) || hasNote(se.notes && se.notes[st.id]));
+        return '<details class="sesc" data-d="' + k + '" data-s="' + se.id + '"><summary><b>' + esc(sessLabel(se, i)) + '</b> \u00B7 ' + tm + ' \u00B7 ' + mins + ' min</summary>' +
+          '<div class="qn"><input data-f="name" type="text" maxlength="40" placeholder="Session name (e.g. Morning)" value="' + esc(se.name || '') + '"><input data-f="mins" type="number" min="0" max="600" style="width:84px" value="' + mins + '" aria-label="Total minutes"></div>' +
+          (ids.length ? ids.map(st => { const n = (se.notes && se.notes[st.id]) || {}; return '<div class="past" data-st="' + st.id + '"><b>' + esc(st.short) + '</b> <small class="mut">' + Math.round(((se.secs && se.secs[st.id]) || 0) / 60) + ' min</small>' +
+            '<label class="fld">HOW DID IT FEEL?<textarea data-n="feel" rows="2">' + esc(n.feel || '') + '</textarea></label>' +
+            '<label class="fld">WHAT IMPROVED?<textarea data-n="improve" rows="2">' + esc(n.improve || '') + '</textarea></label>' +
+            '<label class="fld">FOR TOMORROW<textarea data-n="next" rows="2">' + esc(n.next || '') + '</textarea></label>' +
+            '<div class="row"><b>RATING</b>' + [1, 2, 3, 4, 5].map(r => '<button class="btn sm ' + (n.rating === r ? 'on' : '') + '" data-r="' + r + '">' + r + '</button>').join('') + '</div></div>'; }).join('') : '<p class="mut">No stage logged in this session yet.</p>') +
+          '<button class="btn sm" data-del="1">DELETE SESSION</button></details>'; }).join('') + '</div>'; }).join('') : '<p class="mut">Start a riyaz and each sitting shows up here. You can also add one from any stage\u2019s NOTES.</p>';
+  };
+  { const h = $('#nsesBody', el);
+    const ctx = t => { const c = t.closest('.sesc'); if (!c) return null; const d = S.days[c.dataset.d]; return d ? { c: c, d: d, se: d.sessions.find(x => x.id === c.dataset.s) } : null; };
+    h.addEventListener('input', e => { const x = ctx(e.target); if (!x || !x.se) return; const t = e.target;
+      if (t.dataset.f === 'name') x.se.name = t.value;
+      else if (t.dataset.f === 'mins') { const want = Math.max(0, Math.round((+t.value || 0) * 60)), cur = Object.values(x.se.secs).reduce((a, b) => a + b, 0), ks = Object.keys(x.se.secs);
+        if (ks.length) { const f = cur ? want / cur : 0; ks.forEach(k => { x.se.secs[k] = cur ? Math.round(x.se.secs[k] * f) : Math.round(want / ks.length); }); } }
+      else if (t.dataset.n) { const id = t.closest('[data-st]').dataset.st; (x.se.notes[id] = x.se.notes[id] || { feel: '', improve: '', next: '', rating: 0 })[t.dataset.n] = t.value; }
+      sessSync(x.d); save(); });
+    h.addEventListener('click', async e => { const x = ctx(e.target); if (!x || !x.se) return;
+      const r = e.target.closest('[data-r]'); if (r) { const id = r.closest('[data-st]').dataset.st, n = x.se.notes[id] = x.se.notes[id] || { feel: '', improve: '', next: '', rating: 0 }; n.rating = n.rating === +r.dataset.r ? 0 : +r.dataset.r; sessSync(x.d); save(); const o = x.c.open; sesDraw(); const nc = h.querySelector('[data-s="' + x.se.id + '"]'); if (nc) nc.open = o; return; }
+      if (e.target.closest('[data-del]')) { if (!(await uiAsk('Delete this session and its notes/time?', { ok: 'DELETE', danger: 1 }))) return; x.d.sessions = x.d.sessions.filter(s => s !== x.se); if (x.d.cur === x.se.id) x.d.cur = (x.d.sessions[x.d.sessions.length - 1] || {}).id; x.d.secs = {}; sessSync(x.d); save(); sesDraw(); draw(); } });
+    h.addEventListener('focusout', () => draw()); }
+  sesDraw();
   const chips = [['all', 'ALL']].concat(STAGES.map(s => [s.id, s.short])).concat([['quick', 'QUICK']]);
   const drawChips = () => { $('#nFlt', el).innerHTML = chips.map(c => '<button class="chip' + (flt === c[0] ? ' on' : '') + '" data-f="' + c[0] + '" data-noic>' + (c[0] !== 'all' && c[0] !== 'quick' ? ic(c[0]) : '') + '<span class="lb">' + esc(c[1]) + '</span></button>').join(''); };
   drawChips(); draw();
@@ -111,11 +141,11 @@ PAGES.notes = el => {
     act('stClrTips', 'Reset ALL tips to the originals? Your own tips will be removed.', () => { S.tips = {}; }, 'Tips reset.');
     act('stRstEx', 'Reset all exercises to defaults? Your own exercises will be removed.', () => STAGES.forEach(st => { S.ex[st.id] = copyEx(st); }), 'Exercises reset.');
     act('stRstRt', 'Reset the routine planner?', () => { S.cfg.routine = STAGES.map(s => ({ id: s.id, on: s.id !== 'ear', min: s.min })); }, 'Routine reset.');
-    act('stClrNotes', 'Delete ALL notes (stage notes and quick notes)?', () => { Object.keys(S.days).forEach(k => { S.days[k].notes = {}; }); S.quick = []; }, 'Notes cleared.');
+    act('stClrNotes', 'Delete ALL notes (stage notes and quick notes)?', () => { Object.keys(S.days).forEach(k => { S.days[k].notes = {}; if (S.days[k].sessions) S.days[k].sessions.forEach(se => { se.notes = {}; }); }); S.quick = []; }, 'Notes cleared.');
     act('stClrAl', 'Delete all saved alankars?', () => { if (S.alank) S.alank.saved = []; }, 'Saved alankars cleared.');
     act('stClrEar', 'Delete ear-training stats?', () => { if (S.ear) S.ear.stats = {}; }, 'Ear stats cleared.');
     act('stClrTk', 'Delete the whole backing-tracks list?', () => { S.tracks.list = []; S.tracks.cur = 0; if (typeof tkRender === 'function') tkRender(); }, 'Tracks cleared.');
-    act('stClrHist', 'Delete practice minutes, streak and heatmap? Notes are kept.', () => { Object.keys(S.days).forEach(k => { S.days[k].secs = {}; S.days[k].done = {}; S.days[k].ex = {}; }); }, 'Practice history cleared.');
+    act('stClrHist', 'Delete practice minutes, streak and heatmap? Notes are kept.', () => { Object.keys(S.days).forEach(k => { S.days[k].secs = {}; if (S.days[k].sessions) S.days[k].sessions.forEach(se => { se.secs = {}; }); S.days[k].done = {}; S.days[k].ex = {}; }); }, 'Practice history cleared.');
     return clean;
   };
 })();

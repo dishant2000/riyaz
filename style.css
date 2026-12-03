@@ -2051,3 +2051,5 @@ html[data-style="glass"] .tipPop{background:rgba(24,20,100,.55);-webkit-backdrop
 html[data-style="studio"] .noteSheet{background:linear-gradient(180deg,#26282b,#17191b);color:#e9e9ea;border-color:#000}
 html[data-style="studio"] .ns-chips button.on{background:#e9e9ea;color:#17191b}
 @media(prefers-reduced-motion:reduce){.noteSheet{transition:none}}
+.sess-bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.sess-bar .btn.on{background:var(--hot,#e8b04a);color:#111}

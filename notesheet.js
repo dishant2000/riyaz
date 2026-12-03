@@ -6,7 +6,7 @@
 window.NoteSheet = (function () {
   let el = null, key = '', skip = '';
   const FEEL = ['Easy', 'Okay', 'Struggled', 'Voice tired', 'Best day'];
-  const note = id => { const d = D(); return d.notes[id] || (d.notes[id] = { feel: '', improve: '', next: '', rating: 0 }); };
+  const note = id => sessNote(id);
   function build() {
     if (el) return el;
     el = document.createElement('section'); el.id = 'noteSheet'; el.className = 'noteSheet'; el.hidden = true; el.setAttribute('aria-label', 'Quick note for this stage');
@@ -31,16 +31,16 @@ window.NoteSheet = (function () {
     const id = key.split(':')[0]; if (!id) return; const n = note(id), a = b.dataset.ns;
     if (a === 'skip') { skip = key; hide(true); return; }
     if (a === 'done') { skip = key; hide(true); toast('Note saved.'); return; }
-    if (a === 'rate') { n.rating = n.rating === +b.dataset.v ? 0 : +b.dataset.v; save(); paint(id); return; }
+    if (a === 'rate') { n.rating = n.rating === +b.dataset.v ? 0 : +b.dataset.v; sessSync(D()); save(); paint(id); return; }
     if (a === 'chip') {
       const w = b.dataset.v, has = (n.feel || '').toLowerCase().includes(w.toLowerCase());
       n.feel = has ? (n.feel || '').replace(new RegExp('(^|,\\s*)' + w + '(?=,|$)', 'i'), '').replace(/^,\s*/, '').trim() : ((n.feel || '').trim() ? n.feel.trim() + ', ' + w : w);
-      save(); paint(id);
+      sessSync(D()); save(); paint(id);
     }
   });
   document.addEventListener('input', e => {
     if (!el || !el.contains(e.target)) return; const t = e.target, a = t.dataset && t.dataset.ns, id = key.split(':')[0];
-    if (id && (a === 'feel' || a === 'next')) { note(id)[a] = t.value; save(); }
+    if (id && (a === 'feel' || a === 'next')) { note(id)[a] = t.value; sessSync(D()); save(); }
   });
   setInterval(() => {
     const on = typeof Run !== 'undefined' && Run.on && Run.ask && Run.list && Run.list[Run.i];

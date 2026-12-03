@@ -57,6 +57,16 @@ function mergeDay(a, b) {
   Object.keys(b.chk || {}).forEach(k => { a.chk[k] = Object.assign({}, b.chk[k], a.chk[k]); Object.keys(b.chk[k] || {}).forEach(i => { if (b.chk[k][i]) a.chk[k][i] = true; }); });
   Object.keys(b.notes || {}).forEach(k => { if (txtLen(b.notes[k]) > txtLen(a.notes[k])) a.notes[k] = b.notes[k]; });
   if (!a.sovt && b.sovt) a.sovt = b.sovt;
+  if (a.sessions || b.sessions) {
+    a.sessions = a.sessions || []; const m = {}; a.sessions.forEach(x => { m[x.id] = x; });
+    (b.sessions || []).forEach(y => { const x = m[y.id];
+      if (!x) { a.sessions.push(y); return; }
+      Object.keys(y.secs || {}).forEach(k => { x.secs[k] = Math.max(x.secs[k] || 0, y.secs[k]); });
+      Object.keys(y.notes || {}).forEach(k => { if (txtLen(y.notes[k]) > txtLen(x.notes[k])) x.notes[k] = y.notes[k]; });
+      if (!x.name && y.name) x.name = y.name; });
+    a.sessions.sort((p, q) => p.t - q.t); if (!a.cur && a.sessions.length) a.cur = a.sessions[a.sessions.length - 1].id;
+    if (typeof sessSync === 'function') { const keep = a.secs; sessSync(a); Object.keys(keep).forEach(k => { a.secs[k] = Math.max(a.secs[k] || 0, keep[k]); }); }
+  }
 }
 function mergeData(L, R) {
   const lNew = (L.updated || 0) >= (R.updated || 0);
