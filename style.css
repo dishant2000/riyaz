@@ -1713,3 +1713,9 @@ html[data-style="vice"] .btn.hot,html[data-style="vice"] .hero .btn.hot,html[dat
 html[data-style="vice"] .hero .btn.hot *{color:var(--on-hot)}
 @media(max-width:720px){html[data-style="vice"] .page-title{font-size:clamp(28px,9vw,40px);white-space:normal;overflow:visible}html[data-style="vice"] .box h2{font-size:17px}}
 .throw{align-items:end}
+
+/* calendar: only TODAY is outlined; the 1st of a month just carries a tiny month label */
+.heat i.first{border-color:var(--line)!important}
+.heat i[data-mon]::after{content:attr(data-mon);position:absolute;top:2px;left:4px;font-size:8px;line-height:1;font-weight:700;letter-spacing:.06em;opacity:.7}
+/* vice: clean, readable hero headline (no offset shadow) */
+html[data-style="vice"] section.box.hero>h2,html[data-style="vice"] .hero h2{display:block;text-shadow:none!important;-webkit-text-stroke:0;letter-spacing:.02em;color:#fff;-webkit-text-fill-color:#fff;font-size:clamp(34px,8vw,60px);line-height:1;margin:10px 0 12px;padding:0 0 8px;border-bottom:4px solid var(--hot);background:none!important}
