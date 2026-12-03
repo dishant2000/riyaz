@@ -235,14 +235,19 @@ PAGES.today = el => {
 function exBlock(box, st) {
   const list = S.ex[st.id], d = D();
   const tot = list.reduce((a, e) => a + (+e.min || 0), 0);
+  const missEx = st.ex.filter(d0 => !list.some(e => e.name === d0.name));
   box.innerHTML = '<h3>EXERCISES <span class="tag">' + tot + ' MIN</span></h3><ul class="chk">' + list.map(e =>
     '<li><label><input type="checkbox" data-ex="' + e.id + '" ' + (d.ex[e.id] ? 'checked' : '') + '><span><b>' + esc(e.name) + '</b> ' + (e.min ? '<em>' + e.min + ' MIN</em>' : '') + '<br><small>' + esc(e.desc || '') + '</small></span></label><button class="x" data-del="' + e.id + '" title="delete">✕</button></li>').join('') +
     '</ul><details><summary class="btn sm">+ ADD EXERCISE</summary><div class="form"><input id="exN" placeholder="NAME"><input id="exM" type="number" min="0" placeholder="MIN"><input id="exD" placeholder="KAISE KARNA HAI"><button class="btn hot" id="exAdd">ADD</button></div></details>' +
-    '<button class="link" id="exReset">reset defaults</button>';
+    (missEx.length ? '<details class="restore"><summary class="btn sm">↺ HATAYE HUYE WAPAS LAO (' + missEx.length + ')</summary><ul class="chk">' + missEx.map((e, i) => '<li><span><b>' + esc(e.name) + '</b> ' + (e.min ? '<em>' + e.min + ' MIN</em>' : '') + '<br><small>' + esc(e.desc || '') + '</small></span><button class="btn sm" data-rs="' + i + '">+ WAPAS</button></li>').join('') + '</ul><button class="btn sm" id="exRestAll">SAB WAPAS LAO</button></details>' : '') +
+    '<button class="link" id="exReset">sab default pe reset (apne jode hue hat jayenge)</button>';
   box.onchange = e => { const c = e.target.closest('[data-ex]'); if (c) { D().ex[c.dataset.ex] = c.checked; save(); } };
   box.onclick = e => {
     const del = e.target.closest('[data-del]');
     if (del) { if (!confirm('Is exercise ko hata du?')) return; S.ex[st.id] = S.ex[st.id].filter(x => x.id !== del.dataset.del); save(); exBlock(box, st); return; }
+    const rs = e.target.closest('[data-rs]');
+    if (rs) { S.ex[st.id].push(Object.assign({ id: uid() }, missEx[+rs.dataset.rs])); save(); exBlock(box, st); toast('Exercise wapas aa gaya'); return; }
+    if (e.target.id === 'exRestAll') { missEx.forEach(m => S.ex[st.id].push(Object.assign({ id: uid() }, m))); save(); exBlock(box, st); toast('Sab wapas aa gaye'); return; }
     if (e.target.id === 'exAdd') {
       const n = $('#exN', box).value.trim(); if (!n) { toast('Naam likho'); return; }
       S.ex[st.id].push({ id: uid(), name: n, min: +$('#exM', box).value || 0, desc: $('#exD', box).value.trim() }); save(); exBlock(box, st); return;
@@ -252,12 +257,18 @@ function exBlock(box, st) {
 }
 function focusBlock(box, st) {
   const list = S.focus[st.id];
+  const missF = st.focus.filter(t => !list.includes(t));
   box.innerHTML = '<h3>DIMAAG ME RAKHO</h3><ul class="focus">' + list.map((t, i) => '<li><span>' + esc(t) + '</span><button class="x" data-fd="' + i + '">✕</button></li>').join('') +
-    '</ul><div class="form"><input id="fcT" placeholder="NAYA POINT LIKHO"><button class="btn hot" id="fcAdd">ADD</button></div><button class="link" id="fcReset">reset defaults</button>';
+    '</ul><div class="form"><input id="fcT" placeholder="NAYA POINT LIKHO"><button class="btn hot" id="fcAdd">ADD</button></div>' +
+    (missF.length ? '<details class="restore"><summary class="btn sm">↺ HATAYE HUYE WAPAS LAO (' + missF.length + ')</summary><ul class="focus">' + missF.map((t, i) => '<li><span>' + esc(t) + '</span><button class="btn sm" data-fr="' + i + '">+ WAPAS</button></li>').join('') + '</ul><button class="btn sm" id="fcRestAll">SAB WAPAS LAO</button></details>' : '') +
+    '<button class="link" id="fcReset">sab default pe reset (apne jode hue hat jayenge)</button>';
   const add = () => { const v = $('#fcT', box).value.trim(); if (!v) return; S.focus[st.id].push(v); save(); focusBlock(box, st); };
   box.onclick = e => {
     const d = e.target.closest('[data-fd]');
     if (d) { S.focus[st.id].splice(+d.dataset.fd, 1); save(); focusBlock(box, st); return; }
+    const fr = e.target.closest('[data-fr]');
+    if (fr) { S.focus[st.id].push(missF[+fr.dataset.fr]); save(); focusBlock(box, st); return; }
+    if (e.target.id === 'fcRestAll') { missF.forEach(t => S.focus[st.id].push(t)); save(); focusBlock(box, st); return; }
     if (e.target.id === 'fcAdd') add();
     if (e.target.id === 'fcReset') { if (!confirm('Points default pe wapas?')) return; S.focus[st.id] = st.focus.slice(); save(); focusBlock(box, st); }
   };

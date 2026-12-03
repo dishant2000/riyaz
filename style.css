@@ -522,3 +522,6 @@ body.has-mini{padding-bottom:84px}
 @media(max-width:720px){#dockMin{flex:0 0 42px}.dock.min .dock-row>button{flex:1}.dock.min #dockMin{flex:0 0 46px}}
 .dock-adv .taalvis{grid-column:1/-1}
 @media(max-width:720px){.dock-row>button .lb{display:none}.dock-row>button .ic{margin:0}.dock-row>button{min-width:0}}
+details.restore{margin:10px 0}
+details.restore ul{margin:8px 0}
+details.restore li{display:flex;gap:10px;align-items:center;justify-content:space-between}
