@@ -30,8 +30,29 @@ function setTab(id, push) {
   { const t = TABS.find(x => x.id === id), pt = $('#pageTitle'); if (pt && t) pt.textContent = t.label.replace(/^\d\s/, ''); }
   main.innerHTML = ''; main.classList.remove('stagepg');
   try { cleanup = PAGES[id](main) || null; } catch (e) { console.error(e); main.innerHTML = '<section class="box"><h2>ERROR</h2><pre>' + esc(e.stack || e) + '</pre></section>'; }
+  pageHero(id);
   window.scrollTo(0, 0);
   main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter'); clearTimeout(window._enT); window._enT = setTimeout(() => main.classList.remove('enter'), 900);
+}
+
+/* hero banner for pages that start with a plain box (same look as TODAY) */
+const HERO_INFO = {
+  notes: ['YOUR PRACTICE LOG', 'Write how it felt, what improved and what to fix next. Earlier entries stay below.'],
+  look: ['MAKE IT YOURS', 'Pick a style, a colour and fonts. It applies instantly and is remembered on this device.'],
+  settings: ['PREFERENCES & DATA', 'Appearance, sync, backups and resets in one place.'],
+  tips: ['VOICE CARE', null], data: ['PREFERENCES & DATA', null]
+};
+function pageHero(id) {
+  const inf = HERO_INFO[id]; if (!inf) return;
+  const f = main.querySelector(':scope>section.box'); if (!f) return;
+  if (f.classList.contains('hero')) { if (!f.querySelector('.kicker')) f.insertAdjacentHTML('afterbegin', '<div class="kicker">' + inf[0] + '</div>'); return; }
+  const h = f.querySelector(':scope>h2'); if (!h) return;
+  const hero = document.createElement('section'); hero.className = 'box hero';
+  hero.innerHTML = '<div class="kicker">' + inf[0] + '</div>'; hero.appendChild(h);
+  if (inf[1]) hero.insertAdjacentHTML('beforeend', '<p class="hint">' + inf[1] + '</p>');
+  f.parentNode.insertBefore(hero, f);
+  const q = f.querySelector(':scope>p.mut'); if (q && /Pick a look|Two choices/.test(q.textContent)) q.remove();
+  if (!f.children.length) f.remove();
 }
 
 /* ---------- themes ---------- */
@@ -446,13 +467,15 @@ function noteBlock(box, st) {
 }
 function stagePage(el, st) {
   const d = D(); const r = S.cfg.routine.find(x => x.id === st.id);
+  let wk = 0; { const t0 = new Date(); for (let i = 0; i < 7; i++) { const x = new Date(t0); x.setDate(t0.getDate() - i); const dd = S.days[dkey(x)]; if (dd && dd.secs) wk += (dd.secs[st.id] || 0); } wk = Math.round(wk / 60); }
   el.innerHTML =
-    '<section class="box head"><div class="kicker">STEP ' + st.n + ' / ' + STAGES.length + '</div><h2>' + esc(st.name) + '</h2><p class="goal">GOAL → ' + esc(st.goal) + '</p>' +
-    '<div class="row"><button class="btn" id="doneBtn"></button><span class="tag">PLAN ' + (r && r.on ? r.min : 0) + ' MIN</span><span class="tag">LOGGED ' + fmt(d.secs[st.id] || 0) + '</span></div></section>' +
+    '<section class="box hero head"><div class="kicker">STEP ' + st.n + ' / ' + STAGES.length + '</div><h2>' + esc(st.name) + '</h2><p class="hint">GOAL \u2192 ' + esc(st.goal) + '</p>' +
+    '<div class="stats"><div><b>' + (r && r.on ? r.min : 0) + '</b><span>PLAN MIN</span></div><div><b id="hdLog">' + fmt(d.secs[st.id] || 0) + '</b><span>LOGGED TODAY</span></div><div><b>' + wk + '</b><span>MIN THIS WEEK</span></div></div>' +
+    '<div class="row"><button class="btn hot big" id="doneBtn"></button></div></section>' +
     '<div class="grid2"><section class="box" id="exBox"></section><section class="box" id="focusBox"></section></div>' +
     '<section class="box" id="toolBox"></section><section class="box" id="tipBox"></section><section class="box" id="noteBox"></section>';
   const db = $('#doneBtn');
-  const paint = () => { const x = !!D().done[st.id]; db.textContent = x ? '✔ AAJ HO GAYA' : 'MARK DONE'; db.classList.toggle('on', x); };
+  const paint = () => { const x = !!D().done[st.id]; db.textContent = x ? '✔ AAJ HO GAYA' : '○ MARK DONE'; db.classList.toggle('on', x); };
   db.onclick = () => { const dd = D(); dd.done[st.id] = !dd.done[st.id]; save(); paint(); };
   paint();
   exBlock($('#exBox'), st); focusBlock($('#focusBox'), st); noteBlock($('#noteBox'), st); tipBlock($('#tipBox'), st);

@@ -1160,3 +1160,5 @@ select selectedcontent{white-space:nowrap;overflow:hidden;text-overflow:ellipsis
   #toolBox .row>.btn:only-child{grid-column:1/3}
 }
 @media(max-width:720px){.fold>h3:first-of-type{justify-content:flex-start}.fold>h3:first-of-type::after{margin-left:auto}}
+html[data-style="vice"] .pacer,html[data-style="soft"] .pacer,html[data-style="glass"] .pacer{border:1px solid var(--line);border-radius:18px}
+.hero .info-i{background:transparent;color:inherit;border-color:currentColor}
