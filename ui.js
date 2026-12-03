@@ -35,12 +35,25 @@ function setTab(id, push) {
 }
 
 /* ---------- themes ---------- */
-const THEMES = [['cream', 'CREAM (default)'], ['sage', 'SAGE'], ['sky', 'SKY'], ['lavender', 'LAVENDER'], ['night', 'NIGHT'], ['gta', 'GTA 6 · VICE SUNSET'], ['ocean', 'OCEAN'], ['sunset', 'SUNSET'], ['sakura', 'SAKURA'], ['forest', 'FOREST (dark)'], ['midnight', 'MIDNIGHT (dark)'], ['aurora', 'AURORA · liquid glass'], ['terminal', 'TERMINAL · retro green'], ['paper', 'PAPER · serif notebook']];
+const STYLES = [
+  { id: 'brutal', name: 'BRUTALISM', desc: 'Thick borders, hard shadows, loud colour.', themes: [['cream', 'CREAM'], ['sage', 'SAGE'], ['sky', 'SKY'], ['lavender', 'LAVENDER'], ['sakura', 'SAKURA'], ['sunset', 'SUNSET'], ['ocean', 'OCEAN'], ['night', 'NIGHT'], ['forest', 'FOREST'], ['midnight', 'MIDNIGHT'], ['gta', 'GTA 6 \u00B7 VICE']] },
+  { id: 'glass', name: 'LIQUID GLASS', desc: 'Frosted glass over slowly drifting colour (Apple-style).', themes: [['aurora', 'AURORA'], ['glass-sunset', 'SUNSET'], ['glass-ocean', 'OCEAN'], ['glass-mono', 'GRAPHITE']] },
+  { id: 'soft', name: 'SOFT \u00B7 BENTO', desc: 'Clean, rounded cards with soft shadows (modern app look).', themes: [['soft-cloud', 'CLOUD'], ['soft-peach', 'PEACH'], ['soft-mint', 'MINT'], ['soft-lilac', 'LILAC'], ['soft-ink', 'INK (dark)']] },
+  { id: 'terminal', name: 'TERMINAL', desc: 'Retro monospace on black with a glow.', themes: [['terminal', 'GREEN'], ['terminal-amber', 'AMBER'], ['terminal-cyan', 'CYAN']] },
+  { id: 'paper', name: 'PAPER', desc: 'Warm serif notebook feel.', themes: [['paper', 'NOTEBOOK']] }
+];
+const THEMES = STYLES.reduce((a, s) => a.concat(s.themes.map(t => [t[0], s.name + ' \u00B7 ' + t[1]])), []);
+const themeStyle = id => (STYLES.find(s => s.themes.some(t => t[0] === id)) || STYLES[0]).id;
+const themeOptions = () => STYLES.map(s => '<optgroup label="' + s.name + '">' + s.themes.map(t => '<option value="' + t[0] + '">' + t[1] + '</option>').join('') + '</optgroup>').join('');
 function applyTheme(t) {
   if (!THEMES.some(x => x[0] === t)) t = 'cream';
-  document.documentElement.setAttribute('data-theme', t);
-  const m = document.querySelector('meta[name="theme-color"]');
-  if (m) { const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); if (bg) m.setAttribute('content', bg); }
+  const r = document.documentElement;
+  r.setAttribute('data-theme', t); r.setAttribute('data-style', themeStyle(t));
+  const cs = getComputedStyle(r), bg = cs.getPropertyValue('--bg').trim();
+  const m = document.querySelector('meta[name="theme-color"]'); if (m && bg) m.setAttribute('content', bg);
+  const hx = bg.replace('#', ''); let dark = false;
+  if (/^[0-9a-f]{6}$/i.test(hx)) { const n = parseInt(hx, 16); dark = (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) < 110; }
+  if (dark) r.setAttribute('data-dark', ''); else r.removeAttribute('data-dark');
 }
 
 /* ---------- dock ---------- */
@@ -62,7 +75,7 @@ function buildDock() {
   taalVis();
   const su = $('#metSub'); su.value = S.cfg.metro.sub;
   su.onchange = () => { S.cfg.metro.sub = su.value; save(); if (MT.on) metStart(); };
-  const th = $('#themeSel'); th.value = S.cfg.theme || 'cream';
+  const th = $('#themeSel'); th.innerHTML = themeOptions(); th.value = S.cfg.theme || 'cream';
   th.onchange = () => { S.cfg.theme = th.value; applyTheme(th.value); save(); };
   $('#runbar').onclick = e => {
     const b2 = e.target.closest('[data-r]'); if (!b2) return;

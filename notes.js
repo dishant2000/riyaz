@@ -59,7 +59,7 @@ PAGES.notes = el => {
     const row = (id, label, hint, cls) => '<div class="srow"><div><b>' + label + '</b><small>' + hint + '</small></div><button class="btn sm ' + (cls || '') + '" id="' + id + '" data-noic>' + (cls === 'danger' ? 'CLEAR' : 'RUN') + '</button></div>';
     el.insertAdjacentHTML('afterbegin',
       '<section class="box"><h2>SETTINGS</h2><h3>APPEARANCE</h3>' +
-      '<label class="fld">THEME<select id="stTheme">' + THEMES.map(t => '<option value="' + t[0] + '">' + esc(t[1]) + '</option>').join('') + '</select></label>' +
+      '<label class="fld">THEME<select id="stTheme">' + themeOptions() + '</select></label>' +
       '<label class="chkl"><input type="checkbox" id="stMin"> Minimize the top bar (keeps only Tanpura / Metro / Tracks icons)</label></section>' +
       '<section class="box"><h3>RESTORE &amp; RESET CONTENT</h3><p class="mut">Safe actions. Things you added yourself are kept unless the button says reset.</p>' +
       row('stRestEx', 'Restore removed exercises', 'Brings back every default exercise you deleted, in all stages.') +

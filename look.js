@@ -21,7 +21,7 @@ const FONTS = [
 ];
 const LOOK_SIZES = [[0.9, 'S'], [1, 'M'], [1.1, 'L'], [1.25, 'XL']];
 const LOOK_MOTION = [['off', 'Off'], ['subtle', 'Subtle'], ['lively', 'Lively']];
-const LOOK_PREV = { aurora: 'linear-gradient(135deg,#27329f,#a2439f)', gta: 'linear-gradient(180deg,#1a0b2e,#661a5c)' };
+const LOOK_PREV = { gta: 'linear-gradient(180deg,#1a0b2e,#661a5c)' };
 const lookDef = () => ({ head: 'theme', body: 'theme', size: 1, motion: 'subtle' });
 function lookFont(id) { return FONTS.find(f => f[0] === id) || FONTS[0]; }
 function lookLoad(f) {
@@ -38,22 +38,25 @@ function applyLook() {
   r.dataset.motion = L.motion;
 }
 function themeColors(id) {
-  const r = document.documentElement, prev = r.getAttribute('data-theme'); r.setAttribute('data-theme', id);
+  const r = document.documentElement, pt = r.getAttribute('data-theme'), ps = r.getAttribute('data-style'); r.setAttribute('data-theme', id); r.setAttribute('data-style', themeStyle(id));
   const cs = getComputedStyle(r), g = k => cs.getPropertyValue(k).trim();
-  const c = { bg: g('--bg'), paper: g('--paper'), ink: g('--ink'), hot: g('--hot') };
-  if (prev) r.setAttribute('data-theme', prev); else r.removeAttribute('data-theme');
+  const c = { bg: g('--bg'), paper: g('--paper'), ink: g('--ink'), hot: g('--hot'), b1: g('--b1'), b2: g('--b2'), b3: g('--b3') };
+  if (pt) r.setAttribute('data-theme', pt); else r.removeAttribute('data-theme');
+  if (ps) r.setAttribute('data-style', ps); else r.removeAttribute('data-style');
   return c;
 }
 PAGES.look = el => {
   S.cfg.look = Object.assign(lookDef(), S.cfg.look || {});
   const L = S.cfg.look, opt = (list, cur, fmt) => list.map(x => '<option value="' + x[0] + '"' + (String(x[0]) === String(cur) ? ' selected' : '') + '>' + esc(fmt ? fmt(x) : x[1]) + '</option>').join('');
-  const cards = THEMES.map(t => {
+  const card = (t, st) => {
     const c = themeColors(t[0]);
-    return '<button class="tcard' + ((S.cfg.theme || 'cream') === t[0] ? ' on' : '') + '" data-th="' + t[0] + '" data-noic><div class="tprev" style="background:' + (LOOK_PREV[t[0]] || c.bg) + '"><div class="pc" style="background:' + c.paper + ';color:' + c.ink + '">Aa Sa Re Ga</div><span class="pill" style="background:' + c.hot + '">START</span></div><div class="tname">' + esc(t[1]) + '</div></button>';
-  }).join('');
+    const bgp = st.id === 'glass' ? 'radial-gradient(90px 70px at 20% 20%,' + c.b1 + ',transparent),radial-gradient(90px 70px at 85% 30%,' + c.b2 + ',transparent),radial-gradient(90px 70px at 60% 100%,' + c.b3 + ',transparent),' + c.bg : (LOOK_PREV[t[0]] || c.bg);
+    return '<button class="tcard sty-' + st.id + ((S.cfg.theme || 'cream') === t[0] ? ' on' : '') + '" data-th="' + t[0] + '" data-noic><div class="tprev" style="background:' + bgp + '"><div class="pc" style="background:' + (st.id === 'glass' ? 'rgba(255,255,255,.16)' : c.paper) + ';color:' + c.ink + '">Aa Sa Re Ga</div><span class="pill" style="background:' + c.hot + '">START</span></div><div class="tname">' + esc(t[1]) + '</div></button>';
+  };
+  const cards = STYLES.map(st => '<section class="box"><h3>' + esc(st.name) + '</h3><p class="mut">' + esc(st.desc) + '</p><div class="tgal">' + st.themes.map(t => card(t, st)).join('') + '</div></section>').join('');
   el.innerHTML =
     '<section class="box"><h2>THEMES &amp; FONTS</h2><p class="mut">Pick a look. It applies instantly and is remembered on this device.</p></section>' +
-    '<section class="box"><h3>THEME</h3><div class="tgal" id="lkTh">' + cards + '</div></section>' +
+    '<div id="lkTh">' + cards + '</div>' +
     '<section class="box"><h3>FONTS</h3><div class="ctl">' +
     '<label>HEADINGS<select id="lkHead">' + opt(FONTS, L.head) + '</select></label>' +
     '<label>TEXT<select id="lkBody">' + opt(FONTS, L.body) + '</select></label></div>' +

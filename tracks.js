@@ -22,14 +22,16 @@ function tkRender() {
   $('#trTitle').textContent = title; $('#trTitle2').textContent = c ? c.title : 'Backing tracks';
   $('#trLoop').textContent = '↻ ' + ({ off: 'OFF', one: 'ONE', all: 'ALL' }[T.loop] || 'OFF');
   $('#trLoop').classList.toggle('on', T.loop !== 'off');
-  const pp = TK.state === 1 ? '❚❚' : '▶';
+  const pp = TK.state === 1 ? '\u275A\u275A' : '\u25B6';
   $('#trPlay').textContent = pp; $('#trPlay2').textContent = pp;
+  box.classList.toggle('playing', TK.state === 1);
+  $('#trState').textContent = TK.state === 1 ? 'PLAYING' : TK.state === 3 ? 'LOADING' : c ? 'PAUSED' : 'NOTHING SAVED';
   $('#trRate').value = String(T.rate); $('#trVol').value = T.vol;
   $('#trHint').textContent = location.protocol.startsWith('http') ? '' : 'YouTube blocks playback when the app is opened from a file. Double-click serve.bat in the folder (opens localhost:8000) or use the GitHub Pages link.';
   $('#trManage').hidden = !TK.man;
   const q = ($('#trSearch').value || '').trim().toLowerCase();
   const rows = T.list.map((t, i) => ({ t: t, i: i })).filter(x => !q || x.t.title.toLowerCase().includes(q));
-  $('#trList').innerHTML = rows.length ? rows.map(x => '<li class="' + (x.i === T.cur ? 'cur' : '') + '"><button class="tl" data-noic data-i="' + x.i + '">♫ ' + esc(x.t.title) + '</button><button class="x" data-noic data-ren="' + x.i + '" title="rename">✎</button><button class="x" data-noic data-del="' + x.i + '" title="remove">✕</button></li>').join('') : '<li class="mut">' + (T.list.length ? 'Koi match nahi.' : 'Abhi koi saved track nahi.') + '</li>';
+  $('#trList').innerHTML = rows.length ? rows.map(x => '<li class="' + (x.i === T.cur ? 'cur' : '') + '" style="--i:' + Math.min(x.i, 8) + '"><button class="tl" data-noic data-i="' + x.i + '"><span class="tl-i">' + (x.i === T.cur && TK.state === 1 ? '<span class="eq sm" aria-hidden="true"><i></i><i></i><i></i></span>' : '\u266B') + '</span>' + esc(x.t.title) + '</button><button class="x" data-noic data-ren="' + x.i + '" title="rename">✎</button><button class="x" data-noic data-del="' + x.i + '" title="remove">✕</button></li>').join('') : '<li class="mut">' + (T.list.length ? 'Koi match nahi.' : 'Abhi koi saved track nahi.') + '</li>';
   const has = T.list.length > 0 || TK.open;
   box.classList.toggle('open', !!TK.open); box.classList.toggle('has', has); document.body.classList.toggle('has-mini', has);
   $('#trkBtn').classList.toggle('on', !!TK.open);
@@ -127,21 +129,27 @@ async function tkAdd() {
 function initTracks() {
   const box = $('#tracks');
   box.innerHTML =
-    '<div class="tk-sheet" id="tkSheet"><div class="tk-head"><b>BACKING TRACKS</b><button class="btn sm" id="tkClose" aria-label="Close" data-noic>▾</button></div><div class="tk-body">' +
-    '<div class="tr-main"><div class="ytbox"><div id="ytp"></div></div><div class="tr-side"><b id="trTitle" class="tr-title"></b>' +
-    '<div class="row tr-ctl"><button class="btn sm" id="trPrev" title="Previous">⏮</button><button class="btn hot sm" id="trPlay" title="Play / Pause">▶</button><button class="btn sm" id="trNext" title="Next">⏭</button>' +
-    '<button class="btn sm" id="trLoop" title="Loop: OFF / ONE (this video) / ALL (whole list)">↻ OFF</button>' +
+    '<div class="tk-scrim" id="tkScrim"></div>' +
+    '<div class="tk-sheet" id="tkSheet"><div class="tk-grab"></div><div class="tk-head"><b>BACKING TRACKS</b><button class="btn sm" id="tkClose" aria-label="Close" data-noic>\u25BE</button></div><div class="tk-body">' +
+    '<div class="tr-main"><div class="ytbox"><div id="ytp"></div></div><div class="tr-side">' +
+    '<div class="tr-now"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="trState">PAUSED</span></div>' +
+    '<b id="trTitle" class="tr-title"></b>' +
+    '<div class="tr-seek"><span id="trCur">0:00</span><input id="trPos" type="range" min="0" max="1000" value="0" title="Seek"><span id="trDur">0:00</span></div>' +
+    '<div class="tr-transport"><button class="btn sm" id="trBack" title="Back 10 sec" data-noic>\u221210</button><button class="btn sm" id="trPrev" title="Previous" data-noic>\u23EE</button><button class="btn hot" id="trPlay" title="Play / Pause" data-noic>\u25B6</button><button class="btn sm" id="trNext" title="Next" data-noic>\u23ED</button><button class="btn sm" id="trFwd" title="Forward 10 sec" data-noic>+10</button></div>' +
+    '<div class="tr-chips"><button class="btn sm" id="trLoop" title="Loop: OFF / ONE (this video) / ALL (whole list)" data-noic>\u21BB OFF</button>' +
     '<select id="trRate" title="Speed"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1">1x</option><option value="1.25">1.25x</option></select>' +
-    '<label class="tr-vol">VOL <input id="trVol" type="range" min="0" max="100"></label></div>' +
-    '<div class="tr-seek"><button class="btn sm" id="trBack" title="Back 10 sec" data-noic>-10</button><span id="trCur">0:00</span><input id="trPos" type="range" min="0" max="1000" value="0" title="Seek"><span id="trDur">0:00</span><button class="btn sm" id="trFwd" title="Forward 10 sec" data-noic>+10</button></div>' +
-    '<div class="tr-seek2"><button class="btn sm" id="trA" title="Set loop start here" data-noic>A</button><button class="btn sm" id="trB" title="Set loop end here (A-B repeat)" data-noic>B</button><button class="btn sm" id="trAB" title="A-B clear" data-noic>A-B ✕</button><span id="trABt" class="mut"></span><button class="btn sm" id="trBig" title="Bigger / smaller video" data-noic>⤢ VIDEO</button></div>' +
-    '<div class="mut" id="trHint"></div></div></div>' +
+    '<button class="btn sm" id="trA" title="Set loop start here" data-noic>A</button><button class="btn sm" id="trB" title="Set loop end here (A-B repeat)" data-noic>B</button><button class="btn sm" id="trAB" title="Clear A-B" data-noic>A-B \u2715</button>' +
+    '<button class="btn sm" id="trBig" title="Bigger / smaller video" data-noic>\u2922 VIDEO</button>' +
+    '<label class="tr-vol" title="Volume">VOL <input id="trVol" type="range" min="0" max="100"></label></div>' +
+    '<div id="trABt" class="mut tr-abt"></div><div class="mut" id="trHint"></div></div></div>' +
     '<div class="tk-lib"><div class="tk-libhead"><input id="trSearch" type="search" placeholder="Search saved tracks..." autocomplete="off"><button class="btn sm hot" id="trMan" data-noic>+ ADD</button></div>' +
     '<div id="trManage" class="tr-manage" hidden><div class="form"><input id="trUrl" placeholder="Paste a YouTube link" inputmode="url"><input id="trName" placeholder="Name (auto-filled from the link, editable)"><button class="btn hot" id="trAdd">ADD</button></div></div>' +
     '<ul id="trList" class="tr-list"></ul></div></div></div>' +
-    '<div class="tk-mini" id="tkMini"><i class="tk-prog"><b id="tkProg"></b></i><button class="tk-open" id="tkOpen" data-noic aria-label="Open tracks"><span class="tk-art">♫</span><span id="trTitle2" class="tk-t"></span></button>' +
-    '<button class="btn sm" id="trPrev2" aria-label="Previous">⏮</button><button class="btn hot sm" id="trPlay2" aria-label="Play / Pause">▶</button><button class="btn sm" id="trNext2" aria-label="Next">⏭</button></div>';
-  const setOpen = o => { TK.open = o; if (o && !tkT().list.length) TK.man = true; tkRender(); };
+    '<div class="tk-mini" id="tkMini"><i class="tk-prog"><b id="tkProg"></b></i><button class="tk-open" id="tkOpen" data-noic aria-label="Open tracks"><span class="tk-art"><span class="note">\u266B</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></span><span id="trTitle2" class="tk-t"></span></button>' +
+    '<button class="btn sm" id="trPrev2" aria-label="Previous" data-noic>\u23EE</button><button class="btn hot sm" id="trPlay2" aria-label="Play / Pause" data-noic>\u25B6</button><button class="btn sm" id="trNext2" aria-label="Next" data-noic>\u23ED</button></div>';
+  const setOpen = o => { TK.open = o; if (o && !tkT().list.length) TK.man = true; if (o) { box.classList.add('fresh'); clearTimeout(TK.ft); TK.ft = setTimeout(() => box.classList.remove('fresh'), 900); } tkRender(); };
+  $('#tkScrim').onclick = () => setOpen(false);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && TK.open) setOpen(false); });
   $('#trkBtn').onclick = () => setOpen(!TK.open);
   $('#tkOpen').onclick = () => setOpen(!TK.open);
   $('#tkClose').onclick = () => setOpen(false);
