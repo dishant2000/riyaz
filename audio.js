@@ -1,6 +1,6 @@
 'use strict';
 /* ============ audio engine (Web Audio, no files needed) ============ */
-let AC = null, MASTER = null, NOTEBUS = null;
+let AC = null, MASTER = null, NOTEBUS = null, OUTVOL = null;
 /* audio device + mic-cleanup preferences (Settings > Audio) */
 function AU() { const c = S.cfg; if (!c.audio || typeof c.audio !== 'object') c.audio = {}; const u = c.audio; if (u.inDev == null) u.inDev = ''; if (u.outDev == null) u.outDev = ''; if (u.ns == null) u.ns = 1; if (u.gate == null) u.gate = 0; return u; }
 function micConstraints() { const u = AU(), c = { echoCancellation: false, noiseSuppression: u.ns > 0, autoGainControl: false, channelCount: 1 }; if (u.inDev) c.deviceId = { ideal: u.inDev }; return c; }
@@ -9,9 +9,11 @@ function ac() {
   if (!AC) {
     AC = new (window.AudioContext || window.webkitAudioContext)();
     MASTER = AC.createGain(); MASTER.gain.value = 0.9; NOTEBUS = AC.createGain(); NOTEBUS.connect(MASTER);
-    if (typeof applyVols === 'function') applyVols();
     const comp = AC.createDynamicsCompressor();
-    MASTER.connect(comp); comp.connect(AC.destination); applySink();
+    /* the MASTER knob sits AFTER the compressor, otherwise the compressor flattens the knob and it seems to do little */
+    OUTVOL = AC.createGain(); const lim = AC.createDynamicsCompressor(); lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.1;
+    MASTER.connect(comp); comp.connect(OUTVOL); OUTVOL.connect(lim); lim.connect(AC.destination); applySink();
+    if (typeof applyVols === 'function') applyVols();
   }
   if (AC.state === 'suspended') AC.resume();
   return AC;

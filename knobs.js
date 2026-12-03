@@ -4,7 +4,7 @@
   const DEF = 0.7;
   const get = k => { const v = S.cfg[k]; return v == null ? DEF : v; };
   window.applyVols = function () {
-    if (MASTER) MASTER.gain.value = 0.9 * get('masterVol') / DEF;
+    if (OUTVOL && AC) OUTVOL.gain.setTargetAtTime(get('masterVol') / DEF, AC.currentTime, 0.02);
     if (NOTEBUS) NOTEBUS.gain.value = get('instVol') / DEF;
   };
   const sl = document.getElementById('instVol');
