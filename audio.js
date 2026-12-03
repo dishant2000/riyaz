@@ -244,49 +244,67 @@ function plPlay(events, bpm, o) {
 
 /* ============ MIC + PITCH DETECTION (YIN) ============ */
 const Mic = { on: false, stream: null, src: null, an: null, buf: null, timer: null, subs: new Set(), recent: [] };
-const _yin = new Float32Array(1024);
+const _yin = new Float32Array(2048);
+/* YIN with adaptive threshold. Returns Hz or null; Mic.level = RMS of the last frame. */
 function detectPitch(buf, sr) {
   const N = buf.length, half = N >> 1;
   let rms = 0; for (let i = 0; i < N; i++) rms += buf[i] * buf[i];
-  rms = Math.sqrt(rms / N); if (rms < 0.012) return null;
-  const minTau = Math.floor(sr / 1400), maxTau = Math.min(half - 1, Math.floor(sr / 70));
-  for (let tau = 1; tau <= maxTau; tau++) {
+  rms = Math.sqrt(rms / N); Mic.level = rms; if (rms < 0.005) return null;
+  const minTau = Math.max(2, Math.floor(sr / 1400)), maxTau = Math.min(half - 2, Math.floor(sr / 70));
+  for (let tau = 1; tau <= maxTau + 1; tau++) {
     let sum = 0;
     for (let i = 0; i < half; i++) { const x = buf[i] - buf[i + tau]; sum += x * x; }
     _yin[tau] = sum;
   }
   let run = 0; _yin[0] = 1;
-  for (let tau = 1; tau <= maxTau; tau++) { run += _yin[tau]; _yin[tau] = run ? _yin[tau] * tau / run : 1; }
-  let tau = minTau;
-  while (tau < maxTau) {
-    if (_yin[tau] < 0.18) { while (tau + 1 < maxTau && _yin[tau + 1] < _yin[tau]) tau++; break; }
-    tau++;
+  for (let tau = 1; tau <= maxTau + 1; tau++) { run += _yin[tau]; _yin[tau] = run ? _yin[tau] * tau / run : 1; }
+  let tau = minTau, found = -1, gmin = minTau;
+  for (; tau <= maxTau; tau++) {
+    if (_yin[tau] < _yin[gmin]) gmin = tau;
+    if (_yin[tau] < 0.15) { while (tau + 1 <= maxTau && _yin[tau + 1] < _yin[tau]) tau++; found = tau; break; }
   }
-  if (tau >= maxTau || _yin[tau] >= 0.18) return null;
+  if (found < 0) { if (_yin[gmin] < 0.28) found = gmin; else return null; }   // breathy / soft voice: accept the best dip if clear enough
+  tau = found; Mic.conf = 1 - _yin[tau];
   const x0 = _yin[tau - 1], x1 = _yin[tau], x2 = _yin[tau + 1];
   const den = x0 + x2 - 2 * x1; const better = den ? tau + (x0 - x2) / (2 * den) : tau;
   return sr / better;
 }
+/* light smoothing: median of 3 and one-frame octave/jump rejection */
+function micSmooth(st) {
+  const h = Mic.h3 || (Mic.h3 = []);
+  if (st == null) { Mic.miss = (Mic.miss || 0) + 1; if (Mic.miss > 2) h.length = 0; return Mic.miss <= 1 && h.length ? h[h.length - 1] : null; }
+  Mic.miss = 0;
+  if (h.length && Math.abs(st - h[h.length - 1]) > 5 && !Mic.jump) { Mic.jump = st; return h[h.length - 1]; }   // first jumpy frame: hold previous
+  if (Mic.jump != null && Math.abs(st - Mic.jump) > 1.5 && Math.abs(st - h[h.length - 1]) > 5) { Mic.jump = st; return h[h.length - 1]; }
+  Mic.jump = 0;
+  h.push(st); if (h.length > 3) h.shift();
+  return h.length === 3 ? h.slice().sort((a, b) => a - b)[1] : st;
+}
 function micTick() {
   if (!Mic.an) return;
   Mic.an.getFloatTimeDomainData(Mic.buf);
-  const f = detectPitch(Mic.buf, AC.sampleRate); const now = performance.now();
-  const st = f ? 12 * Math.log2(f / saFreq()) : null;
+  const f0 = detectPitch(Mic.buf, AC.sampleRate); const now = performance.now();
+  const raw = f0 ? 12 * Math.log2(f0 / saFreq()) : null;
+  const st = micSmooth(raw), f = st == null ? null : saFreq() * Math.pow(2, st / 12);
   Mic.recent.push({ t: now, st }); while (Mic.recent.length && now - Mic.recent[0].t > 10000) Mic.recent.shift();
   Mic.subs.forEach(fn => { try { fn(st, f, now); } catch (e) { console.error(e); } });
 }
 async function micOn() {
   if (Mic.on) return true;
   try {
-    const a = ac();
+    const a = ac(); if (a.state === 'suspended') await a.resume();
     if (!Mic.stream) {
-      Mic.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      try { Mic.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }); }
+      catch (e1) { if (e1 && (e1.name === 'NotAllowedError' || e1.name === 'SecurityError')) throw e1; Mic.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
       Mic.src = a.createMediaStreamSource(Mic.stream);
-      Mic.an = a.createAnalyser(); Mic.an.fftSize = 2048; Mic.buf = new Float32Array(2048);
+      Mic.an = a.createAnalyser(); Mic.an.fftSize = 4096; Mic.an.smoothingTimeConstant = 0; Mic.buf = new Float32Array(4096);
       Mic.src.connect(Mic.an);
     }
-    Mic.on = true; Mic.timer = setInterval(micTick, 40); return true;
-  } catch (e) { toast('MIC NAHI MILA: ' + (e.message || e)); return false; }
+    Mic.h3 = []; Mic.miss = 0; Mic.jump = 0; Mic.level = 0;
+    Mic.on = true; Mic.timer = setInterval(micTick, 33); return true;
+  } catch (e) {
+    const n = e && e.name; toast(n === 'NotAllowedError' ? 'MIC BLOCKED: browser ke address bar me mic allow karo, phir dobara START MIC.' : n === 'NotFoundError' ? 'Koi mic nahi mila. Mic connect karo.' : 'MIC NAHI MILA: ' + ((e && e.message) || e)); return false;
+  }
 }
 function micOff() {
   clearInterval(Mic.timer); Mic.timer = null; Mic.on = false; Mic.recent = [];

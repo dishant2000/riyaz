@@ -10,12 +10,13 @@ function makeMeter(box, opts) {
     (opts.noTarget ? '' : '<label><b>TARGET</b> <select id="mT">' + tOpts + '</select></label>') +
     '</div><p><span class="warn">⚠ Use HEADPHONES, otherwise the tanpura leaks from the speaker into the mic and pitch detection gets confused.</span></p>' +
     '<div class="mread"><div id="mN" class="mnote">--</div><div><div id="mHz" class="big">-- HZ</div><div id="mC" class="big">-- ¢</div></div></div>' +
+    '<div class="mlev" title="Mic input level"><i id="mLev"></i></div>' +
     '<div class="mbar"><i class="band"></i><i class="mid"></i><b id="mNeedle"></b></div>' +
     '<canvas class="trace" id="mCv" width="900" height="180"></canvas>' +
     '<div class="row"><span class="tag" id="mS1">ON TARGET --%</span><span class="tag" id="mS2">WOBBLE -- ¢</span><span class="tag" id="mS3">BEST HOLD 0.0s</span></div></div>';
   const sel = $('#mT', box), btn = $('#mBtn', box), cv = $('#mCv', box), g = cv.getContext('2d');
   if (sel) sel.value = opts.target != null ? String(opts.target) : '0';
-  const hist = []; let hs = 0, lastV = 0, best = 0;
+  const hist = []; let hs = 0, lastV = 0, best = 0, autoT = null, quietSince = 0;
   const WIN = 8000;
   function draw(now) {
     const cs = getComputedStyle(document.documentElement);
@@ -35,7 +36,7 @@ function makeMeter(box, opts) {
   function onPitch(st, f, now) {
     let dev = null;
     if (st != null) {
-      const tgt = (!sel || sel.value === 'auto') ? Math.round(st) : +sel.value;
+      let tgt; if (!sel || sel.value === 'auto') { if (autoT == null || Math.abs(st - autoT) > 0.7) autoT = Math.round(st); tgt = autoT; } else tgt = +sel.value;
       dev = (st - tgt) * 100; dev = ((dev + 600) % 1200 + 1200) % 1200 - 600;
       $('#mN', box).textContent = swName(Math.round(st));
       $('#mHz', box).textContent = f.toFixed(1) + ' HZ';
@@ -44,8 +45,10 @@ function makeMeter(box, opts) {
       lastV = now;
       if (Math.abs(dev) <= 25) { if (!hs) hs = now; best = Math.max(best, (now - hs) / 1000); } else hs = 0;
     } else {
-      if (now - lastV > 250) { $('#mN', box).textContent = '--'; hs = 0; }
+      if (now - lastV > 250) { $('#mN', box).textContent = '--'; hs = 0; autoT = null; }
     }
+    { const lv = Mic.level || 0, bar = $('#mLev', box); if (bar) bar.style.width = clamp(Math.sqrt(lv) * 220, 0, 100) + '%';
+      if (st == null && lv < 0.005) { if (!quietSince) quietSince = now; if (now - quietSince > 2000) $('#mHz', box).textContent = 'TOO QUIET'; } else quietSince = 0; }
     hist.push({ t: now, dev: dev }); while (hist.length && now - hist[0].t > WIN) hist.shift();
     const v = hist.filter(h => h.dev != null && now - h.t < 3000);
     if (v.length > 8) {

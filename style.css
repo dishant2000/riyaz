@@ -552,3 +552,7 @@ button>.ic,button>.lb,.btn>.ic,.btn>.lb,summary>.ic,summary>.lb,a.btn>.ic,a.btn>
 label>.info-i{margin-left:4px}
 #infoPop{position:fixed;z-index:120;background:var(--ink);color:var(--on);padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.3);pointer-events:auto}
 .nt{cursor:pointer;user-select:none}
+
+.mlev{height:8px;border:2px solid var(--ink);margin:8px 0;background:var(--paper)}.mlev i{display:block;height:100%;width:0;background:var(--hot);transition:width .06s}
+
+[hidden]{display:none!important}

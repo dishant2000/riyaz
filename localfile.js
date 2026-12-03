@@ -22,8 +22,15 @@ function lfUi() {
 }
 async function lfPerm(ask) {
   if (!LF.h) return 'none';
-  try { let p = await LF.h.queryPermission({ mode: 'readwrite' }); if (p !== 'granted' && ask) p = await LF.h.requestPermission({ mode: 'readwrite' }); LF.perm = p; } catch (e) { LF.perm = 'prompt'; }
-  return LF.perm;
+  if (LF.pp) return LF.pp;
+  LF.pp = (async () => {
+    try {
+      let p = ask ? await LF.h.requestPermission({ mode: 'readwrite' }) : await LF.h.queryPermission({ mode: 'readwrite' });
+      LF.perm = p;
+    } catch (e) { LF.perm = 'prompt'; LF.err = 'Permission prompt failed (' + ((e && e.message) || e) + '). Press CONNECT FILE again and pick the same file.'; }
+    LF.pp = null; return LF.perm;
+  })();
+  return LF.pp;
 }
 async function lfRead() { const f = await (await LF.h.getFile()).text(); if (!f.trim()) return null; try { return JSON.parse(f); } catch (e) { throw new Error('That file is not a Riyaz backup (invalid JSON).'); } }
 async function lfWrite(obj) { const w = await LF.h.createWritable(); await w.write(JSON.stringify(obj, null, 1)); await w.close(); LF.last = Date.now(); S.cfg.lf.last = LF.last; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
@@ -43,7 +50,7 @@ async function lfSync(pushOnly) {
 }
 async function lfUse(h, firstTime) {
   LF.h = h; LF.name = h.name; LF.err = ''; await lfPut(h); S.cfg.lf.on = true; save();
-  await lfPerm(true); lfUi();
+  await lfPerm(false); lfUi();
   if (LF.perm === 'granted') await lfSync(false);
   if (firstTime && !LF.err) toast('File connected. Ab har change yahin save hoga.');
 }
@@ -67,7 +74,7 @@ syncAfterSave = function () { _lfPrev(); lfAfterSave(); };
   try {
     const h = await lfGet(); if (!h) return; LF.h = h; LF.name = h.name;
     if ((await lfPerm(false)) === 'granted') { await lfSync(false); }
-    else { lfUi(); document.addEventListener('pointerdown', async function once() { document.removeEventListener('pointerdown', once, true); if ((await lfPerm(true)) === 'granted') lfSync(false); lfUi(); }, true); }
+    else { lfUi(); }
   } catch (e) { console.warn('lf init', e); }
 })();
 (function () {
@@ -82,9 +89,9 @@ syncAfterSave = function () { _lfPrev(); lfAfterSave(); };
       '<p class="mut">Tip: CONNECT FILE opens the normal “Save as” window. To use a file you already made on another computer, pick that same file and press replace. Its data is merged in, nothing is lost.</p></section>';
     const first = el.querySelector('.box'); if (first) first.insertAdjacentHTML('afterend', html); else el.insertAdjacentHTML('afterbegin', html);
     $('#lfConn', el).onclick = lfConnect; $('#lfOff', el).onclick = lfDisconnect;
-    $('#lfRe', el).onclick = async () => { await lfPerm(true); if (LF.perm === 'granted') await lfSync(false); lfUi(); };
-    $('#lfNow', el).onclick = async () => { if ((await lfPerm(true)) === 'granted') { await lfSync(true); toast('File me save ho gaya.'); } lfUi(); };
-    $('#lfLoad', el).onclick = async () => { if ((await lfPerm(true)) === 'granted') await lfSync(false); lfUi(); };
+    $('#lfRe', el).onclick = async () => { LF.err = ''; const p = await lfPerm(true); if (p === 'granted') await lfSync(false); else { LF.err = ''; await lfConnect(); } lfUi(); };
+    $('#lfNow', el).onclick = async () => { if ((await lfPerm(true)) === 'granted') { await lfSync(true); toast('File me save ho gaya.'); } else await lfConnect(); lfUi(); };
+    $('#lfLoad', el).onclick = async () => { if ((await lfPerm(true)) === 'granted') await lfSync(false); else await lfConnect(); lfUi(); };
     $('#lfAuto', el).onchange = e => { S.cfg.lf.auto = e.target.checked; save(); };
     lfUi();
     return clean;
