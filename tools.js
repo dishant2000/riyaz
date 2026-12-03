@@ -78,7 +78,7 @@ function recorderWidget(box) {
   let mr = null, stream = null, chunks = [], t0 = 0, iv = 0;
   const q = k => box.querySelector('[data-r="' + k + '"]');
   async function start() {
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { toast('MIC NAHI MILA: ' + e.message); return; }
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: Object.assign(micConstraints(), { noiseSuppression: AU().ns > 0 }) }); } catch (e) { toast('MIC NAHI MILA: ' + e.message); return; }
     chunks = []; mr = new MediaRecorder(stream);
     mr.ondataavailable = e => chunks.push(e.data);
     mr.onstop = () => {

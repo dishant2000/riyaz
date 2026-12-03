@@ -1,12 +1,16 @@
 'use strict';
 /* ============ audio engine (Web Audio, no files needed) ============ */
 let AC = null, MASTER = null;
+/* audio device + mic-cleanup preferences (Settings > Audio) */
+function AU() { const c = S.cfg; if (!c.audio || typeof c.audio !== 'object') c.audio = {}; const u = c.audio; if (u.inDev == null) u.inDev = ''; if (u.outDev == null) u.outDev = ''; if (u.ns == null) u.ns = 1; if (u.gate == null) u.gate = 0; return u; }
+function micConstraints() { const u = AU(), c = { echoCancellation: false, noiseSuppression: u.ns > 0, autoGainControl: false, channelCount: 1 }; if (u.inDev) c.deviceId = { ideal: u.inDev }; return c; }
+function applySink() { try { const u = AU(); if (AC && AC.setSinkId && u.outDev) AC.setSinkId(u.outDev === 'default' ? '' : u.outDev).catch(() => { }); } catch (e) { /* ignore */ } }
 function ac() {
   if (!AC) {
     AC = new (window.AudioContext || window.webkitAudioContext)();
     MASTER = AC.createGain(); MASTER.gain.value = 0.9;
     const comp = AC.createDynamicsCompressor();
-    MASTER.connect(comp); comp.connect(AC.destination);
+    MASTER.connect(comp); comp.connect(AC.destination); applySink();
   }
   if (AC.state === 'suspended') AC.resume();
   return AC;
@@ -249,7 +253,7 @@ const _yin = new Float32Array(2048);
 function detectPitch(buf, sr) {
   const N = buf.length, half = N >> 1;
   let rms = 0; for (let i = 0; i < N; i++) rms += buf[i] * buf[i];
-  rms = Math.sqrt(rms / N); Mic.level = rms; if (rms < 0.005) return null;
+  rms = Math.sqrt(rms / N); Mic.level = rms; if (rms < Math.max(0.005, Mic.gate || 0)) return null;
   const minTau = Math.max(2, Math.floor(sr / 1400)), maxTau = Math.min(half - 2, Math.floor(sr / 70));
   for (let tau = 1; tau <= maxTau + 1; tau++) {
     let sum = 0;
@@ -294,12 +298,16 @@ async function micOn() {
   try {
     const a = ac(); if (a.state === 'suspended') await a.resume();
     if (!Mic.stream) {
-      try { Mic.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }); }
+      try { Mic.stream = await navigator.mediaDevices.getUserMedia({ audio: micConstraints() }); }
       catch (e1) { if (e1 && (e1.name === 'NotAllowedError' || e1.name === 'SecurityError')) throw e1; Mic.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
       Mic.src = a.createMediaStreamSource(Mic.stream);
       Mic.an = a.createAnalyser(); Mic.an.fftSize = 4096; Mic.an.smoothingTimeConstant = 0; Mic.buf = new Float32Array(4096);
-      Mic.src.connect(Mic.an);
+      // light clean-up chain: remove rumble below ~75 Hz, and (when noise reduction is on) hiss above the voice band
+      const u = AU(); let last = Mic.src;
+      if (u.ns > 0) { const hp = a.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 75; hp.Q.value = 0.7; last.connect(hp); last = hp; const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5000; lp.Q.value = 0.7; last.connect(lp); last = lp; Mic.nodes = [hp, lp]; }
+      last.connect(Mic.an);
     }
+    Mic.gate = AU().ns >= 2 ? Math.max(AU().gate || 0, 0.012) : 0;
     Mic.h3 = []; Mic.miss = 0; Mic.jump = 0; Mic.level = 0;
     Mic.on = true; Mic.timer = setInterval(micTick, 33); return true;
   } catch (e) {
@@ -308,10 +316,12 @@ async function micOn() {
 }
 function micOff() {
   clearInterval(Mic.timer); Mic.timer = null; Mic.on = false; Mic.recent = [];
-  if (Mic.stream) { Mic.stream.getTracks().forEach(t => t.stop()); Mic.stream = null; try { Mic.src.disconnect(); } catch (e) { /* ignore */ } Mic.an = null; }
+  if (Mic.stream) { Mic.stream.getTracks().forEach(t => t.stop()); Mic.stream = null; try { Mic.src.disconnect(); (Mic.nodes || []).forEach(n => n.disconnect()); } catch (e) { /* ignore */ } Mic.nodes = null; Mic.an = null; }
 }
 function micMedian(ms) {
   const now = performance.now();
   const v = Mic.recent.filter(r => r.st != null && now - r.t <= ms).map(r => r.st).sort((a, b) => a - b);
   return v.length >= 5 ? v[v.length >> 1] : null;
 }
+
+async function micRestart() { if (Mic.on) { micOff(); return micOn(); } }
