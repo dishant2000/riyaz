@@ -6,10 +6,12 @@ TOOLS.ear = box => {
   let alive = true, meterClean = null; const timers = [];
   const later = (fn, ms) => { timers.push(setTimeout(() => { if (alive) fn(); }, ms)); };
   const LEVELS = [['1 · STABLE (Sa Ga Pa)', [0, 4, 7]], ['2 · + RE MA', [0, 2, 4, 5, 7]], ['3 · ALL 7', [0, 2, 4, 5, 7, 9, 11]], ['4 · ALL 12', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]]];
-  const MODES = [['find', 'FIND THE SUR'], ['phrase', 'FAST PHRASE'], ['resolve', 'RESOLVE DRILL'], ['sing', 'SING THE SUR']];
+  const MODES = [['find', 'FIND'], ['phrase', 'PHRASE'], ['resolve', 'RESOLVE'], ['sing', 'SING'], ['pocket', 'POCKET']];
+  const MODE_HELP = { find: 'Ek note bajega. Feel karo aur sahi sur chuno.', phrase: 'Chhota phrase sunke sahi order me sur chuno.', resolve: 'Tension wala sur sunke batao wo kahan resolve hoga.', sing: 'Target sur bina suney gao, phir mic se check karo.', pocket: 'Phone jeb me rakho. Note bajega, thodi der baad awaaz batayegi.' };
   const GROUPS = [['STABLE', ['stable', 'restful']], ['PULLING', ['pull']], ['KOMAL / TIVRA', ['komal', 'tivra']]];
-  box.innerHTML = '<div class="row" id="e-modes"></div><div class="row"><b>LEVEL</b><span id="e-lv"></span></div><div class="chips" id="e-set"></div>' +
-    '<p class="mut">Keep the TANPURA on from the top bar. Only the swaras that are ON in the chips appear in questions (click to toggle). Lowercase = komal (re ga dha ni), MA = tivra.</p><div id="e-body"></div><div id="e-stats"></div>';
+  box.innerHTML = '<div class="seg" id="e-modes" role="tablist"></div><p class="mut e-help" id="e-help"></p>' +
+    '<details class="e-set" id="e-det"><summary><span>NOTES</span><b id="e-sum"></b></summary><div class="e-lvrow"><select id="e-lvsel" aria-label="Level"></select></div><div class="chips" id="e-set"></div><p class="mut">Tap a note to include or skip it. ♭ = komal, ♯ = tivra.</p></details>' +
+    '<div id="e-body"></div><details class="e-stats"><summary>ACCURACY &amp; STATS</summary><div id="e-stats"></div></details>';
   const body = $('#e-body', box);
   const sorted = () => E.set.slice().sort((a, b) => a - b);
   const ansChips = () => GROUPS.map(g => {
@@ -19,33 +21,48 @@ TOOLS.ear = box => {
   const stat = s => E.stats[s] || (E.stats[s] = { c: 0, t: 0 });
 
   function drawTop() {
-    $('#e-modes', box).innerHTML = MODES.map(m => '<button class="btn ' + (E.mode === m[0] ? 'on' : '') + '" data-mode="' + m[0] + '">' + m[1] + '</button>').join('');
-    $('#e-lv', box).innerHTML = LEVELS.map((l, i) => '<button class="btn sm" data-lv="' + i + '">' + l[0] + '</button>').join(' ');
+    $('#e-modes', box).innerHTML = MODES.map(m => '<button class="btn ' + (E.mode === m[0] ? 'on' : '') + '" data-mode="' + m[0] + '" role="tab">' + m[1] + '</button>').join('');
+    $('#e-help', box).textContent = MODE_HELP[E.mode] || '';
+    const cur = LEVELS.findIndex(l => l[1].length === E.set.length && l[1].every(s => E.set.indexOf(s) >= 0));
+    $('#e-lvsel', box).innerHTML = LEVELS.map((l, i) => '<option value="' + i + '"' + (i === cur ? ' selected' : '') + '>' + l[0] + '</option>').join('') + (cur < 0 ? '<option selected value="-1">Custom</option>' : '');
+    $('#e-sum', box).textContent = sorted().map(s => SW[s].n).join(' ');
     $('#e-set', box).innerHTML = SW.map(w => '<button class="chip ' + (E.set.indexOf(w.s) >= 0 ? 'sel' : 'off') + '" data-s="' + w.s + '">' + w.n + '</button>').join('');
   }
   function drawStats() {
-    const rows = sorted().map(s => { const x = E.stats[s] || { c: 0, t: 0 }; const p = x.t ? Math.round(x.c / x.t * 100) : 0; return '<div class="sbar"><b>' + SW[s].n + '</b><div class="tr"><i style="width:' + p + '%"></i></div><span>' + x.c + '/' + x.t + ' · ' + (x.t ? p + '%' : '--') + '</span></div>'; }).join('');
-    $('#e-stats', box).innerHTML = '<hr><h4>ACCURACY PER SWARA</h4>' + rows + '<div class="row"><span class="tag">STREAK ' + st.streak + '</span><span class="tag">SING THE SUR ' + E.sing.c + '/' + E.sing.t + '</span><button class="btn sm" id="e-reset">RESET STATS</button></div>';
+    E.singBy = E.singBy || {};
+    const bar = (n, x, extra) => { const p = x.t ? Math.round(x.c / x.t * 100) : 0; return '<div class="sbar"><b>' + n + '</b><div class="tr"><i style="width:' + p + '%"></i></div><span>' + x.c + '/' + x.t + ' · ' + (x.t ? p + '%' : '--') + (extra || '') + '</span></div>'; };
+    let rows;
+    if (E.mode === 'sing') {
+      rows = sorted().map(s => { const x = E.singBy[s] || { c: 0, t: 0, d: 0 }; return bar(SW[s].n, x, x.t ? ' · avg ' + Math.round(x.d / x.t) + '¢' : ''); }).join('');
+      const tot = E.sing.t ? Math.round(E.sing.c / E.sing.t * 100) : 0, ad = Object.keys(E.singBy).reduce((a, k) => a + (E.singBy[k].d || 0), 0), at = Object.keys(E.singBy).reduce((a, k) => a + (E.singBy[k].t || 0), 0);
+      rows += '<div class="row"><span class="tag">SING ACCURACY ' + E.sing.c + '/' + E.sing.t + (E.sing.t ? ' · ' + tot + '%' : '') + '</span>' + (at ? '<span class="tag">AVG OFF ' + Math.round(ad / at) + '¢</span>' : '') + '<button class="btn sm" id="e-reset">RESET STATS</button></div>';
+    } else {
+      rows = sorted().map(s => bar(SW[s].n, E.stats[s] || { c: 0, t: 0 })).join('') + '<div class="row"><span class="tag">STREAK ' + st.streak + '</span><span class="tag">SING THE SUR ' + E.sing.c + '/' + E.sing.t + '</span><button class="btn sm" id="e-reset">RESET STATS</button></div>';
+    }
+    $('#e-stats', box).innerHTML = rows;
+    const sd = box.querySelector('details.e-stats > summary'); if (sd) sd.firstChild.nodeValue = E.mode === 'sing' ? 'SING ACCURACY & STATS' : 'ACCURACY & STATS';
   }
   function setMode(m) {
-    E.mode = m; save(); plStop();
+    E.mode = m; save(); plStop(); pkStop();
     if (meterClean) { meterClean(); meterClean = null; }
     st.cur = null; st.locked = false; st.phrase = []; st.ans = []; st.done = false;
-    drawTop(); ({ find: bodyFind, phrase: bodyPhrase, resolve: bodyResolve, sing: bodySing }[m])();
+    drawTop(); const nd = $('#e-det', box); if (nd) { nd.open = m === 'pocket' ? true : nd.open && false; const sm = nd.querySelector('summary span'); if (sm) sm.textContent = m === 'pocket' ? 'NOTES TO PLAY' : 'NOTES'; }
+    ({ find: bodyFind, phrase: bodyPhrase, resolve: bodyResolve, sing: bodySing, pocket: bodyPocket }[m])();
+    const sdo = box.querySelector('details.e-stats'); if (sdo && m === 'sing') sdo.open = true;
   }
   $('#e-modes', box).onclick = e => { const b = e.target.closest('[data-mode]'); if (b) setMode(b.dataset.mode); };
-  $('#e-lv', box).onclick = e => { const b = e.target.closest('[data-lv]'); if (!b) return; E.set = LEVELS[+b.dataset.lv][1].slice(); save(); drawTop(); drawStats(); setMode(E.mode); };
+  $('#e-lvsel', box).onchange = e => { const i = +e.target.value; if (i < 0) return; E.set = LEVELS[i][1].slice(); save(); drawTop(); drawStats(); setMode(E.mode); };
   $('#e-set', box).onclick = e => {
     const b = e.target.closest('[data-s]'); if (!b) return; const s = +b.dataset.s, i = E.set.indexOf(s);
     if (i >= 0) { if (E.set.length <= 1) { toast('Kam se kam ek swara chahiye'); return; } E.set.splice(i, 1); } else E.set.push(s);
-    save(); drawTop(); drawStats(); if (E.mode === 'find' || E.mode === 'phrase') { const keep = E.mode; setMode(keep); }
+    save(); drawTop(); drawStats(); if (E.mode === 'find' || E.mode === 'phrase') { const keep = E.mode; setMode(keep); } else if (E.mode === 'pocket') { const go = $('#p-go', box); if (go && !pk) { /* idle: nothing to do */ } }
   };
-  $('#e-stats', box).onclick = e => { if (e.target.id === 'e-reset') uiAsk('Reset all ear-training stats?', { ok: 'RESET', danger: 1 }).then(y => { if (y) { E.stats = {}; E.sing = { c: 0, t: 0 }; E.hist = []; st.streak = 0; save(); drawStats(); } }); };
+  $('#e-stats', box).onclick = e => { if (e.target.id === 'e-reset') uiAsk('Reset all ear-training stats?', { ok: 'RESET', danger: 1 }).then(y => { if (y) { E.stats = {}; E.singBy = {}; E.sing = { c: 0, t: 0 }; E.hist = []; st.streak = 0; save(); drawStats(); } }); };
 
   /* ---- FIND THE SUR ---- */
   function bodyFind() {
     body.innerHTML = '<div class="row"><button class="btn hot" id="f-next">▶ NEXT NOTE</button><button class="btn" id="f-rep">↻ REPEAT</button><button class="btn" id="f-sa">PLAY Sa</button>' +
-      '<label><input type="checkbox" id="f-auto" ' + (E.auto ? 'checked' : '') + '> AUTO-NEXT (when correct)</label><label><input type="checkbox" id="f-oct" ' + (E.octave ? 'checked' : '') + '> RANDOM OCTAVE</label></div>' +
+      '</div><details class="e-opts"><summary>OPTIONS</summary><label><input type="checkbox" id="f-auto" ' + (E.auto ? 'checked' : '') + '> AUTO-NEXT (when correct)</label><label><input type="checkbox" id="f-oct" ' + (E.octave ? 'checked' : '') + '> RANDOM OCTAVE</label></details>' +
       '<div id="f-fb" class="fb q">"NEXT NOTE" DABAO. FIR FEEL KARO: STABLE YA PULLING?</div><div id="f-ans">' + ansChips() + '</div>';
     body.onclick = e => {
       const id = e.target.id, a = e.target.closest('[data-a]');
@@ -180,7 +197,7 @@ TOOLS.ear = box => {
         const med = micMedian(1800), fb = $('#s-fb', body);
         if (med == null) { fb.className = 'fb q'; fb.innerHTML = 'KUCH SUNAI NAHI DIYA<small>Mic START karo, target gao aur 1-2 sec hold karo, phir CHECK.</small>'; return; }
         let d = (((med - st.tgt) % 12) + 12) % 12; if (d > 6) d -= 12;
-        E.sing.t++; const ok = Math.abs(d) <= 0.3; if (ok) E.sing.c++; save(); drawStats();
+        E.sing.t++; const ok = Math.abs(d) <= 0.3; if (ok) E.sing.c++; E.singBy = E.singBy || {}; const sb = E.singBy[st.tgt] = E.singBy[st.tgt] || { c: 0, t: 0, d: 0 }; sb.t++; if (ok) sb.c++; sb.d += Math.abs(d * 100); save(); drawStats(); const sdt = box.querySelector('details.e-stats'); if (sdt) sdt.open = true;
         fb.className = 'fb ' + (ok ? 'ok' : 'bad');
         fb.innerHTML = ok ? '✔ SAHI ' + SW[st.tgt].n + '<small>Sirf ' + Math.abs(d * 100).toFixed(0) + ' cents door.</small>' : '✘ TUM ' + swName(Math.round(med)) + ' KE PAAS GAYE<small>Target ' + SW[st.tgt].n + ' tha. ' + Math.abs(d).toFixed(2) + ' semitone ' + (d > 0 ? 'UPAR' : 'NEECHE') + '. REVEAL se suno aur dobara try karo.</small>';
       }
@@ -189,6 +206,55 @@ TOOLS.ear = box => {
     drawStats();
   }
 
-  drawTop(); setMode(E.mode in { find: 1, phrase: 1, resolve: 1, sing: 1 } ? E.mode : 'find');
-  return () => { alive = false; timers.forEach(clearTimeout); plStop(); if (meterClean) meterClean(); };
+  /* ---- POCKET: a note plays, a while later a voice says which note it was ---- */
+  let pk = null;
+  const pkSay = (s, done) => {
+    const w = SW[s];
+    try {
+      const ss = window.speechSynthesis; if (!ss) { done(); return; }
+      const voices = ss.getVoices(), hv = voices.find(v => /^hi/i.test(v.lang)), ev = voices.find(v => /^en-IN/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
+      /* male voice for Sa, female voice for every other swara (own voice if the device has one, otherwise one voice with a lower / higher pitch) */
+      const pool = voices.filter(v => hv ? /^hi/i.test(v.lang) : ev ? v.lang === ev.lang || /^en-IN/i.test(v.lang) : false), isF = v => /female|kalpana|heera|neerja|swara|lekha|veena|priya|aditi|zira|samantha|susan|hazel|google/i.test(v.name), isM = v => !isF(v) && /male|hemant|ravi|prabhat|madhur|rishi|james|david|mark|guy|daniel|aaryan|rahul|arjun/i.test(v.name);
+      const mv = pool.find(isM), fv = pool.find(isF) || pool.find(v => !isM(v));
+      const isSa = w.s === 0; const pv = isSa ? (mv || null) : (fv || null);
+      /* spoken by semitone: "komal re", "teevra ma", "re", "ga" ... always the swara name, never a number */
+      const HI = ['\u0938\u093E', '\u0930\u0947', '\u0930\u0947', '\u0917\u093E', '\u0917\u093E', '\u092E\u093E', '\u092E\u093E', '\u092A\u093E', '\u0927\u093E', '\u0927\u093E', '\u0928\u0940', '\u0928\u0940'];
+      const LA = ['Saa', 'Ray', 'Ray', 'Gaa', 'Gaa', 'Maa', 'Maa', 'Paa', 'Dhaa', 'Dhaa', 'Nee', 'Nee'];
+      const pre = w.k === 'komal' ? (hv ? '\u0915\u094B\u092E\u0932 ' : 'komal ') : w.k === 'tivra' ? (hv ? '\u0924\u0940\u0935\u094D\u0930 ' : 'teevra ') : '';
+      const u = new SpeechSynthesisUtterance(pre + (hv ? HI[s] : LA[s]));
+      u.voice = pv || hv || ev || null; u.lang = u.voice ? u.voice.lang : (hv ? hv.lang : (ev ? ev.lang : 'en-IN')); u.rate = 0.8; u.volume = 1;
+      u.pitch = isSa ? (mv ? 1 : 0.5) : (fv && isF(fv) ? 1 : (mv ? 1.0 : 1.35));
+      u.onend = u.onerror = () => done(); ss.cancel(); ss.speak(u);
+    } catch (x) { done(); }
+  };
+  function pkStop() {
+    if (!pk) return; pk.run = false; pk.timers.forEach(clearTimeout);
+    try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+    try { pk.lock && pk.lock.release(); } catch (e) { /* ignore */ }
+    pk = null; const go = $('#p-go', box); if (go) { go.textContent = '▶ START POCKET'; go.classList.remove('on'); const s = $('#p-st', box); if (s) s.textContent = 'Stopped'; }
+  }
+  function bodyPocket() {
+    E.pocket = E.pocket || { gap: 5 };
+    body.innerHTML = '<div class="pkx"><div class="row"><label>WAIT BEFORE VOICE <select id="p-gap">' + [3, 5, 8, 12].map(g => '<option value="' + g + '"' + (E.pocket.gap === g ? ' selected' : '') + '>' + g + ' s</option>').join('') + '</select></label></div>' +
+      '<button class="btn hot big" id="p-go">▶ START POCKET</button><div class="pk-st" id="p-st">Ready</div><p class="mut">Screen on rakhna padega (phone lock hone par browser ruk jata hai). Awaaz ke liye volume on rakho.</p></div>';
+    $('#p-gap', body).onchange = e => { E.pocket.gap = +e.target.value; save(); };
+    $('#p-go', body).onclick = () => {
+      if (pk) { pkStop(); return; }
+      ac(); pk = { run: true, timers: [], last: -1, lock: null }; const go = $('#p-go', body); go.textContent = '■ STOP'; go.classList.add('on');
+      try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (pk) pk.lock = l; else l.release(); }).catch(() => {}); } catch (e) { /* ignore */ }
+      const say = t => { const s = $('#p-st', body); if (s) s.textContent = t; };
+      const step = () => {
+        if (!pk || !pk.run) return; const set = E.set; let s, g = 0;
+        do { s = rnd(set); } while (set.length > 1 && s === pk.last && g++ < 30); pk.last = s;
+        say('♪ Kaunsa sur?'); refTone(s, 2.2);
+        const at = (fn, ms) => { if (pk) pk.timers.push(setTimeout(() => { if (pk && pk.run) fn(); }, ms)); };
+        at(() => { say(SW[s].n); pkSay(s, () => at(step, 2200)); }, (E.pocket.gap || 5) * 1000);
+      };
+      step();
+    };
+    drawStats();
+  }
+
+  drawTop(); setMode(E.mode in { find: 1, phrase: 1, resolve: 1, sing: 1, pocket: 1 } ? E.mode : 'find');
+  return () => { alive = false; timers.forEach(clearTimeout); plStop(); pkStop(); if (meterClean) meterClean(); };
 };

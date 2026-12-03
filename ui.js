@@ -38,7 +38,7 @@ function setTab(id, push) {
 }
 
 /* % readout next to every volume slider (values live in S.cfg, so they sync with the rest) */
-const VOLR = '#droneVol,#sfVol,#trVol';
+const VOLR = '#droneVol,#sfVol,#trVol,#metVol,#instVol';
 function volSync() {
   document.querySelectorAll(VOLR).forEach(r => {
     if (!r._vb) { const o = document.createElement('output'); o.className = 'vol-pct'; r._vb = o; r.after(o); }
@@ -160,7 +160,7 @@ function applyTheme(t) {
   if (t.indexOf('~') > 0) { const v = themeVars(q.style, q.pal, q.mode); for (const k in v) { r.style.setProperty(k, v[k]); _tv.push(k); } }
   r.setAttribute('data-theme', t); r.setAttribute('data-style', q.style);
   if (q.style === 'studio' && !document.getElementById('studio-font')) { const l = document.createElement('link'); l.id = 'studio-font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Share+Tech+Mono&display=swap'; document.head.appendChild(l); }
-  if (q.style === 'vice' && !document.getElementById('vice-font')) { const l = document.createElement('link'); l.id = 'vice-font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800;900&family=Inter:wght@400;500;600;700&display=swap'; document.head.appendChild(l); }
+  if (q.style === 'vice' && !document.getElementById('vice-font')) { const l = document.createElement('link'); l.id = 'vice-font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;0,900;1,800;1,900&family=Inter+Tight:wght@600;800;900&family=Inter:wght@400;500;600;700&display=swap'; document.head.appendChild(l); }
   const cs = getComputedStyle(r), bg = cs.getPropertyValue('--bg').trim();
   const m = document.querySelector('meta[name="theme-color"]'); if (m && bg) m.setAttribute('content', bg);
   let dark = q.mode === 'dark';
@@ -204,8 +204,10 @@ function buildDock() {
   const tn = $('#droneTune'); tn.value = S.cfg.drone.tune;
   tn.onchange = () => { S.cfg.drone.tune = tn.value; save(); if (DR.on) droneStart(); };
   $('#metBtn').onclick = () => { if (MT.on) metStop(); else metStart(); };
+  const mvl = $('#metVol'); mvl.value = S.cfg.metro.vol == null ? 0.7 : S.cfg.metro.vol; mvl.oninput = () => { S.cfg.metro.vol = +mvl.value; save(); };
   const b = $('#metBpm'); b.value = S.cfg.metro.bpm;
-  b.onchange = () => { S.cfg.metro.bpm = clamp(+b.value || 80, 30, 240); b.value = S.cfg.metro.bpm; save(); };
+  b.oninput = () => { const v = +b.value; if (v >= 30 && v <= 300) { S.cfg.metro.bpm = Math.round(v); const ab = document.getElementById('a-bpm'); if (ab) { ab.value = Math.min(240, S.cfg.metro.bpm); const av = document.getElementById('a-bpmv'); if (av) av.textContent = S.cfg.metro.bpm; } } };
+  b.onchange = () => { S.cfg.metro.bpm = clamp(+b.value || 80, 30, 300); b.value = S.cfg.metro.bpm; save(); };
   const tl = $('#metTaal'); tl.value = S.cfg.metro.taal || 'click';
   tl.onchange = () => { S.cfg.metro.taal = tl.value; save(); taalVis(); if (MT.on) metStart(); };
   taalVis();
@@ -215,8 +217,13 @@ function buildDock() {
   $('#runbar').onclick = e => {
     const b2 = e.target.closest('[data-r]'); if (!b2) return;
     const a = b2.dataset.r;
-    if (a === 'pause') runPause(); else if (a === 'plus') runPlus(); else if (a === 'skip') runFinish(false); else if (a === 'stop') runStop(); else if (a === 'next') runFinish(true); else if (a === 'ext1') runExtend(1); else if (a === 'ext2') runExtend(2); else if (a === 'ext5') runExtend(5);
+    if (a === 'pause') runPause(); else if (a === 'plus') runPlus(); else if (a === 'skip') runFinish(false); else if (a === 'stop') runStop(); else if (a === 'close') { Run.fin = null; drawRunbar(); } else if (a === 'again') { Run.fin = null; drawRunbar(); runStart(); } else if (a === 'next') runFinish(true); else if (a === 'ext1') runExtend(1); else if (a === 'ext2') runExtend(2); else if (a === 'ext5') runExtend(5);
   };
+  /* language: HINGLISH (default) / ENGLISH. Same control in the top bar and in Settings; reloads so every section re-renders */
+  const langSet = v => { S.cfg.lang = v === 'en' ? 'en' : 'hi'; try { TOUR.setLang(S.cfg.lang === 'en' ? 1 : 0); } catch (x) { /* ignore */ } save(); toast(S.cfg.lang === 'en' ? 'Switching to English...' : 'Hinglish me badal rahe hain...'); setTimeout(() => location.reload(), 350); };
+  document.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('langSel')) langSet(e.target.value); });
+  const langInit = () => document.querySelectorAll('.langSel').forEach(s => { s.value = S.cfg.lang === 'en' ? 'en' : 'hi'; });
+  langInit(); window.langInit = langInit;
   const inst = $('#instSel'); inst.value = S.cfg.inst || 'harmonium';
   const loadNow = (preview) => {
     if (S.cfg.inst === 'synth') { instStatus('SYNTH'); if (preview) refTone(0, 1); return; }
@@ -229,10 +236,10 @@ function buildDock() {
   let _il = false; const loadOnce = () => { if (_il) return; _il = true; loadNow(false); };
   idle(() => setTimeout(loadOnce, 600), { timeout: 5000 });
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => setTimeout(loadOnce, 0), { once: true, passive: true }));
-  const tps = $('#tpSrc'); tps.value = (S.cfg.drone.useFile && S.cfg.drone.file) ? 'file' : (S.cfg.drone.real ? 'real' : 'synth');
+  const tps = $('#tpSrc'); const tpCur = () => (S.cfg.drone.useFile && S.cfg.drone.file) ? 'file' : (S.cfg.drone.amb ? 'amb:' + S.cfg.drone.amb : (S.cfg.drone.real ? 'real' : 'synth')); tps.value = tpCur();
   tps.onchange = () => {
     if (tps.value === 'file' && !TP.buf) { toast('Pehle LOAD FILE se apna tanpura audio chuno'); tps.value = S.cfg.drone.real ? 'real' : 'synth'; return; }
-    S.cfg.drone.useFile = tps.value === 'file'; S.cfg.drone.real = tps.value === 'real'; save(); if (DR.on) droneStart();
+    S.cfg.drone.useFile = tps.value === 'file'; S.cfg.drone.amb = tps.value.indexOf('amb:') === 0 ? tps.value.slice(4) : ''; S.cfg.drone.real = tps.value === 'real'; save(); if (DR.on) droneStart();
   };
   $('#tpFile').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
@@ -281,7 +288,7 @@ function runTick() {
     return;
   }
   const t = $('#runT'); if (t) t.textContent = fmt(Math.ceil(left / 1000));
-  const b = $('#runBar'); if (b) b.style.width = clamp(100 - left / (Run.planned * 10), 0, 100) + '%';
+  const b = $('#runBar'); const pc = clamp(100 - left / (Run.planned * 10), 0, 100); if (b) b.style.width = pc + '%';
 }
 function runPause() {
   if (!Run.on || Run.ask) return;
@@ -300,17 +307,39 @@ function runFinish(completed) {
 }
 function runStop() { if (!Run.on) return; const it = Run.list[Run.i]; logSecs(it.id, Run.planned - Math.max(0, runLeft()) / 1000); runEnd(false); }
 function runEnd(finished) {
+  const lastSt = Run.list[Run.i] ? stageById(Run.list[Run.i].id).short : '';
+  Run.fin = { done: !!finished, at: Date.now(), stage: lastSt, n: Run.i + (finished ? 1 : 0) };
   Run.on = false; clearInterval(Run.iv);
   try { if (Run.wl) Run.wl.release(); } catch (e) { /* ignore */ } Run.wl = null;
   drawRunbar();
   if (finished) { fanfare(); toast('RIYAZ COMPLETE. Shabaash! Ab notes likh lo.'); } else toast('Riyaz roka gaya');
   if (TAB === 'today' || TAB === 'settings') setTab(TAB, false);
 }
+function zenLine() {
+  let z = document.getElementById('zenLine');
+  if (!z) { z = document.createElement('div'); z.id = 'zenLine'; z.setAttribute('aria-hidden', 'true'); z.innerHTML = '<i></i>'; document.body.appendChild(z); }
+  z.hidden = !Run.on; z.classList.toggle('paused', !!Run.paused); z.classList.toggle('ask', !!Run.ask);
+  return z;
+}
+function zenSync() { /* one shared 14 s breath, phase-locked to the elapsed time of the running stage */
+  const el = Run.on ? (Run.planned * 1000 - Math.max(0, runLeft())) / 1000 : 0;
+  document.documentElement.style.setProperty('--zp', (-(el % 14)).toFixed(2) + 's');
+}
 function drawRunbar() {
+  zenSync(); zenLine();
   const r = $('#runbar');
-  if (!Run.on) { r.hidden = true; r.innerHTML = ''; r.classList.remove('ask'); return; }
+  if (!Run.on) {
+    r.classList.remove('ask', 'paused');
+    if (!Run.fin) { r.hidden = true; r.innerHTML = ''; r.classList.remove('ended'); return; }
+    r.hidden = false; r.classList.add('ended');
+    r.innerHTML = '<div class="rb-main"><span class="tag inv">RIYAZ</span><b class="rb-name">' + (Run.fin.done ? 'COMPLETE \u2713 Shabaash!' : 'STOPPED' + (Run.fin.stage ? ' at ' + esc(Run.fin.stage) : '')) + '</b>' +
+      '<span class="rb-sum">' + (Run.fin.done ? 'All stages done. Ab notes likh lo.' : 'Your time so far is saved.') + '</span>' +
+      '<button class="btn sm hot" data-r="again" data-noic>START AGAIN \u25B6</button><button class="btn sm rb-close" data-r="close" data-noic aria-label="Close this bar">\u2715 CLOSE</button></div>';
+    return;
+  }
+  r.classList.remove('ended'); Run.fin = null;
   const it = Run.list[Run.i], st = stageById(it.id), nx = Run.list[Run.i + 1];
-  r.hidden = false; r.classList.toggle('ask', !!Run.ask);
+  r.hidden = false; r.classList.toggle('ask', !!Run.ask); r.classList.toggle('paused', !!Run.paused);
   const askRow = Run.ask ? '<div class="rb-ask"><b>TIME\u2019S UP for ' + esc(st.short) + '. What next?</b>' +
     '<button class="btn hot" data-r="next">' + (nx ? 'NEXT STAGE \u2192 ' + esc(stageById(nx.id).short) + ' (' + nx.min + ' MIN)' : 'FINISH RIYAZ \u2713') + '</button>' +
     '<button class="btn sm" data-r="ext1">+1 MIN</button><button class="btn sm" data-r="ext2">+2 MIN</button><button class="btn sm" data-r="ext5">+5 MIN</button></div>' : '';
@@ -377,7 +406,7 @@ PAGES.today = el => {
       const key = dkey(d), m = Math.round(daySecs(key) / 60), on = dayActive(key), fut = d > today;
       const dd = S.days[key] || {}, nst = S.cfg.routine.filter(r => r.on).length || 1, nd = Object.keys(dd.done || {}).filter(z => dd.done[z] && z !== 'manual').length;
       const sc = Math.max(m / 30, nd / nst), lv = !on ? 0 : sc >= 0.85 ? 4 : sc >= 0.55 ? 3 : sc >= 0.25 ? 2 : 1, a = [0, .3, .5, .75, 1][lv];
-      cells.push('<i ' + (fut ? '' : 'role="button" tabindex="0" data-k="' + key + '" ') + 'class="' + (fut ? 'fut ' : 'tap ') + (on ? 'act ' : '') + 'l' + lv + ' ' + (lv > 2 ? 'hi ' : '') + (d.getDate() === 1 ? 'first ' : '') + (key === k ? 'now' : '') + '" style="--a:' + a.toFixed(2) + '" title="' + key + ' · ' + (on ? m + ' min' + (nd ? ' \u00B7 ' + nd + '/' + nst + ' stages' : '') : 'no riyaz') + (fut ? '' : ' · tap to edit') + '">' + d.getDate() + '</i>');
+      cells.push('<i ' + (fut ? '' : 'role="button" tabindex="0" data-k="' + key + '" ') + 'class="' + (fut ? 'fut ' : 'tap ') + (on ? 'act ' : '') + 'l' + lv + ' ' + (lv > 2 ? 'hi ' : '') + (key === k ? 'now' : '') + '"' + (d.getDate() === 1 ? ' data-mon="' + d.toLocaleString('en', { month: 'short' }).toUpperCase() + '"' : '') + ' style="--a:' + a.toFixed(2) + '" title="' + key + ' · ' + (on ? m + ' min' + (nd ? ' \u00B7 ' + nd + '/' + nst + ' stages' : '') : 'no riyaz') + (fut ? '' : ' · tap to edit') + '">' + d.getDate() + '</i>');
       d.setDate(d.getDate() + 1);
     }
     $('#heat').innerHTML = '<div class="heat">' + cells.join('') + '</div><div class="heat-leg"><span>0</span><i class="heat-bar"></i><span>30+ min or all stages</span></div><p class="mut">Stronger colour = more minutes that day. Faint = marked done with little time. Outlined = today. <b>Tap a day to edit it</b> (if you forgot to log).</p>';

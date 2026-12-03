@@ -1,5 +1,5 @@
 'use strict';
-const APP_VER = 'v50 · 3 Dec 2026';
+const APP_VER = 'v70 · 3 Dec 2026';
 /* ============ helpers ============ */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -17,16 +17,16 @@ const midiHz = m => 440 * Math.pow(2, (m - 69) / 12);
 /* ============ swara data (index = semitone from Sa) ============ */
 const SW = [
   { s: 0, n: 'Sa', k: 'stable', feel: 'STABLE · home. No pull at all, complete rest.' },
-  { s: 1, n: 're', k: 'komal', feel: 'KOMAL RE · dark, heavy, tense (the colour of Bhairav / Todi).' },
+  { s: 1, n: 'Re♭', k: 'komal', feel: 'KOMAL RE · dark, heavy, tense (the colour of Bhairav / Todi).' },
   { s: 2, n: 'Re', k: 'pull', feel: 'PULLING · wants to fall to Sa or rise to Ga.' },
-  { s: 3, n: 'ga', k: 'komal', feel: 'KOMAL GA · sad, minor feel (Kafi / Bhairavi).' },
+  { s: 3, n: 'Ga♭', k: 'komal', feel: 'KOMAL GA · sad, minor feel (Kafi / Bhairavi).' },
   { s: 4, n: 'Ga', k: 'restful', feel: 'RESTFUL · sweet, a light pause. Semi-stable.' },
   { s: 5, n: 'Ma', k: 'pull', feel: 'PULLING · hangs between Ga and Pa, wants to move on.' },
-  { s: 6, n: 'MA', k: 'tivra', feel: 'TIVRA MA · bright, restless, pushes toward Pa (Kalyan).' },
+  { s: 6, n: 'Ma♯', k: 'tivra', feel: 'TIVRA MA · bright, restless, pushes toward Pa (Kalyan).' },
   { s: 7, n: 'Pa', k: 'stable', feel: 'STABLE · the second anchor. Open and steady.' },
-  { s: 8, n: 'dha', k: 'komal', feel: 'KOMAL DHA · heavy, aching (Bhairav / Bhairavi).' },
+  { s: 8, n: 'Dha♭', k: 'komal', feel: 'KOMAL DHA · heavy, aching (Bhairav / Bhairavi).' },
   { s: 9, n: 'Dha', k: 'pull', feel: 'PULLING · wants to fall to Pa.' },
-  { s: 10, n: 'ni', k: 'komal', feel: 'KOMAL NI · soft, open, a little bluesy.' },
+  { s: 10, n: 'Ni♭', k: 'komal', feel: 'KOMAL NI · soft, open, a little bluesy.' },
   { s: 11, n: 'Ni', k: 'pull', feel: "PULLING · desperate to resolve to Sa' (leading tone)." }
 ];
 // unstable swara -> where it wants to resolve (semitone)
@@ -224,7 +224,7 @@ function defaults() {
   return {
     v: 4,
     cfg: {
-      sa: 50, inst: 'harmonium', theme: 'studio~amber~dark', mode: 'dark', drone: { vol: 0.5, tune: 'Pa', useFile: false, file: '', real: true }, lf: { on: false, auto: true, last: 0 }, look: { head: 'theme', body: 'theme', size: 1, motion: 'subtle' }, sync: { clientId: '', auto: false, consented: false, last: 0, lastRemote: 0 }, metro: { bpm: 80, sub: '1', bar: 4, taal: 'click' }, midi: { sound: true, answer: true, id: '' }, inv: false,
+      sa: 50, inst: 'harmonium', theme: 'studio~gold~dark', mode: 'dark', drone: { vol: 0.5, tune: 'Pa', useFile: false, file: '', real: true }, lf: { on: false, auto: true, last: 0 }, look: { head: 'theme', body: 'theme', size: 1, motion: 'subtle' }, sync: { clientId: '', auto: false, consented: false, last: 0, lastRemote: 0 }, metro: { bpm: 80, sub: '1', bar: 4, taal: 'click' }, midi: { sound: true, answer: true, id: '' }, inv: false,
       routine: STAGES.map(s => ({ id: s.id, on: s.id !== 'ear', min: s.min }))
     },
     ex: {}, focus: {}, days: {}, best: { breath: 0 },
@@ -253,8 +253,9 @@ function load() {
     STAGES.forEach(st => (s.ex[st.id] || []).forEach(e => { const d0 = st.ex.find(x => x.name === e.name); if (d0) { e.desc = d0.desc; if (d0.how) e.how = d0.how; if (d0.tip) e.tip = d0.tip; } }));
   }
   if (s.cfg.inv) { s.cfg.theme = 'night'; s.cfg.inv = false; }
-  if (!j || (j.v || 1) < 5) { s.cfg.theme = 'studio~amber~dark'; s.cfg.mode = 'dark'; }   // v5: STUDIO rack is the new default look
-  s.v = 5;
+  if (!j || (j.v || 1) < 5) { s.cfg.theme = 'studio~gold~dark'; s.cfg.mode = 'dark'; }   // v5: STUDIO rack is the new default look
+  if (j && (j.v || 1) < 6 && s.cfg.theme === 'studio~amber~dark') s.cfg.theme = 'studio~gold~dark';   // v6: STUDIO + GOLD is the default
+  s.v = 6;
   STAGES.forEach(st => {
     if (!Array.isArray(s.ex[st.id])) s.ex[st.id] = copyEx(st);
     if (!Array.isArray(s.focus[st.id])) s.focus[st.id] = st.focus.slice();

@@ -72,6 +72,28 @@ function makeMeter(box, opts) {
   return () => { Mic.subs.delete(onPitch); window.removeEventListener('themechange', redraw); micOff(); };
 }
 
+/* themed audio player for one recording (replaces the browser's grey native control) */
+function takePlayer(url, nm) {
+  const w = document.createElement('div'); w.className = 'take';
+  w.innerHTML = '<audio preload="metadata" src="' + url + '"></audio><button class="btn sm tk-play" data-noic aria-label="Play">\u25B6</button><span class="tk-t">0:00</span>' +
+    '<input class="tk-seek" type="range" min="0" max="1000" value="0" aria-label="Seek"><span class="tk-d">0:00</span><a class="btn sm" download="' + nm + '" href="' + url + '">DOWNLOAD</a>';
+  const au = w.querySelector('audio'), pl = w.querySelector('.tk-play'), sk = w.querySelector('.tk-seek'), tt = w.querySelector('.tk-t'), td = w.querySelector('.tk-d');
+  const f = s => { s = Math.max(0, s || 0); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
+  let dur = 0, seeking = false;
+  const setDur = () => { if (isFinite(au.duration) && au.duration > 0) { dur = au.duration; td.textContent = f(dur); } };
+  au.addEventListener('loadedmetadata', setDur); au.addEventListener('durationchange', setDur);
+  /* webm from MediaRecorder reports Infinity until it is forced to the end once */
+  au.addEventListener('loadedmetadata', () => { if (!isFinite(au.duration)) { au.currentTime = 1e9; au.addEventListener('timeupdate', function fix() { au.removeEventListener('timeupdate', fix); au.currentTime = 0; setDur(); }); } });
+  au.addEventListener('timeupdate', () => { if (!seeking) { tt.textContent = f(au.currentTime); sk.value = dur ? Math.round(au.currentTime / dur * 1000) : 0; } w.style.setProperty('--p', (dur ? au.currentTime / dur * 100 : 0) + '%'); });
+  au.addEventListener('ended', () => { pl.textContent = '\u25B6'; w.classList.remove('on'); sk.value = 0; tt.textContent = '0:00'; });
+  au.addEventListener('pause', () => { pl.textContent = '\u25B6'; w.classList.remove('on'); });
+  au.addEventListener('play', () => { pl.textContent = '\u275A\u275A'; w.classList.add('on'); document.querySelectorAll('.take audio').forEach(o => { if (o !== au) o.pause(); }); });
+  pl.onclick = () => { if (au.paused) au.play(); else au.pause(); };
+  sk.oninput = () => { seeking = true; if (dur) { au.currentTime = sk.value / 1000 * dur; tt.textContent = f(au.currentTime); } w.style.setProperty('--p', (sk.value / 10) + '%'); };
+  sk.onchange = () => { seeking = false; };
+  return w;
+}
+
 function recorderWidget(box) {
   box.innerHTML = '<div class="row"><button class="btn hot" data-r="rec">● REC</button><button class="btn" data-r="stop" disabled>■ STOP</button><span class="tag" data-r="t">00:00</span></div>' +
     '<p class="mut">Recordings only last for this session. DOWNLOAD before you refresh.</p><div data-r="list"></div>';
@@ -84,7 +106,7 @@ function recorderWidget(box) {
     mr.onstop = () => {
       const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' }), url = URL.createObjectURL(blob);
       const nm = 'riyaz-' + dkey() + '-' + new Date().toTimeString().slice(0, 8).replace(/:/g, '') + '.webm';
-      q('list').insertAdjacentHTML('afterbegin', '<div class="take"><audio controls src="' + url + '"></audio><a class="btn sm" download="' + nm + '" href="' + url + '">DOWNLOAD</a></div>');
+      q('list').insertAdjacentElement('afterbegin', takePlayer(url, nm));
       stream.getTracks().forEach(t => t.stop()); stream = null;
     };
     mr.start(); t0 = Date.now(); q('rec').disabled = true; q('stop').disabled = false;
@@ -166,14 +188,15 @@ TOOLS.sovt = box => {
   const opt = v => '<option value="">-</option>' + [1, 2, 3, 4, 5].map(i => '<option ' + (+v === i ? 'selected' : '') + ' value="' + i + '">' + i + '</option>').join('');
   const list = S.ex.sovt.filter(e => e.how);
   const doy = Math.floor((new Date(dkey() + 'T00:00:00') - new Date(new Date().getFullYear(), 0, 0)) / 864e5);
-  const pick = new Set(); for (let i = 0; i < Math.min(4, list.length); i++) pick.add(list[(doy * 4 + i) % list.length].id);
+  const sugg = []; for (let i = 0; i < Math.min(4, list.length); i++) sugg.push(list[(doy * 4 + i) % list.length].id);
+  const pick = new Set(Array.isArray(d.sovtPick) ? d.sovtPick.filter(id => list.some(e => e.id === id)) : sugg);
   const GL = { a: 7, b: 12, c: 4 };
   box.innerHTML =
-    '<h4>10 SOVT EXERCISES (GUIDED)</h4><p class="mut">The 4 exercises marked ★ TODAY are suggested for today (they change daily). The full set is 10. When the timer ends the exercise checkbox is ticked automatically. You can edit the list in the EXERCISES box above.</p>' +
-    '<div class="row"><label>GLIDE SPEED <select id="gs"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label><button class="btn sm" data-g="s">SILENCE</button></div>' +
-    list.map(e => '<details class="gcard ' + (pick.has(e.id) ? 'pick' : '') + '" ' + (pick.has(e.id) ? 'open' : '') + '><summary><b>' + esc(e.name) + '</b> ' + (pick.has(e.id) ? '<span class="tag">★ AAJ</span> ' : '') + '<span class="tag">' + (e.sec || 30) + 's</span></summary>' +
+    '<h4>10 SOVT EXERCISES (GUIDED)</h4><p class="mut">Four exercises are suggested for today (marked ★ TODAY, they change daily). You can choose your own: press ☆ in any exercise to add or remove it from today. When the timer ends the exercise checkbox is ticked automatically. You can edit the list in the EXERCISES box above.</p>' +
+    '<div class="row"><label>GLIDE SPEED <select id="gs"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label><button class="btn sm" data-g="s">SILENCE</button><button class="btn sm" data-pkr="1" data-noic>↺ SUGGESTED FOR TODAY</button></div>' +
+    list.map(e => '<details class="gcard ' + (pick.has(e.id) ? 'pick' : '') + '" ' + (pick.has(e.id) ? 'open' : '') + '><summary><b>' + esc(e.name) + '</b> ' + (pick.has(e.id) ? '<span class="tag today">★ AAJ</span> ' : '') + '<span class="tag">' + (e.sec || 30) + 's</span></summary>' +
       '<p>' + esc(e.how) + '</p>' + (e.tip ? '<p class="snip">TIP: ' + esc(e.tip) + '</p>' : '') +
-      '<div class="row"><button class="btn hot sm" data-tm="' + e.id + '">▶ TIMER</button><span class="tag" data-tv="' + e.id + '">' + fmt(e.sec || 30) + '</span>' +
+      '<div class="row"><button class="btn hot sm" data-tm="' + e.id + '">▶ TIMER</button><button class="btn sm pkb" data-pk="' + e.id + '" data-noic aria-pressed="' + pick.has(e.id) + '">' + (pick.has(e.id) ? '★ TODAY' : '☆ ADD TO TODAY') + '</button><span class="tag" data-tv="' + e.id + '">' + fmt(e.sec || 30) + '</span>' +
       (e.ref != null ? '<button class="btn sm" data-rf="' + e.ref + '" data-sec="' + Math.min(8, e.sec || 5) + '">♪ REF Sa</button>' : '') +
       (e.glide ? '<button class="btn sm" data-gl="' + e.glide + '">~ GLIDE REF</button>' : '') + '</div></details>').join('') +
     '<hr><h4>BEFORE → AFTER</h4><table class="plan"><tr><td></td><td><b>BEFORE</b></td><td><b>AFTER</b></td><td><b>Δ</b></td></tr>' +
@@ -186,6 +209,13 @@ TOOLS.sovt = box => {
   box.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.g === 's') { killVoices(); return; }
+    if (b.dataset.pk || b.dataset.pkr) {
+      if (b.dataset.pkr) { delete d.sovtPick; pick.clear(); sugg.forEach(id => pick.add(id)); }
+      else { const id = b.dataset.pk; if (pick.has(id)) pick.delete(id); else pick.add(id); d.sovtPick = [...pick]; }
+      if (b.dataset.pkr) save(); else save();
+      box.querySelectorAll('details.gcard').forEach((c, i) => { const id = list[i].id, on = pick.has(id); c.classList.toggle('pick', on); const sm = c.querySelector('summary'); const tg = sm.querySelector('.tag.today'); if (on && !tg) sm.querySelector('b').insertAdjacentHTML('afterend', ' <span class="tag today">★ AAJ</span>'); else if (!on && tg) tg.remove(); const pb = c.querySelector('.pkb'); pb.textContent = on ? '★ TODAY' : '☆ ADD TO TODAY'; pb.setAttribute('aria-pressed', on); });
+      return;
+    }
     if (b.dataset.rf != null) { refTone(+b.dataset.rf, +b.dataset.sec || 5); return; }
     if (b.dataset.gl) { const sec = +$('#gs', box).value; killVoices(); glidePath([{ semi: 0 }, { semi: GL[b.dataset.gl], sec: sec }, { semi: 0, sec: sec }]); return; }
     const id = b.dataset.tm; if (!id) return;

@@ -87,7 +87,7 @@ TOOLS.alankar = box => {
     '<fieldset><legend>1 · PATTERN</legend><div class="ctl">' +
     '<label>THAAT / SCALE<select id="a-thaat">' + optObj(THAATS, A.thaat, v => v[0]) + '</select></label>' +
     '<label>FROM<select id="a-lo"></select></label><label>TO<select id="a-hi"></select></label>' +
-    '<label>PATTERN (1 = start note)<input type="text" id="a-pat" value="' + esc(A.pat) + '"></label>' +
+    '<label>PATTERN<input type="text" id="a-pat" placeholder="1 2 3  (1 = start note)" value="' + esc(A.pat) + '"></label>' +
     '<label>PATTERN LIBRARY<select id="a-lib"><option value="">— choose —</option>' + PAT_LIB.map(p => '<option>' + p + '</option>').join('') + '</select></label>' +
     '<label>DIRECTION<select id="a-dir">' + optObj(DIRS, A.dir) + '</select></label>' +
     '<label class="chkl"><input type="checkbox" id="a-lockdir" ' + (A.lockDir ? 'checked' : '') + '><span>KEEP MY DIRECTION<small>RANDOM PATTERN / SURPRISE ME will not change it.</small></span></label></div></fieldset>' +
@@ -96,7 +96,7 @@ TOOLS.alankar = box => {
     '<label>DYNAMICS<select id="a-dyn">' + optObj(DYNS, A.dyn) + '</select></label>' +
     '<label>REST AFTER GROUP<select id="a-rest">' + optObj(RESTS, A.rest) + '</select></label></div></fieldset>' +
     '<fieldset><legend>3 · PLAYBACK</legend><div class="ctl">' +
-    '<label>TEMPO <b id="a-bpmv">' + A.bpm + '</b> BPM (same as the top bar)<input type="range" id="a-bpm" min="30" max="200" value="' + A.bpm + '"></label></div>' +
+    '<label class="tempo"><span class="tl2">TEMPO <b id="a-bpmv">' + A.bpm + '</b> BPM <small>(same as the top bar)</small></span><input type="range" id="a-bpm" min="30" max="240" value="' + A.bpm + '"></label></div>' +
     '<div class="al-opts">' +
     '<div class="chkl al-beat"><span><b>BEATS</b><small id="a-beatnote"></small></span><button class="btn sm" id="a-metbtn" data-noic>TURN METRO ON</button></div>' +
     '<label class="chkl"><input type="checkbox" id="a-loop" ' + (A.loop ? 'checked' : '') + '><span>LOOP<small>Repeat after the last note until you press STOP.</small></span></label>' +
