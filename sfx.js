@@ -175,10 +175,11 @@ window.fanfare = function () { SFX.play('success'); };
 /* wire up the UI */
 (function () {
   const SEL = '.btn,nav#tabs button,.dock-row>button,.chip,.tcard,.stychip,.tk-open,.nav-extra';
-  document.addEventListener('pointerdown', e => {
+  /* use real click (not pointerdown): phones only unlock audio on a genuine tap, and scrolls/hover must stay silent */
+  document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest(SEL); if (!b || b.disabled) return;
     SFX.play(b.matches('.btn.big,.hero .btn.hot,#goBtn,#doneBtn,#a-play,.btn.hot') ? 'hot' : 'tap');
-  }, { passive: true });
+  }, true);
   document.addEventListener('change', e => { const t = e.target; if (t && t.type === 'checkbox') SFX.play(t.checked ? 'on' : 'off'); }, true);
   new MutationObserver(ms => { ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.classList && n.classList.contains('dlg-back')) SFX.play('open'); })); }).observe(document.body, { childList: true });
   window.sfxNav = () => SFX.play('nav');
