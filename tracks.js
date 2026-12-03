@@ -19,7 +19,7 @@ const tkT = () => S.tracks;
 const tkPer = () => Math.max(3, Math.min(50, +(S.cfg.tkPer) || 6));
 function tkRow(x) {
   const T = tkT();
-  return '<li class="' + (x.i === T.cur ? 'cur' : '') + '" style="--i:' + Math.min(x.i % tkPer(), 8) + '"><button class="tl" data-noic data-i="' + x.i + '"><span class="tl-i">' + (x.i === T.cur && TK.state === 1 ? '<span class="eq sm" aria-hidden="true"><i></i><i></i><i></i></span>' : '\u266B') + '</span>' + esc(x.t.title) + '</button><button class="x" data-noic data-ren="' + x.i + '" title="rename">\u270E</button><button class="x" data-noic data-del="' + x.i + '" title="remove">\u2715</button></li>';
+  return '<li class="' + (x.i === T.cur ? 'cur' : '') + '" style="--i:' + Math.min(x.i % tkPer(), 8) + '"><button class="tl" data-noic data-i="' + x.i + '"><span class="tl-i">' + (x.i === T.cur && TK.state === 1 ? '<span class="eq sm" aria-hidden="true"><i></i><i></i><i></i></span>' : '\u266B') + '</span><span class="tt">' + esc(x.t.title) + '</span></button><button class="x" data-noic data-ren="' + x.i + '" title="rename">\u270E</button><button class="x" data-noic data-del="' + x.i + '" title="remove">\u2715</button></li>';
 }
 function tkEdit(i) {
   const T = tkT(), it = T.list[i]; if (!it) return;
