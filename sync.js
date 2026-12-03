@@ -48,7 +48,7 @@ async function pushRemote(obj) {
   const r = await dapi('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + bd }, body: mp });
   SY.fileId = (await r.json()).id;
 }
-const payload = o => { const p = clone(o || S); if (p.cfg) delete p.cfg.sync; return p; };
+const payload = o => { const p = clone(o || S); if (p.cfg) { delete p.cfg.sync; delete p.cfg.lf; } return p; };
 const txtLen = n => n ? (n.feel || '').length + (n.improve || '').length + (n.next || '').length : 0;
 function mergeDay(a, b) {
   Object.keys(b.done || {}).forEach(k => { if (b.done[k]) a.done[k] = true; });
@@ -73,9 +73,9 @@ function mergeData(L, R) {
   base.quick = base.quick || []; { const hv = new Set(base.quick.map(q => q.id)); ((oth && oth.quick) || []).forEach(q => { if (q && !hv.has(q.id)) base.quick.push(q); }); base.quick.sort((a, b) => b.t - a.t); }
   base.tracks = base.tracks || { list: [], cur: 0, loop: 'off', vol: 80, rate: 1 }; { const have = new Set(base.tracks.list.map(t => t.vid)); ((oth.tracks && oth.tracks.list) || []).forEach(t => { if (!have.has(t.vid)) base.tracks.list.push(t); }); }
   base.best = base.best || {}; base.best.breath = Math.max((L.best && L.best.breath) || 0, (R.best && R.best.breath) || 0);
-  const m = merge(defaults(), base); m.cfg.sync = clone(L.cfg.sync); return m;
+  const m = merge(defaults(), base); m.cfg.sync = clone(L.cfg.sync); m.cfg.lf = clone(L.cfg.lf || defaults().cfg.lf); return m;
 }
-const sig = o => { const p = clone(o); delete p.updated; if (p.cfg) delete p.cfg.sync; return JSON.stringify(p); };
+const sig = o => { const p = clone(o); delete p.updated; if (p.cfg) { delete p.cfg.sync; delete p.cfg.lf; } return JSON.stringify(p); };
 function fmtAgo(t) { return t ? new Date(t).toLocaleString('en-IN') : 'never'; }
 async function syncNow() {
   const R = await pullRemote();
@@ -83,7 +83,7 @@ async function syncNow() {
   const M = mergeData(S, R), changed = sig(M) !== sig(S);
   M.updated = Date.now(); M.cfg.sync.last = Date.now(); M.cfg.sync.lastRemote = M.updated;
   await pushRemote(payload(M));
-  if (changed) { localStorage.setItem(KEY, JSON.stringify(M)); sessionStorage.setItem('rzSyncMsg', 'Sync ho gaya. Dusre device ka data merge ho gaya.'); location.reload(); return 'reloading'; }
+  if (changed) { localStorage.setItem(KEY, JSON.stringify(M)); sessionStorage.setItem('rzSyncMsg', 'Sync ho gaya. Dusre device ka data merge ho gaya.'); window.__noUnloadSave = true; location.reload(); return 'reloading'; }
   S.cfg.sync.last = M.cfg.sync.last; S.cfg.sync.lastRemote = M.updated; S.updated = M.updated; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
   return 'Sync ho gaya. Sab kuch up to date hai.';
 }
@@ -91,7 +91,7 @@ async function syncUpload() { await pushRemote(payload()); S.cfg.sync.last = Dat
 async function syncDownload() {
   const R = await pullRemote(); if (!R) throw new Error('Drive me abhi koi data nahi hai');
   const M = merge(defaults(), R); M.cfg.sync = clone(S.cfg.sync); M.cfg.sync.last = Date.now(); M.cfg.sync.lastRemote = R.updated || 0;
-  localStorage.setItem(KEY, JSON.stringify(M)); sessionStorage.setItem('rzSyncMsg', 'Drive se data aa gaya.'); location.reload();
+  localStorage.setItem(KEY, JSON.stringify(M)); sessionStorage.setItem('rzSyncMsg', 'Drive se data aa gaya.'); window.__noUnloadSave = true; location.reload();
 }
 function syncAfterSave() {
   if (!S.cfg.sync.auto || !syOk() || SY.busy) return;

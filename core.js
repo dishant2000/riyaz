@@ -223,7 +223,7 @@ function defaults() {
   return {
     v: 4,
     cfg: {
-      sa: 50, inst: 'harmonium', theme: 'cream', drone: { vol: 0.5, tune: 'Pa', useFile: false, file: '', real: true }, sync: { clientId: '', auto: false, consented: false, last: 0, lastRemote: 0 }, metro: { bpm: 80, sub: '1', bar: 4, taal: 'click' }, midi: { sound: true, answer: true, id: '' }, inv: false,
+      sa: 50, inst: 'harmonium', theme: 'cream', drone: { vol: 0.5, tune: 'Pa', useFile: false, file: '', real: true }, lf: { on: false, auto: true, last: 0 }, sync: { clientId: '', auto: false, consented: false, last: 0, lastRemote: 0 }, metro: { bpm: 80, sub: '1', bar: 4, taal: 'click' }, midi: { sound: true, answer: true, id: '' }, inv: false,
       routine: STAGES.map(s => ({ id: s.id, on: s.id !== 'ear', min: s.min }))
     },
     ex: {}, focus: {}, days: {}, best: { breath: 0 },
@@ -267,7 +267,7 @@ function save() {
   clearTimeout(_sv);
   _sv = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { console.warn('save failed', e); } if (typeof syncAfterSave === 'function') syncAfterSave(); }, 250);
 }
-window.addEventListener('beforeunload', () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } });
+window.addEventListener('beforeunload', () => { if (window.__noUnloadSave) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } });
 
 function D(k) { k = k || dkey(); return S.days[k] || (S.days[k] = { done: {}, secs: {}, ex: {}, notes: {}, chk: {}, sovt: null }); }
 const daySecs = k => { const x = S.days[k]; return x ? Object.values(x.secs).reduce((a, b) => a + b, 0) : 0; };
