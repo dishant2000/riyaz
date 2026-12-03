@@ -100,6 +100,7 @@ TOOLS.alankar = box => {
     '<div class="al-opts">' +
     '<div class="chkl al-beat"><span><b>BEATS</b><small id="a-beatnote"></small></span><button class="btn sm" id="a-metbtn" data-noic>TURN METRO ON</button></div>' +
     '<label class="chkl"><input type="checkbox" id="a-loop" ' + (A.loop ? 'checked' : '') + '><span>LOOP<small>Repeat after the last note until you press STOP.</small></span></label>' +
+    '<label>GAP BEFORE NEXT ROUND (LOOP)<select id="a-gap">' + [[0,'No gap (restart at once)'],[0.5,'Half beat'],[1,'1 beat (default)'],[2,'2 beats'],[3,'3 beats'],[4,'4 beats'],[8,'8 beats']].map(g => '<option value="' + g[0] + '"' + (+A.gap === g[0] ? ' selected' : '') + '>' + g[1] + '</option>').join('') + '</select></label>' +
     '<label class="chkl"><input type="checkbox" id="a-auto" ' + (A.auto ? 'checked' : '') + '><span>NEW RANDOM ALANKAR EVERY ROUND<small>Works together with LOOP.</small></span></label>' +
     '<label class="chkl"><input type="checkbox" id="a-hold" ' + (A.hold ? 'checked' : '') + '><span>END ON HELD NOTE<small>Finish with a long Sa to rest on.</small></span></label></div></fieldset></div>' +
     '<p class="mut">Method: (1) just listen (2) sing along (3) sing without looking at the notation (4) tempo +10 BPM. p/mp/mf/f = how soft or loud to sing. The small number below = note length (in beats).</p>' +
@@ -140,7 +141,7 @@ TOOLS.alankar = box => {
       click: false, t0: t0, bar: 4, onNote: highlight,
       onEnd: () => {
         $$('.nt.on', box).forEach(n => n.classList.remove('on'));
-        if (A.loop && alive && playing) { if (A.auto) randomize(); setTimeout(() => { if (alive && playing) play(); }, 150); } else { playing = false; setBtns(); }
+        if (A.loop && alive && playing) { if (A.auto) randomize(); setTimeout(() => { if (alive && playing) play(); }, Math.max(50, (+A.gap || 0) * 60000 / S.cfg.metro.bpm)); } else { playing = false; setBtns(); }
       }
     });
   }
@@ -166,7 +167,7 @@ TOOLS.alankar = box => {
     else if (id === 'a-pat') A.pat = t.value;
     else if (id === 'a-lib') { if (t.value) { A.pat = t.value; q('a-pat').value = t.value; t.value = ''; } }
     else if (id === 'a-dir') A.dir = t.value; else if (id === 'a-rhythm') A.rhythm = t.value; else if (id === 'a-dyn') A.dyn = t.value; else if (id === 'a-rest') A.rest = t.value;
-    else if (id === 'a-loop') A.loop = t.checked; else if (id === 'a-auto') A.auto = t.checked; else if (id === 'a-hold') A.hold = t.checked;
+    else if (id === 'a-loop') A.loop = t.checked; else if (id === 'a-gap') A.gap = +t.value; else if (id === 'a-auto') A.auto = t.checked; else if (id === 'a-hold') A.hold = t.checked;
     save(); if (playing) info(); else gen();
   };
   q('a-bpm').oninput = e => { num('bpm', e.target); S.cfg.metro.bpm = A.bpm; const mb = $('#metBpm'); if (mb) mb.value = A.bpm; q('a-bpmv').textContent = A.bpm; info(); beatNote(); };
