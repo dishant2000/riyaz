@@ -54,6 +54,7 @@ function applyTheme(t) {
   const hx = bg.replace('#', ''); let dark = false;
   if (/^[0-9a-f]{6}$/i.test(hx)) { const n = parseInt(hx, 16); dark = (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) < 110; }
   if (dark) r.setAttribute('data-dark', ''); else r.removeAttribute('data-dark');
+  try { window.dispatchEvent(new Event('themechange')); } catch (e) { /* ignore */ }
 }
 
 /* ---------- dock ---------- */
@@ -236,11 +237,12 @@ PAGES.today = el => {
     const cells = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => '<b class="hd">' + x + '</b>');
     for (let i = 0; i < 35; i++) {
       const key = dkey(d), m = Math.round(daySecs(key) / 60), on = dayActive(key), fut = d > today;
-      const a = !on ? 0 : Math.max(0.28, Math.min(1, 0.28 + 0.72 * m / 30));
-      cells.push('<i ' + (fut ? '' : 'role="button" tabindex="0" data-k="' + key + '" ') + 'class="' + (fut ? 'fut ' : 'tap ') + (on ? 'act ' : '') + (a > 0.55 ? 'hi ' : '') + (d.getDate() === 1 ? 'first ' : '') + (key === k ? 'now' : '') + '" style="--a:' + a.toFixed(2) + '" title="' + key + ' · ' + (on ? m + ' min' : 'no riyaz') + (fut ? '' : ' · tap to edit') + '">' + d.getDate() + '</i>');
+      const dd = S.days[key] || {}, nst = S.cfg.routine.filter(r => r.on).length || 1, nd = Object.keys(dd.done || {}).filter(z => dd.done[z] && z !== 'manual').length;
+      const sc = Math.max(m / 30, nd / nst), lv = !on ? 0 : sc >= 0.85 ? 4 : sc >= 0.55 ? 3 : sc >= 0.25 ? 2 : 1, a = [0, .3, .5, .75, 1][lv];
+      cells.push('<i ' + (fut ? '' : 'role="button" tabindex="0" data-k="' + key + '" ') + 'class="' + (fut ? 'fut ' : 'tap ') + (on ? 'act ' : '') + 'l' + lv + ' ' + (lv > 2 ? 'hi ' : '') + (d.getDate() === 1 ? 'first ' : '') + (key === k ? 'now' : '') + '" style="--a:' + a.toFixed(2) + '" title="' + key + ' · ' + (on ? m + ' min' + (nd ? ' \u00B7 ' + nd + '/' + nst + ' stages' : '') : 'no riyaz') + (fut ? '' : ' · tap to edit') + '">' + d.getDate() + '</i>');
       d.setDate(d.getDate() + 1);
     }
-    $('#heat').innerHTML = '<div class="heat">' + cells.join('') + '</div><div class="heat-leg"><span>0</span><i class="heat-bar"></i><span>30+ min</span></div><p class="mut">Stronger colour = more minutes that day. Faint = marked done with little time. Outlined = today. <b>Tap a day to edit it</b> (if you forgot to log).</p>';
+    $('#heat').innerHTML = '<div class="heat">' + cells.join('') + '</div><div class="heat-leg"><span>0</span><i class="heat-bar"></i><span>30+ min or all stages</span></div><p class="mut">Stronger colour = more minutes that day. Faint = marked done with little time. Outlined = today. <b>Tap a day to edit it</b> (if you forgot to log).</p>';
     const hh = $('#heat'); hh.onclick = e => { const c = e.target.closest('[data-k]'); if (c) dayEdit(c.dataset.k); };
     hh.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { const c = e.target.closest('[data-k]'); if (c) { e.preventDefault(); dayEdit(c.dataset.k); } } };
   }

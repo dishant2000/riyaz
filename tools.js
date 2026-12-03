@@ -61,13 +61,15 @@ function makeMeter(box, opts) {
     $('#mS3', box).textContent = 'BEST HOLD ' + best.toFixed(1) + 's';
     draw(now);
   }
+  const redraw = () => draw(performance.now());
+  window.addEventListener('themechange', redraw);
   Mic.subs.add(onPitch); draw(performance.now());
   btn.onclick = async () => {
     if (Mic.on) { micOff(); btn.textContent = '🎤 START MIC'; btn.classList.add('hot'); }
     else if (await micOn()) { btn.textContent = '■ STOP MIC'; btn.classList.remove('hot'); }
   };
   if (Mic.on) { btn.textContent = '■ STOP MIC'; btn.classList.remove('hot'); }
-  return () => { Mic.subs.delete(onPitch); micOff(); };
+  return () => { Mic.subs.delete(onPitch); window.removeEventListener('themechange', redraw); micOff(); };
 }
 
 function recorderWidget(box) {
