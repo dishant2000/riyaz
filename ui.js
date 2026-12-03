@@ -283,7 +283,7 @@ function runTick() {
   if (!Run.on) return;
   const left = runLeft();
   if (left <= 0 && !Run.paused) {
-    if (!Run.ask) { Run.ask = true; Run.askAt = Date.now(); SFX.play('ask'); drawRunbar(); }
+    if (!Run.ask) { Run.ask = true; Run.askAt = Date.now(); SFX.play('stageend'); drawRunbar(); }
     else if (Date.now() - Run.askAt > 20000) { Run.askAt = Date.now(); SFX.play('cue', 740); }   // gentle reminder every 20s
     return;
   }

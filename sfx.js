@@ -157,6 +157,9 @@ const SFX = (function () {
   const PACKTRIM = { chip: 2.6, paper: 1.9, vice: 1.9, glass: 1.0, relay: 1.15 };
   const QUIET = { tap: 1, hot: 1, on: 1, off: 1, nav: 1 };
   function play(name, o) {
+    /* timer chimes: a SUB timer (one exercise) = quick bright ding-ding; a GLOBAL timer (a whole stage) = the long stage chime followed by the full rising arpeggio */
+    if (name === 'subend') { play('cue', 880); setTimeout(() => play('cue', 1175), 170); return; }
+    if (name === 'stageend') { play('stage'); setTimeout(() => play('success'), 700); return; }
     const c = cfg(); if (c.mode === 'off') return;
     if (c.mode === 'soft' && (name === 'nav' || name === 'open' || name === 'close')) return;
     if (!ready()) return;
