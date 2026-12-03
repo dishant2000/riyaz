@@ -99,13 +99,14 @@ function infoDecorate(root) {
 (function () {
   const pop = document.createElement('div'); pop.id = 'infoPop'; pop.hidden = true; pop.setAttribute('role', 'tooltip'); document.body.appendChild(pop);
   let cur = null;
-  const hide = () => { pop.hidden = true; cur = null; };
+  let ht = 0;
+  const hide = () => { pop.hidden = true; cur = null; clearTimeout(ht); };
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('.info-i');
     if (!b) { if (!e.target.closest('#infoPop')) hide(); return; }
     e.preventDefault(); e.stopPropagation();
     if (cur === b) { hide(); return; }
-    cur = b; pop.textContent = b.dataset.t; pop.hidden = false;
+    cur = b; pop.textContent = b.dataset.t; pop.hidden = false; clearTimeout(ht); ht = setTimeout(hide, Math.min(12000, 3500 + b.dataset.t.length * 45));
     const r = b.getBoundingClientRect(), pw = Math.min(300, window.innerWidth - 20);
     pop.style.width = pw + 'px';
     let x = Math.min(Math.max(10, r.left + r.width / 2 - pw / 2), window.innerWidth - pw - 10), y = r.bottom + 8;

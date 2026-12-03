@@ -34,7 +34,7 @@ function setTab(id, push) {
 }
 
 /* ---------- themes ---------- */
-const THEMES = [['cream', 'CREAM (default)'], ['sage', 'SAGE'], ['sky', 'SKY'], ['lavender', 'LAVENDER'], ['night', 'NIGHT'], ['gta', 'GTA 6 · VICE SUNSET']];
+const THEMES = [['cream', 'CREAM (default)'], ['sage', 'SAGE'], ['sky', 'SKY'], ['lavender', 'LAVENDER'], ['night', 'NIGHT'], ['gta', 'GTA 6 · VICE SUNSET'], ['ocean', 'OCEAN'], ['sunset', 'SUNSET'], ['sakura', 'SAKURA'], ['forest', 'FOREST (dark)'], ['midnight', 'MIDNIGHT (dark)'], ['aurora', 'AURORA · glass'], ['terminal', 'TERMINAL · retro green'], ['paper', 'PAPER · serif notebook']];
 function applyTheme(t) {
   if (!THEMES.some(x => x[0] === t)) t = 'cream';
   document.documentElement.setAttribute('data-theme', t);
