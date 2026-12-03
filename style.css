@@ -797,3 +797,31 @@ html[data-theme="sage"]{--heat:#5fb27d}html[data-theme="sky"]{--heat:#4f93f0}htm
 @keyframes askPulse{50%{opacity:.45}}
 .runbar.ask .rb-time{background:#fff;color:#000;padding:0 10px;border-radius:8px}
 .runbar.ask .btn{color:#000}.runbar.ask .btn.hot{color:#fff}
+
+/* ===== light-weight motion (opening / closing / switching) ===== */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes popOut{to{opacity:0;transform:translateY(6px) scale(.97)}}
+@keyframes dropIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+.dlg-back{animation:fadeIn .18s ease both}
+.dlg-back .dlg{animation:popIn .22s cubic-bezier(.2,.9,.3,1.1) both}
+.dlg-back.out{animation:fadeIn .17s ease reverse both;pointer-events:none}
+.dlg-back.out .dlg{animation:popOut .17s ease both}
+#infoPop:not([hidden]){animation:popIn .16s ease both}
+.runbar:not([hidden]){animation:dropIn .25s ease both}
+.tracks.has .tk-mini{animation:slideUp .3s cubic-bezier(.2,.8,.2,1) both}
+details[open]>*:not(summary){animation:dropIn .2s ease both}
+.nt{transition:background .15s,transform .15s}.nt.on{transform:scale(1.08)}
+.tm{transition:background .12s,transform .12s}
+.heat i,.chip,.tcard,.btn{transition:transform .14s,background .2s,box-shadow .2s,border-color .2s}
+@media(max-width:720px){
+  #navScrim,#navScrim[hidden]{display:block!important;opacity:0;pointer-events:none;transition:opacity .24s ease}
+  body.nav-open #navScrim{opacity:1;pointer-events:auto}
+  .dock.open .dock-adv{animation:dropIn .22s ease both}
+  #toast:not([hidden]){animation:fadeIn .2s ease both}
+  nav#tabs button:active{transform:scale(.97)}
+}
+#toast:not([hidden]){animation:fadeIn .2s ease both}
+html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{animation:none!important;transition:none!important}

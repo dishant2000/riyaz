@@ -242,7 +242,7 @@ PAGES.today = el => {
       '<label class="chkl"><input type="checkbox" id="deDone"' + (dayActive(key) ? ' checked' : '') + '><span>Count this as a riyaz day<small>Keeps your streak going even with 0 minutes.</small></span></label>' +
       '<div class="row"><button class="btn hot" id="deSave" data-noic>SAVE</button><button class="btn danger" id="deClr" data-noic>CLEAR DAY</button><button class="btn" id="deCan" data-noic>CANCEL</button></div></div>';
     document.body.appendChild(bk);
-    const close = () => { bk.remove(); document.removeEventListener('keydown', esc2); }, esc2 = e => { if (e.key === 'Escape') close(); };
+    const close = () => { document.removeEventListener('keydown', esc2); bk.classList.add('out'); setTimeout(() => bk.remove(), 170); }, esc2 = e => { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', esc2);
     const done = () => { close(); const y = window.scrollY; setTab('today', false); window.scrollTo(0, y); };
     bk.onclick = e => { if (e.target === bk) close(); };
