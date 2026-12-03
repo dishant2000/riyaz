@@ -232,7 +232,7 @@ TOOLS.sovt = box => {
   const upd = () => MET.forEach(m => { const b = +d.sovt.b[m[0]], a = +d.sovt.a[m[0]]; const el = $('#dl-' + m[0], box); if (b && a) { const x = a - b; el.textContent = (x > 0 ? '+' : '') + x; el.style.color = x > 0 ? 'green' : x < 0 ? 'red' : ''; el.style.fontWeight = 700; } else el.textContent = '-'; });
   box.onchange = e => { const s = e.target.closest('[data-ba]'); if (!s) return; const p = s.dataset.ba.split('.'); d.sovt[p[0]][p[1]] = s.value ? +s.value : undefined; save(); upd(); };
   const tm = {};
-  const stopT = id => { if (tm[id]) { clearInterval(tm[id].iv); delete tm[id]; } const e = S.ex.sovt.find(x => x.id === id); const v = box.querySelector('[data-tv="' + id + '"]'); if (v && e) v.textContent = fmt(e.sec || 30); const b = box.querySelector('[data-tm="' + id + '"]'); if (b) b.textContent = '▶ TIMER'; const pb = box.querySelector('[data-ps="' + id + '"]'); if (pb) { pb.hidden = true; pb.textContent = '❚❚ PAUSE'; } };
+  const stopT = id => { if (window.TipFlow && TipFlow.sub && TipFlow.sub.id === id) TipFlow.sub = null; if (tm[id]) { clearInterval(tm[id].iv); delete tm[id]; } const e = S.ex.sovt.find(x => x.id === id); const v = box.querySelector('[data-tv="' + id + '"]'); if (v && e) v.textContent = fmt(e.sec || 30); const b = box.querySelector('[data-tm="' + id + '"]'); if (b) b.textContent = '▶ TIMER'; const pb = box.querySelector('[data-ps="' + id + '"]'); if (pb) { pb.hidden = true; pb.textContent = '❚❚ PAUSE'; } };
   box.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.g === 's') { killVoices(); return; }
@@ -247,12 +247,13 @@ TOOLS.sovt = box => {
     }
     if (b.dataset.rf != null) { refTone(+b.dataset.rf, +($('#rl', box).value) || 5); return; }
     if (b.dataset.gl) { const sec = +$('#gs', box).value; killVoices(); glidePath([{ semi: 0 }, { semi: GL[b.dataset.gl], sec: sec }, { semi: 0, sec: sec }]); return; }
-    if (b.dataset.ps) { const q = tm[b.dataset.ps]; if (!q) return; if (q.pa) { q.end = Date.now() + q.pa; q.pa = 0; b.textContent = '❚❚ PAUSE'; } else { q.pa = Math.max(0, q.end - Date.now()); b.textContent = '▶ RESUME'; } return; }
+    if (b.dataset.ps) { const q = tm[b.dataset.ps]; if (!q) return; if (q.pa) { q.end = Date.now() + q.pa; q.pa = 0; b.textContent = '❚❚ PAUSE'; } else { q.pa = Math.max(0, q.end - Date.now()); b.textContent = '▶ RESUME'; } if (TipFlow.sub && TipFlow.sub.id === b.dataset.ps) TipFlow.sub.paused = !!q.pa; return; }
     const id = b.dataset.tm; if (!id) return;
     if (tm[id]) { stopT(id); return; }
     const ex = S.ex.sovt.find(x => x.id === id); if (!ex) return;
     ac(); b.textContent = '■ STOP'; const pbt = box.querySelector('[data-ps="' + id + '"]'); if (pbt) pbt.hidden = false;
     beep(660, 0.1, 0.08);
+    TipFlow.sub = { id: id, tips: [ex.tip], paused: false };
     tm[id] = { end: Date.now() + (ex.sec || 30) * 1000, pa: 0, iv: setInterval(() => {
       const q = tm[id]; if (!q) return; if (q.pa) { const v0 = box.querySelector('[data-tv="' + id + '"]'); if (v0) v0.textContent = fmt(Math.ceil(q.pa / 1000)); return; }
       const left = Math.max(0, Math.ceil((q.end - Date.now()) / 1000));
@@ -267,5 +268,5 @@ TOOLS.sovt = box => {
   };
   upd(); applyView();
   const mc = makeMeter($('#mt', box), { target: 0 });
-  return () => { mc(); killVoices(); Object.keys(tm).forEach(k => clearInterval(tm[k].iv)); };
+  return () => { mc(); killVoices(); TipFlow.sub = null; Object.keys(tm).forEach(k => clearInterval(tm[k].iv)); };
 };

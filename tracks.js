@@ -16,6 +16,8 @@ function tkAPI() {
   });
 }
 const tkT = () => S.tracks;
+/* briefly lower the backing track so a timer chime is heard, then bring it back */
+window.tkDuck = function (ms) { try { if (!TK.p || TK.state !== 1) return; clearTimeout(TK._dk); TK.p.setVolume(Math.round(tkT().vol * 0.3)); TK._dk = setTimeout(() => { try { TK.p.setVolume(tkT().vol); } catch (e) { /* ignore */ } }, ms); } catch (e) { /* ignore */ } };
 const tkPer = () => Math.max(3, Math.min(50, +(S.cfg.tkPer) || 6));
 function tkRow(x) {
   const T = tkT();

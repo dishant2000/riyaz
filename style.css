@@ -1981,3 +1981,17 @@ body.sb .dock.min .dock-row{flex-wrap:wrap;padding:8px 12px}
 .sv-one .sv-track>.gcard .pkb{display:none!important}
 .sv-one .sv-track>.gcard [data-tv]{flex:1 1 auto}
 @media(max-width:720px){.sv-one .sv-track>.gcard summary{padding:0}.sv-mh{font-size:12px;margin:6px 0 2px}}
+
+/* TIP FLOW card: a quiet tip that slides in while a timer runs */
+.tipPop{position:fixed;left:calc(var(--ls,0px) + 12px);right:calc(var(--rs,0px) + 12px);bottom:calc(var(--tkh,0px) + 14px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:560px;z-index:60;display:flex;align-items:flex-start;gap:10px;box-sizing:border-box;padding:10px 8px 10px 12px;border-radius:14px;background:var(--paper);color:var(--ink);border:1px solid var(--line,rgba(128,128,128,.4));box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transform:translateY(14px);transition:opacity .35s ease,transform .35s ease;cursor:pointer}
+.tipPop.on{opacity:1;transform:none}
+.tipPop[hidden]{display:none}
+.tp-ic{color:var(--hot);font-size:18px;line-height:1.2;flex:none;text-shadow:0 0 8px var(--hot)}
+.tp-b{flex:1;min-width:0}
+.tp-k{display:block;font-size:10px;letter-spacing:.12em;opacity:.65;margin-bottom:2px;text-transform:uppercase}
+.tp-t{font-size:14px;line-height:1.35}
+.tipPop button{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line,rgba(128,128,128,.4));background:transparent;color:inherit;font-size:16px;line-height:1;padding:0;cursor:pointer}
+.tp-n{margin-left:2px}
+html[data-style="studio"] .tipPop{background:linear-gradient(180deg,#26282b,#17191b);color:#e9e9ea;border-color:#000;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 12px 30px rgba(0,0,0,.65)}
+html[data-style="glass"] .tipPop{background:rgba(24,20,100,.55);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:#fff}
+@media(prefers-reduced-motion:reduce){.tipPop{transition:none}}

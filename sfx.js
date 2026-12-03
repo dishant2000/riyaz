@@ -156,6 +156,7 @@ const SFX = (function () {
   const TRIM = { tap: 1.1, hot: 1.25, on: 1.0, off: 1.0, nav: 1.5, open: 1.4, close: 1.4, cue: 1.6, warn: 1.3, success: 1, stage: 1, ask: 1 };
   const PACKTRIM = { chip: 2.6, paper: 1.9, vice: 1.9, glass: 1.0, relay: 1.15 };
   const QUIET = { tap: 1, hot: 1, on: 1, off: 1, nav: 1 };
+  let _rs = 0;
   function play(name, o) {
     /* timer chimes: a SUB timer (one exercise) = quick bright ding-ding; a GLOBAL timer (a whole stage) = the long stage chime followed by the full rising arpeggio */
     if (name === 'subend') { play('cue', 880); setTimeout(() => play('cue', 1175), 170); return; }
@@ -163,9 +164,11 @@ const SFX = (function () {
     const c = cfg(); if (c.mode === 'off') return;
     if (c.mode === 'soft' && (name === 'nav' || name === 'open' || name === 'close')) return;
     if (!ready()) return;
-    if (CTX.state === 'suspended') CTX.resume();
+    if (CTX.state !== 'running') { if (!_rs) { _rs = 1; try { CTX.resume().then(() => { _rs = 0; if (CTX.state === 'running') play(name, o); }).catch(() => { _rs = 0; }); } catch (e) { _rs = 0; } } return; }
     const now = performance.now(); if (QUIET[name] && now - last < 28) return; last = now;
-    let v = Math.max(0, Math.min(1, +c.vol)) * (c.mode === 'soft' && QUIET[name] ? 0.6 : 1) * 0.9 * (TRIM[name] || 1) * (PACKTRIM[packName()] || 1);
+    const TKP = typeof TK !== 'undefined' && TK.state === 1 && (name === 'cue' || name === 'stage' || name === 'success' || name === 'ask');   /* a backing track is playing: make timer chimes cut through */
+    if (TKP && typeof tkDuck === 'function') tkDuck(name === 'cue' ? 1100 : 2600);
+    let v = (TKP ? 1.7 : 1) * Math.max(0, Math.min(1, +c.vol)) * (c.mode === 'soft' && QUIET[name] ? 0.6 : 1) * 0.9 * (TRIM[name] || 1) * (PACKTRIM[packName()] || 1);
     if (QUIET[name] && ((typeof DR !== 'undefined' && DR.on) || (typeof MT !== 'undefined' && MT.on))) v *= 0.55;   // never fight the tanpura / metronome
     try { playOn(CTX, BUS, packName(), name, o, v); } catch (e) { /* ignore */ }
   }

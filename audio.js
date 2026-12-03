@@ -12,10 +12,12 @@ function ac() {
     const comp = AC.createDynamicsCompressor(); 
     /* the MASTER knob sits AFTER the compressor, otherwise the compressor flattens the knob and it seems to do little */
     OUTVOL = AC.createGain(); const lim = AC.createDynamicsCompressor(); lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.1;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* ignore */ }   /* iOS: keep our sounds audible next to a playing video / backing track, even with the silent switch on */
+    AC.onstatechange = () => { if (AC.state !== 'running') { const go = () => { ['pointerdown', 'touchend', 'keydown'].forEach(t => removeEventListener(t, go, true)); try { AC.resume(); } catch (e) { /* ignore */ } }; ['pointerdown', 'touchend', 'keydown'].forEach(t => addEventListener(t, go, true)); } };
     MASTER.connect(comp); comp.connect(OUTVOL); OUTVOL.connect(lim); lim.connect(AC.destination); applySink();
     if (typeof applyVols === 'function') applyVols();
   }
-  if (AC.state === 'suspended') AC.resume();
+  if (AC.state !== 'running') { try { AC.resume(); } catch (e) { /* ignore */ } }   /* iOS reports 'interrupted' (not 'suspended') after a video / track starts */
   return AC;
 }
 const saFreq = () => midiHz(S.cfg.sa);

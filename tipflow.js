@@ -1,0 +1,51 @@
+'use strict';
+/* ============ TIP FLOW: the "keep in mind" points come to you while a timer runs ============
+   Global timer (RIYAZ run)  -> the KEEP IN MIND points of the current stage, one by one.
+   Sub timer (an SOVT exercise) -> that exercise's own TIP first, then the stage points.
+   A quiet card slides in above the bottom edge, stays a few seconds, fades away. Tap = next tip, x = hide this one.
+   Settings: S.cfg.tipFlow = { on:true, every:25 } (seconds between tips). Pauses with the timer. */
+window.TipFlow = { sub: null };
+(function () {
+  const cfg = () => Object.assign({ on: true, every: 25 }, (S.cfg && S.cfg.tipFlow) || {});
+  let el = null, ctx = '', idx = 0, nextAt = 0, hideAt = 0, cur = '';
+  function build() {
+    if (el) return el;
+    el = document.createElement('div'); el.id = 'tipPop'; el.className = 'tipPop'; el.hidden = true; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+    el.innerHTML = '<span class="tp-ic" aria-hidden="true">✦</span><div class="tp-b"><small class="tp-k"></small><div class="tp-t"></div></div><button class="tp-n" type="button" data-noic aria-label="Next tip">›</button><button class="tp-x" type="button" data-noic aria-label="Hide this tip">✕</button>';
+    document.body.appendChild(el);
+    el.querySelector('.tp-x').onclick = e => { e.stopPropagation(); hide(); };
+    el.onclick = () => { if (ctx) show(true); };
+    return el;
+  }
+  function list() {
+    const sub = TipFlow.sub;
+    if (sub && !sub.paused) { const st = (typeof S !== 'undefined' && S.focus && S.focus.sovt) || []; return { key: 'sub:' + sub.id, name: 'THIS EXERCISE', items: (sub.tips || []).filter(Boolean).concat(st) }; }
+    if (sub && sub.paused) return null;
+    if (typeof Run !== 'undefined' && Run.on && !Run.paused && !Run.ask && Run.list && Run.list[Run.i]) {
+      const id = Run.list[Run.i].id, st = (S.focus && S.focus[id]) || [], s = typeof stageById === 'function' ? stageById(id) : null;
+      return { key: 'run:' + id + ':' + Run.i, name: s ? 'KEEP IN MIND · ' + s.short : 'KEEP IN MIND', items: st };
+    }
+    return null;
+  }
+  function hide() { if (el) { el.classList.remove('on'); setTimeout(() => { if (el && !el.classList.contains('on')) el.hidden = true; }, 350); } hideAt = 0; }
+  function show(manual) {
+    const L = list(); if (!L || !L.items.length) { hide(); return; }
+    build(); const now = Date.now();
+    if (manual) idx++; 
+    const t = L.items[idx % L.items.length]; cur = t;
+    el.querySelector('.tp-k').textContent = L.name + '  ' + ((idx % L.items.length) + 1) + '/' + L.items.length;
+    el.querySelector('.tp-t').textContent = t;
+    const tk = document.getElementById('tkMini'); el.style.setProperty('--tkh', (tk && tk.offsetHeight ? tk.offsetHeight : 0) + 'px');
+    el.hidden = false; void el.offsetWidth; el.classList.add('on');
+    const len = Math.max(6000, Math.min(14000, 3500 + t.length * 55)); hideAt = now + len; nextAt = now + Math.max(len + 3000, cfg().every * 1000);
+    if (!manual) idx++;
+  }
+  setInterval(() => {
+    const c = cfg(); const L = c.on ? list() : null; const now = Date.now();
+    if (!L) { if (ctx) { ctx = ''; hide(); } return; }
+    if (L.key !== ctx) { ctx = L.key; idx = 0; nextAt = now + 3500; hide(); return; }
+    if (hideAt && now >= hideAt) hide();
+    if (now >= nextAt && L.items.length) show(false);
+  }, 1000);
+  window.TipFlow.show = () => show(true);
+})();
