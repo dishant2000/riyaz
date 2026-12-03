@@ -376,6 +376,7 @@ PAGES.today = el => {
     bk.innerHTML = '<div class="box dlg" role="dialog" aria-modal="true"><h3>EDIT DAY \u00B7 ' + esc(nm) + '</h3><p class="mut">Forgot to log this day? Set how many minutes you practised.</p>' +
       '<label class="fld">MINUTES PRACTISED<input type="number" id="deMin" min="' + others + '" max="300" step="1" value="' + mins + '"></label>' +
       (others ? '<p class="mut">Stage timers already logged ' + others + ' min that day, so you can only go up from there. CLEAR DAY resets it.</p>' : '') +
+      '<div class="de-st"><div class="mut">STAGES YOU DID (sets the heatmap colour)</div><div class="de-chips">' + STAGES.map(st => '<label class="de-chip"><input type="checkbox" data-st="' + st.id + '"' + (x.done && x.done[st.id] ? ' checked' : '') + '><span>' + st.n + ' ' + esc(st.short) + '</span></label>').join('') + '</div></div>' +
       '<label class="chkl"><input type="checkbox" id="deDone"' + (dayActive(key) ? ' checked' : '') + '><span>Count this as a riyaz day<small>Keeps your streak going even with 0 minutes.</small></span></label>' +
       '<div class="row"><button class="btn hot" id="deSave" data-noic>SAVE</button><button class="btn danger" id="deClr" data-noic>CLEAR DAY</button><button class="btn" id="deCan" data-noic>CANCEL</button></div></div>';
     document.body.appendChild(bk);
@@ -388,7 +389,9 @@ PAGES.today = el => {
       const v = Math.max(others, Math.min(300, Math.round(+$('#deMin', bk).value || 0))), dd = D(key);
       dd.secs = dd.secs || {}; dd.done = dd.done || {};
       const man = v * 60 - others * 60; if (man > 0) dd.secs.manual = man; else delete dd.secs.manual;
-      if ($('#deDone', bk).checked) dd.done.manual = true; else delete dd.done.manual;
+      bk.querySelectorAll('[data-st]').forEach(c => { if (c.checked) dd.done[c.dataset.st] = true; else delete dd.done[c.dataset.st]; });
+      if ($('#deDone', bk).checked || bk.querySelector('[data-st]:checked')) dd.done.manual = true;
+      else delete dd.done.manual;
       save(); toast('Saved ' + key + ' \u00B7 ' + v + ' min'); done();
     };
     $('#deClr', bk).onclick = async () => { if (!(await uiAsk('Clear minutes and done-marks for this day? Notes are kept.', { ok: 'CLEAR DAY', danger: 1 }))) return; const dd = D(key); dd.secs = {}; dd.done = {}; dd.ex = {}; save(); toast('Day cleared'); done(); };
@@ -561,4 +564,5 @@ function boot() {
   buildDock(); buildTabs();
   window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== TAB) setTab(id, false); });
   setTab(location.hash.slice(1) || 'today', false);
+  if (window.TOUR) TOUR.offer();
 }

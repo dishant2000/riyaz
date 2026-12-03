@@ -1416,3 +1416,33 @@ html[data-style="studio"] ul.focus li{border-left:3px solid var(--hot)}
 @media(max-width:720px){html[data-style="studio"] nav#tabs{background:linear-gradient(180deg,#26282b,#181a1c)}}
 html[data-style="studio"] input[type=checkbox]{height:20px!important;width:20px!important;min-height:0;align-self:center}
 html[data-style="studio"] .chipgrp>span{background:#0b0c0b;color:var(--hot);font-family:var(--mono);border:1px solid #000;border-radius:2px;box-shadow:inset 0 1px 3px #000}
+
+/* ===== walkthrough tour ===== */
+#tour{position:fixed;inset:0;z-index:200;pointer-events:none}
+#tour[hidden]{display:none}
+#tour .tr-spot{position:fixed;pointer-events:none;border:3px solid var(--hot);border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.62),0 0 22px var(--hot);transition:left .25s,top .25s,width .25s,height .25s;animation:trPulse 1.6s ease-in-out infinite}
+#tour.center::before{content:"";position:fixed;inset:0;background:rgba(0,0,0,.62)}
+#tour .tr-card{position:fixed;pointer-events:auto;width:min(360px,calc(100vw - 24px));margin:0;padding:16px;z-index:2}
+#tour.center .tr-card{top:50%!important;left:50%!important;transform:translate(-50%,-50%)}
+#tour .tr-card h3{margin:2px 0 8px}
+#tour .tr-card p{margin:0 0 10px;line-height:1.5}
+#tour .tr-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+#tour .tr-n{font:700 12px var(--mono,monospace);opacity:.7;letter-spacing:.08em}
+#tour .tr-dots{display:flex;gap:4px;margin:6px 0 12px;flex-wrap:wrap}
+#tour .tr-dots i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.25}
+#tour .tr-dots i.on{opacity:1;background:var(--hot)}
+#tour .tr-btns{display:flex;gap:8px;align-items:center}
+#tour .tr-btns .sp{flex:1}
+@keyframes trPulse{50%{box-shadow:0 0 0 9999px rgba(0,0,0,.62),0 0 34px var(--hot)}}
+html[data-motion=off] #tour .tr-spot{animation:none;transition:none}
+body.touring{overflow:hidden}
+
+/* edit-day stage chips */
+.de-st{margin:10px 0}
+.de-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.de-chip{position:relative;cursor:pointer}
+.de-chip input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.de-chip span{display:inline-block;padding:7px 10px;border:2px solid var(--line,var(--ink));font:700 12px var(--mono,monospace);letter-spacing:.04em;background:transparent;transition:background .15s,color .15s,transform .15s}
+.de-chip input:checked+span{background:var(--hot);color:var(--on);border-color:var(--hot)}
+.de-chip input:focus-visible+span{outline:2px solid var(--hot);outline-offset:2px}
+.de-chip:active span{transform:scale(.96)}
