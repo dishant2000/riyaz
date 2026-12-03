@@ -1026,3 +1026,37 @@ html[data-theme="sakura"]{--heat:#e0407d}
 .stychip.on small{opacity:.85}
 .throw .thMode{width:100%;min-width:110px;height:44px}
 .thMode:disabled{color:var(--ink)!important;-webkit-text-fill-color:var(--ink);opacity:.7}
+
+/* ===== VICE style (PortWatch VI look): night glow, glass-ish cards, pill buttons, gradient accents ===== */
+html[data-style="vice"]{--head:"Inter Tight",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--body:Inter,system-ui,-apple-system,"Segoe UI","Noto Sans Devanagari",sans-serif;--rad:22px;color-scheme:dark}
+html[data-style="vice"] body{background-color:var(--bg);background-image:radial-gradient(900px 520px at 88% -8%,color-mix(in srgb,var(--hot) 13%,transparent),transparent 62%),radial-gradient(760px 520px at -6% 8%,color-mix(in srgb,var(--blue) 15%,transparent),transparent 62%),radial-gradient(900px 420px at 55% 112%,color-mix(in srgb,var(--hot2) 9%,transparent),transparent 65%);background-attachment:fixed;line-height:1.55;letter-spacing:0}
+html[data-style="vice"] h1,html[data-style="vice"] h2,html[data-style="vice"] .page-title,html[data-style="vice"] .logo{font-family:var(--head);text-transform:none;font-weight:900;letter-spacing:-.035em;color:#fff;text-shadow:none}
+html[data-style="vice"] h3,html[data-style="vice"] h4{font-family:var(--body);text-transform:uppercase;font-size:12.5px;font-weight:700;letter-spacing:.07em;color:var(--mut);border:0;padding-bottom:0;text-shadow:none}
+html[data-style="vice"] .box,html[data-style="vice"] section.box{background:color-mix(in srgb,var(--ink) 4%,var(--paper));border:1px solid var(--line);border-radius:22px;box-shadow:0 1px 2px rgba(0,0,0,.35),0 24px 60px rgba(0,0,0,.35)}
+html[data-style="vice"] section.box.hero,html[data-style="vice"] .hero{background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 26%,var(--paper)),color-mix(in srgb,var(--hot) 22%,var(--paper)) 60%,color-mix(in srgb,var(--hot2) 22%,var(--paper)));border:1px solid color-mix(in srgb,var(--hot) 35%,var(--line));color:var(--ink)}
+html[data-style="vice"] .hero *{color:var(--ink)}
+html[data-style="vice"] .hero h2{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;font-size:clamp(28px,6vw,44px);line-height:1.02}
+html[data-style="vice"] .hero .stats div{background:color-mix(in srgb,var(--bg) 55%,transparent);border:1px solid var(--line);border-radius:16px}
+html[data-style="vice"] .hero .stats div b,html[data-style="vice"] .hero .stats div strong{color:#fff}
+html[data-style="vice"] .hero .kicker,html[data-style="vice"] .hero .tag{background:color-mix(in srgb,var(--bg) 55%,transparent);border:1px solid var(--line);border-radius:99px;text-transform:none}
+html[data-style="vice"] .btn,html[data-style="vice"] .chip,html[data-style="vice"] .x,html[data-style="vice"] nav#tabs button,html[data-style="vice"] .dock-row>button{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:999px;box-shadow:none;text-transform:none;font-weight:600;letter-spacing:0}
+html[data-style="vice"] .btn:hover,html[data-style="vice"] nav#tabs button:hover{border-color:color-mix(in srgb,var(--hot) 60%,var(--line));background:color-mix(in srgb,var(--hot) 12%,var(--paper));color:#fff}
+html[data-style="vice"] .btn.hot,html[data-style="vice"] .hero .btn.hot,html[data-style="vice"] .hero .btn.hot *{background:var(--grad);color:#fff;border:0;box-shadow:0 10px 28px color-mix(in srgb,var(--hot) 38%,transparent)}
+html[data-style="vice"] .hero .btn.hot *{background:none;box-shadow:none}
+html[data-style="vice"] .btn.on,html[data-style="vice"] nav#tabs button.on,html[data-style="vice"] .dock-row>button.on{background:var(--ink);color:var(--on);border-color:var(--ink)}
+html[data-style="vice"] .btn.danger{color:#ff8d92;border-color:rgba(229,72,77,.5)}
+html[data-style="vice"] .tag{background:color-mix(in srgb,var(--ink) 7%,var(--paper));border:1px solid var(--line);border-radius:99px;font-weight:600;text-transform:none;color:var(--ink)}
+html[data-style="vice"] input,html[data-style="vice"] select,html[data-style="vice"] textarea{background:var(--soft);border:1px solid var(--line);border-radius:14px;color:var(--ink)}
+html[data-style="vice"] input:focus,html[data-style="vice"] select:focus,html[data-style="vice"] textarea:focus{outline:0;border-color:var(--hot);box-shadow:0 0 0 3px color-mix(in srgb,var(--hot) 25%,transparent)}
+html[data-style="vice"] input[type=checkbox],html[data-style="vice"] input[type=range]{accent-color:var(--hot)}
+html[data-style="vice"] .dock{background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);box-shadow:none}
+html[data-style="vice"] .logo{background:transparent;color:#fff}html[data-style="vice"] .logo span{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+html[data-style="vice"] .tcard{border-radius:18px}
+html[data-style="vice"] .heat i{border-radius:12px}
+html[data-style="vice"] .nt,html[data-style="vice"] .tm,html[data-style="vice"] .slot{border-radius:14px;border:1px solid var(--line);background:var(--soft)}
+html[data-style="vice"] #midiPill,html[data-style="vice"] #toast,html[data-style="vice"] #infoPop{border-radius:16px;border:1px solid var(--line)}
+html[data-style="vice"] .tk-mini,html[data-style="vice"] .runbar{border-top:1px solid var(--line)}
+html[data-style="vice"] fieldset{border:1px solid var(--line);border-radius:16px}
+html[data-style="vice"] .stychip.on{background:var(--grad)!important;border:0!important;color:#fff!important}
+@media(max-width:720px){html[data-style="vice"] nav#tabs{background:var(--paper)}html[data-style="vice"] nav#tabs button{background:transparent;border-color:transparent}html[data-style="vice"] nav#tabs button.on{background:var(--grad);color:#fff;border:0}}
+.stychip small{color:inherit!important}.stychip.on small{opacity:.95}
