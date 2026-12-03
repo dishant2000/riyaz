@@ -63,6 +63,7 @@ const STYLES = [
   { id: 'soft', name: 'SOFT · BENTO', desc: 'Clean, rounded cards with soft shadows (modern app look).', dark: 'both' },
   { id: 'terminal', name: 'TERMINAL', desc: 'Retro monospace on black with a glow.', dark: 'dark' },
   { id: 'paper', name: 'PAPER', desc: 'Warm serif notebook feel.', dark: 'light' },
+  { id: 'studio', name: 'STUDIO \u00B7 RACK', desc: 'Classic recording-studio hardware: faceplates, screws, LED meters, lit push-buttons (compressor / limiter look).', dark: 'dark' },
   { id: 'vice', name: 'GTA 6 \u00B7 VICE', desc: 'Night-city dark with a violet-pink-orange gradient, pill buttons, heavy tight headings (PortWatch VI look).', dark: 'dark' }
 ];
 /* shared colour palettes: id, name, hue, accent, accent2, blue, dark-by-default */
@@ -75,6 +76,7 @@ const PALS = [
   ['ocean', 'OCEAN', 190, '#12a8c9', '#ffe08a', '#0277bd'], ['sky', 'SKY', 215, '#4f93f0', '#ffe39a', '#3d5fc0'],
   ['midnight', 'MIDNIGHT', 225, '#7aa2ff', '#ffd166', '#8fd8ff', 1], ['violet', 'AURORA', 255, '#7a8cff', '#ff8ad8', '#5ee0ff', 1],
   ['lavender', 'LAVENDER', 265, '#9a78ee', '#ffe08a', '#6a5bd0'], ['night', 'NIGHT', 35, '#ff7fa1', '#e8c24a', '#8fa2ff', 1],
+  ['amber', 'AMBER VU', 38, '#ffb02e', '#ff7a1a', '#7ad1ff', 1], ['teal', 'NEVE TEAL', 175, '#2ee6c8', '#9bf0a8', '#6fb8ff', 1], ['led', 'LED RED', 5, '#ff4b3a', '#ffb02e', '#7ad1ff', 1],
   ['gta', 'VICE CITY', 330, '#ff2e7e', '#ff8a3d', '#7a5cff', 1], ['graphite', 'GRAPHITE', 220, '#8791a8', '#d5d9e3', '#3a4252', 0, 1]
 ];
 /* hand-tuned originals, kept where they exist: LEG[style][palette] = css theme id */
@@ -116,6 +118,9 @@ function themeVars(style, pal, mode) {
     const tc = mono ? 'hsl(0 0% 80%)' : hsl(h, 100, 70);
     Object.assign(v, { '--bg': hsl(h, mono ? 0 : 60, 3), '--paper': hsl(h, mono ? 0 : 50, 6), '--ink': tc, '--on': hsl(h, mono ? 0 : 60, 3), '--hot': mono ? '#eee' : hsl(h, 100, 55), '--hot2': mono ? '#aaa' : hsl(h, 90, 40), '--blue': mono ? '#ccc' : hsl(h, 100, 80), '--mut': hsl(h, mono ? 0 : 45, 45), '--line': hsl(h, mono ? 0 : 100, 70, .4), '--grid': hsl(h, mono ? 0 : 100, 70, .04), '--glow': hsl(h, mono ? 0 : 100, 55, .28), '--soft': 'rgba(0,0,0,.4)' });
     v['--heat'] = v['--hot'];
+  } else if (style === 'studio') {
+    Object.assign(v, { '--bg': hsl(h, mono ? 0 : 8, 6), '--paper': hsl(h, mono ? 0 : 7, 15), '--ink': hsl(40, 14, 90), '--on': hsl(h, 8, 8), '--on-hot': '#160c00', '--mut': hsl(40, 8, 60), '--line': 'rgba(0,0,0,.65)', '--soft': 'rgba(0,0,0,.45)', '--grid': 'rgba(255,255,255,.02)', '--ok': '#3ddc84', '--bad': '#ff4b3a' });
+    if (mono) { v['--hot'] = '#f0f0ee'; v['--hot2'] = '#bdbdb8'; v['--blue'] = '#9fa4ad'; v['--on-hot'] = '#111'; }
   } else if (style === 'vice') {
     const gta = pal === 'gta';
     Object.assign(v, { '--bg': gta ? '#0b0c12' : hsl(h, 28, 6.5), '--paper': gta ? '#12131c' : hsl(h, 24, 10), '--ink': gta ? '#eceef3' : hsl(h, 20, 93), '--on': gta ? '#0b0c12' : hsl(h, 28, 6.5), '--on-hot': '#fff', '--mut': gta ? '#9297a7' : hsl(h, 10, 62), '--line': gta ? '#262838' : hsl(h, 20, 20), '--soft': gta ? '#161722' : hsl(h, 22, 12), '--grid': 'rgba(255,255,255,.03)', '--grad': 'linear-gradient(90deg,' + blue + ' 0%,' + hot + ' 55%,' + hot2 + ' 100%)' });
@@ -143,6 +148,7 @@ function applyTheme(t) {
   _tv.forEach(k => r.style.removeProperty(k)); _tv = [];
   if (t.indexOf('~') > 0) { const v = themeVars(q.style, q.pal, q.mode); for (const k in v) { r.style.setProperty(k, v[k]); _tv.push(k); } }
   r.setAttribute('data-theme', t); r.setAttribute('data-style', q.style);
+  if (q.style === 'studio' && !document.getElementById('studio-font')) { const l = document.createElement('link'); l.id = 'studio-font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Share+Tech+Mono&display=swap'; document.head.appendChild(l); }
   if (q.style === 'vice' && !document.getElementById('vice-font')) { const l = document.createElement('link'); l.id = 'vice-font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800;900&family=Inter:wght@400;500;600;700&display=swap'; document.head.appendChild(l); }
   const cs = getComputedStyle(r), bg = cs.getPropertyValue('--bg').trim();
   const m = document.querySelector('meta[name="theme-color"]'); if (m && bg) m.setAttribute('content', bg);
