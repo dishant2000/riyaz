@@ -361,10 +361,8 @@ function plPlay(events, bpm, o) {
 const Mic = { on: false, stream: null, src: null, an: null, buf: null, timer: null, subs: new Set(), recent: [] };
 const _yin = new Float32Array(2048);
 /* YIN with adaptive threshold. Returns Hz or null; Mic.level = RMS of the last frame. */
-function detectPitch(buf, sr) {
+function yinCore(buf, sr, accept, strict) {
   const N = buf.length, half = N >> 1;
-  let rms = 0; for (let i = 0; i < N; i++) rms += buf[i] * buf[i];
-  rms = Math.sqrt(rms / N); Mic.level = rms; if (rms < Math.max(0.005, Mic.gate || 0)) return null;
   const minTau = Math.max(2, Math.floor(sr / 1400)), maxTau = Math.min(half - 2, Math.floor(sr / 70));
   for (let tau = 1; tau <= maxTau + 1; tau++) {
     let sum = 0;
@@ -376,18 +374,39 @@ function detectPitch(buf, sr) {
   let tau = minTau, found = -1, gmin = minTau;
   for (; tau <= maxTau; tau++) {
     if (_yin[tau] < _yin[gmin]) gmin = tau;
-    if (_yin[tau] < 0.15) { while (tau + 1 <= maxTau && _yin[tau + 1] < _yin[tau]) tau++; found = tau; break; }
+    if (_yin[tau] < strict) { while (tau + 1 <= maxTau && _yin[tau + 1] < _yin[tau]) tau++; found = tau; break; }
   }
-  if (found < 0) { if (_yin[gmin] < 0.28) found = gmin; else return null; }   // breathy / soft voice: accept the best dip if clear enough
-  tau = found; Mic.conf = 1 - _yin[tau];
+  if (found < 0) { if (_yin[gmin] < accept) found = gmin; else return null; }   // breathy / soft voice: accept the best dip if clear enough
+  tau = found; const d = _yin[tau];
   const x0 = _yin[tau - 1], x1 = _yin[tau], x2 = _yin[tau + 1];
   const den = x0 + x2 - 2 * x1; const better = den ? tau + (x0 - x2) / (2 * den) : tau;
-  return sr / better;
+  return { f: sr / better, d: d };
+}
+function detectPitch(buf, sr) {
+  const N = buf.length;
+  let rms = 0; for (let i = 0; i < N; i++) rms += buf[i] * buf[i];
+  rms = Math.sqrt(rms / N); Mic.level = rms; if (rms < Math.max(0.005, Mic.gate || 0)) return null;
+  let r = yinCore(buf, sr, 0.28, 0.15);
+  if (!r) {
+    /* LIP TRILL / rolling R: the loudness flutters 15-30 times a second, so one long window never looks periodic.
+       Try shorter windows across the frame (one of them lands on an open-lips moment) and take the clearest. */
+    const gate = Math.max(0.005, Mic.gate || 0);
+    if (Mic.fbMiss) { Mic.fbMiss = 0; return null; }   /* nothing periodic last time: look only every other frame (saves battery) */
+    const M = N >> 1, dec = Mic.dec && Mic.dec.length === M ? Mic.dec : (Mic.dec = new Float32Array(M)), sr2 = sr / 2;   /* half-rate copy: 4x cheaper */
+    for (let i = 0; i < M; i++) dec[i] = 0.5 * (buf[2 * i] + buf[2 * i + 1]);
+    for (const W of [1024, 768]) for (let off = 0; off + W <= M; off += W >> 1) {
+      const w = dec.subarray(off, off + W); let e = 0; for (let i = 0; i < W; i++) e += w[i] * w[i];
+      if (Math.sqrt(e / W) < gate * 1.2) continue;
+      const q = yinCore(w, sr2, 0.36, 0.2); if (q && (!r || q.d < r.d)) r = q;
+    }
+  }
+  if (!r) { Mic.fbMiss = 1; return null; }
+  Mic.fbMiss = 0; Mic.conf = 1 - r.d; return r.f;
 }
 /* light smoothing: median of 3 and one-frame octave/jump rejection */
 function micSmooth(st) {
   const h = Mic.h3 || (Mic.h3 = []);
-  if (st == null) { Mic.miss = (Mic.miss || 0) + 1; if (Mic.miss > 2) h.length = 0; return Mic.miss <= 1 && h.length ? h[h.length - 1] : null; }
+  if (st == null) { Mic.miss = (Mic.miss || 0) + 1; if (Mic.miss > 4) h.length = 0; return Mic.miss <= 3 && h.length ? h[h.length - 1] : null; }
   Mic.miss = 0;
   if (h.length && Math.abs(st - h[h.length - 1]) > 5 && !Mic.jump) { Mic.jump = st; return h[h.length - 1]; }   // first jumpy frame: hold previous
   if (Mic.jump != null && Math.abs(st - Mic.jump) > 1.5 && Math.abs(st - h[h.length - 1]) > 5) { Mic.jump = st; return h[h.length - 1]; }
