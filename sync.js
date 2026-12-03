@@ -114,6 +114,7 @@ PAGES.data = el => {
   el.insertAdjacentHTML('afterbegin',
     '<section class="box" id="syncBox"><h2>GOOGLE DRIVE SYNC <small class="mut">(optional)</small></h2>' +
     '<p>Turn this on if you want the same data on your phone and laptop. Data goes into one small file in your Google Drive\u2019s private "app data" folder (it does not show up among normal Drive files). The app works fully without it too.</p>' +
+    '<p class="mut">Sync uses <b>your own</b> free Google project, so nothing is shared with anyone else. Don\u2019t want to set it up? Use EXPORT / IMPORT BACKUP in the box below instead.</p>' +
     '<details><summary class="btn sm">SETUP GUIDE (ek baar, ~5 min)</summary><ol class="steps">' +
     '<li>Open console.cloud.google.com and create a new project.</li>' +
     '<li>APIs &amp; Services → Library: search for "Google Drive API" and Enable it.</li>' +

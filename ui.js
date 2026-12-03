@@ -532,6 +532,7 @@ PAGES.tips = el => {
 PAGES.data = el => {
   el.innerHTML =
     '<section class="box"><h2>DATA & BACKUP</h2><p>Everything is saved in this browser\u2019s localStorage. Clearing browser data will erase it, so <b>EXPORT</b> a backup once in a while.</p>' +
+    '<p class="mut"><b>Phone \u2194 laptop without any account:</b> EXPORT on one device, send the .json file to yourself (WhatsApp / email / Drive), then IMPORT it on the other device. Nothing is uploaded anywhere.</p>' +
     '<div class="row"><button class="btn hot" id="exp">EXPORT BACKUP (.json)</button><label class="btn">IMPORT BACKUP<input type="file" id="imp" accept=".json" hidden></label><button class="btn sm" id="wipe">RESET EVERYTHING</button></div></section>' +
     '<section class="box"><h3>LEKHA JOKHA · NOTES LOG</h3><div id="log"></div></section>';
   $('#exp').onclick = () => download('riyaz-backup-' + dkey() + '.json', JSON.stringify(S, null, 1));
