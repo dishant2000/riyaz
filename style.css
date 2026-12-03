@@ -1957,3 +1957,27 @@ body.sb .dock.min .dock-row{flex-wrap:wrap;padding:8px 12px}
   .knob-top .k3txt,.knob-top .k3i{display:none}
   #knobMaster{display:none!important}
 }
+
+/* SOVT: one exercise at a time (swipe / arrows) with the live pitch meter right underneath */
+.sv-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 4px;flex-wrap:wrap}
+.sv-seg{display:flex;gap:6px}
+.sv-seg .btn.on{background:var(--ink);color:var(--on,#fff)}
+.sv-nav{display:none;align-items:center;gap:8px}
+.sv-nav .btn{min-width:44px;min-height:40px;font-size:18px;line-height:1}
+.sv-pg{min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
+.sv-one .sv-nav{display:flex}
+.sv-one .sv-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;gap:10px;scrollbar-width:none;overscroll-behavior-x:contain}
+.sv-one .sv-track::-webkit-scrollbar{display:none}
+.sv-one .sv-track>.gcard{flex:0 0 100%;box-sizing:border-box;scroll-snap-align:start;margin:6px 0;min-width:0}
+.sv-one .sv-track>.gcard.sv-hide{display:none}
+.sv-one .sv-track>.gcard summary{pointer-events:none;cursor:default}
+.sv-one .sv-track>.gcard .row{margin:6px 0}
+.sv-one .sv-track>.gcard [data-tv]{font-size:20px;font-weight:700;min-width:64px;text-align:center}
+.sv-mh{margin:10px 0 4px}
+@media(max-width:720px){.sv-one .sv-track>.gcard p{font-size:14px;line-height:1.4;margin:4px 0}}
+.sv-one .sv-track>.gcard .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sv-one .sv-track>.gcard .row .btn{flex:1 1 calc(50% - 6px);width:auto;min-height:40px;margin:0;padding:6px 8px}
+.sv-one .sv-track>.gcard .row .btn.hot{flex:1 1 100%}
+.sv-one .sv-track>.gcard .pkb{display:none!important}
+.sv-one .sv-track>.gcard [data-tv]{flex:1 1 auto}
+@media(max-width:720px){.sv-one .sv-track>.gcard summary{padding:0}.sv-mh{font-size:12px;margin:6px 0 2px}}
