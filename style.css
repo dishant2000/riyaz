@@ -1466,3 +1466,5 @@ button:focus:not(:focus-visible),.btn:focus:not(:focus-visible),select:focus:not
 @keyframes skSh{to{transform:translateX(100%)}}
 html[data-motion=off] .sk .skb::after{animation:none}
 body:not(.ready) .dock-row>.btn:not(.menu-btn),body:not(.ready) .dock-row .page-title{visibility:hidden}
+
+.logo-ic{width:22px;height:22px;border-radius:6px;vertical-align:-5px;margin-right:7px}
