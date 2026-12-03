@@ -33,8 +33,19 @@ function setTab(id, push) {
   pageHero(id); if (window.sfxNav) sfxNav();
   if (window.fxCount) fxCount(main);
   window.scrollTo(0, 0);
-  main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter'); clearTimeout(window._enT); window._enT = setTimeout(() => main.classList.remove('enter'), 900);
+  main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter'); clearTimeout(window._enT); window._enT = setTimeout(() => main.classList.remove('enter'), 650);
+  volSync();
 }
+
+/* % readout next to every volume slider (values live in S.cfg, so they sync with the rest) */
+const VOLR = '#droneVol,#sfVol,#trVol';
+function volSync() {
+  document.querySelectorAll(VOLR).forEach(r => {
+    if (!r._vb) { const o = document.createElement('output'); o.className = 'vol-pct'; r._vb = o; r.after(o); }
+    const mn = +r.min || 0, mx = +r.max || 1; r._vb.textContent = Math.round((+r.value - mn) / (mx - mn) * 100) + '%';
+  });
+}
+document.addEventListener('input', e => { if (e.target && e.target._vb) volSync(); });
 
 /* hero banner for pages that start with a plain box (same look as TODAY) */
 const HERO_INFO = {
@@ -189,6 +200,7 @@ function buildDock() {
   $('#droneBtn').onclick = () => { if (DR.on) droneStop(); else droneStart(); };
   const v = $('#droneVol'); v.value = S.cfg.drone.vol;
   v.oninput = () => { S.cfg.drone.vol = +v.value; if (DR.gain) DR.gain.gain.value = S.cfg.drone.vol * 0.9; save(); };
+  setTimeout(volSync, 0);
   const tn = $('#droneTune'); tn.value = S.cfg.drone.tune;
   tn.onchange = () => { S.cfg.drone.tune = tn.value; save(); if (DR.on) droneStart(); };
   $('#metBtn').onclick = () => { if (MT.on) metStop(); else metStart(); };

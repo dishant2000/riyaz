@@ -16,6 +16,28 @@ function tkAPI() {
   });
 }
 const tkT = () => S.tracks;
+const tkPer = () => Math.max(3, Math.min(50, +(S.cfg.tkPer) || 6));
+function tkRow(x) {
+  const T = tkT();
+  return '<li class="' + (x.i === T.cur ? 'cur' : '') + '" style="--i:' + Math.min(x.i % tkPer(), 8) + '"><button class="tl" data-noic data-i="' + x.i + '"><span class="tl-i">' + (x.i === T.cur && TK.state === 1 ? '<span class="eq sm" aria-hidden="true"><i></i><i></i><i></i></span>' : '\u266B') + '</span>' + esc(x.t.title) + '</button><button class="x" data-noic data-ren="' + x.i + '" title="rename">\u270E</button><button class="x" data-noic data-del="' + x.i + '" title="remove">\u2715</button></li>';
+}
+function tkListClick(e) {
+  const p = e.target.closest('[data-i]'), d = e.target.closest('[data-del]'), rn = e.target.closest('[data-ren]');
+  if (rn) {
+    const T = tkT(), i = +rn.dataset.ren;
+    uiPrompt('Rename track', T.list[i].title).then(v => { if (v !== null && v.trim()) { T.list[i].title = v.trim(); save(); tkRender(); } });
+  }
+  else if (p) tkPlayIdx(+p.dataset.i, true);
+  else if (d) {
+    const T = tkT(), i = +d.dataset.del;
+    uiAsk('Remove \u201C' + T.list[i].title + '\u201D from your tracks?', { ok: 'REMOVE', danger: 1 }).then(y => { if (!y) return; T.list.splice(i, 1); if (T.cur >= T.list.length) T.cur = Math.max(0, T.list.length - 1); save(); tkRender(); });
+  }
+}
+function tkFit() { /* sit the sheet exactly on top of the mini player, whatever the theme/phone */
+  const m = document.getElementById('tkMini'), s = document.getElementById('tkSheet'); if (!m || !s || !m.offsetHeight) return;
+  s.style.bottom = Math.max(0, Math.round((parseFloat(getComputedStyle(m).bottom) || 0) + m.offsetHeight - 1)) + 'px';
+}
+window.addEventListener('resize', () => tkFit());
 function tkRender() {
   const T = tkT(), c = T.list[T.cur], box = $('#tracks'); if (!box) return;
   const title = c ? c.title : 'No track yet. Use ADD to save a YouTube link.';
@@ -26,19 +48,26 @@ function tkRender() {
   $('#trPlay').textContent = pp; $('#trPlay2').textContent = pp;
   box.classList.toggle('playing', TK.state === 1);
   $('#trState').textContent = TK.state === 1 ? 'PLAYING' : TK.state === 3 ? 'LOADING' : c ? 'PAUSED' : 'NOTHING SAVED';
-  $('#trRate').value = String(T.rate); $('#trVol').value = T.vol;
+  $('#trRate').value = String(T.rate); $('#trVol').value = T.vol; if (window.volSync) volSync();
   $('#trHint').textContent = location.protocol.startsWith('http') ? '' : 'YouTube blocks playback when the app is opened from a file. Double-click serve.bat in the folder (opens localhost:8000) or use the GitHub Pages link.';
   $('#trManage').hidden = !TK.man;
   const q = ($('#trSearch').value || '').trim().toLowerCase();
   const rows = T.list.map((t, i) => ({ t: t, i: i })).filter(x => !q || x.t.title.toLowerCase().includes(q));
-  $('#trList').innerHTML = rows.length ? rows.map(x => '<li class="' + (x.i === T.cur ? 'cur' : '') + '" style="--i:' + Math.min(x.i, 8) + '"><button class="tl" data-noic data-i="' + x.i + '"><span class="tl-i">' + (x.i === T.cur && TK.state === 1 ? '<span class="eq sm" aria-hidden="true"><i></i><i></i><i></i></span>' : '\u266B') + '</span>' + esc(x.t.title) + '</button><button class="x" data-noic data-ren="' + x.i + '" title="rename">✎</button><button class="x" data-noic data-del="' + x.i + '" title="remove">✕</button></li>').join('') : '<li class="mut">' + (T.list.length ? 'Koi match nahi.' : 'Abhi koi saved track nahi.') + '</li>';
+  const per = tkPer(), pages = Math.max(1, Math.ceil(rows.length / per));
+  if (TK.page == null || TK.page < 0) TK.page = 0; if (TK.page >= pages) TK.page = pages - 1;
+  const shown = rows.slice(TK.page * per, TK.page * per + per);
+  $('#trList').innerHTML = rows.length ? shown.map(tkRow).join('') : '<li class="mut">' + (T.list.length ? 'Koi match nahi.' : 'Abhi koi saved track nahi.') + '</li>';
+  const pg = $('#trPager'); pg.hidden = pages < 2;
+  if (pages > 1) pg.innerHTML = '<button class="btn sm" data-pg="-1" data-noic ' + (TK.page ? '' : 'disabled') + ' aria-label="Previous page">\u2039 PREV</button><span>' + (TK.page + 1) + ' / ' + pages + ' <i>(' + rows.length + ' tracks)</i></span><button class="btn sm" data-pg="1" data-noic ' + (TK.page < pages - 1 ? '' : 'disabled') + ' aria-label="Next page">NEXT \u203A</button>';
+  if (window.tkSettingsRefresh) tkSettingsRefresh();
   const has = (T.list.length > 0 && !TK.dismissed) || TK.open;
   box.classList.toggle('open', !!TK.open); box.classList.toggle('has', has); document.body.classList.toggle('has-mini', has);
   $('#trkBtn').classList.toggle('on', !!TK.open);
+  requestAnimationFrame(tkFit);
 }
 async function tkPlayIdx(i, user) {
   const T = tkT(); if (!T.list.length) return; TK.dismissed = false;
-  T.cur = ((i % T.list.length) + T.list.length) % T.list.length; save(); tkRender();
+  T.cur = ((i % T.list.length) + T.list.length) % T.list.length; if (!($('#trSearch').value || '').trim()) TK.page = Math.floor(T.cur / tkPer()); save(); tkRender();
   if (TK.ab) { TK.ab.a = TK.ab.b = null; const e = $('#trABt'); if (e) e.textContent = ''; $('#trA').classList.remove('on'); $('#trB').classList.remove('on'); }
   if (!location.protocol.startsWith('http')) { toast('Tracks sirf online link (https) pe bajte hain'); return; }
   try { await tkAPI(); } catch (e) { toast(e.message); return; }
@@ -144,10 +173,10 @@ function initTracks() {
     '<div id="trABt" class="mut tr-abt"></div><div class="mut" id="trHint"></div></div></div>' +
     '<div class="tk-lib"><div class="tk-libhead"><input id="trSearch" type="search" placeholder="Search saved tracks..." autocomplete="off"><button class="btn sm hot" id="trMan" data-noic>+ ADD</button></div>' +
     '<div id="trManage" class="tr-manage" hidden><div class="form"><input id="trUrl" placeholder="Paste a YouTube link" inputmode="url"><input id="trName" placeholder="Name (auto-filled from the link, editable)"><button class="btn hot" id="trAdd">ADD</button></div></div>' +
-    '<ul id="trList" class="tr-list"></ul></div></div></div>' +
+    '<ul id="trList" class="tr-list"></ul><div id="trPager" class="tk-pager" hidden></div></div></div></div>' +
     '<div class="tk-mini" id="tkMini"><i class="tk-prog"><b id="tkProg"></b></i><button class="tk-open" id="tkOpen" data-noic aria-label="Open tracks"><span class="tk-art"><span class="note">\u266B</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></span><span id="trTitle2" class="tk-t"></span></button>' +
     '<button class="btn sm" id="trPrev2" aria-label="Previous" data-noic>\u23EE</button><button class="btn hot sm" id="trPlay2" aria-label="Play / Pause" data-noic>\u25B6</button><button class="btn sm" id="trNext2" aria-label="Next" data-noic>\u23ED</button><button class="btn sm tk-x" id="trHide" aria-label="Stop and hide player" title="Stop and hide" data-noic>\u2715</button></div>';
-  const setOpen = o => { if (o) TK.dismissed = false; TK.open = o; if (o && !tkT().list.length) TK.man = true; if (o) { box.classList.add('fresh'); clearTimeout(TK.ft); TK.ft = setTimeout(() => box.classList.remove('fresh'), 900); } tkRender(); };
+  const setOpen = o => { if (o) TK.dismissed = false; TK.open = o; if (o && !tkT().list.length) TK.man = true; if (o && !($('#trSearch').value || '').trim()) TK.page = Math.floor(tkT().cur / tkPer()); if (o) { box.classList.add('fresh'); clearTimeout(TK.ft); TK.ft = setTimeout(() => box.classList.remove('fresh'), 900); } tkRender(); };
   $('#tkScrim').onclick = () => setOpen(false);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && TK.open) setOpen(false); });
   $('#trkBtn').onclick = () => setOpen(!TK.open);
@@ -158,7 +187,7 @@ function initTracks() {
   $('#trPlay2').onclick = () => tkToggle();
   $('#trNext2').onclick = () => tkPlayIdx(tkT().cur + 1, true);
   $('#trPrev2').onclick = () => tkPlayIdx(tkT().cur - 1, true);
-  $('#trSearch').oninput = () => tkRender();
+  $('#trSearch').oninput = () => { TK.page = 0; tkRender(); };
   const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   let dragging = false;
   const pos = $('#trPos');
@@ -198,18 +227,17 @@ function initTracks() {
   $('#trUrl').onchange = tkPrefill;
   $('#trName').oninput = () => { tkTyped = true; };
   $('#trName').onkeydown = e => { if (e.key === 'Enter') tkAdd(); };
-  $('#trList').onclick = e => {
-    const p = e.target.closest('[data-i]'), d = e.target.closest('[data-del]'), rn = e.target.closest('[data-ren]');
-    if (rn) {
-      const T = tkT(), i = +rn.dataset.ren;
-      uiPrompt('Rename track', T.list[i].title).then(v => { if (v !== null && v.trim()) { T.list[i].title = v.trim(); save(); tkRender(); } });
-    }
-    else if (p) tkPlayIdx(+p.dataset.i, true);
-    else if (d) {
-      const T = tkT(), i = +d.dataset.del;
-      uiAsk('Remove \u201C' + T.list[i].title + '\u201D from your tracks?', { ok: 'REMOVE', danger: 1 }).then(y => { if (!y) return; T.list.splice(i, 1); if (T.cur >= T.list.length) T.cur = Math.max(0, T.list.length - 1); save(); tkRender(); });
-    }
-  };
+  $('#trList').onclick = tkListClick;
+  $('#trPager').onclick = e => { const b = e.target.closest('[data-pg]'); if (b && !b.disabled) { TK.page += +b.dataset.pg; tkRender(); } };
+  /* swipe down on the handle / header closes the sheet (phone) */
+  (function () {
+    const sh = $('#tkSheet'); let y0 = null, dy = 0;
+    const zone = e => e.target.closest('.tk-grab,.tk-head') && !e.target.closest('button');
+    sh.addEventListener('touchstart', e => { if (zone(e)) { y0 = e.touches[0].clientY; dy = 0; sh.style.transition = 'none'; } }, { passive: true });
+    sh.addEventListener('touchmove', e => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); sh.style.transform = 'translateY(' + dy + 'px)'; }, { passive: true });
+    const end = () => { if (y0 == null) return; const close = dy > 70; y0 = null; sh.style.transition = ''; sh.style.transform = ''; if (close) setOpen(false); };
+    sh.addEventListener('touchend', end); sh.addEventListener('touchcancel', end);
+  })();
   tkRender();
 }
 initTracks();

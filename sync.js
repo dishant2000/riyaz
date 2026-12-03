@@ -93,16 +93,23 @@ async function syncDownload() {
   const M = merge(defaults(), R); M.cfg.sync = clone(S.cfg.sync); M.cfg.sync.last = Date.now(); M.cfg.sync.lastRemote = R.updated || 0;
   localStorage.setItem(KEY, JSON.stringify(M)); sessionStorage.setItem('rzSyncMsg', 'Drive se data aa gaya.'); window.__noUnloadSave = true; location.reload();
 }
+/* remember a sync problem (no save() here: that would re-trigger auto sync) and warn once per session */
+function syBad(m) {
+  S.cfg.sync.err = { t: Date.now(), m: String(m).slice(0, 160) };
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
+  if (!SY.warned) { SY.warned = 1; toast('\u26A0 Sync is OFF. ' + m + ' Open SETTINGS \u2192 SYNC.'); }
+}
 function syncAfterSave() {
-  if (!S.cfg.sync.auto || !syOk() || SY.busy) return;
+  if (!S.cfg.sync.auto || SY.busy) return;
+  if (!syOk()) { syBad('Google session ended, so auto sync is paused.'); return; }
   clearTimeout(SY.timer);
   SY.timer = setTimeout(async () => {
     if (!syOk() || SY.busy) return; SY.busy = true;
     try {
       const R = await pullRemote();
       if (R && (R.updated || 0) > (S.cfg.sync.lastRemote || 0) && sig(R) !== sig(S)) { toast('Dusre device pe naya data hai. SETTINGS me SYNC NOW dabao.'); }
-      else { const t = Date.now(); S.updated = t; await pushRemote(payload()); S.cfg.sync.lastRemote = t; S.cfg.sync.last = t; localStorage.setItem(KEY, JSON.stringify(S)); const e = $('#syLast'); if (e) e.textContent = fmtAgo(t); }
-    } catch (e) { console.warn('auto sync', e); }
+      else { const t = Date.now(); S.updated = t; await pushRemote(payload()); S.cfg.sync.lastRemote = t; S.cfg.sync.last = t; delete S.cfg.sync.err; localStorage.setItem(KEY, JSON.stringify(S)); const e = $('#syLast'); if (e) e.textContent = fmtAgo(t); }
+    } catch (e) { console.warn('auto sync', e); syBad('Auto sync failed: ' + (e.message || e)); }
     SY.busy = false;
   }, 8000);
 }
@@ -153,3 +160,16 @@ PAGES.data = el => {
     '<li>Samples were trimmed, normalized and compressed. The real-tanpura loops and the tabla bols were synthesized for this app (no third-party recordings), and the synth tanpura is generated live in the browser.</li></ul></section>');
   return clean;
 };
+
+/* on app open: if sync was set up but is not running right now, tell the user (once per session) */
+setTimeout(async () => {
+  try {
+    const c = S.cfg.sync; if (!(c.consented || c.auto) || syOk() || sessionStorage.getItem('rzSyAsk')) return;
+    if (!(c.clientId || window.RIYAZ_GOOGLE_CLIENT_ID) || !location.protocol.startsWith('http')) return;
+    sessionStorage.setItem('rzSyAsk', '1');
+    const why = c.err ? 'Last problem: ' + c.err.m : 'Google is not signed in, so nothing is being backed up or synced.';
+    const yes = await uiAsk('Sync is OFF right now. ' + why + ' Your data is safe on this device. Reconnect now?', { title: 'SYNC IS OFF', ok: 'RECONNECT' });
+    if (!yes) return;
+    await loadGIS(); await syConnect(); delete S.cfg.sync.err; save(); toast('Sync reconnected.');
+  } catch (e) { toast('Could not reconnect: ' + (e.message || e)); }
+}, 3500);
