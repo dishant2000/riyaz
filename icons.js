@@ -87,8 +87,8 @@ function icDecorate(root) {
     const nodes = [...el.childNodes].filter(n => n.nodeType === 3);
     if (nodes.length) {
       const a = nodes[0], b = nodes[nodes.length - 1];
-      a.textContent = a.textContent.replace(/^\s*[▶■♫⚙⚡🎲🎤⬆⬇⇅↻☆♪~⏭⏮✕▲▼○✎+−×]\s*/u, '');
-      b.textContent = b.textContent.replace(/\s*[▶■]\s*$/u, '');
+      a.textContent = a.textContent.replace(/^\s*(?:❚❚|[▶■♫⚙⚡🎲🎤⬆⬇⇅↻☆♪~⏭⏮✕▲▼○✎+−×❚])\s*/u, '');
+      b.textContent = b.textContent.replace(/\s*(?:[▶■]|❚❚)\s*$/u, '');
     }
     const only = !(el.textContent || '').trim();
     const w = document.createElement('span'); w.innerHTML = ic(name, only ? 'solo' : '');

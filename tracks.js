@@ -17,16 +17,22 @@ function tkAPI() {
 }
 const tkT = () => S.tracks;
 function tkRender() {
-  const T = tkT(), c = T.list[T.cur];
-  $('#trTitle').textContent = c ? c.title : 'Koi track nahi. "+ ADD / LIST" se YouTube link jodo.';
+  const T = tkT(), c = T.list[T.cur], box = $('#tracks'); if (!box) return;
+  const title = c ? c.title : 'Koi track nahi. ADD se YouTube link jodo.';
+  $('#trTitle').textContent = title; $('#trTitle2').textContent = c ? c.title : 'Backing tracks';
   $('#trLoop').textContent = '↻ ' + ({ off: 'OFF', one: 'ONE', all: 'ALL' }[T.loop] || 'OFF');
   $('#trLoop').classList.toggle('on', T.loop !== 'off');
-  $('#trPlay').textContent = TK.state === 1 ? '❚❚' : '▶';
+  const pp = TK.state === 1 ? '❚❚' : '▶';
+  $('#trPlay').textContent = pp; $('#trPlay2').textContent = pp;
   $('#trRate').value = String(T.rate); $('#trVol').value = T.vol;
   $('#trHint').textContent = location.protocol.startsWith('http') ? '' : 'File se kholne par YouTube block karta hai. Folder ki serve.bat double-click karo (localhost:8000 khulega) ya GitHub Pages link use karo.';
   $('#trManage').hidden = !TK.man;
-  $('#trList').innerHTML = T.list.length ? T.list.map((t, i) => '<li class="' + (i === T.cur ? 'cur' : '') + '"><button class="tl" data-i="' + i + '">♫ ' + esc(t.title) + '</button><button class="x" data-ren="' + i + '" title="naam badlo">✎</button><button class="x" data-del="' + i + '" title="hatao">✕</button></li>').join('') : '<li class="mut">Abhi koi saved track nahi.</li>';
-  $('#trkBtn').classList.toggle('on', TK.open);
+  const q = ($('#trSearch').value || '').trim().toLowerCase();
+  const rows = T.list.map((t, i) => ({ t: t, i: i })).filter(x => !q || x.t.title.toLowerCase().includes(q));
+  $('#trList').innerHTML = rows.length ? rows.map(x => '<li class="' + (x.i === T.cur ? 'cur' : '') + '"><button class="tl" data-noic data-i="' + x.i + '">♫ ' + esc(x.t.title) + '</button><button class="x" data-noic data-ren="' + x.i + '" title="naam badlo">✎</button><button class="x" data-noic data-del="' + x.i + '" title="hatao">✕</button></li>').join('') : '<li class="mut">' + (T.list.length ? 'Koi match nahi.' : 'Abhi koi saved track nahi.') + '</li>';
+  const has = T.list.length > 0 || TK.open;
+  box.classList.toggle('open', !!TK.open); box.classList.toggle('has', has); document.body.classList.toggle('has-mini', has);
+  $('#trkBtn').classList.toggle('on', !!TK.open);
 }
 async function tkPlayIdx(i, user) {
   const T = tkT(); if (!T.list.length) return;
@@ -121,16 +127,28 @@ async function tkAdd() {
 function initTracks() {
   const box = $('#tracks');
   box.innerHTML =
+    '<div class="tk-sheet" id="tkSheet"><div class="tk-head"><b>BACKING TRACKS</b><button class="btn sm" id="tkClose" aria-label="Band karo" data-noic>▾</button></div><div class="tk-body">' +
     '<div class="tr-main"><div class="ytbox"><div id="ytp"></div></div><div class="tr-side"><b id="trTitle" class="tr-title"></b>' +
     '<div class="row tr-ctl"><button class="btn sm" id="trPrev" title="Pichla">⏮</button><button class="btn hot sm" id="trPlay" title="Play / Pause">▶</button><button class="btn sm" id="trNext" title="Agla">⏭</button>' +
     '<button class="btn sm" id="trLoop" title="Loop: OFF / ONE (ek video) / ALL (poori list)">↻ OFF</button>' +
     '<select id="trRate" title="Speed"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1">1x</option><option value="1.25">1.25x</option></select>' +
-    '<label class="tr-vol">VOL <input id="trVol" type="range" min="0" max="100"></label><button class="btn sm" id="trMan">+ ADD / LIST</button></div>' +
+    '<label class="tr-vol">VOL <input id="trVol" type="range" min="0" max="100"></label></div>' +
     '<div class="tr-seek"><button class="btn sm" id="trBack" title="10 sec peeche" data-noic>-10</button><span id="trCur">0:00</span><input id="trPos" type="range" min="0" max="1000" value="0" title="Video me aage-peeche"><span id="trDur">0:00</span><button class="btn sm" id="trFwd" title="10 sec aage" data-noic>+10</button></div>' +
     '<div class="tr-seek2"><button class="btn sm" id="trA" title="Loop start yahan lagao" data-noic>A</button><button class="btn sm" id="trB" title="Loop end yahan lagao (A-B repeat)" data-noic>B</button><button class="btn sm" id="trAB" title="A-B clear" data-noic>A-B ✕</button><span id="trABt" class="mut"></span><button class="btn sm" id="trBig" title="Video bada / chhota" data-noic>⤢ VIDEO</button></div>' +
     '<div class="mut" id="trHint"></div></div></div>' +
-    '<div id="trManage" class="tr-manage" hidden><div class="form"><input id="trUrl" placeholder="YouTube link paste karo" inputmode="url"><input id="trName" placeholder="Naam (link se apne aap aayega, edit kar sakte ho)"><button class="btn hot" id="trAdd">ADD</button></div><ul id="trList" class="tr-list"></ul></div>';
-  $('#trkBtn').onclick = () => { TK.open = !TK.open; box.hidden = !TK.open; if (TK.open && !tkT().list.length) TK.man = true; tkRender(); };
+    '<div class="tk-lib"><div class="tk-libhead"><input id="trSearch" type="search" placeholder="Search saved tracks..." autocomplete="off"><button class="btn sm hot" id="trMan" data-noic>+ ADD</button></div>' +
+    '<div id="trManage" class="tr-manage" hidden><div class="form"><input id="trUrl" placeholder="YouTube link paste karo" inputmode="url"><input id="trName" placeholder="Naam (link se apne aap aayega, edit kar sakte ho)"><button class="btn hot" id="trAdd">ADD</button></div></div>' +
+    '<ul id="trList" class="tr-list"></ul></div></div></div>' +
+    '<div class="tk-mini" id="tkMini"><i class="tk-prog"><b id="tkProg"></b></i><button class="tk-open" id="tkOpen" data-noic aria-label="Tracks kholo"><span class="tk-art">♫</span><span id="trTitle2" class="tk-t"></span></button>' +
+    '<button class="btn sm" id="trPrev2" aria-label="Pichla">⏮</button><button class="btn hot sm" id="trPlay2" aria-label="Play / Pause">▶</button><button class="btn sm" id="trNext2" aria-label="Agla">⏭</button></div>';
+  const setOpen = o => { TK.open = o; if (o && !tkT().list.length) TK.man = true; tkRender(); };
+  $('#trkBtn').onclick = () => setOpen(!TK.open);
+  $('#tkOpen').onclick = () => setOpen(!TK.open);
+  $('#tkClose').onclick = () => setOpen(false);
+  $('#trPlay2').onclick = () => tkToggle();
+  $('#trNext2').onclick = () => tkPlayIdx(tkT().cur + 1, true);
+  $('#trPrev2').onclick = () => tkPlayIdx(tkT().cur - 1, true);
+  $('#trSearch').oninput = () => tkRender();
   const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   let dragging = false;
   const pos = $('#trPos');
@@ -147,10 +165,11 @@ function initTracks() {
   $('#trBig').onclick = () => { tkT().big = !tkT().big; save(); bigApply(); };
   bigApply();
   setInterval(() => {
-    if (!TK.open || !TK.p || !TK.p.getCurrentTime) return;
+    if (!TK.p || !TK.p.getCurrentTime) return;
     try {
       const t = TK.p.getCurrentTime(), d = TK.p.getDuration();
       if (ab.a != null && ab.b != null && TK.state === 1 && t >= ab.b) { TK.p.seekTo(ab.a, true); return; }
+      if (d) $('#tkProg').style.width = (t / d * 100) + '%';
       if (!dragging && d) { pos.value = Math.round(t / d * 1000); $('#trCur').textContent = fmt(t); }
       $('#trDur').textContent = fmt(d);
     } catch (x) { /* ignore */ }
