@@ -199,30 +199,30 @@ function ambIR(a) { /* soft, dark reverb tail made from decaying noise */
 }
 function ambBuild(a, dest, kind, sa, p) {
   const nodes = [], mid = a.createGain(), lp = a.createBiquadFilter(), dry = a.createGain(), wet = a.createGain(), conv = a.createConvolver();
-  lp.type = 'lowpass'; lp.frequency.value = kind === 'strings' ? 2600 : kind === 'organ' ? 2200 : 1800; lp.Q.value = 0.4;
+  lp.type = 'lowpass'; const lpT = kind === 'strings' ? 1300 : kind === 'organ' ? 1200 : 1050; lp.Q.value = 0.3; lp.frequency.setValueAtTime(260, a.currentTime); lp.frequency.exponentialRampToValueAtTime(lpT, a.currentTime + 5); /* opens slowly = no bright/harsh start */
   conv.buffer = ambIR(a); dry.gain.value = 0.8; wet.gain.value = 0.3;
-  mid.gain.value = { warm: 1, choir: 7.4, strings: 1.9, organ: 1.35, halo: 1.4 }[kind] || 1;
+  mid.gain.value = { warm: 1, choir: 10, strings: 1.3, organ: 1.35, halo: 1.4 }[kind] || 1;
   mid.connect(lp); lp.connect(dry); lp.connect(conv); conv.connect(wet); dry.connect(dest); wet.connect(dest);
   const fq = m => 440 * Math.pow(2, (m - 69) / 12);
   const voices = [[-12, 0.55], [p - 12, 0.3], [0, 0.42], [12, 0.18]];
-  const att = kind === 'strings' ? 2.2 : 1.4;
+  const att = kind === 'strings' ? 4 : 3.2;
   voices.forEach((v, vi) => {
     const f = fq(sa + v[0]), vg = a.createGain(), t0 = a.currentTime + vi * 0.3;
-    vg.gain.setValueAtTime(0.0001, t0); vg.gain.linearRampToValueAtTime(v[1] * 0.34, t0 + att);
+    vg.gain.setValueAtTime(0.0001, t0); vg.gain.setTargetAtTime(v[1] * 0.34, t0, att / 3);
     const slow = a.createOscillator(), sg = a.createGain(); slow.frequency.value = 0.045 + vi * 0.017; sg.gain.value = v[1] * 0.04; slow.connect(sg); sg.connect(vg.gain); slow.start(t0); nodes.push(slow);
     let src;
     const osc = (type, fr, det, g, outNode) => { const o = a.createOscillator(), og = a.createGain(); o.type = type; o.frequency.value = fr; o.detune.value = det; og.gain.value = g; o.connect(og); og.connect(outNode); o.start(t0); nodes.push(o); return o; };
     if (kind === 'warm') {
       const f1 = a.createBiquadFilter(); f1.type = 'lowpass'; f1.frequency.value = Math.min(1500, 380 + f * 2.2); f1.Q.value = 0.8; f1.connect(vg);
       const lf = a.createOscillator(), lg = a.createGain(); lf.frequency.value = 0.06 + vi * 0.02; lg.gain.value = f1.frequency.value * 0.25; lf.connect(lg); lg.connect(f1.frequency); lf.start(t0); nodes.push(lf);
-      [-9, 0, 9].forEach(d => osc('sawtooth', f, d, d ? 0.15 : 0.55, f1)); osc('triangle', f, 0, 0.5, f1); osc('sine', f / 2, 0, 0.35, f1);
+      [-8, 0, 8].forEach(d => osc('triangle', f, d, d ? 0.12 : 0.7, f1)); osc('sawtooth', f, 0, 0.06, f1); osc('sine', f / 2, 0, 0.35, f1);
     } else if (kind === 'choir') {
-      const sum = a.createGain(); sum.gain.value = 1; const os = [-7, 0, 7].map(d => osc('sawtooth', f, d, 0.3, sum));
+      const sum = a.createGain(); sum.gain.value = 1; const os = [-7, 0, 7].map(d => osc('sawtooth', f, d, 0.2, sum));
       [[700, 6, 1], [1150, 7, 0.5], [2600, 9, 0.2]].forEach(fm => { const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = fm[0]; bp.Q.value = fm[1]; const g = a.createGain(); g.gain.value = fm[2] * 1.6; sum.connect(bp); bp.connect(g); g.connect(vg); });
       const vib = a.createOscillator(), vgn = a.createGain(); vib.frequency.value = 4.8 + vi * 0.3; vgn.gain.value = 6; vib.connect(vgn); os.forEach(o => vgn.connect(o.detune)); vib.start(t0); nodes.push(vib);
     } else if (kind === 'strings') {
       const f1 = a.createBiquadFilter(); f1.type = 'lowpass'; f1.frequency.value = Math.min(2800, 700 + f * 3); f1.Q.value = 0.5; f1.connect(vg);
-      [-11, -4, 0, 6].forEach(d => osc('sawtooth', f, d, d ? 0.1 : 0.5, f1)); osc('sine', f / 2, 0, 0.25, f1);
+      [-11, -4, 0, 6].forEach(d => osc('triangle', f, d, d ? 0.1 : 0.6, f1)); osc('sawtooth', f, 0, 0.05, f1); osc('sine', f / 2, 0, 0.3, f1);
     } else if (kind === 'organ') {
       [[1, 1], [2, 0.8], [3, 0.5], [4, 0.34], [6, 0.18], [8, 0.1]].forEach(h => { if (f * h[0] < 5000) osc('sine', f * h[0], (h[0] % 2 ? 2 : -2), h[1] * 0.4, vg); });
       const tr = a.createOscillator(), tg = a.createGain(); tr.frequency.value = 0.55 + vi * 0.07; tg.gain.value = v[1] * 0.05; tr.connect(tg); tg.connect(vg.gain); tr.start(t0); nodes.push(tr);
@@ -254,7 +254,8 @@ function ambStart(key) {
 }
 function droneStart() {
   const a = ac(); droneStop(true);
-  DR.gain = a.createGain(); DR.gain.gain.value = S.cfg.drone.vol * 0.9; DR.gain.connect(MASTER);
+  DR.gain = a.createGain(); DR.gain.connect(MASTER);
+  if (S.cfg.drone.amb && !S.cfg.drone.useFile) { DR.gain.gain.setValueAtTime(0.0001, a.currentTime); DR.gain.gain.setTargetAtTime(S.cfg.drone.vol * 0.9, a.currentTime, 1.0); } else DR.gain.gain.value = S.cfg.drone.vol * 0.9;
   if (S.cfg.drone.useFile && TP.buf) {
     const s = a.createBufferSource(); s.buffer = TP.buf; s.loop = true; s.connect(DR.gain); s.start(); DR.src = s; DR.on = true; syncDock(); return;
   }
@@ -272,11 +273,11 @@ function droneStop(quiet) {
   if (DR.timer) clearInterval(DR.timer); DR.timer = null;
   if (DR.gain && AC) {
     const g = DR.gain;
-    try { g.gain.cancelScheduledValues(AC.currentTime); g.gain.setTargetAtTime(0, AC.currentTime, 0.08); } catch (e) { /* ignore */ }
-    setTimeout(() => { try { g.disconnect(); } catch (e) { /* ignore */ } }, 700);
+    const sl = !!DR.amb; try { g.gain.cancelScheduledValues(AC.currentTime); g.gain.setTargetAtTime(0, AC.currentTime, sl ? 0.5 : 0.08); } catch (e) { /* ignore */ }
+    setTimeout(() => { try { g.disconnect(); } catch (e) { /* ignore */ } }, sl ? 3200 : 700);
   }
   if (DR.src) { try { DR.src.stop(AC.currentTime + 0.5); } catch (e) { /* ignore */ } DR.src = null; }
-  if (DR.amb) { DR.amb.forEach(n => { try { n.stop(AC.currentTime + 0.5); } catch (e) { /* ignore */ } }); DR.amb = null; }
+  if (DR.amb) { DR.amb.forEach(n => { try { n.stop(AC.currentTime + 3); } catch (e) { /* ignore */ } }); DR.amb = null; }
   DR.gain = null; DR.on = false; if (!quiet) syncDock();
 }
 

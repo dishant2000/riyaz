@@ -4,6 +4,7 @@
    Every change is auto-saved into it. No account, no server. Chrome / Edge desktop only. */
 const LF = { h: null, name: '', perm: 'none', busy: false, timer: 0, last: 0, err: '' };
 const lfSupported = () => typeof window.showSaveFilePicker === 'function';
+const lfCanOpen = () => typeof window.showOpenFilePicker === 'function';
 function lfDb() { return new Promise((res, rej) => { const r = indexedDB.open('riyaz-lf', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
 async function lfIdb(mode, fn) { const db = await lfDb(); return new Promise((res, rej) => { const tx = db.transaction('k', mode), st = tx.objectStore('k'), rq = fn(st); tx.oncomplete = () => res(rq && rq.result); tx.onerror = () => rej(tx.error); }); }
 const lfPut = h => lfIdb('readwrite', s => (h ? s.put(h, 'fh') : s.delete('fh')));
@@ -11,12 +12,12 @@ const lfGet = () => lfIdb('readonly', s => s.get('fh'));
 function lfUi() {
   const m = $('#lfMsg'); if (!m) return;
   const on = !!LF.h, ok = LF.perm === 'granted';
-  $('#lfConn').hidden = on; $('#lfOff').hidden = !on; $('#lfNow').hidden = !on; $('#lfLoad').hidden = !on; $('#lfRe').hidden = !(on && !ok);
+  $('#lfConn').hidden = on; const lo = $('#lfOpen'); if (lo) lo.hidden = on; $('#lfOff').hidden = !on; $('#lfNow').hidden = !on; $('#lfLoad').hidden = !on; $('#lfRe').hidden = !(on && !ok);
   $('#lfAuto').closest('label').hidden = !on;
   $('#lfAuto').checked = S.cfg.lf.auto !== false;
   m.className = 'info ' + (LF.err ? 'bad' : '');
   m.textContent = LF.err || (!lfSupported() ? 'This browser cannot save to a local file. Use desktop Chrome or Edge (phone: use Google Drive sync or EXPORT).'
-    : !on ? 'Not connected. Press CONNECT FILE and choose where to keep your data.'
+    : !on ? 'Not connected. Press CONNECT FILE to create a new file, or CONNECT EXISTING FILE to use one you already have.'
     : ok ? 'Connected to “' + LF.name + '”. Last saved: ' + fmtAgo(LF.last || S.cfg.lf.last)
     : 'File “' + LF.name + '” is remembered, but the browser needs your permission again. Press ALLOW ACCESS.');
 }
@@ -61,6 +62,16 @@ async function lfConnect() {
     await lfUse(h, true);
   } catch (e) { if (e && e.name !== 'AbortError') { LF.err = e.message || String(e); lfUi(); } }
 }
+/* connect a file that already exists (made earlier here or on another computer): its data is merged into the app, then it keeps auto-saving */
+async function lfOpen() {
+  if (!lfCanOpen()) { LF.err = 'This browser cannot open a local file. Use desktop Chrome or Edge.'; lfUi(); return; }
+  try {
+    let h; try { [h] = await window.showOpenFilePicker({ multiple: false, mode: 'readwrite', types: [{ description: 'Riyaz data (JSON)', accept: { 'application/json': ['.json'] } }] }); } catch (e) { if (e && e.name === 'TypeError') [h] = await window.showOpenFilePicker({ multiple: false, types: [{ description: 'Riyaz data (JSON)', accept: { 'application/json': ['.json'] } }] }); else throw e; }
+    if (!h) return;
+    try { await h.requestPermission({ mode: 'readwrite' }); } catch (e) { /* lfUse re-checks */ }
+    await lfUse(h, true);
+  } catch (e) { if (e && e.name !== 'AbortError') { LF.err = e.message || String(e); lfUi(); } }
+}
 async function lfDisconnect() { LF.h = null; LF.perm = 'none'; S.cfg.lf.on = false; await lfPut(null); save(); lfUi(); toast('File disconnected. Data ab sirf is browser me hai.'); }
 function lfAfterSave() {
   if (!LF.h || S.cfg.lf.auto === false || LF.perm !== 'granted') return;
@@ -83,12 +94,12 @@ syncAfterSave = function () { _lfPrev(); lfAfterSave(); };
     const clean = base(el);
     const html = '<section class="box" id="lfBox"><h3>LOCAL FILE SAVE (no account)</h3>' +
       '<p class="mut">Keep your data in one file on your computer. Every change is saved into it automatically. Put the file inside a Google Drive / OneDrive / Dropbox folder and it also syncs to your other devices. Desktop Chrome / Edge only.</p>' +
-      '<div class="row"><button class="btn hot" id="lfConn" data-noic>CONNECT FILE</button><button class="btn hot" id="lfRe" data-noic hidden>ALLOW ACCESS</button><button class="btn sm" id="lfNow" data-noic hidden>SAVE NOW</button><button class="btn sm" id="lfLoad" data-noic hidden>LOAD FROM FILE</button><button class="btn sm danger" id="lfOff" data-noic hidden>DISCONNECT</button></div>' +
+      '<div class="row"><button class="btn hot" id="lfConn" data-noic>CONNECT FILE</button><button class="btn" id="lfOpen" data-noic>CONNECT EXISTING FILE</button><button class="btn hot" id="lfRe" data-noic hidden>ALLOW ACCESS</button><button class="btn sm" id="lfNow" data-noic hidden>SAVE NOW</button><button class="btn sm" id="lfLoad" data-noic hidden>LOAD FROM FILE</button><button class="btn sm danger" id="lfOff" data-noic hidden>DISCONNECT</button></div>' +
       '<label class="chkl" hidden><input type="checkbox" id="lfAuto"> Save automatically after every change</label>' +
       '<div class="info" id="lfMsg"></div>' +
-      '<p class="mut">Tip: CONNECT FILE opens the normal “Save as” window. To use a file you already made on another computer, pick that same file and press replace. Its data is merged in, nothing is lost.</p></section>';
+      '<p class="mut">Tip: CONNECT FILE creates a new file (the normal “Save as” window). To use a file you already have (made earlier or on another computer), press CONNECT EXISTING FILE and pick it. Its data is merged in, nothing is lost.</p></section>';
     const first = el.querySelector('.box'); if (first) first.insertAdjacentHTML('afterend', html); else el.insertAdjacentHTML('afterbegin', html);
-    $('#lfConn', el).onclick = lfConnect; $('#lfOff', el).onclick = lfDisconnect;
+    $('#lfConn', el).onclick = lfConnect; $('#lfOpen', el).onclick = lfOpen; $('#lfOff', el).onclick = lfDisconnect;
     $('#lfRe', el).onclick = async () => { LF.err = ''; const p = await lfPerm(true); if (p === 'granted') await lfSync(false); else { LF.err = ''; await lfConnect(); } lfUi(); };
     $('#lfNow', el).onclick = async () => { if ((await lfPerm(true)) === 'granted') { await lfSync(true); toast('File me save ho gaya.'); } else await lfConnect(); lfUi(); };
     $('#lfLoad', el).onclick = async () => { if ((await lfPerm(true)) === 'granted') await lfSync(false); else await lfConnect(); lfUi(); };
