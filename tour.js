@@ -18,7 +18,7 @@ const TOUR = (function () {
     { tab: 'today', h: ['Ho gaya! 🎉', 'All set! 🎉'], t: ['Ab bas START RIYAZ dabao. Ye tour kabhi bhi GUIDE page se dobara chala sakte ho.', 'Now just press START RIYAZ. You can replay this tour any time from the GUIDE page.'] }
   ];
   let i = 0, on = false, root = null;
-  const cfg = () => (S.cfg.tour = Object.assign({ lang: 0, seen: false }, S.cfg.tour || {}));
+  const cfg = () => { if (!S.cfg.tour || typeof S.cfg.tour !== 'object') S.cfg.tour = { lang: 0, seen: false }; return S.cfg.tour; };
   const L = () => (cfg().lang === 1 ? 1 : 0);
   const vis = e => e && e.getClientRects().length && e.offsetParent !== null;
 
