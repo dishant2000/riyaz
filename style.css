@@ -2017,3 +2017,4 @@ html[data-style="glass"] .tipPop{background:rgba(24,20,100,.55);-webkit-backdrop
 .al-saved .saved .it button.hot{background:var(--hot);color:#000}
 .al-saved .saved .it button:hover{background:var(--hot);color:#000}
 #a-mine b{margin-left:4px}
+.al-tap{margin:2px 0 6px;font-size:12px;opacity:.75;letter-spacing:.02em}

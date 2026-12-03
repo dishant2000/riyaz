@@ -83,7 +83,7 @@ TOOLS.alankar = box => {
     '<div class="al-actions"><button class="btn hot big" id="a-play">▶ PLAY</button><button class="btn hot" id="a-sur" title="New random alankar, then play">⚡ SURPRISE ME</button>' +
     '<span class="al-sec"><button class="btn sm" id="a-rp" title="Random pattern numbers">🎲 RANDOM PATTERN</button><button class="btn sm" id="a-gen" title="Build the notation without playing">SHOW NOTATION</button><button class="btn sm" id="a-save">☆ SAVE THIS</button><button class="btn sm" id="a-mine" data-noic>★ MY SAVED <b id="a-cnt">0</b></button></span></div>' +
     '<details class="al-saved" id="a-sv"><summary>★ MY SAVED ALANKARS <span class="tag" id="a-cnt2">0</span></summary><p class="mut">Tap LOAD to bring a saved pattern back into the editor. ▶ PLAY loads and plays it.</p><div class="saved" id="a-saved"></div></details>' +
-    '<div class="info" id="a-info"></div><div class="notation" id="a-not"></div>' +
+    '<div class="info" id="a-info"></div><p class="al-tap">\u261D Tip: tap any note pill below to hear that single note (when the alankar is not playing).</p><div class="notation" id="a-not"></div>' +
     '<div class="al-groups">' +
     '<fieldset><legend>1 · PATTERN</legend><div class="ctl">' +
     '<label>THAAT / SCALE<select id="a-thaat">' + optObj(THAATS, A.thaat, v => v[0]) + '</select></label>' +
