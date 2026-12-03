@@ -218,6 +218,11 @@ function buildDock() {
     const a = b2.dataset.r;
     if (a === 'pause') runPause(); else if (a === 'plus') runPlus(); else if (a === 'skip') runFinish(false); else if (a === 'stop') runStop(); else if (a === 'next') runFinish(true); else if (a === 'ext1') runExtend(1); else if (a === 'ext2') runExtend(2); else if (a === 'ext5') runExtend(5);
   };
+  /* language: HINGLISH (default) / ENGLISH. Same control in the top bar and in Settings; reloads so every section re-renders */
+  const langSet = v => { S.cfg.lang = v === 'en' ? 'en' : 'hi'; try { TOUR.setLang(S.cfg.lang === 'en' ? 1 : 0); } catch (x) { /* ignore */ } save(); toast(S.cfg.lang === 'en' ? 'Switching to English...' : 'Hinglish me badal rahe hain...'); setTimeout(() => location.reload(), 350); };
+  document.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('langSel')) langSet(e.target.value); });
+  const langInit = () => document.querySelectorAll('.langSel').forEach(s => { s.value = S.cfg.lang === 'en' ? 'en' : 'hi'; });
+  langInit(); window.langInit = langInit;
   const inst = $('#instSel'); inst.value = S.cfg.inst || 'harmonium';
   const loadNow = (preview) => {
     if (S.cfg.inst === 'synth') { instStatus('SYNTH'); if (preview) refTone(0, 1); return; }
@@ -230,10 +235,10 @@ function buildDock() {
   let _il = false; const loadOnce = () => { if (_il) return; _il = true; loadNow(false); };
   idle(() => setTimeout(loadOnce, 600), { timeout: 5000 });
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => setTimeout(loadOnce, 0), { once: true, passive: true }));
-  const tps = $('#tpSrc'); tps.value = (S.cfg.drone.useFile && S.cfg.drone.file) ? 'file' : (S.cfg.drone.real ? 'real' : 'synth');
+  const tps = $('#tpSrc'); const tpCur = () => (S.cfg.drone.useFile && S.cfg.drone.file) ? 'file' : (S.cfg.drone.amb ? 'amb:' + S.cfg.drone.amb : (S.cfg.drone.real ? 'real' : 'synth')); tps.value = tpCur();
   tps.onchange = () => {
     if (tps.value === 'file' && !TP.buf) { toast('Pehle LOAD FILE se apna tanpura audio chuno'); tps.value = S.cfg.drone.real ? 'real' : 'synth'; return; }
-    S.cfg.drone.useFile = tps.value === 'file'; S.cfg.drone.real = tps.value === 'real'; save(); if (DR.on) droneStart();
+    S.cfg.drone.useFile = tps.value === 'file'; S.cfg.drone.amb = tps.value.indexOf('amb:') === 0 ? tps.value.slice(4) : ''; S.cfg.drone.real = tps.value === 'real'; save(); if (DR.on) droneStart();
   };
   $('#tpFile').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;

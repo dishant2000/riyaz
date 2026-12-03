@@ -29,23 +29,35 @@ TOOLS.ear = box => {
     $('#e-set', box).innerHTML = SW.map(w => '<button class="chip ' + (E.set.indexOf(w.s) >= 0 ? 'sel' : 'off') + '" data-s="' + w.s + '">' + w.n + '</button>').join('');
   }
   function drawStats() {
-    const rows = sorted().map(s => { const x = E.stats[s] || { c: 0, t: 0 }; const p = x.t ? Math.round(x.c / x.t * 100) : 0; return '<div class="sbar"><b>' + SW[s].n + '</b><div class="tr"><i style="width:' + p + '%"></i></div><span>' + x.c + '/' + x.t + ' · ' + (x.t ? p + '%' : '--') + '</span></div>'; }).join('');
-    $('#e-stats', box).innerHTML = rows + '<div class="row"><span class="tag">STREAK ' + st.streak + '</span><span class="tag">SING THE SUR ' + E.sing.c + '/' + E.sing.t + '</span><button class="btn sm" id="e-reset">RESET STATS</button></div>';
+    E.singBy = E.singBy || {};
+    const bar = (n, x, extra) => { const p = x.t ? Math.round(x.c / x.t * 100) : 0; return '<div class="sbar"><b>' + n + '</b><div class="tr"><i style="width:' + p + '%"></i></div><span>' + x.c + '/' + x.t + ' · ' + (x.t ? p + '%' : '--') + (extra || '') + '</span></div>'; };
+    let rows;
+    if (E.mode === 'sing') {
+      rows = sorted().map(s => { const x = E.singBy[s] || { c: 0, t: 0, d: 0 }; return bar(SW[s].n, x, x.t ? ' · avg ' + Math.round(x.d / x.t) + '¢' : ''); }).join('');
+      const tot = E.sing.t ? Math.round(E.sing.c / E.sing.t * 100) : 0, ad = Object.keys(E.singBy).reduce((a, k) => a + (E.singBy[k].d || 0), 0), at = Object.keys(E.singBy).reduce((a, k) => a + (E.singBy[k].t || 0), 0);
+      rows += '<div class="row"><span class="tag">SING ACCURACY ' + E.sing.c + '/' + E.sing.t + (E.sing.t ? ' · ' + tot + '%' : '') + '</span>' + (at ? '<span class="tag">AVG OFF ' + Math.round(ad / at) + '¢</span>' : '') + '<button class="btn sm" id="e-reset">RESET STATS</button></div>';
+    } else {
+      rows = sorted().map(s => bar(SW[s].n, E.stats[s] || { c: 0, t: 0 })).join('') + '<div class="row"><span class="tag">STREAK ' + st.streak + '</span><span class="tag">SING THE SUR ' + E.sing.c + '/' + E.sing.t + '</span><button class="btn sm" id="e-reset">RESET STATS</button></div>';
+    }
+    $('#e-stats', box).innerHTML = rows;
+    const sd = box.querySelector('details.e-stats > summary'); if (sd) sd.firstChild.nodeValue = E.mode === 'sing' ? 'SING ACCURACY & STATS' : 'ACCURACY & STATS';
   }
   function setMode(m) {
     E.mode = m; save(); plStop(); pkStop();
     if (meterClean) { meterClean(); meterClean = null; }
     st.cur = null; st.locked = false; st.phrase = []; st.ans = []; st.done = false;
-    drawTop(); ({ find: bodyFind, phrase: bodyPhrase, resolve: bodyResolve, sing: bodySing, pocket: bodyPocket }[m])();
+    drawTop(); const nd = $('#e-det', box); if (nd) { nd.open = m === 'pocket' ? true : nd.open && false; const sm = nd.querySelector('summary span'); if (sm) sm.textContent = m === 'pocket' ? 'NOTES TO PLAY' : 'NOTES'; }
+    ({ find: bodyFind, phrase: bodyPhrase, resolve: bodyResolve, sing: bodySing, pocket: bodyPocket }[m])();
+    const sdo = box.querySelector('details.e-stats'); if (sdo && m === 'sing') sdo.open = true;
   }
   $('#e-modes', box).onclick = e => { const b = e.target.closest('[data-mode]'); if (b) setMode(b.dataset.mode); };
   $('#e-lvsel', box).onchange = e => { const i = +e.target.value; if (i < 0) return; E.set = LEVELS[i][1].slice(); save(); drawTop(); drawStats(); setMode(E.mode); };
   $('#e-set', box).onclick = e => {
     const b = e.target.closest('[data-s]'); if (!b) return; const s = +b.dataset.s, i = E.set.indexOf(s);
     if (i >= 0) { if (E.set.length <= 1) { toast('Kam se kam ek swara chahiye'); return; } E.set.splice(i, 1); } else E.set.push(s);
-    save(); drawTop(); drawStats(); if (E.mode === 'find' || E.mode === 'phrase') { const keep = E.mode; setMode(keep); } else if (E.mode === 'pocket') pkStop();
+    save(); drawTop(); drawStats(); if (E.mode === 'find' || E.mode === 'phrase') { const keep = E.mode; setMode(keep); } else if (E.mode === 'pocket') { const go = $('#p-go', box); if (go && !pk) { /* idle: nothing to do */ } }
   };
-  $('#e-stats', box).onclick = e => { if (e.target.id === 'e-reset') uiAsk('Reset all ear-training stats?', { ok: 'RESET', danger: 1 }).then(y => { if (y) { E.stats = {}; E.sing = { c: 0, t: 0 }; E.hist = []; st.streak = 0; save(); drawStats(); } }); };
+  $('#e-stats', box).onclick = e => { if (e.target.id === 'e-reset') uiAsk('Reset all ear-training stats?', { ok: 'RESET', danger: 1 }).then(y => { if (y) { E.stats = {}; E.singBy = {}; E.sing = { c: 0, t: 0 }; E.hist = []; st.streak = 0; save(); drawStats(); } }); };
 
   /* ---- FIND THE SUR ---- */
   function bodyFind() {
@@ -185,7 +197,7 @@ TOOLS.ear = box => {
         const med = micMedian(1800), fb = $('#s-fb', body);
         if (med == null) { fb.className = 'fb q'; fb.innerHTML = 'KUCH SUNAI NAHI DIYA<small>Mic START karo, target gao aur 1-2 sec hold karo, phir CHECK.</small>'; return; }
         let d = (((med - st.tgt) % 12) + 12) % 12; if (d > 6) d -= 12;
-        E.sing.t++; const ok = Math.abs(d) <= 0.3; if (ok) E.sing.c++; save(); drawStats();
+        E.sing.t++; const ok = Math.abs(d) <= 0.3; if (ok) E.sing.c++; E.singBy = E.singBy || {}; const sb = E.singBy[st.tgt] = E.singBy[st.tgt] || { c: 0, t: 0, d: 0 }; sb.t++; if (ok) sb.c++; sb.d += Math.abs(d * 100); save(); drawStats(); const sdt = box.querySelector('details.e-stats'); if (sdt) sdt.open = true;
         fb.className = 'fb ' + (ok ? 'ok' : 'bad');
         fb.innerHTML = ok ? '✔ SAHI ' + SW[st.tgt].n + '<small>Sirf ' + Math.abs(d * 100).toFixed(0) + ' cents door.</small>' : '✘ TUM ' + swName(Math.round(med)) + ' KE PAAS GAYE<small>Target ' + SW[st.tgt].n + ' tha. ' + Math.abs(d).toFixed(2) + ' semitone ' + (d > 0 ? 'UPAR' : 'NEECHE') + '. REVEAL se suno aur dobara try karo.</small>';
       }
@@ -201,11 +213,16 @@ TOOLS.ear = box => {
     try {
       const ss = window.speechSynthesis; if (!ss) { done(); return; }
       const voices = ss.getVoices(), hv = voices.find(v => /^hi/i.test(v.lang)), ev = voices.find(v => /^en-IN/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
+      /* male voice for Sa, female voice for every other swara (own voice if the device has one, otherwise one voice with a lower / higher pitch) */
+      const pool = voices.filter(v => hv ? /^hi/i.test(v.lang) : ev ? v.lang === ev.lang || /^en-IN/i.test(v.lang) : false), isF = v => /female|kalpana|heera|neerja|swara|lekha|veena|priya|aditi|zira|samantha|susan|hazel|google/i.test(v.name), isM = v => !isF(v) && /male|hemant|ravi|prabhat|madhur|rishi|james|david|mark|guy|daniel|aaryan|rahul|arjun/i.test(v.name);
+      const mv = pool.find(isM), fv = pool.find(isF) || pool.find(v => !isM(v));
+      const isSa = w.n === 'Sa'; const pv = isSa ? (mv || null) : (fv || null);
       const pre = w.k === 'komal' ? (hv ? 'कोमल ' : 'komal ') : w.k === 'tivra' ? (hv ? 'तीव्र ' : 'teevra ') : '';
       const lat = { Sa: 'Saa', Re: 'Ray', Ga: 'Gaa', Ma: 'Maa', Pa: 'Paa', Dha: 'Dhaa', Ni: 'Nee' };
       const base = w.n.charAt(0).toUpperCase() + w.n.slice(1).toLowerCase();
       const u = new SpeechSynthesisUtterance(pre + (hv ? hi[w.n] || w.n : lat[base] || w.n));
-      u.voice = hv || ev || null; u.lang = hv ? hv.lang : (ev ? ev.lang : 'en-IN'); u.rate = 0.85; u.volume = 1;
+      u.voice = pv || hv || ev || null; u.lang = u.voice ? u.voice.lang : (hv ? hv.lang : (ev ? ev.lang : 'en-IN')); u.rate = 0.85; u.volume = 1;
+      u.pitch = isSa ? (mv ? 1 : 0.5) : (fv && isF(fv) ? 1 : (mv ? 1.0 : 1.35));
       u.onend = u.onerror = () => done(); ss.cancel(); ss.speak(u);
     } catch (e) { done(); }
   };

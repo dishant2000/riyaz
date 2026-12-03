@@ -19,7 +19,10 @@ const saFreq = () => midiHz(S.cfg.sa);
 const semiFreq = s => saFreq() * Math.pow(2, s / 12);
 
 /* ---- sampled instruments (samples/*.js, base64 mp3, also work from file://) ---- */
-const INST = { synth: { label: 'SYNTH' }, harmonium: { label: 'HARMONIUM', gain: 3.1, rel: 0.12, lp: 1500 }, piano: { label: 'GRAND PIANO', gain: 2.4, rel: 0.35 }, epiano: { label: 'E-PIANO', gain: 2.4, rel: 0.3 } };
+const INST = { synth: { label: 'SYNTH' }, harmonium: { label: 'HARMONIUM', gain: 3.1, rel: 0.12, lp: 1500 }, piano: { label: 'GRAND PIANO', gain: 2.4, rel: 0.35 }, epiano: { label: 'E-PIANO', gain: 2.4, rel: 0.3 },
+  organ: { label: 'CHURCH ORGAN', gain: 3.1, rel: 0.2 }, reedorgan: { label: 'REED ORGAN', gain: 3.1, rel: 0.15, lp: 2200 }, accordion: { label: 'ACCORDION', gain: 3.1, rel: 0.15 },
+  warmpad: { label: 'WARM PAD', gain: 3.1, rel: 0.7 }, strings: { label: 'STRINGS', gain: 3.1, rel: 0.5 }, choir: { label: 'CHOIR AAH', gain: 3.1, rel: 0.5 },
+  flute: { label: 'FLUTE', gain: 3.1, rel: 0.2 }, shehnai: { label: 'SHEHNAI', gain: 3.1, rel: 0.2 }, vibes: { label: 'VIBRAPHONE', gain: 3.1, rel: 0.5 }, sitar: { label: 'SITAR', gain: 3.1, rel: 0.5 } };
 const BUF = {}, LOADING = {};
 function instStatus(t) { const e = document.getElementById('instStat'); if (e) e.textContent = t; }
 function b64buf(b) { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
@@ -184,12 +187,37 @@ function tanpuraRealStart(gen) {
   const s = a.createBufferSource(); s.buffer = best.buf; s.loop = true; s.playbackRate.value = Math.pow(2, (sa - best.m) / 12);
   const pg = a.createGain(); pg.gain.value = 0.5; s.connect(pg); pg.connect(DR.gain); s.start(); DR.src = s; DR.rootSa = sa; DR.on = true; syncDock();
 }
+/* ---- ambient drone: looped pad / organ / choir samples as a Sa-Pa-Sa chord with slow movement ---- */
+const AMB = { warmpad: 'WARM PAD', padchoir: 'CHOIR PAD', padbowed: 'BOWED PAD', atmos: 'ATMOSPHERE', strings: 'STRINGS', organ: 'ORGAN DRONE', reedorgan: 'SHRUTI BOX', choir: 'AAH CHOIR' };
+function ambPlay(key) {
+  const a = ac(), B = BUF[key]; if (!B || !DR.gain) return false;
+  const sa = S.cfg.sa, p = S.cfg.drone.tune === 'Ma' ? 5 : 7;
+  const voices = [[-12, 0.5], [p - 12, 0.32], [0, 0.4], [12, 0.2]], nodes = [];
+  voices.forEach((v, vi) => [-1, 1].forEach(side => {
+    const m = sa + v[0] + 12; let best = B.list[0]; for (const x of B.list) if (Math.abs(x.m - m) < Math.abs(best.m - m)) best = x;
+    const s = a.createBufferSource(), g = a.createGain(), pan = a.createStereoPanner ? a.createStereoPanner() : null;
+    s.buffer = best.buf; s.loop = true; s.loopStart = 0; s.loopEnd = best.buf.duration; s.playbackRate.value = Math.pow(2, (m - best.m) / 12 + side * 0.0035);
+    g.gain.value = v[1] * 0.5;
+    const lfo = a.createOscillator(), lg = a.createGain(); lfo.frequency.value = 0.04 + vi * 0.021 + (side > 0 ? 0.013 : 0); lg.gain.value = v[1] * 0.22; lfo.connect(lg); lg.connect(g.gain);
+    s.connect(g); if (pan) { pan.pan.value = side * 0.55; g.connect(pan); pan.connect(DR.gain); } else g.connect(DR.gain);
+    const t = a.currentTime + vi * 0.35 + (side > 0 ? 0.17 : 0); s.start(t, (vi * 0.31) % best.buf.duration); lfo.start(t); nodes.push(s, lfo);
+  }));
+  DR.amb = nodes; DR.rootSa = sa; DR.on = true; syncDock(); return true;
+}
+function ambStart(key) {
+  DR.on = true; syncDock();
+  loadInst(key).then(ok => {
+    if (!DR.on || DR.amb || DR.src || DR.timer || !DR.gain) return;
+    if (!ok || !ambPlay(key)) { const a = ac(); DR.next = a.currentTime + 0.05; DR.i = 0; DR.timer = setInterval(droneTick, 120); droneTick(); }
+  });
+}
 function droneStart() {
   const a = ac(); droneStop(true);
   DR.gain = a.createGain(); DR.gain.gain.value = S.cfg.drone.vol * 0.9; DR.gain.connect(MASTER);
   if (S.cfg.drone.useFile && TP.buf) {
     const s = a.createBufferSource(); s.buffer = TP.buf; s.loop = true; s.connect(DR.gain); s.start(); DR.src = s; DR.on = true; syncDock(); return;
   }
+  if (S.cfg.drone.amb && AMB[S.cfg.drone.amb]) { if (BUF[S.cfg.drone.amb] && ambPlay(S.cfg.drone.amb)) return; ambStart(S.cfg.drone.amb); return; }
   if (S.cfg.drone.real) {
     if (TPR.bufs) { tanpuraRealStart(); return; }
     DR.on = true; syncDock();
@@ -207,6 +235,7 @@ function droneStop(quiet) {
     setTimeout(() => { try { g.disconnect(); } catch (e) { /* ignore */ } }, 700);
   }
   if (DR.src) { try { DR.src.stop(AC.currentTime + 0.5); } catch (e) { /* ignore */ } DR.src = null; }
+  if (DR.amb) { DR.amb.forEach(n => { try { n.stop(AC.currentTime + 0.5); } catch (e) { /* ignore */ } }); DR.amb = null; }
   DR.gain = null; DR.on = false; if (!quiet) syncDock();
 }
 
