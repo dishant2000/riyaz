@@ -93,6 +93,7 @@ TOOLS.alankar = box => {
     '<label>PATTERN LIBRARY<select id="a-lib"><option value="">— choose —</option>' + PAT_LIB.map(p => '<option>' + p + '</option>').join('') + '</select></label>' +
     '<label>DIRECTION<select id="a-dir">' + optObj(DIRS, A.dir) + '</select></label>' +
     '<label class="chkl"><input type="checkbox" id="a-lockdir" ' + (A.lockDir ? 'checked' : '') + '><span>KEEP MY DIRECTION<small>RANDOM PATTERN / SURPRISE ME will not change it.</small></span></label></div></fieldset>' +
+    '<details class="al-more" id="a-more"' + (A.more ? ' open' : '') + '><summary><span class="am-t">\u2699 FEEL &amp; PLAYBACK</span><span class="am-s" id="a-ms"></span></summary>' +
     '<fieldset><legend>2 · FEEL</legend><div class="ctl">' +
     '<label>RHYTHM<select id="a-rhythm"><option value="mix">🎲 MIX (random per group)</option>' + optObj(RHY, A.rhythm, v => v[0]) + '</select></label>' +
     '<label>DYNAMICS<select id="a-dyn">' + optObj(DYNS, A.dyn) + '</select></label>' +
@@ -104,7 +105,7 @@ TOOLS.alankar = box => {
     '<label class="chkl"><input type="checkbox" id="a-loop" ' + (A.loop ? 'checked' : '') + '><span>LOOP<small>Repeat after the last note until you press STOP.</small></span></label>' +
     '<label>GAP BEFORE NEXT ROUND (LOOP)<select id="a-gap">' + [[0,'No gap (restart at once)'],[0.5,'Half beat'],[1,'1 beat (default)'],[2,'2 beats'],[3,'3 beats'],[4,'4 beats'],[8,'8 beats']].map(g => '<option value="' + g[0] + '"' + (+A.gap === g[0] ? ' selected' : '') + '>' + g[1] + '</option>').join('') + '</select></label>' +
     '<label class="chkl"><input type="checkbox" id="a-auto" ' + (A.auto ? 'checked' : '') + '><span>NEW RANDOM ALANKAR EVERY ROUND<small>Works together with LOOP.</small></span></label>' +
-    '<label class="chkl"><input type="checkbox" id="a-hold" ' + (A.hold ? 'checked' : '') + '><span>END ON HELD NOTE<small>Finish with a long Sa to rest on.</small></span></label></div></fieldset></div>' +
+    '<label class="chkl"><input type="checkbox" id="a-hold" ' + (A.hold ? 'checked' : '') + '><span>END ON HELD NOTE<small>Finish with a long Sa to rest on.</small></span></label></div></fieldset></details></div>' +
     '<p class="mut">Method: (1) just listen (2) sing along (3) sing without looking at the notation (4) tempo +10 BPM. p/mp/mf/f = how soft or loud to sing. The small number below = note length (in beats).</p>' +
     '';
   const q = id => $('#' + id, box);
@@ -114,7 +115,7 @@ TOOLS.alankar = box => {
   function beatNote() {
     const tl = S.cfg.metro.taal && S.cfg.metro.taal !== 'click' && typeof TAALS !== 'undefined' ? TAALS[S.cfg.metro.taal].name : 'CLICK';
     q('a-beatnote').textContent = MT.on ? 'Top-bar METRO is ON (' + tl + ' at ' + S.cfg.metro.bpm + ' BPM). It restarts in sync with each play.' : 'Top-bar METRO is OFF, so no beats. Turn it on to practise with a click or a tabla taal.';
-    q('a-metbtn').textContent = MT.on ? 'TURN METRO OFF' : 'TURN METRO ON';
+    q('a-metbtn').textContent = MT.on ? 'TURN METRO OFF' : 'TURN METRO ON'; moreSum();
   }
   function setBtns() { q('a-play').textContent = playing ? '■ STOP' : '▶ PLAY'; beatNote(); }
   function info() {
@@ -150,7 +151,7 @@ TOOLS.alankar = box => {
   function stop() { playing = false; plStop(); $$('.nt.on', box).forEach(n => n.classList.remove('on')); setBtns(); }
   function syncUI() {
     q('a-lockdir').checked = !!A.lockDir; q('a-thaat').value = A.thaat; fillRange(); q('a-pat').value = A.pat; q('a-dir').value = A.dir; q('a-rhythm').value = A.rhythm; q('a-dyn').value = A.dyn; q('a-rest').value = A.rest;
-    q('a-bpm').value = A.bpm; q('a-bpmv').textContent = A.bpm; phint(); renderSaved();
+    q('a-bpm').value = A.bpm; q('a-bpmv').textContent = A.bpm; phint(); renderSaved(); moreSum();
   }
   function randomize() {
     A.pat = randPattern(); if (!A.lockDir) A.dir = rnd(['asc', 'rev', 'desc', 'both', 'rev']); A.rhythm = rnd(['mix', 'mix'].concat(Object.keys(RHY))); A.dyn = rnd(Object.keys(DYNS)); A.rest = rnd(['0', '0', '0.5', '1']);
@@ -163,6 +164,10 @@ TOOLS.alankar = box => {
     const n = A.saved.length; q('a-cnt').textContent = n; q('a-cnt2').textContent = n;
     q('a-saved').innerHTML = n ? A.saved.map((s, i) => '<div class="it' + (sameSaved(s, A) ? ' cur' : '') + '"><div class="it-b"><b>' + esc(savedName(s)) + (sameSaved(s, A) ? ' <span class="tag">LOADED</span>' : '') + '</b><small>' + esc((THAATS[s.thaat] ? THAATS[s.thaat][0] : s.thaat) + ' \u00B7 ' + DYNS[s.dyn]) + '</small><span class="it-n">' + esc(savedPrev(s)) + '</span></div><div class="it-a"><button class="btn sm" data-ld="' + i + '" data-noic>LOAD</button><button class="btn sm hot" data-lp="' + i + '" data-noic>\u25B6 PLAY</button><button class="btn sm" data-rm="' + i + '" data-noic aria-label="Delete this saved alankar">\u2715</button></div></div>').join('') : '<span class="mut">Nothing saved yet. Set up a pattern you like and press \u2606 SAVE THIS.</span>';
   }
+  function moreSum() {
+    const el = q('a-ms'); if (!el) return;
+    el.textContent = (A.rhythm === 'mix' ? 'MIX' : RHY[A.rhythm][0].split(' ')[0]) + ' \u00B7 ' + (DYNS[A.dyn] || '').split(' ')[0] + ' \u00B7 ' + A.bpm + ' BPM' + (A.loop ? ' \u00B7 LOOP' : '') + (MT.on ? ' \u00B7 METRO' : '');
+  }
   function phint() {
     const el = q('a-phint'); if (!el) return;
     const o = parsePat(q('a-pat').value);
@@ -171,7 +176,8 @@ TOOLS.alankar = box => {
     el.className = 'al-phint';
     el.textContent = r.err ? '\u26A0 ' + r.err : 'First group: ' + q('a-pat').value.trim().replace(/\s+/g, ' ') + '  =  ' + r.groups[0].notes.map(n => n.label).join(' ') + '   (in ' + (THAATS[A.thaat] ? THAATS[A.thaat][0] : '') + ', starting on ' + r.label(+A.lo) + ')';
   }
-  fillRange(); renderSaved(); phint();
+  fillRange(); renderSaved(); phint(); moreSum();
+  q('a-more').ontoggle = () => { A.more = q('a-more').open; save(); };
   const num = (k, el) => { A[k] = +el.value; save(); };
   box.onchange = e => {
     const t = e.target, id = t.id;
@@ -182,9 +188,9 @@ TOOLS.alankar = box => {
     else if (id === 'a-lib') { if (t.value) { A.pat = t.value; q('a-pat').value = t.value; t.value = ''; } }
     else if (id === 'a-dir') A.dir = t.value; else if (id === 'a-rhythm') A.rhythm = t.value; else if (id === 'a-dyn') A.dyn = t.value; else if (id === 'a-rest') A.rest = t.value;
     else if (id === 'a-loop') A.loop = t.checked; else if (id === 'a-gap') A.gap = +t.value; else if (id === 'a-auto') A.auto = t.checked; else if (id === 'a-hold') A.hold = t.checked;
-    save(); phint(); renderSaved(); if (playing) info(); else gen();
+    save(); phint(); renderSaved(); moreSum(); if (playing) info(); else gen();
   };
-  q('a-bpm').oninput = e => { num('bpm', e.target); S.cfg.metro.bpm = A.bpm; const mb = $('#metBpm'); if (mb) mb.value = A.bpm; q('a-bpmv').textContent = A.bpm; info(); beatNote(); };
+  q('a-bpm').oninput = e => { num('bpm', e.target); S.cfg.metro.bpm = A.bpm; const mb = $('#metBpm'); if (mb) mb.value = A.bpm; q('a-bpmv').textContent = A.bpm; info(); beatNote(); moreSum(); };
   q('a-metbtn').onclick = () => { ac(); if (MT.on) metStop(); else metStart(); beatNote(); };
   q('a-lockdir').onchange = e => { A.lockDir = e.target.checked; save(); };
   let _pt = 0;

@@ -2018,3 +2018,17 @@ html[data-style="glass"] .tipPop{background:rgba(24,20,100,.55);-webkit-backdrop
 .al-saved .saved .it button:hover{background:var(--hot);color:#000}
 #a-mine b{margin-left:4px}
 .al-tap{margin:2px 0 6px;font-size:12px;opacity:.75;letter-spacing:.02em}
+
+/* ALANKAR: FEEL + PLAYBACK tucked away; the summary line still shows the current choices */
+.al-more{border:1px solid var(--line,rgba(128,128,128,.4));border-radius:12px;padding:0 10px;background:transparent}
+.al-more>summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:12px 2px;cursor:pointer;list-style:none;min-height:44px}
+.al-more>summary::-webkit-details-marker{display:none}
+.al-more>summary::after{content:'\25BE';margin-left:auto;opacity:.6;transition:transform .2s}
+.al-more[open]>summary::after{transform:rotate(180deg)}
+.al-more .am-t{font-weight:800;letter-spacing:.06em;font-size:13px}
+.al-more .am-s{font-size:12px;opacity:.75;letter-spacing:.03em}
+.al-more[open]{display:grid;gap:12px;padding-bottom:12px}
+.al-more[open]>summary{padding-bottom:2px}
+.al-more>summary{position:relative;padding-right:26px}
+.al-more>summary::after{position:absolute;right:4px;top:50%;margin-top:-9px;margin-left:0}
+.al-more[open]>summary::after{transform:rotate(180deg)}
