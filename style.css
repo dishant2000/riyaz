@@ -658,3 +658,15 @@ html[data-theme="paper"] h2,html[data-theme="paper"] h3{text-transform:none;font
 html[data-theme="paper"] .btn{text-transform:none;font-weight:600;border-radius:3px}
 html[data-theme="paper"] .hero{background:#f4d9a8;color:#2e2a26}
 html[data-theme="aurora"] .hero .kicker,html[data-theme="aurora"] .hero .tag,html[data-theme="aurora"] .hero .tag *{background:rgba(16,18,46,.85);color:#eef0ff;border-color:transparent}
+
+/* ===== heatmap v2: weekday-aligned, smooth intensity ===== */
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.heat .hd{text-align:center;font-size:11px;opacity:.6;letter-spacing:.05em;font-weight:700;border:0;padding:0}
+.heat i{position:relative;overflow:hidden;font-style:normal;font-weight:600;font-size:13px;text-align:center;padding:9px 0;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);isolation:isolate}
+.heat i::before{content:'';position:absolute;inset:0;background:var(--hot);opacity:var(--a,0);z-index:-1}
+.heat i.hi{color:#141414;font-weight:800}
+.heat i.fut{opacity:.35;border-style:dashed}
+.heat i.first{border-color:var(--ink)}
+.heat i.now{outline:2px solid var(--ink);outline-offset:1px}
+.heat-leg{display:flex;align-items:center;gap:8px;margin:10px 0 2px;font-size:12px;opacity:.8}
+.heat-bar{flex:1;max-width:160px;height:10px;border-radius:6px;border:1px solid var(--line);background:linear-gradient(90deg,var(--paper),var(--hot))}

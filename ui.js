@@ -208,14 +208,17 @@ PAGES.today = el => {
     }).join('') + '</ul>';
   }
   function drawHeat() {
-    const cells = []; const d = new Date(); d.setDate(d.getDate() - 34);
+    /* 5 week rows, Mon-Sun columns, colour intensity grows smoothly with minutes (30+ min = full colour) */
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const mondayOff = (today.getDay() + 6) % 7, d = new Date(today); d.setDate(d.getDate() - mondayOff - 28);
+    const cells = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => '<b class="hd">' + x + '</b>');
     for (let i = 0; i < 35; i++) {
-      const key = dkey(d), m = Math.round(daySecs(key) / 60), on = dayActive(key);
-      const c = !on ? 'h0' : m >= 25 ? 'h3' : m >= 10 ? 'h2' : 'h1';
-      cells.push('<i class="' + c + (key === k ? ' now' : '') + '" title="' + key + ' · ' + m + ' min">' + d.getDate() + '</i>');
+      const key = dkey(d), m = Math.round(daySecs(key) / 60), on = dayActive(key), fut = d > today;
+      const a = !on ? 0 : Math.max(0.22, Math.min(1, m / 30));
+      cells.push('<i class="' + (fut ? 'fut ' : '') + (a > 0.5 ? 'hi ' : '') + (d.getDate() === 1 ? 'first ' : '') + (key === k ? 'now' : '') + '" style="--a:' + a.toFixed(2) + '" title="' + key + ' · ' + (on ? m + ' min' : 'no riyaz') + '">' + d.getDate() + '</i>');
       d.setDate(d.getDate() + 1);
     }
-    $('#heat').innerHTML = '<div class="heat">' + cells.join('') + '</div><p class="mut">Empty = no riyaz · pink = done · black = 25+ min</p>';
+    $('#heat').innerHTML = '<div class="heat">' + cells.join('') + '</div><div class="heat-leg"><span>0</span><i class="heat-bar"></i><span>30+ min</span></div><p class="mut">Stronger colour = more minutes that day. Faint = marked done with little time. Outlined = today.</p>';
   }
   const plan = $('#plan');
   plan.onclick = e => {
