@@ -14,7 +14,7 @@ function ac() {
 const saFreq = () => midiHz(S.cfg.sa);
 const semiFreq = s => saFreq() * Math.pow(2, s / 12);
 
-/* ---- sampled instruments (samples/*.js, base64 mp3, file:// pe bhi chalte hain) ---- */
+/* ---- sampled instruments (samples/*.js, base64 mp3, also work from file://) ---- */
 const INST = { synth: { label: 'SYNTH' }, harmonium: { label: 'HARMONIUM', gain: 2.6, rel: 0.12 }, piano: { label: 'GRAND PIANO', gain: 2.4, rel: 0.35 }, epiano: { label: 'E-PIANO', gain: 2.4, rel: 0.3 } };
 const BUF = {}, LOADING = {};
 function instStatus(t) { const e = document.getElementById('instStat'); if (e) e.textContent = t; }

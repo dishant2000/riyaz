@@ -2,64 +2,68 @@
 /* ============ GUIDE: simple daily-habit instructions ============ */
 PAGES.guide = el => {
   const step = (n, t, d) => '<li class="gstep"><span class="gn">' + n + '</span><div><b>' + t + '</b><p>' + d + '</p></div></li>';
+  const list = (arr, cls) => '<ul class="focus ' + (cls || '') + '">' + arr.map(x => '<li><span>' + (Array.isArray(x) ? '<b>' + esc(x[0]) + '</b> → ' + esc(x[1]) : esc(x)) + '</span></li>').join('') + '</ul>';
   el.innerHTML =
-    '<section class="box hero"><div class="kicker">START HERE</div><h2>ROZ KA RIYAZ, 3 STEP ME</h2>' +
+    '<section class="box hero"><div class="kicker">START HERE</div><h2>DAILY RIYAZ IN 3 STEPS</h2>' +
     '<ol class="gsteps">' +
-    step(1, 'TODAY tab kholo → START RIYAZ dabao', 'Headphones lagao. Tanpura apne aap nahi chalta, upar TANPURA button dabao. Bas.') +
-    step(2, 'Timer follow karo aur gao', 'Har stage ka timer chalta hai aur stage badalte hi beep aata hai. Screen pe jo exercise dikhe wahi karo. Zyada sochna nahi hai.') +
-    step(3, 'Khatam hone par 1 line likho', 'Har stage ke neeche NOTES me "kya feel hua" likho. Bas ek line kaafi hai. Isi se improvement dikhta hai.') +
+    step(1, 'Open the TODAY tab → press START RIYAZ', 'Put on headphones. The tanpura does not start by itself: press the TANPURA button in the top bar. That is all.') +
+    step(2, 'Follow the timer and sing', 'Each stage has its own timer and a beep when the stage changes. Just do the exercise shown on screen. Do not overthink it.') +
+    step(3, 'Write one line when you finish', 'Under every stage there is a NOTES box. Write what it felt like. One line is enough, and that is how you see progress.') +
     '</ol></section>' +
 
-    '<section class="box"><h3>HABIT BANANE KE 5 SIMPLE RULES</h3><ul class="focus tips">' +
-    ['Roz ek hi time: jaise chai se pehle ya raat ko khana khane ke baad. Time fix hoga to dimaag sochega nahi.',
-     'Kam se kam wala din: mann na ho to LIGHT DAY (10 min) dabao. Streak tootna nahi chahiye, perfect hona zaroori nahi.',
-     'Streak dekho: TODAY tab pe DAY STREAK aur heatmap dikhta hai. Khali dabba dekh ke bura lagta hai, wahi kaam karta hai.',
-     'Pehle 7 din sirf routine follow karo. Settings mat badlo, naye exercise mat jodo.',
-     'Hafte me ek baar (jaise Sunday) pichle notes padho aur ek recording sunke compare karo.'
-    ].map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul></section>' +
+    '<section class="box"><h3>5 SIMPLE RULES TO BUILD THE HABIT</h3>' + list([
+      'Same time every day, for example before your tea or after dinner. A fixed time means your brain stops negotiating.',
+      'Minimum-effort day: if you do not feel like it, press LIGHT DAY (10 min). Keep the streak alive; being perfect is not required.',
+      'Watch the streak: the TODAY tab shows DAY STREAK and a heatmap. Seeing an empty box feels bad, and that is what makes it work.',
+      'For the first 7 days only follow the routine. Do not change settings or add new exercises.',
+      'Once a week (say Sunday) read your old notes in the NOTES tab and compare two recordings.'
+    ], 'tips') + '</section>' +
 
-    '<section class="box"><h3>HAR TAB KYA KARTA HAI</h3><ul class="focus tips">' +
-    [['TODAY', 'Aaj ka plan, START RIYAZ, streak, minutes badalna.'],
-     ['1 BREATH', 'Saans ka pacer aur ek saans me kitna lamba gaa sakte ho.'],
-     ['2 STABLE NOTE', 'Sa hold karo, live meter dikhata hai sur kitna sthir hai.'],
-     ['3 SOVT', '10 straw / trill / hum exercises. Roz 4 suggest hote hain (★ AAJ).'],
-     ['4 ALANKAR', 'Random alankar, rhythm aur dynamics ke saath. SURPRISE ME dabao aur gao.'],
-     ['5 EAR TRAINING', 'Icebreaker: swara pehchano, fast phrases, resolve drill. 30 min ke routine me default OFF hai. Chahiye to TODAY ke planner me tick kar do ya is tab me alag se practice karo.'],
-     ['6 SONG', 'Hafte ka ek gaana ya swaramalika, 7 din ka plan aur recording.'],
-     ['GUIDE / TIPS', 'Ye page aur voice care ke tips.'],
-     ['DATA & SYNC', 'Backup, aur optional Google Drive sync (phone aur laptop dono pe same data).']
-    ].map(x => '<li><span><b>' + esc(x[0]) + '</b> → ' + esc(x[1]) + '</span></li>').join('') + '</ul></section>' +
+    '<section class="box"><h3>WHAT EACH TAB DOES</h3>' + list([
+      ['TODAY', 'Today\'s plan, START RIYAZ, streak, changing minutes.'],
+      ['1 BREATH', 'Breath pacer and a stopwatch for how long you can sing in one breath.'],
+      ['2 STABLE NOTE', 'Hold Sa; the live meter shows how steady your pitch is.'],
+      ['3 SOVT', '10 straw / trill / hum exercises. 4 are suggested each day (★ TODAY).'],
+      ['4 ALANKAR', 'Random alankars with rhythm and dynamics. Press SURPRISE ME and sing.'],
+      ['5 EAR TRAINING', 'Icebreaker: name the swara, fast phrases, resolve drill. It is OFF by default in the 30-minute routine; tick it in the TODAY planner or practise it separately here.'],
+      ['6 SONG', 'One song or swaramalika per week, a 7-day plan and recordings.'],
+      ['NOTES', 'Every note from every stage in one place, with search, filters and a quick-note box.'],
+      ['GUIDE / TIPS', 'This page, plus voice-care tips (you can edit, add and restore tips).'],
+      ['SETTINGS', 'Backup, resetting exercises / points / tips, and optional Google Drive sync (same data on phone and laptop).']
+    ]) + '</section>' +
 
-    '<section class="box"><h3>AUDIO BAR (UPAR)</h3><ul class="focus tips">' +
-    ['TANPURA aur METRO: ek tap me on / off. Phone pe baaki settings "⚙ AUDIO" ke andar hain.',
-     'SA: apni awaaz ke hisaab se chuno. Aaraam se gaa sako wahi sahi hai. Pata na ho to D ya D# se shuru karo (kam awaaz) ya F se (aam awaaz), gala kasne lage to neeche karo.',
-     'SOUND: harmonium, grand piano, e-piano ya synth. Jo sunne me aasan lage wahi rakho.',
-     'THEME: cream, sage, sky, lavender, night ya GTA 6 vice sunset. Jo aankhon ko aaram de wahi rakho.',
-     'TANPURA FILE: apna tanpura audio load kar sakte ho. Phir SA ko us file ki key se match karo.',
-     '♫ TRACKS: apne YouTube backing tracks ka link save karo. Kisi bhi tab me play, pause, agla, pichla, loop aur speed chal jati hai. Drive sync on ho to tracks bhi sync hote hain.'
-    ].map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul></section>' +
+    '<section class="box"><h3>THE TOP BAR AND BOTTOM PLAYER</h3>' + list([
+      'TANPURA and METRO: one tap to switch on / off. On a phone the other settings are inside the settings button. Use the arrow button to minimize the top bar.',
+      'TAAL: pick a tabla taal (Teentaal, Keherwa, Dadra, Rupak, Jhaptal, Ektaal) instead of a plain click. BPM is the speed of one matra, and the boxes show sam, khali and tali. The tabla is tuned to your SA.',
+      'SA: pick it to suit your voice, from F up to C5. Whatever you can sing comfortably is right. If unsure, start from D or D# (lower voice) or F (average voice) and go lower if your throat tightens.',
+      'SOUND: harmonium, grand piano, e-piano or synth. Keep whichever is easiest to hear.',
+      'THEME: cream, sage, sky, lavender, night or GTA 6 vice sunset. Pick what is easy on your eyes.',
+      'TANPURA: the real tanpura loop is the default. You can switch to the synth, or load your own tanpura file and match SA to its key.',
+      'Bottom player: save YouTube backing tracks and play them from any tab. Tap the bar to open the full player with seek, -10 / +10, A-B repeat, loop, speed, volume and a search box. Tracks sync through Drive if sync is on.'
+    ], 'tips') + '</section>' +
 
-    '<section class="box"><h3>PEHLA HAFTA (SUGGESTED)</h3><ul class="focus tips">' +
-    ['Din 1-2: sirf TODAY se START RIYAZ. Kuch aur mat chhedo.',
-     'Din 3-4: Stable note ka meter dekho. Wobble kam karne pe dhyan do.',
-     'Din 5-6: Ear training me Level 1 (Sa Ga Pa) 90% sahi karo, phir Level 2.',
-     'Din 7: SONG tab me ek chhota gaana chuno, notes dekho aur ek recording lo.'
-    ].map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul></section>' +
+    '<section class="box"><h3>FIRST WEEK (SUGGESTED)</h3>' + list([
+      'Days 1-2: only START RIYAZ from TODAY. Do not touch anything else.',
+      'Days 3-4: watch the Stable Note meter. Focus on reducing wobble.',
+      'Days 5-6: in Ear Training get Level 1 (Sa Ga Pa) to 90% correct, then Level 2.',
+      'Day 7: pick a short song in the SONG tab, read the notes and make one recording.'
+    ], 'tips') + '</section>' +
 
-    '<section class="box"><h3>PHONE ME USE KARNA</h3><ul class="focus tips">' +
-    ['Chrome me link kholo → menu → "Install app" / "Add to Home screen". Phir ye app ki tarah khulega.',
-     'Mic wale tools (meter, Sing the Sur, recording) ke liye mic permission do.',
-     'Headphones zaroor lagao, warna tanpura mic me aa jata hai aur sur galat padha jata hai.',
-     'Timer chalte waqt screen on rakhna padta hai. Phone ko side me rakh ke gao.',
-     'Phone aur laptop dono pe same data chahiye to DATA & SYNC me Google Drive connect karo.'
-    ].map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul></section>' +
+    '<section class="box"><h3>USING IT ON A PHONE</h3>' + list([
+      'Open the link in Chrome → menu → "Install app" / "Add to Home screen". It then opens like an app.',
+      'Allow the microphone for the mic tools (meter, Sing the Sur, recording).',
+      'Always use headphones, otherwise the tanpura leaks into the mic and the pitch is read wrongly.',
+      'The screen has to stay on while the timer runs. Put the phone down beside you and sing.',
+      'To have the same data on phone and laptop, connect Google Drive in SETTINGS.',
+      'YouTube backing tracks only play from an http(s) link, not from a local file.'
+    ], 'tips') + '</section>' +
 
-    '<section class="box"><h3>ATAK JAO TO</h3><ul class="focus tips">' +
-    ['Awaaz nahi nikal rahi / bhaari hai: SOVT se shuru karo, zor mat lagao.',
-     'Sur nahi pakad paa rahe: tanpura volume badhao aur SA ko apni range me neeche karo.',
-     'Ear training mushkil: Level 1 me wapas jao aur sirf 3 swara pe chalo.',
-     'Mann nahi: LIGHT DAY dabao aur sirf 10 min karo.'
-    ].map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul></section>' +
+    '<section class="box"><h3>IF YOU GET STUCK</h3>' + list([
+      'Voice will not come out / feels heavy: start with SOVT and do not force it.',
+      'Cannot catch the pitch: raise the tanpura volume and lower SA into your range.',
+      'Ear training feels hard: go back to Level 1 and use only 3 swaras.',
+      'No motivation: press LIGHT DAY and do just 10 minutes.'
+    ], 'tips') + '</section>' +
 
-    '<section class="box"><a class="btn hot big" href="#today">TODAY PE JAO →</a></section>';
+    '<section class="box"><a class="btn hot big" href="#today">GO TO TODAY →</a></section>';
 };

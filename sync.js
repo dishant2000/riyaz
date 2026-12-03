@@ -76,7 +76,7 @@ function mergeData(L, R) {
   const m = merge(defaults(), base); m.cfg.sync = clone(L.cfg.sync); return m;
 }
 const sig = o => { const p = clone(o); delete p.updated; if (p.cfg) delete p.cfg.sync; return JSON.stringify(p); };
-function fmtAgo(t) { return t ? new Date(t).toLocaleString('en-IN') : 'kabhi nahi'; }
+function fmtAgo(t) { return t ? new Date(t).toLocaleString('en-IN') : 'never'; }
 async function syncNow() {
   const R = await pullRemote();
   if (!R) { S.cfg.sync.last = Date.now(); S.cfg.sync.lastRemote = S.updated || Date.now(); await pushRemote(payload()); save(); return 'Drive me pehli baar upload ho gaya.'; }
@@ -100,7 +100,7 @@ function syncAfterSave() {
     if (!syOk() || SY.busy) return; SY.busy = true;
     try {
       const R = await pullRemote();
-      if (R && (R.updated || 0) > (S.cfg.sync.lastRemote || 0) && sig(R) !== sig(S)) { toast('Dusre device pe naya data hai. DATA & SYNC me SYNC NOW dabao.'); }
+      if (R && (R.updated || 0) > (S.cfg.sync.lastRemote || 0) && sig(R) !== sig(S)) { toast('Dusre device pe naya data hai. SETTINGS me SYNC NOW dabao.'); }
       else { const t = Date.now(); S.updated = t; await pushRemote(payload()); S.cfg.sync.lastRemote = t; S.cfg.sync.last = t; localStorage.setItem(KEY, JSON.stringify(S)); const e = $('#syLast'); if (e) e.textContent = fmtAgo(t); }
     } catch (e) { console.warn('auto sync', e); }
     SY.busy = false;
@@ -113,21 +113,21 @@ PAGES.data = el => {
   const clean = _dataPage(el);
   el.insertAdjacentHTML('afterbegin',
     '<section class="box" id="syncBox"><h2>GOOGLE DRIVE SYNC <small class="mut">(optional)</small></h2>' +
-    '<p>Phone aur laptop dono pe same data chahiye to ye on karo. Data tumhare Google Drive ke private "app data" folder me ek chhoti file me jata hai (normal Drive files me nahi dikhta). Na karo to bhi app poori tarah chalta hai.</p>' +
+    '<p>Turn this on if you want the same data on your phone and laptop. Data goes into one small file in your Google Drive\u2019s private "app data" folder (it does not show up among normal Drive files). The app works fully without it too.</p>' +
     '<details><summary class="btn sm">SETUP GUIDE (ek baar, ~5 min)</summary><ol class="steps">' +
-    '<li>console.cloud.google.com kholo aur naya project banao.</li>' +
-    '<li>APIs &amp; Services → Library me "Google Drive API" search karke Enable karo.</li>' +
-    '<li>OAuth consent screen (Google Auth Platform) → External → app name "Riyaz Trainer" → apna email Test user me add karo.</li>' +
-    '<li>Credentials → Create credentials → OAuth client ID → Web application. <b>Authorized JavaScript origins</b> me is app ka origin daalo (jaise <code>https://username.github.io</code>, path ke bina). Create karo aur Client ID copy karo.</li>' +
-    '<li>Client ID neeche paste karo (ya developer ho to <code>config.js</code> me <code>RIYAZ_GOOGLE_CLIENT_ID</code> me ek baar daal do, phir har device pe sirf CONNECT dabana padega) → CONNECT GOOGLE. Sirf "drive.appdata" permission maangi jati hai.</li>' +
-    '<li>Doosre device pe wahi link kholo, wahi Client ID daalo aur SYNC NOW dabao.</li>' +
-    '</ol><p class="mut">Note: consent screen "Testing" me ho to Google kuch dinon baad dobara login maang sakta hai. Ye normal hai.</p></details>' +
+    '<li>Open console.cloud.google.com and create a new project.</li>' +
+    '<li>APIs &amp; Services → Library: search for "Google Drive API" and Enable it.</li>' +
+    '<li>OAuth consent screen (Google Auth Platform) → External → app name "Riyaz Trainer" → add your own email as a Test user.</li>' +
+    '<li>Credentials → Create credentials → OAuth client ID → Web application. Under <b>Authorized JavaScript origins</b> add this app\u2019s origin (e.g. <code>https://username.github.io</code>, without any path). Create it and copy the Client ID.</li>' +
+    '<li>Paste the Client ID below (or, as a developer, put it once in <code>config.js</code> as <code>RIYAZ_GOOGLE_CLIENT_ID</code>, then every device only needs CONNECT) → CONNECT GOOGLE. Only the "drive.appdata" permission is requested.</li>' +
+    '<li>On the other device open the same link, enter the same Client ID and press SYNC NOW.</li>' +
+    '</ol><p class="mut">Note: if the consent screen is in "Testing" mode Google may ask you to sign in again after a few days. This is normal.</p></details>' +
     '<label class="fld">OAUTH CLIENT ID<input id="syId" type="text" autocomplete="off" placeholder="xxxx.apps.googleusercontent.com"></label>' +
     '<div class="row"><button class="btn hot" id="syConn">CONNECT GOOGLE</button><button class="btn" id="syNow">⇅ SYNC NOW</button></div>' +
-    '<div class="row"><button class="btn sm" id="syUp">⬆ UPLOAD (Drive ko overwrite)</button><button class="btn sm" id="syDown">⬇ DOWNLOAD (is device ko overwrite)</button><button class="btn sm" id="syOff">DISCONNECT</button></div>' +
-    '<label class="chkl"><input type="checkbox" id="syAuto"> AUTO SYNC: badlav ke baad apne aap upload (connect hone par)</label>' +
+    '<div class="row"><button class="btn sm" id="syUp">⬆ UPLOAD (overwrite Drive)</button><button class="btn sm" id="syDown">⬇ DOWNLOAD (overwrite this device)</button><button class="btn sm" id="syOff">DISCONNECT</button></div>' +
+    '<label class="chkl"><input type="checkbox" id="syAuto"> AUTO SYNC: upload automatically after changes (once connected)</label>' +
     '<div class="info" id="syMsg"></div><div class="mut">Last sync: <span id="syLast"></span></div>' +
-    '<p class="mut"><b>SYNC NOW</b> dono taraf ka data jodta hai: dino ka riyaz aur notes dono rakhta hai, kuch delete nahi karta. UPLOAD / DOWNLOAD ek taraf ka data doosri taraf se badal dete hain.</p></section>');
+    '<p class="mut"><b>SYNC NOW</b> merges both sides: it keeps the days and notes from both and deletes nothing. UPLOAD / DOWNLOAD replace one side with the other.</p></section>');
   const id = $('#syId', el); id.value = S.cfg.sync.clientId || ''; id.onchange = () => { S.cfg.sync.clientId = id.value.trim(); SY.fileId = null; save(); };
   $('#syLast', el).textContent = fmtAgo(S.cfg.sync.last);
   const au = $('#syAuto', el); au.checked = !!S.cfg.sync.auto; au.onchange = () => { S.cfg.sync.auto = au.checked; save(); };
@@ -146,9 +146,9 @@ PAGES.data = el => {
   $('#syOff', el).onclick = () => { try { if (SY.tok && window.google) google.accounts.oauth2.revoke(SY.tok, () => { }); } catch (e) { /* ignore */ } SY.tok = null; S.cfg.sync.consented = false; S.cfg.sync.auto = false; au.checked = false; save(); syMsg('Disconnect ho gaya.'); };
   el.insertAdjacentHTML('beforeend',
     '<section class="box"><h3>CREDITS (SOUNDS)</h3><ul class="credits">' +
-    '<li><b>Grand piano:</b> Splendid Grand Piano (Alexander Holm), public domain, via <a href="https://github.com/sfzinstruments/SplendidGrandPiano" target="_blank" rel="noopener">sfzinstruments</a> aur <a href="https://github.com/danigb/samples" target="_blank" rel="noopener">danigb/samples</a>.</li>' +
+    '<li><b>Grand piano:</b> Splendid Grand Piano (Alexander Holm), public domain, via <a href="https://github.com/sfzinstruments/SplendidGrandPiano" target="_blank" rel="noopener">sfzinstruments</a> and <a href="https://github.com/danigb/samples" target="_blank" rel="noopener">danigb/samples</a>.</li>' +
     '<li><b>E-piano:</b> Yamaha CP80 samples by Greg Sullivan, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, via danigb/samples.</li>' +
     '<li><b>Harmonium:</b> "Harmonium samples all keys and drones" by donyaquick on <a href="https://freesound.org/people/donyaquick/sounds/330410/" target="_blank" rel="noopener">Freesound</a>, CC BY 3.0 (as listed by <a href="https://github.com/nbrosowsky/tonejs-instruments" target="_blank" rel="noopener">tonejs-instruments</a>).</li>' +
-    '<li>Samples ko trim, normalize aur compress kiya gaya hai. Tanpura default me app ke andar synthesize hota hai.</li></ul></section>');
+    '<li>Samples were trimmed, normalized and compressed. The real-tanpura loops and the tabla bols were synthesized for this app (no third-party recordings), and the synth tanpura is generated live in the browser.</li></ul></section>');
   return clean;
 };

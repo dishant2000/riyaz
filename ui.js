@@ -9,12 +9,13 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; 
 function pulseMetro() { const b = $('#metBtn'); if (!b) return; b.classList.add('pulse'); setTimeout(() => b.classList.remove('pulse'), 90); }
 
 /* ---------- tabs ---------- */
-const TABS = [{ id: 'today', label: 'TODAY' }].concat(STAGES.map(s => ({ id: s.id, label: s.n + ' ' + s.short }))).concat([{ id: 'notes', label: 'NOTES' }, { id: 'guide', label: 'GUIDE' }, { id: 'tips', label: 'TIPS' }, { id: 'data', label: 'DATA & SYNC' }]);
+const TABS = [{ id: 'today', label: 'TODAY' }].concat(STAGES.map(s => ({ id: s.id, label: s.n + ' ' + s.short }))).concat([{ id: 'notes', label: 'NOTES' }, { id: 'guide', label: 'GUIDE' }, { id: 'tips', label: 'TIPS' }, { id: 'settings', label: 'SETTINGS' }]);
 function buildTabs() {
   $('#tabs').innerHTML = TABS.map(t => '<button data-t="' + t.id + '" data-noic>' + ic(t.id) + '<span class="lb">' + esc(t.label.replace(/^\d\s/, '')) + '</span></button>').join('');
   $('#tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) setTab(b.dataset.t); };
 }
 function setTab(id, push) {
+  if (id === 'data') id = 'settings';
   if (!PAGES[id]) id = 'today';
   if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
   TAB = id;
@@ -138,7 +139,7 @@ function runEnd(finished) {
   try { if (Run.wl) Run.wl.release(); } catch (e) { /* ignore */ } Run.wl = null;
   drawRunbar();
   if (finished) { fanfare(); toast('RIYAZ COMPLETE. Shabaash! Ab notes likh lo.'); } else toast('Riyaz roka gaya');
-  if (TAB === 'today' || TAB === 'data') setTab(TAB, false);
+  if (TAB === 'today' || TAB === 'settings') setTab(TAB, false);
 }
 function drawRunbar() {
   const r = $('#runbar');
@@ -160,10 +161,10 @@ PAGES.today = el => {
   const k = dkey();
   el.innerHTML =
     '<section class="box hero"><div class="kicker">' + k + ' · ' + new Date().toLocaleDateString('en-IN', { weekday: 'long' }).toUpperCase() + '</div>' +
-    '<h2>AAJ KA RIYAZ</h2><p class="hint">Pehli baar? <a href="#guide">GUIDE</a> padho (2 min). Roz ka kaam: START dabao, timer follow karo, gao, notes likho.</p><div class="stats" id="stats"></div>' +
+    '<h2>TODAY\u2019S RIYAZ</h2><p class="hint">First time? Read the <a href="#guide">GUIDE</a> (2 min). Daily routine: press START, follow the timer, sing, write notes.</p><div class="stats" id="stats"></div>' +
     '<div class="row"><button class="btn hot big" id="goBtn">START RIYAZ ▶</button><span id="goInfo" class="tag"></span></div></section>' +
-    '<section class="box"><h3>ROUTINE PLANNER</h3><p class="mut">Jo stages ON hain wahi timer me chalenge. Order, minutes, sab badal sakte ho.</p><div id="plan"></div></section>' +
-    '<div class="grid2"><section class="box"><h3>AAJ KI STATUS</h3><div id="status"></div></section>' +
+    '<section class="box"><h3>ROUTINE PLANNER</h3><p class="mut">Only stages that are ON run in the timer. You can change the order and minutes.</p><div id="plan"></div></section>' +
+    '<div class="grid2"><section class="box"><h3>TODAY\u2019S STATUS</h3><div id="status"></div></section>' +
     '<section class="box"><h3>PICHLE 5 HAFTE</h3><div id="heat"></div></section></div>';
 
   function drawStats() {
@@ -207,7 +208,7 @@ PAGES.today = el => {
       cells.push('<i class="' + c + (key === k ? ' now' : '') + '" title="' + key + ' · ' + m + ' min">' + d.getDate() + '</i>');
       d.setDate(d.getDate() + 1);
     }
-    $('#heat').innerHTML = '<div class="heat">' + cells.join('') + '</div><p class="mut">Khali = riyaz nahi · gulabi = hua · kaala = 25+ min</p>';
+    $('#heat').innerHTML = '<div class="heat">' + cells.join('') + '</div><p class="mut">Empty = no riyaz · pink = done · black = 25+ min</p>';
   }
   const plan = $('#plan');
   plan.onclick = e => {
@@ -238,9 +239,9 @@ function exBlock(box, st) {
   const missEx = st.ex.filter(d0 => !list.some(e => e.name === d0.name));
   box.innerHTML = '<h3>EXERCISES <span class="tag">' + tot + ' MIN</span></h3><ul class="chk">' + list.map(e =>
     '<li><label><input type="checkbox" data-ex="' + e.id + '" ' + (d.ex[e.id] ? 'checked' : '') + '><span><b>' + esc(e.name) + '</b> ' + (e.min ? '<em>' + e.min + ' MIN</em>' : '') + '<br><small>' + esc(e.desc || '') + '</small></span></label><button class="x" data-del="' + e.id + '" title="delete">✕</button></li>').join('') +
-    '</ul><details><summary class="btn sm">+ ADD EXERCISE</summary><div class="form"><input id="exN" placeholder="NAME"><input id="exM" type="number" min="0" placeholder="MIN"><input id="exD" placeholder="KAISE KARNA HAI"><button class="btn hot" id="exAdd">ADD</button></div></details>' +
-    (missEx.length ? '<details class="restore"><summary class="btn sm">↺ HATAYE HUYE WAPAS LAO (' + missEx.length + ')</summary><ul class="chk">' + missEx.map((e, i) => '<li><span><b>' + esc(e.name) + '</b> ' + (e.min ? '<em>' + e.min + ' MIN</em>' : '') + '<br><small>' + esc(e.desc || '') + '</small></span><button class="btn sm" data-rs="' + i + '">+ WAPAS</button></li>').join('') + '</ul><button class="btn sm" id="exRestAll">SAB WAPAS LAO</button></details>' : '') +
-    '<button class="link" id="exReset">sab default pe reset (apne jode hue hat jayenge)</button>';
+    '</ul><details><summary class="btn sm">+ ADD EXERCISE</summary><div class="form"><input id="exN" placeholder="NAME"><input id="exM" type="number" min="0" placeholder="MIN"><input id="exD" placeholder="HOW TO DO IT"><button class="btn hot" id="exAdd">ADD</button></div></details>' +
+    (missEx.length ? '<details class="restore"><summary class="btn sm">↺ RESTORE REMOVED (' + missEx.length + ')</summary><ul class="chk">' + missEx.map((e, i) => '<li><span><b>' + esc(e.name) + '</b> ' + (e.min ? '<em>' + e.min + ' MIN</em>' : '') + '<br><small>' + esc(e.desc || '') + '</small></span><button class="btn sm" data-rs="' + i + '">+ RESTORE</button></li>').join('') + '</ul><button class="btn sm" id="exRestAll">RESTORE ALL</button></details>' : '') +
+    '<button class="link" id="exReset">reset everything to defaults (items you added will be removed)</button>';
   box.onchange = e => { const c = e.target.closest('[data-ex]'); if (c) { D().ex[c.dataset.ex] = c.checked; save(); } };
   box.onclick = e => {
     const del = e.target.closest('[data-del]');
@@ -258,10 +259,10 @@ function exBlock(box, st) {
 function focusBlock(box, st) {
   const list = S.focus[st.id];
   const missF = st.focus.filter(t => !list.includes(t));
-  box.innerHTML = '<h3>DIMAAG ME RAKHO</h3><ul class="focus">' + list.map((t, i) => '<li><span>' + esc(t) + '</span><button class="x" data-fd="' + i + '">✕</button></li>').join('') +
-    '</ul><div class="form"><input id="fcT" placeholder="NAYA POINT LIKHO"><button class="btn hot" id="fcAdd">ADD</button></div>' +
-    (missF.length ? '<details class="restore"><summary class="btn sm">↺ HATAYE HUYE WAPAS LAO (' + missF.length + ')</summary><ul class="focus">' + missF.map((t, i) => '<li><span>' + esc(t) + '</span><button class="btn sm" data-fr="' + i + '">+ WAPAS</button></li>').join('') + '</ul><button class="btn sm" id="fcRestAll">SAB WAPAS LAO</button></details>' : '') +
-    '<button class="link" id="fcReset">sab default pe reset (apne jode hue hat jayenge)</button>';
+  box.innerHTML = '<h3>KEEP IN MIND</h3><ul class="focus">' + list.map((t, i) => '<li><span>' + esc(t) + '</span><button class="x" data-fd="' + i + '">✕</button></li>').join('') +
+    '</ul><div class="form"><input id="fcT" placeholder="WRITE A NEW POINT"><button class="btn hot" id="fcAdd">ADD</button></div>' +
+    (missF.length ? '<details class="restore"><summary class="btn sm">↺ RESTORE REMOVED (' + missF.length + ')</summary><ul class="focus">' + missF.map((t, i) => '<li><span>' + esc(t) + '</span><button class="btn sm" data-fr="' + i + '">+ RESTORE</button></li>').join('') + '</ul><button class="btn sm" id="fcRestAll">RESTORE ALL</button></details>' : '') +
+    '<button class="link" id="fcReset">reset everything to defaults (items you added will be removed)</button>';
   const add = () => { const v = $('#fcT', box).value.trim(); if (!v) return; S.focus[st.id].push(v); save(); focusBlock(box, st); };
   box.onclick = e => {
     const d = e.target.closest('[data-fd]');
@@ -278,12 +279,12 @@ function noteBlock(box, st) {
   const d = D(); const n = d.notes[st.id] || (d.notes[st.id] = { feel: '', improve: '', next: '', rating: 0 });
   const past = Object.keys(S.days).sort().reverse().filter(k => k !== dkey()).map(k => ({ k: k, n: S.days[k].notes && S.days[k].notes[st.id] })).filter(x => x.n && (x.n.feel || x.n.improve || x.n.next)).slice(0, 10);
   box.innerHTML = '<h3>NOTES · ' + dkey() + '</h3>' +
-    '<label class="fld">KYA FEEL HUA?<textarea data-n="feel" rows="3" placeholder="Aaj is stage me kaisa laga...">' + esc(n.feel) + '</textarea></label>' +
-    '<label class="fld">KYA IMPROVE HUA / KYA PAKDA?<textarea data-n="improve" rows="3" placeholder="Pehle se behtar kya laga...">' + esc(n.improve) + '</textarea></label>' +
-    '<label class="fld">KAL KE LIYE (NEXT FOCUS)<textarea data-n="next" rows="2" placeholder="Kal sabse pehle kya theek karna hai...">' + esc(n.next) + '</textarea></label>' +
+    '<label class="fld">HOW DID IT FEEL?<textarea data-n="feel" rows="3" placeholder="How did this stage feel today...">' + esc(n.feel) + '</textarea></label>' +
+    '<label class="fld">WHAT IMPROVED / WHAT DID YOU CATCH?<textarea data-n="improve" rows="3" placeholder="What felt better than before...">' + esc(n.improve) + '</textarea></label>' +
+    '<label class="fld">FOR TOMORROW (NEXT FOCUS)<textarea data-n="next" rows="2" placeholder="What to fix first tomorrow...">' + esc(n.next) + '</textarea></label>' +
     '<div class="row"><b>SESSION RATING</b>' + [1, 2, 3, 4, 5].map(i => '<button class="btn sm ' + (n.rating === i ? 'on' : '') + '" data-rate="' + i + '">' + i + '</button>').join('') + '</div>' +
     '<details><summary class="btn sm">PICHLE NOTES (' + past.length + ')</summary>' + (past.length ? past.map(p => '<div class="past"><b>' + p.k + '</b> ' + (p.n.rating ? '[' + p.n.rating + '/5]' : '') +
-      (p.n.feel ? '<div>FEEL: ' + esc(p.n.feel) + '</div>' : '') + (p.n.improve ? '<div>IMPROVE: ' + esc(p.n.improve) + '</div>' : '') + (p.n.next ? '<div>NEXT: ' + esc(p.n.next) + '</div>' : '') + '</div>').join('') : '<p class="mut">Abhi koi purana note nahi.</p>') + '</details>';
+      (p.n.feel ? '<div>FEEL: ' + esc(p.n.feel) + '</div>' : '') + (p.n.improve ? '<div>IMPROVE: ' + esc(p.n.improve) + '</div>' : '') + (p.n.next ? '<div>NEXT: ' + esc(p.n.next) + '</div>' : '') + '</div>').join('') : '<p class="mut">No earlier notes yet.</p>') + '</details>';
   box.oninput = e => { const t = e.target.closest('[data-n]'); if (t) { n[t.dataset.n] = t.value; save(); } };
   box.onclick = e => { const b = e.target.closest('[data-rate]'); if (!b) return; n.rating = n.rating === +b.dataset.rate ? 0 : +b.dataset.rate; save(); noteBlock(box, st); };
 }
@@ -310,9 +311,9 @@ STAGES.forEach(st => { PAGES[st.id] = el => stagePage(el, st); });
 function tipsOf(key) { if (!Array.isArray(S.tips[key])) S.tips[key] = (TIPS[key] || []).slice(); return S.tips[key]; }
 function tipsEditor(box, key, title) {
   const list = tipsOf(key), miss = (TIPS[key] || []).filter(t => !list.includes(t));
-  box.innerHTML = (title ? '<h3>' + title + '</h3>' : '') + '<ul class="focus tips">' + list.map((t, i) => '<li><span>' + esc(t) + '</span><button class="x" data-td="' + i + '" aria-label="hatao" data-noic>✕</button></li>').join('') + '</ul>' +
-    '<div class="form"><input data-tn placeholder="APNA TIP LIKHO"><button class="btn hot" data-ta>ADD</button></div>' +
-    (miss.length ? '<details class="restore"><summary class="btn sm">↺ HATAYE HUYE WAPAS LAO (' + miss.length + ')</summary><ul class="focus">' + miss.map((t, i) => '<li><span>' + esc(t) + '</span><button class="btn sm" data-tr="' + i + '" data-noic>+ WAPAS</button></li>').join('') + '</ul><button class="btn sm" data-tra data-noic>SAB WAPAS LAO</button></details>' : '');
+  box.innerHTML = (title ? '<h3>' + title + '</h3>' : '') + '<ul class="focus tips">' + list.map((t, i) => '<li><span>' + esc(t) + '</span><button class="x" data-td="' + i + '" aria-label="remove" data-noic>✕</button></li>').join('') + '</ul>' +
+    '<div class="form"><input data-tn placeholder="WRITE YOUR OWN TIP"><button class="btn hot" data-ta>ADD</button></div>' +
+    (miss.length ? '<details class="restore"><summary class="btn sm">↺ RESTORE REMOVED (' + miss.length + ')</summary><ul class="focus">' + miss.map((t, i) => '<li><span>' + esc(t) + '</span><button class="btn sm" data-tr="' + i + '" data-noic>+ RESTORE</button></li>').join('') + '</ul><button class="btn sm" data-tra data-noic>RESTORE ALL</button></details>' : '');
   const redraw = () => tipsEditor(box, key, title);
   const add = () => { const i = box.querySelector('[data-tn]'), v = i.value.trim(); if (!v) return; list.push(v); save(); redraw(); };
   box.onclick = e => {
@@ -326,7 +327,7 @@ function tipsEditor(box, key, title) {
 }
 function tipBlock(box, st) {
   tipsEditor(box, st.id, 'TIPS & DHYAAN RAKHNE WALI BAATEIN');
-  box.insertAdjacentHTML('beforeend', '<p class="mut">Zyada tips ke liye <a href="#tips">TIPS tab</a> dekho.</p>');
+  box.insertAdjacentHTML('beforeend', '<p class="mut">More tips in the <a href="#tips">TIPS tab</a>.</p>');
 }
 PAGES.tips = el => {
   el.innerHTML = '<section class="box hero"><h2>TIPS</h2><p>Har section me kin cheezo ka dhyaan rakhna hai. Ye general vocal care aur practice ki sahi aadatein hain. Kuch bhi dard ya lagataar hoarseness ho to voice doctor se mil lo.</p></section>' +
@@ -339,7 +340,7 @@ PAGES.tips = el => {
 /* ---------- DATA ---------- */
 PAGES.data = el => {
   el.innerHTML =
-    '<section class="box"><h2>DATA & BACKUP</h2><p>Sab kuch is browser ke localStorage me save hota hai. Browser data clear karoge to chala jayega, isliye kabhi kabhi <b>EXPORT</b> karke backup rakho.</p>' +
+    '<section class="box"><h2>DATA & BACKUP</h2><p>Everything is saved in this browser\u2019s localStorage. Clearing browser data will erase it, so <b>EXPORT</b> a backup once in a while.</p>' +
     '<div class="row"><button class="btn hot" id="exp">EXPORT BACKUP (.json)</button><label class="btn">IMPORT BACKUP<input type="file" id="imp" accept=".json" hidden></label><button class="btn sm" id="wipe">RESET EVERYTHING</button></div></section>' +
     '<section class="box"><h3>LEKHA JOKHA · NOTES LOG</h3><div id="log"></div></section>';
   $('#exp').onclick = () => download('riyaz-backup-' + dkey() + '.json', JSON.stringify(S, null, 1));
@@ -359,7 +360,7 @@ PAGES.data = el => {
         (n.feel ? '<div>FEEL: ' + esc(n.feel) + '</div>' : '') + (n.improve ? '<div>IMPROVE: ' + esc(n.improve) + '</div>' : '') + (n.next ? '<div>NEXT: ' + esc(n.next) + '</div>' : '') + '</div>';
     }).join('');
     return '<div class="logday"><h4>' + k + ' · ' + Math.round(daySecs(k) / 60) + ' MIN</h4>' + parts + '</div>';
-  }).join('') : '<p class="mut">Abhi kuch nahi. Pehla riyaz karo aur notes likho.</p>';
+  }).join('') : '<p class="mut">Nothing yet. Do your first riyaz and write some notes.</p>';
 };
 
 /* ---------- boot ---------- */

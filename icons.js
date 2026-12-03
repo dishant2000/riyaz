@@ -65,9 +65,9 @@ const IC_RULES = [
   [/FIND THE SUR|FAST PHRASE|RESOLVE DRILL|SING THE SUR/, 'ear']
 ];
 const IC_HEAD = [
-  [/^AAJ KA RIYAZ|^TODAY/, 'today'], [/BREATH|PRANAYAMA/, 'breath'], [/STABLE|HOLD YOUR/, 'stable'], [/SOVT/, 'sovt'],
+  [/^TODAY\u2019S RIYAZ|^TODAY/, 'today'], [/BREATH|PRANAYAMA/, 'breath'], [/STABLE|HOLD YOUR/, 'stable'], [/SOVT/, 'sovt'],
   [/ALANKAR/, 'alankar'], [/EAR TRAINING/, 'ear'], [/SONG|SWARAMALA/, 'song'], [/^NOTES|NOTES LOG|LEKHA/, 'notes'],
-  [/TIPS|SOURCES/, 'tips'], [/DIMAAG ME RAKHO/, 'tips'], [/DATA|GOOGLE DRIVE|CREDITS/, 'data'], [/GUIDE|HABIT|ROZ KA|PEHLA HAFTA|HAR TAB|PHONE ME|ATAK/, 'guide'],
+  [/TIPS|SOURCES/, 'tips'], [/KEEP IN MIND/, 'tips'], [/^SETTINGS|DATA &|GOOGLE DRIVE|CREDITS|CLEAR|APPEARANCE|CUSTOMI/, 'settings'], [/GUIDE|HABIT|ROZ KA|PEHLA HAFTA|HAR TAB|PHONE ME|ATAK/, 'guide'],
   [/ROUTINE/, 'timer'], [/EXERCISES/, 'list'], [/STATUS|PICHLE 5/, 'flag'], [/AUDIO BAR/, 'settings']
 ];
 function icDecorate(root) {

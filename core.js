@@ -15,18 +15,18 @@ const midiHz = m => 440 * Math.pow(2, (m - 69) / 12);
 
 /* ============ swara data (index = semitone from Sa) ============ */
 const SW = [
-  { s: 0, n: 'Sa', k: 'stable', feel: 'STABLE · ghar. Koi kheench nahi, poora aaram.' },
-  { s: 1, n: 're', k: 'komal', feel: 'KOMAL RE · dark, bhari, tense (Bhairav / Todi ka rang).' },
-  { s: 2, n: 'Re', k: 'pull', feel: 'PULLING · Sa ya Ga ki taraf utarna / chadhna chahta hai.' },
-  { s: 3, n: 'ga', k: 'komal', feel: 'KOMAL GA · udaas, minor feel (Kafi / Bhairavi).' },
-  { s: 4, n: 'Ga', k: 'restful', feel: 'RESTFUL · meetha, halka thehraav. Semi-stable.' },
-  { s: 5, n: 'Ma', k: 'pull', feel: 'PULLING · Ga ya Pa pe latka hua, aage badhna chahta hai.' },
-  { s: 6, n: 'MA', k: 'tivra', feel: 'TIVRA MA · chamakdaar, bechain, Pa ki taraf dhakka (Kalyan).' },
-  { s: 7, n: 'Pa', k: 'stable', feel: 'STABLE · doosra anchor. Khula aur sthir.' },
-  { s: 8, n: 'dha', k: 'komal', feel: 'KOMAL DHA · bhari, dard bhara (Bhairav / Bhairavi).' },
-  { s: 9, n: 'Dha', k: 'pull', feel: 'PULLING · Pa pe girna chahta hai.' },
-  { s: 10, n: 'ni', k: 'komal', feel: 'KOMAL NI · naram, khula, thoda bluesy.' },
-  { s: 11, n: 'Ni', k: 'pull', feel: "PULLING · Sa' pe resolve hone ko betaab (leading tone)." }
+  { s: 0, n: 'Sa', k: 'stable', feel: 'STABLE · home. No pull at all, complete rest.' },
+  { s: 1, n: 're', k: 'komal', feel: 'KOMAL RE · dark, heavy, tense (the colour of Bhairav / Todi).' },
+  { s: 2, n: 'Re', k: 'pull', feel: 'PULLING · wants to fall to Sa or rise to Ga.' },
+  { s: 3, n: 'ga', k: 'komal', feel: 'KOMAL GA · sad, minor feel (Kafi / Bhairavi).' },
+  { s: 4, n: 'Ga', k: 'restful', feel: 'RESTFUL · sweet, a light pause. Semi-stable.' },
+  { s: 5, n: 'Ma', k: 'pull', feel: 'PULLING · hangs between Ga and Pa, wants to move on.' },
+  { s: 6, n: 'MA', k: 'tivra', feel: 'TIVRA MA · bright, restless, pushes toward Pa (Kalyan).' },
+  { s: 7, n: 'Pa', k: 'stable', feel: 'STABLE · the second anchor. Open and steady.' },
+  { s: 8, n: 'dha', k: 'komal', feel: 'KOMAL DHA · heavy, aching (Bhairav / Bhairavi).' },
+  { s: 9, n: 'Dha', k: 'pull', feel: 'PULLING · wants to fall to Pa.' },
+  { s: 10, n: 'ni', k: 'komal', feel: 'KOMAL NI · soft, open, a little bluesy.' },
+  { s: 11, n: 'Ni', k: 'pull', feel: "PULLING · desperate to resolve to Sa' (leading tone)." }
 ];
 // unstable swara -> where it wants to resolve (semitone)
 const TEND = { 2: { to: 0, txt: 'Re → Sa (ya Ga)' }, 5: { to: 4, txt: 'Ma → Ga (ya Pa)' }, 9: { to: 7, txt: 'Dha → Pa' }, 11: { to: 12, txt: "Ni → Sa'" } };
@@ -55,11 +55,11 @@ const STAGES = [
     id: 'stable', n: 2, short: 'STABLE NOTE', name: 'Hold Your Sur', min: 5,
     goal: 'Stable, repeatable pitch and vocal production',
     ex: [
-      { name: 'Establish Sa', min: 1, desc: 'Tanpura ya keyboard se Sa lagao.' },
-      { name: 'Sustain with eyes closed', min: 1, desc: 'Aankhein band karke note ko hold karo.' },
-      { name: 'Listen for pitch drift and wobble', min: 1, desc: 'Note upar / neeche khisak raha hai? Unwanted wobble?' },
-      { name: 'Adjust jaw opening, vowel, breath texture', min: 1, desc: 'Jaw, vowel (aa / oo) aur saans ki texture badal ke dekho.' },
-      { name: 'Find the most effortless stable sound', min: 1, desc: 'Sabse kam mehnat wali stable awaaz dhundho.' }
+      { name: 'Establish Sa', min: 1, desc: 'Set Sa with the tanpura or a keyboard.' },
+      { name: 'Sustain with eyes closed', min: 1, desc: 'Hold the note with your eyes closed.' },
+      { name: 'Listen for pitch drift and wobble', min: 1, desc: 'Is the note drifting up or down? Any unwanted wobble?' },
+      { name: 'Adjust jaw opening, vowel, breath texture', min: 1, desc: 'Try changing jaw, vowel (aa / oo) and breath texture.' },
+      { name: 'Find the most effortless stable sound', min: 1, desc: 'Find the stable sound that takes the least effort.' }
     ],
     focus: [
       'Sa pe pitch drift sunna: upar ya neeche khisakta hai?',
@@ -73,16 +73,16 @@ const STAGES = [
     id: 'sovt', n: 3, short: 'SOVT', name: 'SOVT & Resonance', min: 5,
     goal: 'Easier, more resonant voice. Compare BEFORE vs AFTER.',
     ex: [
-      { name: '1 · Straw bubbles in water', min: 0.5, sec: 45, desc: 'Paani me straw se barabar bubbles.', how: 'Cup me 2-3 cm paani lo, straw ko paani me daalo (cup ke tale se touch na ho). Halki saans se barabar bubbles banao. Pet halka andar jaye, gaal aur jaw dheele.', tip: 'Bubbles ek jaise aur lagataar. Na bahut tez, na ruk ruk ke.' },
-      { name: '2 · Straw "oo" on Sa', min: 0.5, sec: 30, ref: 0, desc: 'Bubbles ke saath Sa pe "oo".', how: 'Bubbles banate hue Sa pe awaaz lagao. Lips straw pe tight seal rakho, naak se hawa na nikle. Gaal aur hothon ke aas paas vibration feel karo.', tip: 'Awaaz halki. Gale me squeeze nahi, buzz aage (lips / chehre) me.' },
-      { name: '3 · Straw siren (glides)', min: 0.5, sec: 45, glide: 'a', desc: 'Neeche se upar aur wapas, smooth.', how: 'Straw me "oo" se low se high pitch tak glide karo, phir high se low. Glide button se reference sunke saath chalo.', tip: 'Beech me koi jhatka ya crack nahi. Break aaye to range chhoti karo.' },
-      { name: '4 · Straw volume swell', min: 0.5, sec: 30, ref: 0, desc: 'Halka se zor se halka.', how: 'Sa pe bahut halke se shuru, dheere dheere zyada loud, phir wapas halka. Pet se saans support karo.', tip: 'Neck me strain nahi hona chahiye. Bubbles ka size badhe, par control me.' },
-      { name: '5 · Lip trill on Sa', min: 0.5, sec: 30, ref: 0, desc: 'Hothon ka buzz (brrr) Sa pe.', how: 'Hothon ko dheela rakho aur "brrr" karte hue Sa pe awaaz lagao. Hothon ko ungli se halka sahara de sakte ho (gaal ke paas).', tip: 'Trill toot jaye to saans ka pressure barabar karo, zor mat lagao.' },
-      { name: '6 · Lip trill glide', min: 0.5, sec: 45, glide: 'b', desc: 'Lip trill me Sa → Sa\' → Sa.', how: 'Lip trill karte hue poori octave glide karo: Sa se Sa\' aur wapas. Comfortable range me hi jao.', tip: 'Upar jate hue gala na kasna chahiye. Awaaz upar bhi halki rahe.' },
-      { name: '7 · Tongue trill (rolled R)', min: 0.5, sec: 30, ref: 0, desc: 'Jeebh ka trill (rrr).', how: 'Jeebh ko taalu ke aage lagake "rrr" karo aur Sa pe hold karo. Roll na ho to lip trill ya straw karo, zabardasti nahi.', tip: 'Jeebh aur jaw dono dheele. Jeebh ki jad (gale ke paas) na kasna.' },
-      { name: '8 · Humming "mm" → "aa"', min: 0.5, sec: 40, ref: 0, desc: 'Hum se khule vowel tak.', how: 'Hothon ko halka band karke "mmm" Sa pe hum karo, naak aur chehre me buzz feel karo. Phir bina buzz chhode "aa" me kholo.', tip: '"aa" par bhi wahi forward buzz bana rahe. Gala open, jaw dheela.' },
-      { name: '9 · Voiced fricatives V / Z / ZH', min: 0.5, sec: 40, ref: 0, desc: 'VVV, ZZZ, ZhZhZh Sa pe.', how: 'Dant aur hothon ke beech "vvv", phir "zzz", phir "zhzhzh" awaaz ke saath Sa pe hold karo. Hawa aur awaaz dono saath chalein.', tip: 'Awaaz band na ho (voiced). Sirf hawa ka sss nahi, buzz bhi hona chahiye.' },
-      { name: '10 · Alankar on straw / lip trill', min: 0.5, sec: 60, ref: 0, desc: 'Sa Re Ga Re Sa pe straw ya trill.', how: 'Tanpura chalu rakho. Straw ya lip trill me simple alankar (Sa Re Ga Re Sa, Sa Re Ga Ma Pa Ma Ga Re Sa) gao. Pehle slow, phir thoda tez. Alankar tab ka generator bhi use kar sakte ho.', tip: 'Har swara clear aur sur me, aur buzz beech me na tute. Ye SOVT ko asli gaane se jodta hai.' }
+      { name: '1 · Straw bubbles in water', min: 0.5, sec: 45, desc: 'Even bubbles through a straw in water.', how: 'Fill a cup with 2-3 cm of water and put the straw in (not touching the bottom). Blow even bubbles with a gentle breath. Belly softly in, cheeks and jaw relaxed.', tip: 'Bubbles even and continuous. Not too strong, not stop-start.' },
+      { name: '2 · Straw "oo" on Sa', min: 0.5, sec: 30, ref: 0, desc: '"oo" on Sa while making bubbles.', how: 'Voice Sa while making bubbles. Keep a tight lip seal on the straw so no air leaks through the nose. Feel the vibration around cheeks and lips.', tip: 'Light voice. No squeeze in the throat, buzz forward (lips / face).' },
+      { name: '3 · Straw siren (glides)', min: 0.5, sec: 45, glide: 'a', desc: 'Low to high and back, smooth.', how: 'Glide on "oo" through the straw from low to high pitch, then back down. Use the glide button to hear the reference and follow it.', tip: 'No jerks or cracks in the middle. If the voice breaks, shrink the range.' },
+      { name: '4 · Straw volume swell', min: 0.5, sec: 30, ref: 0, desc: 'Soft to loud to soft.', how: 'Start very softly on Sa, slowly get louder, then back to soft. Support the breath from the belly.', tip: 'No strain in the neck. Bubbles can grow bigger, but stay in control.' },
+      { name: '5 · Lip trill on Sa', min: 0.5, sec: 30, ref: 0, desc: 'Lip buzz (brrr) on Sa.', how: 'Keep the lips loose and voice Sa with a "brrr". You may support the lips lightly with a finger near the cheeks.', tip: 'If the trill breaks, even out the breath pressure. Do not force it.' },
+      { name: '6 · Lip trill glide', min: 0.5, sec: 45, glide: 'b', desc: 'Sa → Sa\' → Sa on a lip trill.', how: 'Glide the full octave on a lip trill: Sa to Sa\' and back. Stay in a comfortable range.', tip: 'Do not tighten the throat going up. Keep the voice light at the top too.' },
+      { name: '7 · Tongue trill (rolled R)', min: 0.5, sec: 30, ref: 0, desc: 'Tongue trill (rrr).', how: 'Place the tongue just behind the upper teeth, roll "rrr" and hold on Sa. If it will not roll, do a lip trill or straw instead. Never force it.', tip: 'Tongue and jaw both loose. Do not tense the tongue root (near the throat).' },
+      { name: '8 · Humming "mm" → "aa"', min: 0.5, sec: 40, ref: 0, desc: 'From hum to an open vowel.', how: 'Close the lips lightly and hum "mmm" on Sa, feeling the buzz in nose and face. Then open to "aa" without losing the buzz.', tip: 'Keep the same forward buzz on "aa". Throat open, jaw loose.' },
+      { name: '9 · Voiced fricatives V / Z / ZH', min: 0.5, sec: 40, ref: 0, desc: 'VVV, ZZZ, ZhZhZh on Sa.', how: 'Hold "vvv" (teeth on lip), then "zzz", then "zhzhzh" on Sa with voice. Air and voice should run together.', tip: 'Stay voiced. Not just an airy sss, there must be a buzz too.' },
+      { name: '10 · Alankar on straw / lip trill', min: 0.5, sec: 60, ref: 0, desc: 'Sa Re Ga Re Sa on a straw or trill.', how: 'Keep the tanpura on. Sing a simple alankar (Sa Re Ga Re Sa, Sa Re Ga Ma Pa Ma Ga Re Sa) on a straw or lip trill. Slow first, then a little faster. You can also use the generator in the ALANKAR tab.', tip: 'Every swara clear and in tune, and the buzz must not break in between. This links SOVT to real singing.' }
     ],
     focus: [
       'Straw / lip trill me airflow steady. Lips aur gaal relaxed.',
@@ -99,7 +99,7 @@ const STAGES = [
     ex: [
       { name: 'Ascending alankars', min: 3, desc: '1 2 3 | 2 3 4 | 3 4 5 → Sa Re Ga | Re Ga Ma | Ga Ma Pa' },
       { name: 'Reverse alankars', min: 3, desc: '3 2 1 | 4 3 2 | 5 4 3 → Ga Re Sa | Ma Ga Re | Pa Ma Ga' },
-      { name: 'Add the beat', min: 4, desc: 'Tanpura pitch ke liye, metronome rhythm ke liye. Clap every / alternate beat. Double / halve subdivisions. Triplets aur naye patterns.' }
+      { name: 'Add the beat', min: 4, desc: 'Tanpura for pitch, metronome for rhythm. Clap every / alternate beat. Double / halve subdivisions. Triplets and new patterns.' }
     ],
     focus: [
       'Pehle slow, phir tempo badhao. Accuracy > speed.',
@@ -111,11 +111,11 @@ const STAGES = [
   },
   {
     id: 'ear', n: 5, short: 'EAR TRAINING', name: 'Ear Training', min: 5,
-    goal: 'Har swara ka feel pehchano. Fast phrases pakadna aur bina suney gaana.',
+    goal: 'Recognise the feel of every swara. Catch fast phrases and sing without hearing first.',
     ex: [
-      { name: 'Find the Sur', min: 2, desc: 'Note suno, swara pehchano (drone ke saath).' },
-      { name: 'Fast phrases', min: 2, desc: '3-note phrase. Speed dheere dheere badhao.' },
-      { name: 'Sing the Sur', min: 1, desc: 'Naam suno, bina suney gao, phir check karo.' }
+      { name: 'Find the Sur', min: 2, desc: 'Listen to a note and name the swara (with the drone).' },
+      { name: 'Fast phrases', min: 2, desc: '3-note phrases. Raise the speed gradually.' },
+      { name: 'Sing the Sur', min: 1, desc: 'Hear the name, sing it without hearing the note, then check.' }
     ],
     focus: [
       'Pehle "feel": stable (Sa Pa Ga) ya pulling (Re Ma Dha Ni)?',
@@ -127,7 +127,7 @@ const STAGES = [
   },
   {
     id: 'song', n: 6, short: 'SONG', name: 'Song / Swaramalika of the Week', min: 5,
-    goal: 'Ek piece, saat din. Sunna → gaana → record → refine.',
+    goal: 'One piece, seven days. Listen → sing → record → refine.',
     ex: [
       { name: 'Piece of the week', min: 5, desc: 'Day 1 listen · 2 sing & record · 3 review · 4 correct & re-record · 5 refine · 6 expression · 7 final recording.' }
     ],
@@ -221,7 +221,7 @@ const TIP_SOURCES = [
 const KEY = 'riyaz-trainer-v1';
 function defaults() {
   return {
-    v: 3,
+    v: 4,
     cfg: {
       sa: 50, inst: 'harmonium', theme: 'cream', drone: { vol: 0.5, tune: 'Pa', useFile: false, file: '', real: true }, sync: { clientId: '', auto: false, consented: false, last: 0, lastRemote: 0 }, metro: { bpm: 80, sub: '1', bar: 4, taal: 'click' }, inv: false,
       routine: STAGES.map(s => ({ id: s.id, on: s.id !== 'ear', min: s.min }))
@@ -248,8 +248,11 @@ function load() {
   const s = merge(defaults(), j || {});
   if (j && (j.v || 1) < 2) { delete s.ex.sovt; delete s.focus.sovt; }
   if (j && (j.v || 1) < 3) { const er = s.cfg.routine.find(x => x.id === 'ear'); if (er) er.on = false; }
+  if (j && (j.v || 1) < 4) { // texts switched to English: refresh default exercise wording (matched by name)
+    STAGES.forEach(st => (s.ex[st.id] || []).forEach(e => { const d0 = st.ex.find(x => x.name === e.name); if (d0) { e.desc = d0.desc; if (d0.how) e.how = d0.how; if (d0.tip) e.tip = d0.tip; } }));
+  }
   if (s.cfg.inv) { s.cfg.theme = 'night'; s.cfg.inv = false; }
-  s.v = 3;
+  s.v = 4;
   STAGES.forEach(st => {
     if (!Array.isArray(s.ex[st.id])) s.ex[st.id] = copyEx(st);
     if (!Array.isArray(s.focus[st.id])) s.focus[st.id] = st.focus.slice();

@@ -9,7 +9,7 @@ TOOLS.ear = box => {
   const MODES = [['find', 'FIND THE SUR'], ['phrase', 'FAST PHRASE'], ['resolve', 'RESOLVE DRILL'], ['sing', 'SING THE SUR']];
   const GROUPS = [['STABLE', ['stable', 'restful']], ['PULLING', ['pull']], ['KOMAL / TIVRA', ['komal', 'tivra']]];
   box.innerHTML = '<div class="row" id="e-modes"></div><div class="row"><b>LEVEL</b><span id="e-lv"></span></div><div class="chips" id="e-set"></div>' +
-    '<p class="mut">Upar dock se TANPURA chalu rakho. Chips me jo swara ON hain wahi sawalon me aayenge (click karke on / off). Chhote akshar = komal (re ga dha ni), MA = tivra.</p><div id="e-body"></div><div id="e-stats"></div>';
+    '<p class="mut">Keep the TANPURA on from the top bar. Only the swaras that are ON in the chips appear in questions (click to toggle). Lowercase = komal (re ga dha ni), MA = tivra.</p><div id="e-body"></div><div id="e-stats"></div>';
   const body = $('#e-body', box);
   const sorted = () => E.set.slice().sort((a, b) => a - b);
   const ansChips = () => GROUPS.map(g => {
@@ -45,7 +45,7 @@ TOOLS.ear = box => {
   /* ---- FIND THE SUR ---- */
   function bodyFind() {
     body.innerHTML = '<div class="row"><button class="btn hot" id="f-next">▶ NEXT NOTE</button><button class="btn" id="f-rep">↻ REPEAT</button><button class="btn" id="f-sa">PLAY Sa</button>' +
-      '<label><input type="checkbox" id="f-auto" ' + (E.auto ? 'checked' : '') + '> AUTO-NEXT (sahi hone par)</label><label><input type="checkbox" id="f-oct" ' + (E.octave ? 'checked' : '') + '> RANDOM OCTAVE</label></div>' +
+      '<label><input type="checkbox" id="f-auto" ' + (E.auto ? 'checked' : '') + '> AUTO-NEXT (when correct)</label><label><input type="checkbox" id="f-oct" ' + (E.octave ? 'checked' : '') + '> RANDOM OCTAVE</label></div>' +
       '<div id="f-fb" class="fb q">"NEXT NOTE" DABAO. FIR FEEL KARO: STABLE YA PULLING?</div><div id="f-ans">' + ansChips() + '</div>';
     body.onclick = e => {
       const id = e.target.id, a = e.target.closest('[data-a]');
@@ -102,7 +102,7 @@ TOOLS.ear = box => {
       else if (st.done) { const ok = a === st.phrase[i]; h += '<div class="slot ' + (ok ? 'ok' : 'bad') + '">' + SW[a].n + (ok ? '' : '<small>tha: ' + SW[st.phrase[i]].n + '</small>') + '</div>'; }
       else h += '<div class="slot">' + SW[a].n + '</div>';
     }
-    el.innerHTML = h || '<span class="mut">— abhi koi phrase nahi —</span>';
+    el.innerHTML = h || '<span class="mut">— no phrase yet —</span>';
   }
   function playPhrase(mul) { if (!st.phrase.length) return; plPlay(st.phrase.map((s, i) => ({ semi: s, beat: i, dur: 1, amp: 0.22 })), 60000 / (E.ms / mul), {}); }
   function newPhrase() {
@@ -139,9 +139,9 @@ TOOLS.ear = box => {
 
   /* ---- RESOLVE DRILL ---- */
   function bodyResolve() {
-    body.innerHTML = '<p>Unstable swara ek jagah rukta nahi, wo kisi stable swara pe "girna" chahta hai. <b>Pehle gao, phir sirf sun ke pehchano.</b></p>' +
+    body.innerHTML = '<p>An unstable swara does not rest; it wants to "fall" onto a stable swara. <b>Sing first, then identify by ear only.</b></p>' +
       Object.keys(TEND).map(s => '<div class="row"><b class="big" style="min-width:170px">' + TEND[s].txt + '</b><button class="btn" data-rs="' + s + '" data-m="pull">' + SW[s].n + ' ALONE</button><button class="btn" data-rs="' + s + '" data-m="res">' + swName(TEND[s].to) + ' ALONE</button><button class="btn hot" data-rs="' + s + '" data-m="both">▶ BOTH</button></div>').join('') +
-      '<hr><h4>BLIND TEST</h4><p>Sirf unstable note chalega. Tum uska resolution gao. Phir REVEAL.</p><div class="row"><button class="btn hot" id="r-blind">🎲 PLAY RANDOM PULL NOTE</button><button class="btn" id="r-rev">🔊 REVEAL</button></div><div id="r-fb" class="fb q">...</div>';
+      '<hr><h4>BLIND TEST</h4><p>Only an unstable note will play. You sing its resolution. Then REVEAL.</p><div class="row"><button class="btn hot" id="r-blind">🎲 PLAY RANDOM PULL NOTE</button><button class="btn" id="r-rev">🔊 REVEAL</button></div><div id="r-fb" class="fb q">...</div>';
     body.onclick = e => {
       const b = e.target.closest('[data-rs]');
       if (b) {

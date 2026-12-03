@@ -16,7 +16,7 @@ PAGES.notes = el => {
       const e = entries().find(x => x.id === s.id && x.n && x.n.next);
       return e ? '<a class="nfocus" href="#' + s.id + '">' + ic(s.id) + '<span><b>' + esc(s.short) + '</b><i>' + esc(e.n.next) + '</i><u>' + e.k + '</u></span></a>' : '';
     }).join('');
-    return rows ? '<div class="nfocus-grid">' + rows + '</div>' : '<p class="mut">Jab stage ke NOTES me "kal kya theek karna hai" likhoge, wo yahan focus ban kar dikhega.</p>';
+    return rows ? '<div class="nfocus-grid">' + rows + '</div>' : '<p class="mut">When you write "what to fix tomorrow" in a stage\u2019s NOTES, it shows up here as your focus.</p>';
   };
   const draw = () => {
     const all = entries();
@@ -29,12 +29,12 @@ PAGES.notes = el => {
         const n = e.n;
         return '<a class="past nlink" href="#' + e.id + '">' + ic(e.id) + '<div><b>' + esc(stg(e.id).short) + '</b> ' + (n.rating ? '<span class="stars">' + '★'.repeat(n.rating) + '</span>' : '') +
           (n.feel ? '<div><em>FEEL</em> ' + esc(n.feel) + '</div>' : '') + (n.improve ? '<div><em>IMPROVE</em> ' + esc(n.improve) + '</div>' : '') + (n.next ? '<div><em>NEXT</em> ' + esc(n.next) + '</div>' : '') + '</div></a>';
-      }).join('') + '</div>').join('') : '<p class="mut">Koi note nahi mila.</p>';
+      }).join('') + '</div>').join('') : '<p class="mut">No notes found.</p>';
   };
-  el.innerHTML = '<section class="box"><h2>NOTES</h2><p class="hint">Saare stages ke notes ek jagah. Kisi note pe tap karo to wo stage khulega.</p>' +
-    '<h3>ABHI KA FOCUS</h3><div id="nFocus"></div></section>' +
+  el.innerHTML = '<section class="box"><h2>NOTES</h2><p class="hint">All your stage notes in one place. Tap a note to open that stage.</p>' +
+    '<h3>CURRENT FOCUS</h3><div id="nFocus"></div></section>' +
     '<section class="box"><h3>QUICK NOTE</h3><div class="qn"><select id="qnSt"><option value="quick">GENERAL</option>' + STAGES.map(s => '<option value="' + s.id + '">' + esc(s.short) + '</option>').join('') + '</select>' +
-    '<input id="qnTx" type="text" placeholder="Abhi kya notice kiya? Ek line likho..." maxlength="300"><button class="btn hot" id="qnAdd" data-noic>' + ic('plus') + '<span class="lb">ADD</span></button></div></section>' +
+    '<input id="qnTx" type="text" placeholder="What did you just notice? Write one line..." maxlength="300"><button class="btn hot" id="qnAdd" data-noic>' + ic('plus') + '<span class="lb">ADD</span></button></div></section>' +
     '<section class="box"><div class="nfilters" id="nFlt"></div><input id="nSearch" type="search" placeholder="Search notes..."><div id="nList"></div></section>';
   $('#nFocus', el).innerHTML = focus();
   const chips = [['all', 'ALL']].concat(STAGES.map(s => [s.id, s.short])).concat([['quick', 'QUICK']]);
@@ -50,3 +50,46 @@ PAGES.notes = el => {
   $('#qnAdd', el).onclick = add; $('#qnTx', el).onkeydown = e => { if (e.key === 'Enter') add(); };
   $('#nList', el).onclick = e => { const b = e.target.closest('[data-qd]'); if (!b) return; S.quick = S.quick.filter(x => x.id !== b.dataset.qd); save(); draw(); };
 };
+
+/* ============ SETTINGS (wraps the data/sync page) ============ */
+(function () {
+  const base = PAGES.data;
+  PAGES.settings = el => {
+    const clean = base(el);
+    const row = (id, label, hint, cls) => '<div class="srow"><div><b>' + label + '</b><small>' + hint + '</small></div><button class="btn sm ' + (cls || '') + '" id="' + id + '" data-noic>' + (cls === 'danger' ? 'CLEAR' : 'RUN') + '</button></div>';
+    el.insertAdjacentHTML('afterbegin',
+      '<section class="box"><h2>SETTINGS</h2><h3>APPEARANCE</h3>' +
+      '<label class="fld">THEME<select id="stTheme">' + THEMES.map(t => '<option value="' + t[0] + '">' + esc(t[1]) + '</option>').join('') + '</select></label>' +
+      '<label class="chkl"><input type="checkbox" id="stMin"> Minimize the top bar (keeps only Tanpura / Metro / Tracks icons)</label></section>' +
+      '<section class="box"><h3>RESTORE &amp; RESET CONTENT</h3><p class="mut">Safe actions. Things you added yourself are kept unless the button says reset.</p>' +
+      row('stRestEx', 'Restore removed exercises', 'Brings back every default exercise you deleted, in all stages.') +
+      row('stRestFc', 'Restore removed \u201Ckeep in mind\u201D points', 'Brings back deleted default points in all stages.') +
+      row('stRestTips', 'Restore removed tips', 'Adds back every default tip you removed. Your own tips stay.') +
+      row('stClrTips', 'Reset tips to defaults', 'Removes your own tips too and restores the original lists.', 'danger') +
+      row('stRstEx', 'Reset all exercises to defaults', 'Your own exercises are removed.', 'danger') +
+      row('stRstRt', 'Reset routine planner', 'Back to the 30-minute default plan.', 'danger') + '</section>' +
+      '<section class="box"><h3>CLEAR YOUR DATA</h3><p class="mut">These cannot be undone. EXPORT a backup first (below).</p>' +
+      row('stClrNotes', 'Clear all notes', 'Stage notes and quick notes. Practice minutes and streak stay.', 'danger') +
+      row('stClrAl', 'Clear saved alankars', 'The saved list in the ALANKAR tab.', 'danger') +
+      row('stClrEar', 'Clear ear-training stats', 'Per-swara accuracy history.', 'danger') +
+      row('stClrTk', 'Clear backing-tracks list', 'All saved YouTube tracks.', 'danger') +
+      row('stClrHist', 'Clear practice history', 'Minutes, streak and heatmap (notes are kept).', 'danger') + '</section>');
+    const th = $('#stTheme', el); th.value = S.cfg.theme || 'cream';
+    th.onchange = () => { S.cfg.theme = th.value; applyTheme(th.value); save(); const d = $('#themeSel'); if (d) d.value = th.value; };
+    const mn = $('#stMin', el); mn.checked = !!S.cfg.dockMin;
+    mn.onchange = () => { S.cfg.dockMin = mn.checked; save(); $('#dock').classList.toggle('min', mn.checked); };
+    const act = (id, ask, fn, msg) => { $('#' + id, el).onclick = () => { if (ask && !confirm(ask)) return; fn(); save(); toast(msg); }; };
+    act('stRestEx', null, () => STAGES.forEach(st => st.ex.filter(d => !S.ex[st.id].some(e => e.name === d.name)).forEach(d => S.ex[st.id].push(Object.assign({ id: uid() }, d)))), 'Removed exercises restored.');
+    act('stRestFc', null, () => STAGES.forEach(st => st.focus.forEach(t => { if (!S.focus[st.id].includes(t)) S.focus[st.id].push(t); })), 'Removed points restored.');
+    act('stRestTips', null, () => Object.keys(S.tips).forEach(k => (TIPS[k] || []).forEach(t => { if (!S.tips[k].includes(t)) S.tips[k].push(t); })), 'Removed tips restored.');
+    act('stClrTips', 'Reset ALL tips to the originals? Your own tips will be removed.', () => { S.tips = {}; }, 'Tips reset.');
+    act('stRstEx', 'Reset all exercises to defaults? Your own exercises will be removed.', () => STAGES.forEach(st => { S.ex[st.id] = copyEx(st); }), 'Exercises reset.');
+    act('stRstRt', 'Reset the routine planner?', () => { S.cfg.routine = STAGES.map(s => ({ id: s.id, on: s.id !== 'ear', min: s.min })); }, 'Routine reset.');
+    act('stClrNotes', 'Delete ALL notes (stage notes and quick notes)?', () => { Object.keys(S.days).forEach(k => { S.days[k].notes = {}; }); S.quick = []; }, 'Notes cleared.');
+    act('stClrAl', 'Delete all saved alankars?', () => { if (S.alank) S.alank.saved = []; }, 'Saved alankars cleared.');
+    act('stClrEar', 'Delete ear-training stats?', () => { if (S.ear) S.ear.stats = {}; }, 'Ear stats cleared.');
+    act('stClrTk', 'Delete the whole backing-tracks list?', () => { S.tracks.list = []; S.tracks.cur = 0; if (typeof tkRender === 'function') tkRender(); }, 'Tracks cleared.');
+    act('stClrHist', 'Delete practice minutes, streak and heatmap? Notes are kept.', () => { Object.keys(S.days).forEach(k => { S.days[k].secs = {}; S.days[k].done = {}; S.days[k].ex = {}; }); }, 'Practice history cleared.');
+    return clean;
+  };
+})();

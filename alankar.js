@@ -94,7 +94,7 @@ TOOLS.alankar = box => {
     '<label><input type="checkbox" id="a-auto" ' + (A.auto ? 'checked' : '') + '> NEW RANDOM ALANKAR EVERY ROUND</label><label><input type="checkbox" id="a-hold" ' + (A.hold ? 'checked' : '') + '> END ON HELD NOTE</label></div>' +
     '<div class="row"><button class="btn" id="a-rp">🎲 RANDOM PATTERN</button><button class="btn" id="a-gen">GENERATE</button><button class="btn hot" id="a-play">▶ PLAY</button><button class="btn" id="a-stop">■ STOP</button><button class="btn hot" id="a-sur">⚡ SURPRISE ME</button><button class="btn" id="a-save">☆ SAVE</button></div>' +
     '<div class="info" id="a-info"></div><div class="notation" id="a-not"></div>' +
-    '<p class="mut">Tarika: (1) sirf suno (2) saath gao (3) notation dekhe bina gao (4) tempo +10 BPM. p/mp/mf/f = kitni halki ya zor se gaana hai. Chhota number niche = note ki lambai (beat me).</p>' +
+    '<p class="mut">Method: (1) just listen (2) sing along (3) sing without looking at the notation (4) tempo +10 BPM. p/mp/mf/f = how soft or loud to sing. The small number below = note length (in beats).</p>' +
     '<h4>SAVED</h4><div class="saved" id="a-saved"></div>';
   const q = id => $('#' + id, box);
   function fillRange() {
@@ -139,7 +139,7 @@ TOOLS.alankar = box => {
     save(); syncUI();
   }
   function renderSaved() {
-    q('a-saved').innerHTML = A.saved.length ? A.saved.map((s, i) => '<div class="it"><button data-ld="' + i + '">' + esc(s.pat + ' · ' + DIRS[s.dir].split(' ')[0] + ' · ' + (s.rhythm === 'mix' ? 'MIX' : RHY[s.rhythm][0].split(' ')[0]) + ' · ' + s.bpm) + '</button><button data-rm="' + i + '">✕</button></div>').join('') : '<span class="mut">Koi pattern save nahi. Pasand aaye to ☆ SAVE.</span>';
+    q('a-saved').innerHTML = A.saved.length ? A.saved.map((s, i) => '<div class="it"><button data-ld="' + i + '">' + esc(s.pat + ' · ' + DIRS[s.dir].split(' ')[0] + ' · ' + (s.rhythm === 'mix' ? 'MIX' : RHY[s.rhythm][0].split(' ')[0]) + ' · ' + s.bpm) + '</button><button data-rm="' + i + '">✕</button></div>').join('') : '<span class="mut">No saved patterns yet. Press ☆ SAVE when you like one.</span>';
   }
   fillRange(); renderSaved();
   const num = (k, el) => { A[k] = +el.value; save(); };

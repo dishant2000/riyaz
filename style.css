@@ -525,3 +525,7 @@ body.has-mini{padding-bottom:84px}
 details.restore{margin:10px 0}
 details.restore ul{margin:8px 0}
 details.restore li{display:flex;gap:10px;align-items:center;justify-content:space-between}
+
+.srow{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px dashed var(--line,#d8d2c4)}
+.srow b{display:block}.srow small{display:block;opacity:.7}
+.btn.danger{background:var(--paper);color:var(--bad,#c0392b);border-color:var(--bad,#c0392b)}
