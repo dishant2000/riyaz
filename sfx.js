@@ -4,7 +4,7 @@
 const SFX = (function () {
   const PACKS = { glass: 'Glass', relay: 'Studio relay', thud: 'Brutal thud', pop: 'Soft pop', chip: 'Terminal chip', paper: 'Paper', vice: 'Vice synth' };
   const AUTO = { brutal: 'thud', glass: 'glass', soft: 'pop', terminal: 'chip', paper: 'paper', vice: 'vice', studio: 'relay' };
-  const cfg = () => { const c = (typeof S !== 'undefined' && S.cfg) || {}; return Object.assign({ mode: 'soft', vol: 0.7, pack: 'auto' }, c.sfx || {}); };
+  const cfg = () => { const c = (typeof S !== 'undefined' && S.cfg) || {}; return Object.assign({ mode: 'soft', vol: 0.55, pack: 'auto' }, c.sfx || {}); };
   const packName = () => { const c = cfg(); if (c.pack && c.pack !== 'auto' && PACKS[c.pack]) return c.pack; return AUTO[document.documentElement.getAttribute('data-style')] || 'glass'; };
   let CTX = null, BUS = null, REV = null, last = 0;
   function irBuffer(ctx, sec) {
@@ -28,7 +28,8 @@ const SFX = (function () {
     const ctx = X.ctx, t = X.t + (o.at || 0), g = ctx.createGain(), osc = ctx.createOscillator(); let node = osc;
     osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(o.f, t); if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || o.d * 0.6));
     if (o.det) osc.detune.value = o.det;
-    if (o.lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(o.lp, t); if (o.lpTo) f.frequency.exponentialRampToValueAtTime(o.lpTo, t + o.d); f.Q.value = o.q || 0.7; osc.connect(f); node = f; }
+    const lpv = o.lp ? (X.soft ? Math.min(o.lp, 2600) : o.lp) : (X.soft ? 3000 : 0);
+    if (lpv) { o = Object.assign({}, o, { lp: lpv }); const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(o.lp, t); if (o.lpTo) f.frequency.exponentialRampToValueAtTime(o.lpTo, t + o.d); f.Q.value = o.q || 0.7; osc.connect(f); node = f; }
     env(g, t, o.v * X.v, o.a || 0.003, o.d); node.connect(g); g.connect(X.bus.bus);
     if (o.rev) { const s = ctx.createGain(); s.gain.value = o.rev; g.connect(s); s.connect(X.bus.send); }
     osc.start(t); osc.stop(t + (o.a || 0.003) + o.d + 0.05);
@@ -36,7 +37,7 @@ const SFX = (function () {
   function noise(X, o) {
     const ctx = X.ctx, t = X.t + (o.at || 0), len = Math.max(0.02, o.d + 0.02), n = Math.floor(ctx.sampleRate * len), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); src.buffer = b; f.type = o.ft || 'bandpass'; f.frequency.setValueAtTime(o.f, t); if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + o.d); f.Q.value = o.q || 1;
+    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); src.buffer = b; f.type = o.ft || 'bandpass'; if (X.soft) { o = Object.assign({}, o, { f: Math.min(o.f, 2800), to: o.to ? Math.min(o.to, 2800) : o.to, ft: o.ft === 'highpass' ? 'bandpass' : o.ft }); } f.frequency.setValueAtTime(o.f, t); if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + o.d); f.Q.value = o.q || 1;
     env(g, t, o.v * X.v, o.a || 0.001, o.d); src.connect(f); f.connect(g); g.connect(X.bus.bus);
     if (o.rev) { const s = ctx.createGain(); s.gain.value = o.rev; g.connect(s); s.connect(X.bus.send); }
     src.start(t); src.stop(t + len);
@@ -150,10 +151,10 @@ const SFX = (function () {
   };
   function playOn(ctx, bus, packId, name, o, vol) {
     const P = L[packId] || L.glass, fn = P[name]; if (!fn) return;
-    fn({ ctx: ctx, t: ctx.currentTime + 0.005, v: vol, bus: bus }, o);
+    fn({ ctx: ctx, t: ctx.currentTime + 0.005, v: vol, bus: bus, soft: !!QUIET[name] || name === 'open' || name === 'close' }, o);
   }
-  const TRIM = { tap: 2.4, hot: 2.2, on: 2, off: 2, nav: 3, open: 2.6, close: 2.6, cue: 2.2, warn: 1.3, success: 1, stage: 1, ask: 1 };
-  const PACKTRIM = { chip: 1.8, paper: 1.5, vice: 1.6, glass: 1.1 };
+  const TRIM = { tap: 1.1, hot: 1.25, on: 1.0, off: 1.0, nav: 1.5, open: 1.4, close: 1.4, cue: 1.6, warn: 1.3, success: 1, stage: 1, ask: 1 };
+  const PACKTRIM = { chip: 2.6, paper: 1.9, vice: 1.9, glass: 1.0, relay: 1.15 };
   const QUIET = { tap: 1, hot: 1, on: 1, off: 1, nav: 1 };
   function play(name, o) {
     const c = cfg(); if (c.mode === 'off') return;

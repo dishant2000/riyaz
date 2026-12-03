@@ -91,7 +91,7 @@ PAGES.look = el => {
   $('#lkHead', el).onchange = e => { L.head = e.target.value; set(); };
   $('#lkBody', el).onchange = e => { L.body = e.target.value; set(); };
   $('#lkSize', el).onchange = e => { L.size = +e.target.value; set(); };
-  const SF = () => (S.cfg.sfx = Object.assign({ mode: 'soft', vol: 0.7, pack: 'auto' }, S.cfg.sfx || {}));
+  const SF = () => (S.cfg.sfx = Object.assign({ mode: 'soft', vol: 0.55, pack: 'auto' }, S.cfg.sfx || {}));
   $('#sfMode', el).value = SF().mode; $('#sfVol', el).value = SF().vol; $('#sfPack', el).value = SF().pack;
   $('#sfMode', el).onchange = e => { SF().mode = e.target.value; save(); SFX.play('on'); };
   $('#sfVol', el).onchange = e => { SF().vol = +e.target.value; save(); SFX.play('tap'); };
