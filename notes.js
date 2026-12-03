@@ -74,6 +74,8 @@ PAGES.notes = el => {
       row('stClrEar', 'Clear ear-training stats', 'Per-swara accuracy history.', 'danger') +
       row('stClrTk', 'Clear backing-tracks list', 'All saved YouTube tracks.', 'danger') +
       row('stClrHist', 'Clear practice history', 'Minutes, streak and heatmap (notes are kept).', 'danger') + '</section>');
+    el.insertAdjacentHTML('beforeend', '<section class="box"><h3>APP VERSION</h3><p class="mut">You are running <b>' + esc(typeof APP_VER === 'string' ? APP_VER : '?') + '</b>. If new features or themes do not show up after an update, press UPDATE APP. It clears the saved copy of the app (your data is NOT touched) and reloads.</p><div class="row"><button class="btn hot" id="stUpd" data-noic>UPDATE APP</button></div></section>');
+    $('#stUpd', el).onclick = async () => { try { if (navigator.serviceWorker) (await navigator.serviceWorker.getRegistrations()).forEach(r => r.unregister()); if (window.caches) (await caches.keys()).forEach(k => caches.delete(k)); } catch (e) { /* ignore */ } window.__noUnloadSave = false; location.reload(); };
     const th = $('#stTheme', el); th.value = S.cfg.theme || 'cream';
     th.onchange = () => { S.cfg.theme = th.value; applyTheme(th.value); save(); const d = $('#themeSel'); if (d) d.value = th.value; };
     const mn = $('#stMin', el); mn.checked = !!S.cfg.dockMin;

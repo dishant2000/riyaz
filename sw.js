@@ -1,6 +1,6 @@
-const V='riyaz-v11';
+const V='riyaz-v12';
 const FILES=['./','index.html','style.css','core.js','icons.js','info.js','notes.js','midi.js','localfile.js','config.js','audio.js','tabla.js','ui.js','tools.js','alankar.js','ear.js','song.js','guide.js','tracks.js','sync.js','samples/tanpura.js','icon.svg','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 // network first (updates aaye to turant mile), offline me cache
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(V).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request)))});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request,{cache:'no-store'}).then(r=>{const c=r.clone();caches.open(V).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request)))});
