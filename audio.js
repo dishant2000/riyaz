@@ -9,7 +9,7 @@ function ac() {
   if (!AC) {
     AC = new (window.AudioContext || window.webkitAudioContext)();
     MASTER = AC.createGain(); MASTER.gain.value = 0.9; NOTEBUS = AC.createGain(); NOTEBUS.connect(MASTER);
-    const comp = AC.createDynamicsCompressor();
+    const comp = AC.createDynamicsCompressor(); 
     /* the MASTER knob sits AFTER the compressor, otherwise the compressor flattens the knob and it seems to do little */
     OUTVOL = AC.createGain(); const lim = AC.createDynamicsCompressor(); lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.1;
     MASTER.connect(comp); comp.connect(OUTVOL); OUTVOL.connect(lim); lim.connect(AC.destination); applySink();
