@@ -205,7 +205,8 @@ function buildDock() {
   tn.onchange = () => { S.cfg.drone.tune = tn.value; save(); if (DR.on) droneStart(); };
   $('#metBtn').onclick = () => { if (MT.on) metStop(); else metStart(); };
   const b = $('#metBpm'); b.value = S.cfg.metro.bpm;
-  b.onchange = () => { S.cfg.metro.bpm = clamp(+b.value || 80, 30, 240); b.value = S.cfg.metro.bpm; save(); };
+  b.oninput = () => { const v = +b.value; if (v >= 30 && v <= 300) { S.cfg.metro.bpm = Math.round(v); const ab = document.getElementById('a-bpm'); if (ab) { ab.value = Math.min(240, S.cfg.metro.bpm); const av = document.getElementById('a-bpmv'); if (av) av.textContent = S.cfg.metro.bpm; } } };
+  b.onchange = () => { S.cfg.metro.bpm = clamp(+b.value || 80, 30, 300); b.value = S.cfg.metro.bpm; save(); };
   const tl = $('#metTaal'); tl.value = S.cfg.metro.taal || 'click';
   tl.onchange = () => { S.cfg.metro.taal = tl.value; save(); taalVis(); if (MT.on) metStart(); };
   taalVis();

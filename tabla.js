@@ -59,7 +59,7 @@ function tablaLoad() {
   s.onload = () => { const a = ac(); Promise.all(Object.keys(window.TABLA_SAMPLES || {}).map(k => b64bufA(window.TABLA_SAMPLES[k]).then(ab => a.decodeAudioData(ab)).then(b => { TB.buf[k] = b; }).catch(() => {}))).then(() => { TB.st = 2; }); };
   s.onerror = () => { TB.st = 0; }; document.head.appendChild(s);
 }
-function tablaPlay(bol, t, vol) {
+function tablaPlay(bol, t, vol, maxd) { // maxd: let the bol ring at most this long (keeps fast tempos clean)
   tablaLoad();
   const m = TB_MAP[bol], b = m && TB.buf[m[0]];
   if (b) {
@@ -68,7 +68,8 @@ function tablaPlay(bol, t, vol) {
     const src = a.createBufferSource(), g = a.createGain(); src.buffer = b; src.playbackRate.value = r;
     const lv = (vol == null ? 1 : vol) * m[2] * 0.9; g.gain.setValueAtTime(lv, t);
     if (m[3]) { g.gain.setValueAtTime(lv, t + m[3] * 0.6); g.gain.linearRampToValueAtTime(0.0001, t + m[3]); }
-    src.connect(g); g.connect(MASTER); src.start(t); if (m[3]) src.stop(t + m[3] + 0.02);
+    let ed = m[3] || 0; if (maxd && maxd > 0.12 && (!ed || maxd < ed)) { ed = maxd; g.gain.setValueAtTime(lv, t + ed * 0.55); g.gain.linearRampToValueAtTime(0.0001, t + ed); }
+    src.connect(g); g.connect(MASTER); src.start(t); if (ed) src.stop(t + ed + 0.02);
     return;
   }
   const k = BOL[bol]; if (k) tablaVoice(k, t, vol);

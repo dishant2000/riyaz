@@ -218,7 +218,7 @@ function metTick() {
   while (MT.next < a.currentTime + 0.12) {
     if (taal) {
       const n = taal.cells.length, m = MT.n % n, cell = taal.cells[m], beat = 60 / S.cfg.metro.bpm, ahead = Math.max(0, (MT.next - a.currentTime) * 1000);
-      cell.forEach((bol, j) => tablaPlay(bol, MT.next + j * beat / cell.length, m === 0 ? 1.15 : 0.95));
+      cell.forEach((bol, j) => tablaPlay(bol, MT.next + j * beat / cell.length, m === 0 ? 1.15 : 0.95, beat / cell.length * 2.4));
       setTimeout(() => { if (typeof pulseMetro === 'function') pulseMetro(); if (typeof taalMark === 'function') taalMark(m); }, ahead);
       MT.next += beat; MT.n++; continue;
     }

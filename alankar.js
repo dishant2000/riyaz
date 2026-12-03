@@ -96,7 +96,7 @@ TOOLS.alankar = box => {
     '<label>DYNAMICS<select id="a-dyn">' + optObj(DYNS, A.dyn) + '</select></label>' +
     '<label>REST AFTER GROUP<select id="a-rest">' + optObj(RESTS, A.rest) + '</select></label></div></fieldset>' +
     '<fieldset><legend>3 · PLAYBACK</legend><div class="ctl">' +
-    '<label class="tempo"><span class="tl2">TEMPO <b id="a-bpmv">' + A.bpm + '</b> BPM <small>(same as the top bar)</small></span><input type="range" id="a-bpm" min="30" max="200" value="' + A.bpm + '"></label></div>' +
+    '<label class="tempo"><span class="tl2">TEMPO <b id="a-bpmv">' + A.bpm + '</b> BPM <small>(same as the top bar)</small></span><input type="range" id="a-bpm" min="30" max="240" value="' + A.bpm + '"></label></div>' +
     '<div class="al-opts">' +
     '<div class="chkl al-beat"><span><b>BEATS</b><small id="a-beatnote"></small></span><button class="btn sm" id="a-metbtn" data-noic>TURN METRO ON</button></div>' +
     '<label class="chkl"><input type="checkbox" id="a-loop" ' + (A.loop ? 'checked' : '') + '><span>LOOP<small>Repeat after the last note until you press STOP.</small></span></label>' +
