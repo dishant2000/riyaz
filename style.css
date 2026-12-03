@@ -1544,3 +1544,9 @@ html[data-style="studio"] .tk-head{padding-top:4px}
 html:not([data-motion="off"]) .tracks.open .tk-grab{animation:grabHint .8s ease-in-out .5s 2}
 .tk-sheet.pull .tk-grab{transform:scaleX(1.25)}
 @media(prefers-reduced-motion:reduce){.tracks.open .tk-grab{animation:none!important}}
+
+/* phones only: handle nudges down a few times when the sheet opens (transform only, cheap) */
+@keyframes grabNudge{0%,100%{transform:translateY(0)}40%{transform:translateY(6px)}70%{transform:translateY(0)}85%{transform:translateY(3px)}}
+@media(max-width:720px) and (pointer:coarse){
+  html:not([data-motion="off"]) .tracks.open .tk-grab{animation:grabNudge 1.3s ease-in-out .7s 3;will-change:transform}
+}
