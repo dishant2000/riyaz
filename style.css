@@ -1446,3 +1446,23 @@ body.touring{overflow:hidden}
 .de-chip input:checked+span{background:var(--hot);color:var(--on);border-color:var(--hot)}
 .de-chip input:focus-visible+span{outline:2px solid var(--hot);outline-offset:2px}
 .de-chip:active span{transform:scale(.96)}
+
+/* ===== v43: frosted dialog scrim, calm taps, skeleton ===== */
+.dlg-back{-webkit-backdrop-filter:blur(12px) saturate(125%);backdrop-filter:blur(12px) saturate(125%)}
+html[data-style="glass"] .dlg-back{background:rgba(6,8,28,.38);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}
+html[data-style="glass"] .box.dlg,html[data-style="glass"] #tour .tr-card{background:linear-gradient(150deg,rgba(52,58,104,.78),rgba(26,28,60,.86))}
+*{-webkit-tap-highlight-color:transparent}
+button,.btn,.chip,.tcard,.stychip,nav#tabs button,[role=button],label.btn,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+button:focus:not(:focus-visible),.btn:focus:not(:focus-visible),select:focus:not(:focus-visible),[role=button]:focus:not(:focus-visible){outline:none}
+::selection{background:color-mix(in srgb,var(--hot) 35%,transparent)}
+/* skeleton shown until the app renders */
+.sk{display:block}
+.sk .skb{position:relative;overflow:hidden;background:rgba(128,128,128,.16);border-radius:14px}
+.sk .skb::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);animation:skSh 1.3s ease-in-out infinite}
+.sk .sk-hero{padding:18px;margin:12px 12px 0;border:1px solid rgba(128,128,128,.25);border-radius:16px}
+.sk .sk-row{display:flex;gap:10px;margin-top:12px}
+.sk .sk-row .skb{flex:1;height:62px}
+.sk .sk-card{margin:14px 12px 0;padding:16px;border:1px solid rgba(128,128,128,.22);border-radius:16px}
+@keyframes skSh{to{transform:translateX(100%)}}
+html[data-motion=off] .sk .skb::after{animation:none}
+body:not(.ready) .dock-row>.btn:not(.menu-btn),body:not(.ready) .dock-row .page-title{visibility:hidden}

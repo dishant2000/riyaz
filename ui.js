@@ -561,6 +561,7 @@ PAGES.data = el => {
 /* ---------- boot ---------- */
 function boot() {
   applyTheme(S.cfg.theme); if (typeof applyLook === 'function') applyLook();
+  document.documentElement.classList.remove('pre-dark'); document.body.classList.add('ready');
   buildDock(); buildTabs();
   window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== TAB) setTab(id, false); });
   setTab(location.hash.slice(1) || 'today', false);
