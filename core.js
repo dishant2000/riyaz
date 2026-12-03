@@ -230,7 +230,7 @@ function defaults() {
     alank: { thaat: 'bilawal', lo: 0, hi: 7, pat: '1 2 3', dir: 'asc', rhythm: 'even', dyn: 'flat', rest: '0', bpm: 80, click: true, loop: false, auto: false, hold: true, saved: [] },
     ear: { set: [0, 2, 4, 5, 7, 9, 11], stats: {}, sing: { c: 0, t: 0 }, ms: 700, len: 3, adapt: true, hist: [], octave: false, auto: true, mode: 'find', startSa: false },
     song: { cur: null, items: {} },
-    quick: [], tracks: { list: [], cur: 0, loop: 'off', vol: 80, rate: 1 }
+    tips: {}, quick: [], tracks: { list: [], cur: 0, loop: 'off', vol: 80, rate: 1 }
   };
 }
 function merge(a, b) {

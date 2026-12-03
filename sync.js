@@ -69,6 +69,7 @@ function mergeData(L, R) {
   });
   if (base.alank && oth.alank) { const seen = new Set(base.alank.saved.map(s => JSON.stringify(s))); (oth.alank.saved || []).forEach(s => { if (!seen.has(JSON.stringify(s))) base.alank.saved.push(s); }); }
   if (base.ear && oth.ear) { base.ear.stats = base.ear.stats || {}; Object.keys(oth.ear.stats || {}).forEach(k => { const x = oth.ear.stats[k], y = base.ear.stats[k]; if (!y || x.t > y.t) base.ear.stats[k] = x; }); }
+  base.tips = base.tips || {}; Object.keys((oth && oth.tips) || {}).forEach(k => { if (!base.tips[k]) base.tips[k] = oth.tips[k]; else oth.tips[k].forEach(x => { if (!base.tips[k].includes(x)) base.tips[k].push(x); }); });
   base.quick = base.quick || []; { const hv = new Set(base.quick.map(q => q.id)); ((oth && oth.quick) || []).forEach(q => { if (q && !hv.has(q.id)) base.quick.push(q); }); base.quick.sort((a, b) => b.t - a.t); }
   base.tracks = base.tracks || { list: [], cur: 0, loop: 'off', vol: 80, rate: 1 }; { const have = new Set(base.tracks.list.map(t => t.vid)); ((oth.tracks && oth.tracks.list) || []).forEach(t => { if (!have.has(t.vid)) base.tracks.list.push(t); }); }
   base.best = base.best || {}; base.best.breath = Math.max((L.best && L.best.breath) || 0, (R.best && R.best.breath) || 0);

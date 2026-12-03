@@ -306,15 +306,34 @@ function stagePage(el, st) {
 STAGES.forEach(st => { PAGES[st.id] = el => stagePage(el, st); });
 
 /* ---------- TIPS ---------- */
+/* editable tips: S.tips[key] = personal copy of the list (key = 'all' or a stage id) */
+function tipsOf(key) { if (!Array.isArray(S.tips[key])) S.tips[key] = (TIPS[key] || []).slice(); return S.tips[key]; }
+function tipsEditor(box, key, title) {
+  const list = tipsOf(key), miss = (TIPS[key] || []).filter(t => !list.includes(t));
+  box.innerHTML = (title ? '<h3>' + title + '</h3>' : '') + '<ul class="focus tips">' + list.map((t, i) => '<li><span>' + esc(t) + '</span><button class="x" data-td="' + i + '" aria-label="hatao" data-noic>✕</button></li>').join('') + '</ul>' +
+    '<div class="form"><input data-tn placeholder="APNA TIP LIKHO"><button class="btn hot" data-ta>ADD</button></div>' +
+    (miss.length ? '<details class="restore"><summary class="btn sm">↺ HATAYE HUYE WAPAS LAO (' + miss.length + ')</summary><ul class="focus">' + miss.map((t, i) => '<li><span>' + esc(t) + '</span><button class="btn sm" data-tr="' + i + '" data-noic>+ WAPAS</button></li>').join('') + '</ul><button class="btn sm" data-tra data-noic>SAB WAPAS LAO</button></details>' : '');
+  const redraw = () => tipsEditor(box, key, title);
+  const add = () => { const i = box.querySelector('[data-tn]'), v = i.value.trim(); if (!v) return; list.push(v); save(); redraw(); };
+  box.onclick = e => {
+    const d = e.target.closest('[data-td]'), r = e.target.closest('[data-tr]');
+    if (d) { list.splice(+d.dataset.td, 1); save(); redraw(); }
+    else if (r) { list.push(miss[+r.dataset.tr]); save(); redraw(); }
+    else if (e.target.closest('[data-tra]')) { miss.forEach(t => list.push(t)); save(); redraw(); }
+    else if (e.target.closest('[data-ta]')) add();
+  };
+  box.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('[data-tn]')) add(); };
+}
 function tipBlock(box, st) {
-  const t = TIPS[st.id] || [];
-  box.innerHTML = '<h3>TIPS & DHYAAN RAKHNE WALI BAATEIN</h3><ul class="focus tips">' + t.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul><p class="mut">Zyada tips ke liye <a href="#tips">TIPS tab</a> dekho.</p>';
+  tipsEditor(box, st.id, 'TIPS & DHYAAN RAKHNE WALI BAATEIN');
+  box.insertAdjacentHTML('beforeend', '<p class="mut">Zyada tips ke liye <a href="#tips">TIPS tab</a> dekho.</p>');
 }
 PAGES.tips = el => {
   el.innerHTML = '<section class="box hero"><h2>TIPS</h2><p>Har section me kin cheezo ka dhyaan rakhna hai. Ye general vocal care aur practice ki sahi aadatein hain. Kuch bhi dard ya lagataar hoarseness ho to voice doctor se mil lo.</p></section>' +
-    '<section class="box"><h3>SABKE LIYE (VOICE CARE)</h3><ul class="focus tips">' + TIPS.all.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul></section>' +
-    STAGES.map(st => '<section class="box"><h3>' + st.n + ' · ' + esc(st.short) + '</h3><ul class="focus tips">' + (TIPS[st.id] || []).map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul><a class="btn sm" href="#' + st.id + '">OPEN ' + esc(st.short) + '</a></section>').join('') +
+    '<section class="box"><div data-tk="all" data-title="SABKE LIYE (VOICE CARE)"></div></section>' +
+    STAGES.map(st => '<section class="box"><div data-tk="' + st.id + '" data-title="' + st.n + ' · ' + esc(st.short) + '"></div><a class="btn sm" href="#' + st.id + '">OPEN ' + esc(st.short) + '</a></section>').join('') +
     '<section class="box"><h3>SOURCES</h3><ul>' + TIP_SOURCES.map(s => '<li><a href="' + s[1] + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a></li>').join('') + '</ul><p class="mut">SOVT ki straw size aur dosage wali baatein in sources se hain. Baaki practice tips general vocal-hygiene aur riyaz ke tareeke par based hain.</p></section>';
+  el.querySelectorAll('[data-tk]').forEach(b => tipsEditor(b, b.dataset.tk, b.dataset.title));
 };
 
 /* ---------- DATA ---------- */
