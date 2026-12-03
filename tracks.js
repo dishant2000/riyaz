@@ -19,14 +19,24 @@ const tkT = () => S.tracks;
 const tkPer = () => Math.max(3, Math.min(50, +(S.cfg.tkPer) || 6));
 function tkRow(x) {
   const T = tkT();
-  return '<li class="' + (x.i === T.cur ? 'cur' : '') + '" style="--i:' + Math.min(x.i % tkPer(), 8) + '"><button class="tl" data-noic data-i="' + x.i + '"><span class="tl-i">' + (x.i === T.cur && TK.state === 1 ? '<span class="eq sm" aria-hidden="true"><i></i><i></i><i></i></span>' : '\u266B') + '</span>' + esc(x.t.title) + '</button><button class="x" data-noic data-ren="' + x.i + '" title="rename">\u270E</button><button class="x" data-noic data-del="' + x.i + '" title="remove">\u2715</button></li>';
+  return '<li class="' + (x.i === T.cur ? 'cur' : '') + '" style="--i:' + Math.min(x.i % tkPer(), 8) + '"><button class="tl" data-noic data-i="' + x.i + '"><span class="tl-i">' + (x.i === T.cur && TK.state === 1 ? '<span class="eq sm" aria-hidden="true"><i></i><i></i><i></i></span>' : '\u266B') + '</span><span class="tt">' + esc(x.t.title) + '</span></button><button class="x" data-noic data-ren="' + x.i + '" title="rename">\u270E</button><button class="x" data-noic data-del="' + x.i + '" title="remove">\u2715</button></li>';
+}
+function tkEdit(i) {
+  const T = tkT(), it = T.list[i]; if (!it) return;
+  return uiForm('Edit track', [{ k: 'title', label: 'NAME', value: it.title }, { k: 'url', label: 'YOUTUBE LINK', value: 'https://youtu.be/' + it.vid, mode: 'url' }]).then(v => {
+    if (!v) return;
+    const vid = ytId(v.url), title = (v.title || '').trim();
+    if (!vid) { toast('Ye YouTube link nahi lag raha. youtu.be, watch?v= ya shorts link paste karo.'); return; }
+    if (!title) { toast('Name khali nahi ho sakta'); return; }
+    if (T.list.some((x, j) => j !== i && x.vid === vid)) { toast('Ye link doosre track mein pehle se hai'); return; }
+    const changed = vid !== it.vid; it.title = title; it.vid = vid; save();
+    if (changed && T.cur === i && TK.p) { try { TK.p.cueVideoById(vid); } catch (x) { /* ignore */ } }
+    tkRender(); toast('Track update ho gaya');
+  });
 }
 function tkListClick(e) {
   const p = e.target.closest('[data-i]'), d = e.target.closest('[data-del]'), rn = e.target.closest('[data-ren]');
-  if (rn) {
-    const T = tkT(), i = +rn.dataset.ren;
-    uiPrompt('Rename track', T.list[i].title).then(v => { if (v !== null && v.trim()) { T.list[i].title = v.trim(); save(); tkRender(); } });
-  }
+  if (rn) tkEdit(+rn.dataset.ren);
   else if (p) tkPlayIdx(+p.dataset.i, true);
   else if (d) {
     const T = tkT(), i = +d.dataset.del;
@@ -233,9 +243,9 @@ function initTracks() {
   (function () {
     const sh = $('#tkSheet'); let y0 = null, dy = 0;
     const zone = e => e.target.closest('.tk-grab,.tk-head') && !e.target.closest('button');
-    sh.addEventListener('touchstart', e => { if (zone(e)) { y0 = e.touches[0].clientY; dy = 0; sh.style.transition = 'none'; } }, { passive: true });
+    sh.addEventListener('touchstart', e => { if (zone(e)) { y0 = e.touches[0].clientY; dy = 0; sh.style.transition = 'none'; sh.classList.add('pull'); } }, { passive: true });
     sh.addEventListener('touchmove', e => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); sh.style.transform = 'translateY(' + dy + 'px)'; }, { passive: true });
-    const end = () => { if (y0 == null) return; const close = dy > 70; y0 = null; sh.style.transition = ''; sh.style.transform = ''; if (close) setOpen(false); };
+    const end = () => { if (y0 == null) return; const close = dy > 70; y0 = null; sh.classList.remove('pull'); sh.style.transition = ''; sh.style.transform = ''; if (close) setOpen(false); };
     sh.addEventListener('touchend', end); sh.addEventListener('touchcancel', end);
   })();
   tkRender();

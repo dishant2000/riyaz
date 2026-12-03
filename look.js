@@ -71,7 +71,7 @@ PAGES.look = el => {
     '<p class="mut">Some fonts load from Google Fonts, so they need internet the first time. Without it the app falls back to a similar system font.</p></section>' +
     '<section class="box"><h3>SOUND</h3><div class="ctl">' +
     '<label>UI SOUNDS<select id="sfMode"><option value="soft">Subtle (taps + chimes)</option><option value="full">Full (adds swooshes)</option><option value="off">Off</option></select></label>' +
-    '<label class="volrow"><span class="vt">VOLUME</span><input type="range" id="sfVol" min="0" max="1" step="0.05"></label>' +
+    '<label class="volrow"><span class="vt">VOLUME</span><input type="range" id="sfVol" min="0" max="1" step="0.01"></label>' +
     '<label>SOUND PACK<select id="sfPack"><option value="auto">Auto (follows style)</option>' + Object.keys(SFX.packs).map(k => '<option value="' + k + '">' + SFX.packs[k] + '</option>').join('') + '</select></label></div>' +
     '<div class="row"><button class="btn" id="sfTest" data-noic>TEST TAP</button><button class="btn hot" id="sfTest2" data-noic>TEST SUCCESS</button></div>' +
     '<p class="mut">Sounds are synthesised on your device (free, offline). Taps get quieter while tanpura or metronome plays.</p></section>' +
