@@ -12,6 +12,7 @@
   }, { passive: true });
   /* confetti: small burst of theme-coloured bits from an element */
   window.fxCelebrate = function (el, big) {
+    if (window.SFX) SFX.play('success');
     if (lvl() === 'off' || !el) return;
     const r = el.getBoundingClientRect(), cs = getComputedStyle(document.documentElement);
     const cols = ['--hot', '--hot2', '--blue', '--ink'].map(k => cs.getPropertyValue(k).trim()).filter(Boolean);

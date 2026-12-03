@@ -30,7 +30,7 @@ function setTab(id, push) {
   { const t = TABS.find(x => x.id === id), pt = $('#pageTitle'); if (pt && t) pt.textContent = t.label.replace(/^\d\s/, ''); }
   main.innerHTML = ''; main.classList.remove('stagepg');
   try { cleanup = PAGES[id](main) || null; } catch (e) { console.error(e); main.innerHTML = '<section class="box"><h2>ERROR</h2><pre>' + esc(e.stack || e) + '</pre></section>'; }
-  pageHero(id);
+  pageHero(id); if (window.sfxNav) sfxNav();
   if (window.fxCount) fxCount(main);
   window.scrollTo(0, 0);
   main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter'); clearTimeout(window._enT); window._enT = setTimeout(() => main.classList.remove('enter'), 900);
@@ -253,15 +253,15 @@ function runStart() {
 function runStage(i) {
   Run.i = i; const it = Run.list[i];
   Run.planned = it.min * 60; Run.end = Date.now() + Run.planned * 1000; Run.paused = false; Run.ask = false; Run.left = Run.planned * 1000;
-  beep(660, 0.12); setTimeout(() => beep(880, 0.16), 150);
+  SFX.play('stage');
   drawRunbar(); setTab(it.id);
 }
 function runTick() {
   if (!Run.on) return;
   const left = runLeft();
   if (left <= 0 && !Run.paused) {
-    if (!Run.ask) { Run.ask = true; Run.askAt = Date.now(); beep(880, 0.15); setTimeout(() => beep(660, 0.2), 180); drawRunbar(); }
-    else if (Date.now() - Run.askAt > 20000) { Run.askAt = Date.now(); beep(740, 0.12); }   // gentle reminder every 20s
+    if (!Run.ask) { Run.ask = true; Run.askAt = Date.now(); SFX.play('ask'); drawRunbar(); }
+    else if (Date.now() - Run.askAt > 20000) { Run.askAt = Date.now(); SFX.play('cue', 740); }   // gentle reminder every 20s
     return;
   }
   const t = $('#runT'); if (t) t.textContent = fmt(Math.ceil(left / 1000));

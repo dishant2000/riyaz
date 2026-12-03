@@ -69,6 +69,12 @@ PAGES.look = el => {
     '<label>TEXT<select id="lkBody">' + opt(FONTS, L.body) + '</select></label></div>' +
     '<div class="lkprev" id="lkPrev"><h3>Sa Re Ga Ma Pa Dha Ni Sa\u2019</h3><p>Riyaz roz karo, thoda hi sahi. Slow start, steady pitch, relaxed throat. \u0938\u093E \u0930\u0947 \u0917 \u092E \u092A \u0927 \u0928\u093F \u0938\u093E</p></div>' +
     '<p class="mut">Some fonts load from Google Fonts, so they need internet the first time. Without it the app falls back to a similar system font.</p></section>' +
+    '<section class="box"><h3>SOUND</h3><div class="ctl">' +
+    '<label>UI SOUNDS<select id="sfMode"><option value="soft">Subtle (taps + chimes)</option><option value="full">Full (adds swooshes)</option><option value="off">Off</option></select></label>' +
+    '<label>VOLUME<input type="range" id="sfVol" min="0" max="1" step="0.05"></label>' +
+    '<label>SOUND PACK<select id="sfPack"><option value="auto">Auto (follows style)</option>' + Object.keys(SFX.packs).map(k => '<option value="' + k + '">' + SFX.packs[k] + '</option>').join('') + '</select></label></div>' +
+    '<div class="row"><button class="btn" id="sfTest" data-noic>TEST TAP</button><button class="btn hot" id="sfTest2" data-noic>TEST SUCCESS</button></div>' +
+    '<p class="mut">Sounds are synthesised on your device (free, offline). Taps get quieter while tanpura or metronome plays.</p></section>' +
     '<section class="box"><h3>TEXT SIZE &amp; MOTION</h3><div class="ctl">' +
     '<label>TEXT SIZE (page content)<select id="lkSize">' + opt(LOOK_SIZES, L.size, x => x[1] + ' \u00B7 ' + Math.round(x[0] * 100) + '%') + '</select></label>' +
     '<label>MOTION<select id="lkMot">' + opt(LOOK_MOTION, L.motion) + '</select></label></div>' +
@@ -85,6 +91,13 @@ PAGES.look = el => {
   $('#lkHead', el).onchange = e => { L.head = e.target.value; set(); };
   $('#lkBody', el).onchange = e => { L.body = e.target.value; set(); };
   $('#lkSize', el).onchange = e => { L.size = +e.target.value; set(); };
+  const SF = () => (S.cfg.sfx = Object.assign({ mode: 'soft', vol: 0.7, pack: 'auto' }, S.cfg.sfx || {}));
+  $('#sfMode', el).value = SF().mode; $('#sfVol', el).value = SF().vol; $('#sfPack', el).value = SF().pack;
+  $('#sfMode', el).onchange = e => { SF().mode = e.target.value; save(); SFX.play('on'); };
+  $('#sfVol', el).onchange = e => { SF().vol = +e.target.value; save(); SFX.play('tap'); };
+  $('#sfPack', el).onchange = e => { SF().pack = e.target.value; save(); SFX.play('hot'); };
+  $('#sfTest', el).onclick = () => SFX.play('tap');
+  $('#sfTest2', el).onclick = () => SFX.play('success');
   $('#lkMot', el).onchange = e => { L.motion = e.target.value; set(); };
   $('#lkReset', el).onclick = () => { S.cfg.look = lookDef(); save(); applyLook(); setTab('look', false); toast('Fonts, size and motion reset.'); };
   prev();
