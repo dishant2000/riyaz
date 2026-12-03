@@ -67,7 +67,7 @@ function buildDock() {
   $('#runbar').onclick = e => {
     const b2 = e.target.closest('[data-r]'); if (!b2) return;
     const a = b2.dataset.r;
-    if (a === 'pause') runPause(); else if (a === 'plus') runPlus(); else if (a === 'skip') runFinish(false); else if (a === 'stop') runStop();
+    if (a === 'pause') runPause(); else if (a === 'plus') runPlus(); else if (a === 'skip') runFinish(false); else if (a === 'stop') runStop(); else if (a === 'next') runFinish(true); else if (a === 'ext1') runExtend(1); else if (a === 'ext2') runExtend(2); else if (a === 'ext5') runExtend(5);
   };
   const inst = $('#instSel'); inst.value = S.cfg.inst || 'harmonium';
   const loadNow = (preview) => {
@@ -102,37 +102,42 @@ function syncDock() {
 }
 
 /* ---------- 30-min runner ---------- */
-const Run = { on: false, paused: false, list: [], i: 0, end: 0, left: 0, planned: 0, iv: null, wl: null };
+const Run = { on: false, ask: false, askAt: 0, paused: false, list: [], i: 0, end: 0, left: 0, planned: 0, iv: null, wl: null };
 const runLeft = () => (Run.paused ? Run.left : Run.end - Date.now());
 function runStart() {
   if (Run.on) { toast('Riyaz already chal raha hai'); return; }
   const list = S.cfg.routine.filter(r => r.on && r.min > 0).map(r => ({ id: r.id, min: r.min }));
   if (!list.length) { toast('Routine me kuch ON karo aur minutes daalo'); return; }
   ac();
-  Object.assign(Run, { on: true, paused: false, list: list, i: 0 });
+  Object.assign(Run, { on: true, ask: false, paused: false, list: list, i: 0 });
   Run.iv = setInterval(() => runTick(), 250);
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { Run.wl = w; }).catch(() => { }); } catch (e) { /* ignore */ }
   runStage(0);
 }
 function runStage(i) {
   Run.i = i; const it = Run.list[i];
-  Run.planned = it.min * 60; Run.end = Date.now() + Run.planned * 1000; Run.paused = false; Run.left = Run.planned * 1000;
+  Run.planned = it.min * 60; Run.end = Date.now() + Run.planned * 1000; Run.paused = false; Run.ask = false; Run.left = Run.planned * 1000;
   beep(660, 0.12); setTimeout(() => beep(880, 0.16), 150);
   drawRunbar(); setTab(it.id);
 }
 function runTick() {
   if (!Run.on) return;
   const left = runLeft();
-  if (left <= 0 && !Run.paused) { runFinish(true); return; }
+  if (left <= 0 && !Run.paused) {
+    if (!Run.ask) { Run.ask = true; Run.askAt = Date.now(); beep(880, 0.15); setTimeout(() => beep(660, 0.2), 180); drawRunbar(); }
+    else if (Date.now() - Run.askAt > 20000) { Run.askAt = Date.now(); beep(740, 0.12); }   // gentle reminder every 20s
+    return;
+  }
   const t = $('#runT'); if (t) t.textContent = fmt(Math.ceil(left / 1000));
   const b = $('#runBar'); if (b) b.style.width = clamp(100 - left / (Run.planned * 10), 0, 100) + '%';
 }
 function runPause() {
-  if (!Run.on) return;
+  if (!Run.on || Run.ask) return;
   if (Run.paused) { Run.end = Date.now() + Run.left; Run.paused = false; } else { Run.left = Run.end - Date.now(); Run.paused = true; }
   drawRunbar();
 }
-function runPlus() { if (!Run.on) return; if (Run.paused) Run.left += 60000; else Run.end += 60000; Run.planned += 60; runTick(); }
+function runExtend(n) { if (!Run.on) return; Run.ask = false; Run.paused = false; Run.end = Date.now() + n * 60000; Run.planned += n * 60; drawRunbar(); toast('+' + n + ' min added'); }
+function runPlus() { if (!Run.on) return; if (Run.ask) { runExtend(1); return; } if (Run.paused) Run.left += 60000; else Run.end += 60000; Run.planned += 60; runTick(); }
 function runFinish(completed) {
   if (!Run.on) return;
   const it = Run.list[Run.i];
@@ -151,16 +156,19 @@ function runEnd(finished) {
 }
 function drawRunbar() {
   const r = $('#runbar');
-  if (!Run.on) { r.hidden = true; r.innerHTML = ''; return; }
+  if (!Run.on) { r.hidden = true; r.innerHTML = ''; r.classList.remove('ask'); return; }
   const it = Run.list[Run.i], st = stageById(it.id), nx = Run.list[Run.i + 1];
-  r.hidden = false;
+  r.hidden = false; r.classList.toggle('ask', !!Run.ask);
+  const askRow = Run.ask ? '<div class="rb-ask"><b>TIME\u2019S UP for ' + esc(st.short) + '. What next?</b>' +
+    '<button class="btn hot" data-r="next">' + (nx ? 'NEXT STAGE \u2192 ' + esc(stageById(nx.id).short) + ' (' + nx.min + ' MIN)' : 'FINISH RIYAZ \u2713') + '</button>' +
+    '<button class="btn sm" data-r="ext1">+1 MIN</button><button class="btn sm" data-r="ext2">+2 MIN</button><button class="btn sm" data-r="ext5">+5 MIN</button></div>' : '';
   r.innerHTML = '<div class="rb-main"><span class="tag inv">RIYAZ ' + (Run.i + 1) + '/' + Run.list.length + '</span>' +
-    '<b class="rb-name">' + esc(st.n + ' · ' + st.short) + '</b><span id="runT" class="rb-time">' + fmt(Math.ceil(runLeft() / 1000)) + '</span>' +
-    '<button class="btn sm" data-r="pause">' + (Run.paused ? 'RESUME ▶' : 'PAUSE ❚❚') + '</button>' +
-    '<button class="btn sm" data-r="plus">+1 MIN</button><button class="btn sm" data-r="skip">SKIP ▶▶</button>' +
-    '<button class="btn sm hot" data-r="stop">STOP ■</button></div>' +
+    '<b class="rb-name">' + esc(st.n + ' \u00B7 ' + st.short) + '</b><span id="runT" class="rb-time">' + fmt(Math.max(0, Math.ceil(runLeft() / 1000))) + '</span>' +
+    (Run.ask ? '' : '<button class="btn sm" data-r="pause">' + (Run.paused ? 'RESUME \u25B6' : 'PAUSE \u275A\u275A') + '</button>' +
+    '<button class="btn sm" data-r="plus">+1 MIN</button><button class="btn sm" data-r="skip">SKIP \u25B6\u25B6</button>') +
+    '<button class="btn sm ' + (Run.ask ? '' : 'hot') + '" data-r="stop">STOP \u25A0</button></div>' + askRow +
     '<div class="rb-bar"><i id="runBar"></i></div><div class="rb-next">' +
-    (nx ? 'NEXT → ' + esc(stageById(nx.id).short) + ' (' + nx.min + ' MIN)' : 'LAST STAGE') + '</div>';
+    (nx ? 'NEXT \u2192 ' + esc(stageById(nx.id).short) + ' (' + nx.min + ' MIN)' : 'LAST STAGE') + '</div>';
   runTick();
 }
 
