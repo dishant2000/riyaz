@@ -1521,7 +1521,7 @@ html[data-style="studio"] .tk-mini{
     repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 1px,rgba(0,0,0,.03) 1px 2px),
     linear-gradient(180deg,#2e3033 0,#232527 12%,#1b1d1f 100%)}
 html[data-style="studio"] .tk-head{padding-top:10px}
-html[data-style="studio"] .tk-grab{display:none}
+
 
 /* volume rows: label on top, slider + % on one line */
 label.volrow{display:grid!important;grid-template-columns:1fr auto;align-items:center;gap:8px 12px}
@@ -1531,3 +1531,10 @@ label.volrow input[type=range]{width:100%;min-width:120px}
 .dock-adv label:has(>#droneVol),.tr-vol{gap:8px}
 .dock-adv label>#droneVol{min-width:90px}
 label.volrow{align-content:start}
+
+/* swipe-down handle: clearly visible, all themes */
+.tk-grab{display:block;width:52px;height:6px;border-radius:4px;margin:10px auto 2px;background:var(--ink);opacity:.45;flex:none;position:relative}
+.tk-grab::after{content:'';position:absolute;left:-20px;right:-20px;top:-12px;bottom:-12px}
+html[data-style="studio"] .tk-grab{background:linear-gradient(180deg,#000,#1d1f21);border:1px solid #000;box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,255,255,.2);opacity:1;height:8px}
+html[data-style="studio"] .tk-head{padding-top:4px}
+.tk-sheet.pull .tk-grab{opacity:.9}
