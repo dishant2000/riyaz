@@ -289,7 +289,6 @@ function runTick() {
   }
   const t = $('#runT'); if (t) t.textContent = fmt(Math.ceil(left / 1000));
   const b = $('#runBar'); const pc = clamp(100 - left / (Run.planned * 10), 0, 100); if (b) b.style.width = pc + '%';
-  const zi = document.querySelector('#zenLine i'); if (zi) zi.style.width = pc + '%';
 }
 function runPause() {
   if (!Run.on || Run.ask) return;
