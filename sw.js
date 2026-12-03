@@ -1,5 +1,5 @@
-const V='riyaz-v3';
-const FILES=['./','index.html','style.css','core.js','audio.js','ui.js','tools.js','alankar.js','ear.js','song.js','guide.js','tracks.js','sync.js','icon.svg','manifest.webmanifest'];
+const V='riyaz-v4';
+const FILES=['./','index.html','style.css','core.js','icons.js','notes.js','config.js','audio.js','ui.js','tools.js','alankar.js','ear.js','song.js','guide.js','tracks.js','sync.js','samples/tanpura.js','icon.svg','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 // network first (updates aaye to turant mile), offline me cache

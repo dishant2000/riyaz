@@ -9,9 +9,9 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; 
 function pulseMetro() { const b = $('#metBtn'); if (!b) return; b.classList.add('pulse'); setTimeout(() => b.classList.remove('pulse'), 90); }
 
 /* ---------- tabs ---------- */
-const TABS = [{ id: 'today', label: 'TODAY' }].concat(STAGES.map(s => ({ id: s.id, label: s.n + ' ' + s.short }))).concat([{ id: 'guide', label: 'GUIDE' }, { id: 'tips', label: 'TIPS' }, { id: 'data', label: 'DATA & SYNC' }]);
+const TABS = [{ id: 'today', label: 'TODAY' }].concat(STAGES.map(s => ({ id: s.id, label: s.n + ' ' + s.short }))).concat([{ id: 'notes', label: 'NOTES' }, { id: 'guide', label: 'GUIDE' }, { id: 'tips', label: 'TIPS' }, { id: 'data', label: 'DATA & SYNC' }]);
 function buildTabs() {
-  $('#tabs').innerHTML = TABS.map(t => '<button data-t="' + t.id + '">' + esc(t.label) + '</button>').join('');
+  $('#tabs').innerHTML = TABS.map(t => '<button data-t="' + t.id + '" data-noic>' + ic(t.id) + '<span class="lb">' + esc(t.label.replace(/^\d\s/, '')) + '</span></button>').join('');
   $('#tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) setTab(b.dataset.t); };
 }
 function setTab(id, push) {
@@ -65,25 +65,25 @@ function buildDock() {
   };
   inst.onchange = () => { S.cfg.inst = inst.value; save(); loadNow(true); };
   loadNow(false);
-  const tps = $('#tpSrc'); tps.value = (S.cfg.drone.useFile && S.cfg.drone.file) ? 'file' : 'synth';
+  const tps = $('#tpSrc'); tps.value = (S.cfg.drone.useFile && S.cfg.drone.file) ? 'file' : (S.cfg.drone.real ? 'real' : 'synth');
   tps.onchange = () => {
-    if (tps.value === 'file' && !TP.buf) { toast('Pehle LOAD FILE se apna tanpura audio chuno'); tps.value = 'synth'; return; }
-    S.cfg.drone.useFile = tps.value === 'file'; save(); if (DR.on) droneStart();
+    if (tps.value === 'file' && !TP.buf) { toast('Pehle LOAD FILE se apna tanpura audio chuno'); tps.value = S.cfg.drone.real ? 'real' : 'synth'; return; }
+    S.cfg.drone.useFile = tps.value === 'file'; S.cfg.drone.real = tps.value === 'real'; save(); if (DR.on) droneStart();
   };
   $('#tpFile').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
-    try { await tanpuraLoad(f); S.cfg.drone.useFile = true; S.cfg.drone.file = f.name; save(); tps.value = 'file'; toast('Tanpura file: ' + f.name + '. Upar SA ko file ki key se match karo.'); if (DR.on) droneStart(); }
+    try { await tanpuraLoad(f); S.cfg.drone.useFile = true; S.cfg.drone.real = false; S.cfg.drone.file = f.name; save(); tps.value = 'file'; toast('Tanpura file: ' + f.name + '. Upar SA ko file ki key se match karo.'); if (DR.on) droneStart(); }
     catch (err) { toast('Ye file nahi chali: ' + (err.message || err)); }
     e.target.value = '';
   };
-  if (S.cfg.drone.useFile) tanpuraRestore().then(ok => { if (!ok) { S.cfg.drone.useFile = false; tps.value = 'synth'; } });
+  if (S.cfg.drone.useFile) tanpuraRestore().then(ok => { if (!ok) { S.cfg.drone.useFile = false; tps.value = S.cfg.drone.real ? 'real' : 'synth'; } });
   $('#dockTog').onclick = () => { const o = $('#dock').classList.toggle('open'); $('#dockTog').setAttribute('aria-expanded', o ? 'true' : 'false'); };
   syncDock();
 }
 function syncDock() {
   const d = $('#droneBtn'); if (!d) return;
-  d.textContent = 'TANPURA ' + (DR.on ? 'ON ■' : 'OFF ▶'); d.classList.toggle('on', DR.on);
-  const m = $('#metBtn'); m.textContent = 'METRO ' + (MT.on ? 'ON ■' : 'OFF ▶'); m.classList.toggle('on', MT.on);
+  d.textContent = 'TANPURA ' + (DR.on ? 'ON' : 'OFF'); d.classList.toggle('on', DR.on);
+  const m = $('#metBtn'); m.textContent = 'METRO ' + (MT.on ? 'ON' : 'OFF'); m.classList.toggle('on', MT.on);
 }
 
 /* ---------- 30-min runner ---------- */

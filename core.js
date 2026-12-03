@@ -223,14 +223,14 @@ function defaults() {
   return {
     v: 3,
     cfg: {
-      sa: 50, inst: 'harmonium', theme: 'cream', drone: { vol: 0.5, tune: 'Pa', useFile: false, file: '' }, sync: { clientId: '', auto: false, consented: false, last: 0, lastRemote: 0 }, metro: { bpm: 80, sub: '1', bar: 4 }, inv: false,
+      sa: 50, inst: 'harmonium', theme: 'cream', drone: { vol: 0.5, tune: 'Pa', useFile: false, file: '', real: true }, sync: { clientId: '', auto: false, consented: false, last: 0, lastRemote: 0 }, metro: { bpm: 80, sub: '1', bar: 4 }, inv: false,
       routine: STAGES.map(s => ({ id: s.id, on: s.id !== 'ear', min: s.min }))
     },
     ex: {}, focus: {}, days: {}, best: { breath: 0 },
     alank: { thaat: 'bilawal', lo: 0, hi: 7, pat: '1 2 3', dir: 'asc', rhythm: 'even', dyn: 'flat', rest: '0', bpm: 80, click: true, loop: false, auto: false, hold: true, saved: [] },
     ear: { set: [0, 2, 4, 5, 7, 9, 11], stats: {}, sing: { c: 0, t: 0 }, ms: 700, len: 3, adapt: true, hist: [], octave: false, auto: true, mode: 'find', startSa: false },
     song: { cur: null, items: {} },
-    tracks: { list: [], cur: 0, loop: 'off', vol: 80, rate: 1 }
+    quick: [], tracks: { list: [], cur: 0, loop: 'off', vol: 80, rate: 1 }
   };
 }
 function merge(a, b) {

@@ -12,7 +12,7 @@ function loadGIS() {
   });
 }
 function syConnect() {
-  const id = (S.cfg.sync.clientId || '').trim();
+  const id = (S.cfg.sync.clientId || window.RIYAZ_GOOGLE_CLIENT_ID || '').trim();
   if (!id) return Promise.reject(new Error('Pehle OAuth Client ID daalo'));
   if (!location.protocol.startsWith('http')) return Promise.reject(new Error('Drive sync sirf online link (https) pe chalta hai, index.html file se nahi'));
   if (!(window.google && google.accounts && google.accounts.oauth2)) return Promise.reject(new Error('Google script abhi load ho rahi hai, 2 sec baad dobara dabao'));
@@ -69,6 +69,7 @@ function mergeData(L, R) {
   });
   if (base.alank && oth.alank) { const seen = new Set(base.alank.saved.map(s => JSON.stringify(s))); (oth.alank.saved || []).forEach(s => { if (!seen.has(JSON.stringify(s))) base.alank.saved.push(s); }); }
   if (base.ear && oth.ear) { base.ear.stats = base.ear.stats || {}; Object.keys(oth.ear.stats || {}).forEach(k => { const x = oth.ear.stats[k], y = base.ear.stats[k]; if (!y || x.t > y.t) base.ear.stats[k] = x; }); }
+  base.quick = base.quick || []; { const hv = new Set(base.quick.map(q => q.id)); ((oth && oth.quick) || []).forEach(q => { if (q && !hv.has(q.id)) base.quick.push(q); }); base.quick.sort((a, b) => b.t - a.t); }
   base.tracks = base.tracks || { list: [], cur: 0, loop: 'off', vol: 80, rate: 1 }; { const have = new Set(base.tracks.list.map(t => t.vid)); ((oth.tracks && oth.tracks.list) || []).forEach(t => { if (!have.has(t.vid)) base.tracks.list.push(t); }); }
   base.best = base.best || {}; base.best.breath = Math.max((L.best && L.best.breath) || 0, (R.best && R.best.breath) || 0);
   const m = merge(defaults(), base); m.cfg.sync = clone(L.cfg.sync); return m;
@@ -117,7 +118,7 @@ PAGES.data = el => {
     '<li>APIs &amp; Services → Library me "Google Drive API" search karke Enable karo.</li>' +
     '<li>OAuth consent screen (Google Auth Platform) → External → app name "Riyaz Trainer" → apna email Test user me add karo.</li>' +
     '<li>Credentials → Create credentials → OAuth client ID → Web application. <b>Authorized JavaScript origins</b> me is app ka origin daalo (jaise <code>https://username.github.io</code>, path ke bina). Create karo aur Client ID copy karo.</li>' +
-    '<li>Client ID neeche paste karo → CONNECT GOOGLE. Sirf "drive.appdata" permission maangi jati hai.</li>' +
+    '<li>Client ID neeche paste karo (ya developer ho to <code>config.js</code> me <code>RIYAZ_GOOGLE_CLIENT_ID</code> me ek baar daal do, phir har device pe sirf CONNECT dabana padega) → CONNECT GOOGLE. Sirf "drive.appdata" permission maangi jati hai.</li>' +
     '<li>Doosre device pe wahi link kholo, wahi Client ID daalo aur SYNC NOW dabao.</li>' +
     '</ol><p class="mut">Note: consent screen "Testing" me ho to Google kuch dinon baad dobara login maang sakta hai. Ye normal hai.</p></details>' +
     '<label class="fld">OAUTH CLIENT ID<input id="syId" type="text" autocomplete="off" placeholder="xxxx.apps.googleusercontent.com"></label>' +
@@ -129,6 +130,7 @@ PAGES.data = el => {
   const id = $('#syId', el); id.value = S.cfg.sync.clientId || ''; id.onchange = () => { S.cfg.sync.clientId = id.value.trim(); SY.fileId = null; save(); };
   $('#syLast', el).textContent = fmtAgo(S.cfg.sync.last);
   const au = $('#syAuto', el); au.checked = !!S.cfg.sync.auto; au.onchange = () => { S.cfg.sync.auto = au.checked; save(); };
+  if (window.RIYAZ_GOOGLE_CLIENT_ID) { const f = id.closest('label'); if (f) f.hidden = true; const dt = $('#syncBox details', el); if (dt) dt.hidden = true; $('#syMsg', el).textContent = 'Client ID already set in config.js. Bas CONNECT GOOGLE dabao.'; }
   loadGIS().catch(() => { });
   const run = (label, fn) => async () => {
     if (SY.busy) return; SY.busy = true; syMsg(label + '...');

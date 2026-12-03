@@ -65,13 +65,32 @@ const TK_TITLES = {};
 async function tkTitle(vid) {
   if (TK_TITLES[vid]) return TK_TITLES[vid];
   const u = encodeURIComponent('https://www.youtube.com/watch?v=' + vid);
-  for (const api of ['https://www.youtube.com/oembed?format=json&url=', 'https://noembed.com/embed?url=']) {
+  const tries = [
+    ['https://www.youtube.com/oembed?format=json&url=', j => j.title],
+    ['https://noembed.com/embed?url=', j => j.title],
+    ['https://yt.lemnoslife.com/noKey/videos?part=snippet&id=' + vid + '&x=', j => j.items && j.items[0] && j.items[0].snippet && j.items[0].snippet.title],
+    ['https://api.allorigins.win/raw?url=' + encodeURIComponent('https://www.youtube.com/oembed?format=json&url=') , j => j.title]
+  ];
+  for (const t of tries) {
     try {
-      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 6000);
-      const r = await fetch(api + u, { signal: ctl.signal }); clearTimeout(to);
-      if (r.ok) { const j = await r.json(); if (j && j.title) { TK_TITLES[vid] = j.title; return j.title; } }
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 5000);
+      const r = await fetch(t[0] + u, { signal: ctl.signal }); clearTimeout(to);
+      if (r.ok) { const j = await r.json(); const ti = j && t[1](j); if (ti) { TK_TITLES[vid] = ti; return ti; } }
     } catch (e) { /* try next */ }
   }
+  // last resort: ask the YouTube player itself (no CORS involved)
+  try {
+    await tkAPI();
+    const ti = await new Promise(res => {
+      const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-9999px;width:200px;height:120px'; const inner = document.createElement('div'); box.appendChild(inner); document.body.appendChild(box);
+      let p, done = false; const fin = v => { if (done) return; done = true; try { p.destroy(); } catch (e) { /* ignore */ } box.remove(); res(v || ''); };
+      const to = setTimeout(() => fin(''), 8000);
+      p = new YT.Player(inner, { videoId: vid, playerVars: { controls: 0 }, events: {
+        onReady: () => { let n = 0; const iv = setInterval(() => { const d = p.getVideoData && p.getVideoData(); if (d && d.title) { clearInterval(iv); clearTimeout(to); fin(d.title); } else if (++n > 30) { clearInterval(iv); fin(''); } }, 250); },
+        onError: () => { clearTimeout(to); fin(''); } } });
+    });
+    if (ti) { TK_TITLES[vid] = ti; return ti; }
+  } catch (e) { /* ignore */ }
   return '';
 }
 let tkTyped = false, tkLastVid = null;
@@ -84,7 +103,8 @@ async function tkPrefill() {
   const title = await tkTitle(vid);
   if (tkLastVid !== vid) return;
   if (title && !tkTyped) nm.value = title;
-  nm.placeholder = title ? 'Naam (edit kar sakte ho)' : 'Title nahi mila. Apna naam likh do.';
+  if (!title) tkLastVid = null; // allow retry on next paste/edit
+  nm.placeholder = title ? 'Naam (edit kar sakte ho)' : 'Title nahi mila (net/adblock?). Apna naam likh do ya link dobara paste karo.';
 }
 async function tkAdd() {
   const url = $('#trUrl'), nm = $('#trName'), vid = ytId(url.value);

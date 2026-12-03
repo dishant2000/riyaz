@@ -32,7 +32,7 @@
       <option value="4">QUAD</option>
     </select></label>
     <label>SOUND <select id="instSel"><option value="harmonium">HARMONIUM</option><option value="piano">GRAND PIANO</option><option value="epiano">E-PIANO</option><option value="synth">SYNTH</option></select> <span class="tag" id="instStat">...</span></label>
-    <label>TANPURA <select id="tpSrc"><option value="synth">SYNTH</option><option value="file">MY FILE</option></select></label>
+    <label>TANPURA <select id="tpSrc"><option value="real">TANPURA (real)</option><option value="synth">SYNTH</option><option value="file">MY FILE</option></select></label>
     <label class="btn sm">LOAD TANPURA FILE<input type="file" id="tpFile" accept="audio/*" hidden></label>
     <label>THEME <select id="themeSel"><option value="cream">CREAM (default)</option><option value="sage">SAGE</option><option value="sky">SKY</option><option value="lavender">LAVENDER</option><option value="night">NIGHT</option><option value="gta">GTA 6 · VICE SUNSET</option></select></label>
   </div>
@@ -46,6 +46,7 @@
 <div id="toast" hidden></div>
 
 <script src="core.js"></script>
+<script src="icons.js"></script>
 <script src="audio.js"></script>
 <script src="ui.js"></script>
 <script src="tools.js"></script>
@@ -54,7 +55,9 @@
 <script src="song.js"></script>
 <script src="guide.js"></script>
 <script src="tracks.js"></script>
+<script src="config.js"></script>
 <script src="sync.js"></script>
+<script src="notes.js"></script>
 <script>boot();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(function () { });</script>
 </body>

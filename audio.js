@@ -136,11 +136,42 @@ function droneTick() {
     pluck(f, DR.next, DR.gain); DR.i++; DR.next += 1.15;
   }
 }
+const TPR = { bufs: null, loading: null };
+function loadTanpuraReal() {
+  if (TPR.bufs) return Promise.resolve(true);
+  if (TPR.loading) return TPR.loading;
+  const a = ac();
+  const go = () => {
+    const D = window.TANPURA; if (!D) return Promise.resolve(false);
+    const jobs = []; TPR.bufs = {};
+    ['Pa', 'Ma'].forEach(k => Object.keys(D[k]).forEach(m => jobs.push(new Promise(r => {
+      try { a.decodeAudioData(b64buf(D[k][m]), b => { (TPR.bufs[k] = TPR.bufs[k] || []).push({ m: +m, buf: b }); r(); }, () => r()); } catch (e) { r(); }
+    }))));
+    return Promise.all(jobs).then(() => { ['Pa', 'Ma'].forEach(k => TPR.bufs[k] && TPR.bufs[k].sort((x, y) => x.m - y.m)); const ok = !!(TPR.bufs.Pa && TPR.bufs.Pa.length); if (!ok) TPR.bufs = null; return ok; });
+  };
+  TPR.loading = new Promise(res => {
+    if (window.TANPURA) { go().then(res); return; }
+    const s = document.createElement('script'); s.src = 'samples/tanpura.js'; s.onload = () => go().then(res); s.onerror = () => res(false); document.head.appendChild(s);
+  }).then(ok => { TPR.loading = null; return ok; });
+  return TPR.loading;
+}
+function tanpuraRealStart(gen) {
+  const a = ac(), list = TPR.bufs[S.cfg.drone.tune] || TPR.bufs.Pa, sa = S.cfg.sa;
+  let best = list[0]; for (const x of list) if (Math.abs(x.m - sa) < Math.abs(best.m - sa)) best = x;
+  const s = a.createBufferSource(); s.buffer = best.buf; s.loop = true; s.playbackRate.value = Math.pow(2, (sa - best.m) / 12);
+  const pg = a.createGain(); pg.gain.value = 0.5; s.connect(pg); pg.connect(DR.gain); s.start(); DR.src = s; DR.rootSa = sa; DR.on = true; syncDock();
+}
 function droneStart() {
   const a = ac(); droneStop(true);
   DR.gain = a.createGain(); DR.gain.gain.value = S.cfg.drone.vol * 0.9; DR.gain.connect(MASTER);
   if (S.cfg.drone.useFile && TP.buf) {
     const s = a.createBufferSource(); s.buffer = TP.buf; s.loop = true; s.connect(DR.gain); s.start(); DR.src = s; DR.on = true; syncDock(); return;
+  }
+  if (S.cfg.drone.real) {
+    if (TPR.bufs) { tanpuraRealStart(); return; }
+    DR.on = true; syncDock();
+    loadTanpuraReal().then(ok => { if (!DR.on || DR.src || DR.timer) return; if (ok && S.cfg.drone.real) tanpuraRealStart(); else { DR.next = a.currentTime + 0.05; DR.i = 0; DR.timer = setInterval(droneTick, 120); droneTick(); } });
+    return;
   }
   DR.on = true; DR.next = a.currentTime + 0.05; DR.i = 0;
   DR.timer = setInterval(droneTick, 120); droneTick(); syncDock();
