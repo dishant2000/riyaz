@@ -85,9 +85,19 @@ syncAfterSave = function () { _lfPrev(); lfAfterSave(); };
   try {
     const h = await lfGet(); if (!h) return; LF.h = h; LF.name = h.name;
     if ((await lfPerm(false)) === 'granted') { await lfSync(false); }
-    else { lfUi(); }
+    else {
+      lfUi();
+      /* browsers (esp. phones / iPad) forget the permission on every reload: the first tap anywhere asks for it again, one tap and it is connected */
+      const again = async () => {
+        document.removeEventListener('click', again, true);
+        if (!LF.h || LF.perm === 'granted') return;
+        const p = await lfPerm(true); if (p === 'granted') await lfSync(false); lfUi();
+      };
+      document.addEventListener('click', again, true);
+    }
   } catch (e) { console.warn('lf init', e); }
 })();
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignore */ }
 (function () {
   const base = PAGES.settings;
   PAGES.settings = el => {

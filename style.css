@@ -511,7 +511,7 @@ body.has-mini{padding-bottom:84px}
 .tm.kh{border-style:dashed}
 .tm.now{background:var(--hot);color:#000;transform:translateY(-2px)}
 .tm.now u,.tm.now i{color:#000;opacity:1}
-.dock.min .dock-row>*:not(#droneBtn):not(#metBtn):not(#dockMin):not(#trkBtn){display:none!important}
+.dock.min .dock-row>*:not(#droneBtn):not(#metBtn):not(#dockMin):not(#trkBtn):not(#menuBtn):not(#dockTog):not(.knob-top):not(#pageTitle){display:none!important}
 .dock.min .dock-adv{display:none!important}
 .dock.min .dock-row{padding:3px 8px;gap:6px;flex-wrap:nowrap}
 .dock.min .dock-row>button{min-height:34px;padding:2px 8px}
@@ -568,7 +568,7 @@ label>.info-i{margin-left:4px}
   .dock-row{justify-content:flex-start;gap:6px}
   .dock-row>#droneBtn,.dock-row>#metBtn,.dock-row>#trkBtn{flex:0 0 44px;padding:0;min-width:44px}
   .dock-row>#dockTog{flex:0 0 44px}
-  .dock.min .dock-row>*:not(#droneBtn):not(#metBtn):not(#trkBtn):not(#menuBtn):not(#pageTitle){display:none!important}
+  .dock.min .dock-row>*:not(#droneBtn):not(#metBtn):not(#trkBtn):not(#menuBtn):not(#dockTog):not(.knob-top):not(#pageTitle){display:none!important}
   /* drawer */
   nav#tabs{position:fixed;top:0;bottom:0;left:0;right:auto;width:min(80vw,300px);z-index:90;flex-direction:column;flex-wrap:nowrap;overflow-y:auto;overflow-x:hidden;gap:2px;padding:max(14px,env(safe-area-inset-top)) 10px 18px;background:var(--paper);border:0;border-right:1.5px solid var(--ink);transform:translateX(-105%);transition:transform .22s ease;box-shadow:none}
   body.nav-open nav#tabs{transform:none;box-shadow:6px 0 30px rgba(0,0,0,.25)}
@@ -1944,3 +1944,8 @@ html[data-style="paper"] #zenLine{height:2px}html[data-style="paper"] #zenLine i
 html[data-style="vice"] #zenLine{height:4px}
 html[data-style="vice"] #zenLine i{background:linear-gradient(90deg,var(--hot),var(--hot2,var(--hot)),var(--blue,var(--hot)))}
 @media(prefers-reduced-motion:reduce){html:not([data-motion="off"]) #zenLine i{animation:zenBreath 14s cubic-bezier(.37,0,.63,1) var(--zp,0s) infinite!important}html:not([data-motion="off"]) #zenLine.ask i{animation:zenBreath 3.2s cubic-bezier(.37,0,.63,1) infinite!important}html:not([data-motion="off"]) #zenLine i::after{animation:zenGlide 32s cubic-bezier(.37,0,.63,1) infinite alternate!important}html:not([data-motion="off"]) #zenLine.paused i{animation-play-state:paused!important}}
+
+/* tablet / desktop sidebars have no minimise button, so a saved minimised bar must not hide anything there */
+body.sb .dock.min .dock-row>*{display:revert!important}
+body.sb .dock.min .dock-row #dockMin{display:none!important}
+body.sb .dock.min .dock-row{flex-wrap:wrap;padding:8px 12px}
