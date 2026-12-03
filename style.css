@@ -1541,7 +1541,6 @@ html[data-style="studio"] .tk-head{padding-top:4px}
 
 /* handle hint: two soft nudges downward when the sheet opens (transform only) */
 @keyframes grabHint{0%,100%{transform:translateY(0)}45%{transform:translateY(5px)}}
-html:not([data-motion="off"]) .tracks.open .tk-grab{animation:grabHint .8s ease-in-out .5s 2}
 .tk-sheet.pull .tk-grab{transform:scaleX(1.25)}
 @media(prefers-reduced-motion:reduce){.tracks.open .tk-grab{animation:none!important}}
 
