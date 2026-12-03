@@ -1,4 +1,4 @@
-const V='riyaz-v50';
+const V='riyaz-v51';
 const FILES=['./','index.html','style.css','core.js','icons.js','info.js','notes.js','midi.js','localfile.js','look.js','fx.js','sfx.js','tour.js','audiosettings.js','config.js','audio.js','tabla.js','ui.js','tools.js','alankar.js','ear.js','song.js','guide.js','tracks.js','sync.js','icon.svg','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{caches.open(V).then(c=>c.add('samples/tanpura.js')).catch(()=>{});e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

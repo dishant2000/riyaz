@@ -25,7 +25,19 @@ function instStatus(t) { const e = document.getElementById('instStat'); if (e) e
 function b64buf(b) { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
 /* off-main-thread base64 -> ArrayBuffer (falls back to the sync decoder) */
 function b64bufA(b) { try { return fetch('data:application/octet-stream;base64,' + b).then(r => r.arrayBuffer()); } catch (e) { return Promise.resolve(b64buf(b)); } }
-function loadInst(name) {
+/* "audio is loading" tracker: play buttons pressed meanwhile show a spinner until the sound is ready */
+const ALOAD = { n: 0, btns: new Set() };
+function aBusy(p) {
+  ALOAD.n++; document.body.classList.add('aload');
+  const done = () => { if (--ALOAD.n <= 0) { ALOAD.n = 0; document.body.classList.remove('aload'); ALOAD.btns.forEach(b => b.classList.remove('busy')); ALOAD.btns.clear(); } };
+  p.then(done, done); return p;
+}
+document.addEventListener('click', e => {
+  if (!ALOAD.n) return; const b = e.target.closest && e.target.closest('.btn,button'); if (!b || b.closest('#instBar,.dock-adv')) return;
+  if (/PLAY|START|NEW TARGET|REVEAL|SA\b|▶|POCKET/i.test(b.textContent) || b.dataset.t != null) { b.classList.add('busy'); ALOAD.btns.add(b); }
+}, true);
+function loadInst(name) { return aBusy(loadInst0(name)); }
+function loadInst0(name) {
   if (name === 'synth' || BUF[name]) return Promise.resolve(true);
   if (LOADING[name]) return LOADING[name];
   const a = ac();
@@ -160,10 +172,10 @@ function loadTanpuraReal() {
     })).catch(() => {}))));
     return Promise.all(jobs).then(() => { ['Pa', 'Ma'].forEach(k => TPR.bufs[k] && TPR.bufs[k].sort((x, y) => x.m - y.m)); const ok = !!(TPR.bufs.Pa && TPR.bufs.Pa.length); if (!ok) TPR.bufs = null; return ok; });
   };
-  TPR.loading = new Promise(res => {
+  TPR.loading = aBusy(new Promise(res => {
     if (window.TANPURA) { go().then(res); return; }
     const s = document.createElement('script'); s.src = 'samples/tanpura.js'; s.onload = () => go().then(res); s.onerror = () => res(false); document.head.appendChild(s);
-  }).then(ok => { TPR.loading = null; return ok; });
+  }).then(ok => { TPR.loading = null; return ok; }));
   return TPR.loading;
 }
 function tanpuraRealStart(gen) {

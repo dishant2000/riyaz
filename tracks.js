@@ -46,6 +46,7 @@ function tkListClick(e) {
 function tkFit() { /* sit the sheet exactly on top of the mini player, whatever the theme/phone */
   const m = document.getElementById('tkMini'), s = document.getElementById('tkSheet'); if (!m || !s || !m.offsetHeight) return;
   s.style.bottom = Math.max(0, Math.round((parseFloat(getComputedStyle(m).bottom) || 0) + m.offsetHeight - 1)) + 'px';
+  s.style.maxHeight = Math.max(220, Math.min(window.innerHeight * 0.8, window.innerHeight - parseFloat(s.style.bottom) - 8)) + 'px';
 }
 window.addEventListener('resize', () => tkFit());
 function tkRender() {
@@ -60,7 +61,7 @@ function tkRender() {
   $('#trState').textContent = TK.state === 1 ? 'PLAYING' : TK.state === 3 ? 'LOADING' : c ? 'PAUSED' : 'NOTHING SAVED';
   $('#trRate').value = String(T.rate); $('#trVol').value = T.vol; if (window.volSync) volSync();
   $('#trHint').textContent = location.protocol.startsWith('http') ? '' : 'YouTube blocks playback when the app is opened from a file. Double-click serve.bat in the folder (opens localhost:8000) or use the GitHub Pages link.';
-  $('#trManage').hidden = !TK.man;
+  $('#trManage').hidden = !TK.man; $('#trMan').textContent = TK.man ? '\u2715 CLOSE' : '+ ADD';
   const q = ($('#trSearch').value || '').trim().toLowerCase();
   const rows = T.list.map((t, i) => ({ t: t, i: i })).filter(x => !q || x.t.title.toLowerCase().includes(q));
   const per = tkPer(), pages = Math.max(1, Math.ceil(rows.length / per));

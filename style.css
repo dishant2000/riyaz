@@ -1603,3 +1603,74 @@ table.plan .pbtns a.btn{min-width:64px}
 .tr-list li .x+.x{margin-left:2px}
 .tracks .tr-list{overflow-x:hidden}
 .tk-body{overflow-x:hidden}
+
+/* ---- polish: READY pacer, tool rows, tiles, pattern grid ---- */
+html:not([data-style="brutal"]):not([data-style="studio"]) .pacer{display:grid;place-items:center}
+html:not([data-style="brutal"]):not([data-style="studio"]) .pphase{display:block;border:0!important;background:transparent!important;box-shadow:none!important;margin:0;padding:0;width:100%;text-align:center;border-radius:0}
+html[data-style="brutal"] .pphase{margin:14px auto;display:table}
+#toolBox .row{align-items:center}
+#toolBox .row>.btn,#toolBox .row>.btn.sm{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1}
+#toolBox .row>label{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;margin:0}
+#toolBox .row>label select{margin:0;min-height:44px}
+@media(max-width:720px){#toolBox .row>label{grid-column:1/-1;justify-content:space-between}#toolBox .row>label select{flex:1;max-width:60%}}
+.btn svg,.btn .ic{flex:none;vertical-align:-2px}
+/* alankar tiles: readable when lit in every theme */
+html:not([data-style="studio"]) .nt.on,html:not([data-style="studio"]) .nt.on *{color:#16130f!important}
+html[data-dark="0"]:not([data-style="studio"]) .nt.on{background:var(--hot)}
+html[data-style="glass"] .nt.on,html[data-style="glass"] .nt.on *{color:#16164a!important}
+html[data-style="studio"] .nt.on{background:color-mix(in srgb,var(--hot) 22%,#0b0d0b);box-shadow:inset 0 2px 5px #000,0 0 10px var(--glowc)}
+/* pattern/feel grids */
+.ctl{align-items:end}
+.ctl>label{display:block;min-width:0}
+.ctl>label>.info-i{display:inline-block;vertical-align:middle}
+.ctl>label>select,.ctl>label>input[type=text],.ctl>label>input[type=number]{margin-top:4px;min-height:44px;width:100%}
+.ctl>label .info-i{margin-left:4px}
+.al-groups .chkl{grid-column:auto!important;align-self:end;align-items:center;min-height:44px;margin:0}
+.al-groups .chkl>span{font-size:13px;line-height:1.25}
+.al-groups .chkl small{margin-top:2px}
+@media(max-width:720px){.al-groups .chkl{grid-column:1/-1!important}}
+.ctl>label.tempo{grid-column:1/-1;display:block}
+.tempo .tl2 small{font-weight:400;opacity:.7;text-transform:none}
+.al-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px 20px;align-items:center;margin-top:10px}
+.al-opts>*{margin:0;min-width:0}
+.al-opts .al-beat{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.al-opts #a-metbtn{border-radius:99px;min-height:40px;padding:0 14px;white-space:nowrap;flex:none;width:auto;height:auto;aspect-ratio:auto}
+.al-opts>label:not(.chkl){display:block}
+
+/* play buttons: icon + label always centred; spinner while audio is loading */
+.btn:has(svg){display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.busy{pointer-events:none;position:relative}
+.btn.busy svg{opacity:0;width:0;margin:0}
+.btn.busy::before{content:'';flex:none;width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:btnspin .7s linear infinite;margin-right:6px}
+@keyframes btnspin{to{transform:rotate(360deg)}}
+html[data-motion="off"] .btn.busy::before{animation-duration:2s}
+
+/* ---- ear training: tidy ---- */
+.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg .btn{flex:1 0 auto;min-height:44px;justify-content:center}
+.e-help{margin:8px 0 10px}
+details.e-set,details.e-stats,details.e-opts{margin:8px 0}
+details.e-set>summary,details.e-stats>summary,details.e-opts>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:40px;font-weight:700;letter-spacing:.06em;font-size:12px}
+details.e-set>summary::-webkit-details-marker,details.e-stats>summary::-webkit-details-marker,details.e-opts>summary::-webkit-details-marker{display:none}
+details.e-set>summary::after,details.e-stats>summary::after,details.e-opts>summary::after{content:'▾';margin-left:auto;opacity:.7}
+details[open].e-set>summary::after,details[open].e-stats>summary::after,details[open].e-opts>summary::after{content:'▴'}
+details.e-set>summary b{font-weight:500;letter-spacing:.02em;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.e-lvrow{margin:6px 0}.e-lvrow select{width:100%;min-height:44px}
+details.e-opts label{display:flex;align-items:center;gap:8px;margin:6px 0}
+.pkx{display:grid;gap:14px;justify-items:stretch}
+.pkx .btn.big{min-height:64px;font-size:20px}
+.pk-st{min-height:72px;display:grid;place-items:center;font-size:34px;font-family:var(--head);text-align:center;padding:8px;border:1px solid var(--line);border-radius:10px}
+html[data-style="studio"] .pk-st{background:linear-gradient(180deg,#030403,#0a0c0a);color:var(--hot);font-family:var(--mono);text-shadow:0 0 14px var(--glowc);border:3px solid #1c1d1f;border-radius:8px}
+html[data-style="brutal"] .pk-st{border:3px solid var(--ink);border-radius:0}
+
+/* ---- backing tracks sheet: always fits above the mini player, body scrolls ---- */
+.tk-sheet{min-height:0}
+.tk-body{min-height:0;flex:1 1 auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.tracks .tr-list{max-height:none;overflow-y:visible}
+.tk-libhead{align-items:stretch}.tk-libhead .btn{min-width:84px;justify-content:center;white-space:nowrap}
+.tr-manage .form{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:stretch}
+@media(max-width:720px){.tr-manage .form{grid-template-columns:1fr}.tr-manage .form .btn{min-height:44px}}
+.tr-list .x{opacity:.75}
+.tr-list li:hover .x,.tr-list .x:focus-visible{opacity:1}
+.tr-list .x[data-del]:hover{color:var(--bad,#d33)}

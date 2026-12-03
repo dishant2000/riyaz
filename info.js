@@ -12,7 +12,7 @@ const INFO_LABEL = [
   [/^THAAT/, 'The scale the alankar is built on. Each thaat has its own set of komal / tivra swaras.'],
   [/^FROM$/, 'Lowest note the alankar may use. (0) is SA; negative numbers go into the lower octave.'],
   [/^TO$/, 'Highest note the alankar may use. Keep it inside your comfortable range.'],
-  [/^PATTERN \(/, 'Numbers are scale degrees counted from the start note (1 = start note). "1 2 3" means Sa Re Ga, then it shifts up one note and repeats: Re Ga Ma, and so on.'],
+  [/^PATTERN( \(|$)/, 'Numbers are scale degrees counted from the start note (1 = start note). "1 2 3" means Sa Re Ga, then it shifts up one note and repeats: Re Ga Ma, and so on.'],
   [/^PATTERN LIBRARY/, 'Ready-made patterns. Pick one to fill the PATTERN box.'],
   [/^DIRECTION$/, 'ASCENDING climbs the scale; REVERSE plays each group backwards (3 2 1 | 4 3 2 ...) while climbing; DESCENDING comes down the scale; UP + DOWN does both.'],
   [/^RHYTHM$/, 'How long each note lasts. MIX picks a different rhythm for every group, which is great for surprise practice.'],
