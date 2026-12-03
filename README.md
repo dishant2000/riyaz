@@ -22,3 +22,7 @@ Sab data browser ke localStorage me rehta hai. DATA & SYNC tab se backup export 
 - Grand piano: Splendid Grand Piano (public domain) via sfzinstruments / danigb/samples
 - E-piano: Yamaha CP80 samples by Greg Sullivan, CC BY 3.0
 - Harmonium: donyaquick on Freesound (330410), CC BY 3.0 (as listed by nbrosowsky/tonejs-instruments)
+
+
+## Backing tracks (YouTube) need http
+Opening index.html via file:// makes YouTube refuse embeds (error 153). Double-click `serve.bat` (needs Python or Node) to run at http://localhost:8000, or use the GitHub Pages URL.

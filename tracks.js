@@ -23,7 +23,7 @@ function tkRender() {
   $('#trLoop').classList.toggle('on', T.loop !== 'off');
   $('#trPlay').textContent = TK.state === 1 ? '❚❚' : '▶';
   $('#trRate').value = String(T.rate); $('#trVol').value = T.vol;
-  $('#trHint').textContent = location.protocol.startsWith('http') ? '' : 'Tracks bajane ke liye app ko online link (https) se kholo. File se kholne par YouTube block karta hai.';
+  $('#trHint').textContent = location.protocol.startsWith('http') ? '' : 'File se kholne par YouTube block karta hai. Folder ki serve.bat double-click karo (localhost:8000 khulega) ya GitHub Pages link use karo.';
   $('#trManage').hidden = !TK.man;
   $('#trList').innerHTML = T.list.length ? T.list.map((t, i) => '<li class="' + (i === T.cur ? 'cur' : '') + '"><button class="tl" data-i="' + i + '">♫ ' + esc(t.title) + '</button><button class="x" data-ren="' + i + '" title="naam badlo">✎</button><button class="x" data-del="' + i + '" title="hatao">✕</button></li>').join('') : '<li class="mut">Abhi koi saved track nahi.</li>';
   $('#trkBtn').classList.toggle('on', TK.open);
