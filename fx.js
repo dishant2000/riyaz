@@ -28,6 +28,7 @@
   /* count up the big numbers in hero stat tiles */
   window.fxCount = function (root) {
     if (lvl() === 'off') return;
+    const sk = typeof TAB !== 'undefined' ? TAB : ''; fxCount._s = fxCount._s || {}; if (fxCount._s[sk]) return; fxCount._s[sk] = 1; /* count up only on the first visit */
     (root || document).querySelectorAll('.hero .stats b').forEach(b => {
       const t = b.textContent.trim(); if (!/^\d+$/.test(t) || +t === 0) return;
       const to = +t, t0 = performance.now(), dur = 600; b.textContent = '0';

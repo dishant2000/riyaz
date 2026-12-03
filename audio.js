@@ -23,6 +23,8 @@ const INST = { synth: { label: 'SYNTH' }, harmonium: { label: 'HARMONIUM', gain:
 const BUF = {}, LOADING = {};
 function instStatus(t) { const e = document.getElementById('instStat'); if (e) e.textContent = t; }
 function b64buf(b) { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
+/* off-main-thread base64 -> ArrayBuffer (falls back to the sync decoder) */
+function b64bufA(b) { try { return fetch('data:application/octet-stream;base64,' + b).then(r => r.arrayBuffer()); } catch (e) { return Promise.resolve(b64buf(b)); } }
 function loadInst(name) {
   if (name === 'synth' || BUF[name]) return Promise.resolve(true);
   if (LOADING[name]) return LOADING[name];
@@ -31,7 +33,7 @@ function loadInst(name) {
     const done = ok => { delete LOADING[name]; res(ok); };
     const go = () => {
       const D = window.SAMPLES && window.SAMPLES[name]; if (!D) { done(false); return; }
-      Promise.all(Object.keys(D.roots).map(Number).map(m => new Promise(r2 => { try { a.decodeAudioData(b64buf(D.roots[m]), b => r2({ m: m, buf: b }), () => r2(null)); } catch (e) { r2(null); } }))).then(list => {
+      Promise.all(Object.keys(D.roots).map(Number).map(m => b64bufA(D.roots[m]).then(ab => new Promise(r2 => { try { a.decodeAudioData(ab, b => r2({ m: m, buf: b }), () => r2(null)); } catch (e) { r2(null); } })).catch(() => null))).then(list => {
         list = list.filter(Boolean).sort((x, y) => x.m - y.m);
         if (!list.length) { done(false); return; }
         BUF[name] = { loop: D.loop, list: list }; done(true);
@@ -153,9 +155,9 @@ function loadTanpuraReal() {
   const go = () => {
     const D = window.TANPURA; if (!D) return Promise.resolve(false);
     const jobs = []; TPR.bufs = {};
-    ['Pa', 'Ma'].forEach(k => Object.keys(D[k]).forEach(m => jobs.push(new Promise(r => {
-      try { a.decodeAudioData(b64buf(D[k][m]), b => { (TPR.bufs[k] = TPR.bufs[k] || []).push({ m: +m, buf: b }); r(); }, () => r()); } catch (e) { r(); }
-    }))));
+    ['Pa', 'Ma'].forEach(k => Object.keys(D[k]).forEach(m => jobs.push(b64bufA(D[k][m]).then(ab => new Promise(r => {
+      try { a.decodeAudioData(ab, b => { (TPR.bufs[k] = TPR.bufs[k] || []).push({ m: +m, buf: b }); r(); }, () => r()); } catch (e) { r(); }
+    })).catch(() => {}))));
     return Promise.all(jobs).then(() => { ['Pa', 'Ma'].forEach(k => TPR.bufs[k] && TPR.bufs[k].sort((x, y) => x.m - y.m)); const ok = !!(TPR.bufs.Pa && TPR.bufs.Pa.length); if (!ok) TPR.bufs = null; return ok; });
   };
   TPR.loading = new Promise(res => {

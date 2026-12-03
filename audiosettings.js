@@ -3,7 +3,7 @@
 (function () {
   const base = PAGES.settings;
   const GROUPS = [['look', 'LOOK'], ['audio', 'AUDIO'], ['data', 'DATA & SYNC'], ['reset', 'RESET'], ['about', 'ABOUT']];
-  const groupOf = t => /^APPEARANCE/.test(t) ? 'look' : /^(MIDI KEYBOARD|MIC INPUT|SPEAKER|OUTPUT)/.test(t) ? 'audio' : /^(RESTORE|CLEAR YOUR DATA)/.test(t) ? 'reset' : /^(CREDITS|APP VERSION)/.test(t) ? 'about' : 'data';
+  const groupOf = t => /^APPEARANCE/.test(t) ? 'look' : /^(MIDI KEYBOARD|MIC INPUT|SPEAKER|OUTPUT|BACKING TRACKS)/.test(t) ? 'audio' : /^(RESTORE|CLEAR YOUR DATA)/.test(t) ? 'reset' : /^(CREDITS|APP VERSION)/.test(t) ? 'about' : 'data';
   const NS = [['0', 'OFF (raw mic)'], ['1', 'LIGHT (browser noise reduction + rumble filter)'], ['2', 'STRONG (light + noise gate for pitch)']];
 
   PAGES.settings = el => {
@@ -21,10 +21,14 @@
       '<label class="fld">PLAY APP SOUND THROUGH<select id="auOut"></select></label>' +
       '<p class="mut" id="auOutHint"></p>' +
       '<div class="row"><button class="btn" id="auSpk" data-noic>▶ TEST SOUND</button></div></section>';
+    const tks = '<section class="box" id="tkSetBox"><h3>BACKING TRACKS</h3>' +
+      '<p class="mut">The TRACKS panel shows your saved tracks a page at a time. Choose how many per page, and see the whole list here.</p>' +
+      '<label class="fld">TRACKS PER PAGE<select id="tkPer"><option>4</option><option>6</option><option>8</option><option>12</option><option>20</option></select></label>' +
+      '<div class="mut" id="tkCount"></div><ul class="tr-list tk-all" id="tkAll"></ul></section>';
     const midi = el.querySelector('#midiBox');
-    (midi || el.lastElementChild).insertAdjacentHTML(midi ? 'beforebegin' : 'afterend', audio);
+    (midi || el.lastElementChild).insertAdjacentHTML(midi ? 'beforebegin' : 'afterend', audio + tks);
     const boxes = [...el.children].filter(c => c.classList.contains('box') && c !== hero);
-    boxes.forEach(b => { const hs = [...b.querySelectorAll('h2,h3')].map(h => h.textContent.trim().toUpperCase()); b.dataset.grp = b.id === 'auBox' || b.id === 'auOutBox' ? 'audio' : (hs.map(groupOf).find(g => g !== 'data') || 'data'); });
+    boxes.forEach(b => { const hs = [...b.querySelectorAll('h2,h3')].map(h => h.textContent.trim().toUpperCase()); b.dataset.grp = b.id === 'auBox' || b.id === 'auOutBox' || b.id === 'tkSetBox' ? 'audio' : (hs.map(groupOf).find(g => g !== 'data') || 'data'); });
     const nav = document.createElement('div'); nav.className = 'setnav'; nav.id = 'setNav';
     nav.innerHTML = GROUPS.map(g => '<button class="chip" data-g="' + g[0] + '" data-noic>' + g[1] + '</button>').join('');
     if (hero) hero.insertAdjacentElement('afterend', nav); else el.insertAdjacentElement('afterbegin', nav);
@@ -32,6 +36,13 @@
     const show = g => { cur = g; S.cfg.setTab = g; save(); nav.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.g === g)); boxes.forEach(b => { b.hidden = b.dataset.grp !== g; }); };
     nav.onclick = e => { const b = e.target.closest('[data-g]'); if (b) { show(b.dataset.g); window.scrollTo(0, 0); } };
     show(cur);
+
+    /* ---- backing tracks: page size + full list ---- */
+    { const per = el.querySelector('#tkPer'), all = el.querySelector('#tkAll'), cnt = el.querySelector('#tkCount');
+      const cur = String(Math.max(3, Math.min(50, +S.cfg.tkPer || 6))); if (![...per.options].some(o => o.value === cur)) per.add(new Option(cur, cur)); per.value = cur;
+      per.onchange = () => { S.cfg.tkPer = +per.value; save(); if (window.tkRender) { TK.page = 0; tkRender(); } };
+      const draw = () => { if (!document.body.contains(all)) { window.tkSettingsRefresh = null; return; } const L = tkT().list; cnt.textContent = L.length + ' saved track' + (L.length === 1 ? '' : 's') + '.'; all.innerHTML = L.length ? L.map((t, i) => tkRow({ t: t, i: i })).join('') : '<li class="mut">No saved tracks yet. Open TRACKS and press + ADD.</li>'; };
+      all.onclick = tkListClick; window.tkSettingsRefresh = draw; draw(); }
 
     /* ---- wiring ---- */
     const $$ = s => el.querySelector(s), U = AU();

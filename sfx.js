@@ -166,7 +166,7 @@ const SFX = (function () {
     if (QUIET[name] && ((typeof DR !== 'undefined' && DR.on) || (typeof MT !== 'undefined' && MT.on))) v *= 0.55;   // never fight the tanpura / metronome
     try { playOn(CTX, BUS, packName(), name, o, v); } catch (e) { /* ignore */ }
   }
-  return { play: play, packs: PACKS, packName: packName, playOn: playOn, build: build, L: L };
+  return { warm: ready, play: play, packs: PACKS, packName: packName, playOn: playOn, build: build, L: L };
 })();
 
 /* premium replacements for the old square-wave beeps used by timers and the breath pacer */
@@ -183,6 +183,10 @@ window.fanfare = function () { SFX.play('success'); };
   }, true);
   document.addEventListener('change', e => { const t = e.target; if (t && t.type === 'checkbox') SFX.play(t.checked ? 'on' : 'off'); }, true);
   new MutationObserver(ms => { ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.classList && n.classList.contains('dlg-back')) SFX.play('open'); })); }).observe(document.body, { childList: true });
+  /* build the sound engine while idle, so the first tap isn't the one that pays for it */
+  const warm = () => { try { SFX.warm(); } catch (e) { /* ignore */ } };
+  if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 3000 }); else setTimeout(warm, 1500);
+  document.addEventListener('pointerdown', warm, { once: true, capture: true });
   window.sfxNav = () => SFX.play('nav');
   window.sfxWarn = () => SFX.play('warn');
 })();

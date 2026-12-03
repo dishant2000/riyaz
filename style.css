@@ -1494,3 +1494,40 @@ html[data-style="studio"] .btn.big::before,html[data-style="studio"] .hero .btn.
 .fc-hd h3{margin:0}
 .fc-more{margin:10px 0 0;font-size:13px}
 #focusBox .focus li{padding:8px 0 8px 14px}
+
+/* volume % readout */
+.vol-pct{font:700 11px/1 var(--mono,ui-monospace,monospace);min-width:3.4ch;text-align:right;color:var(--hot);letter-spacing:.02em;flex:none}
+.tr-vol .vol-pct{min-width:3.2ch}
+
+/* smoothness: isolate the counting numbers, animate only the boxes that are on screen */
+.hero .stats b{display:inline-block;contain:layout paint;font-variant-numeric:tabular-nums}
+html:not([data-motion="off"]) main.enter>.box:nth-child(n+6){animation:none}
+
+/* backing tracks: pager, full list, studio texture */
+.tk-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-weight:700;font-size:12px}
+.tk-pager i{font-style:normal;font-weight:500;opacity:.7}
+.tk-pager .btn.sm{min-height:38px}
+.tk-pager .btn[disabled]{opacity:.35;pointer-events:none}
+.tr-list.tk-all{max-height:60vh;overflow-y:auto;margin-top:8px}
+.tk-head,.tk-grab{touch-action:none}
+html[data-style="studio"] .tk-sheet{
+  background:
+    radial-gradient(circle at 11px 11px,#9a9a96 0 1.5px,#3c3c3a 2.5px 4px,#101010 4.5px,transparent 5px) top left/100% 100% no-repeat,
+    radial-gradient(circle at calc(100% - 11px) 11px,#9a9a96 0 1.5px,#3c3c3a 2.5px 4px,#101010 4.5px,transparent 5px) top left/100% 100% no-repeat,
+    repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 1px,rgba(0,0,0,.03) 1px 2px),
+    linear-gradient(180deg,#2e3033 0,#232527 7%,#1b1d1f 100%)}
+html[data-style="studio"] .tk-mini{
+  background:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 1px,rgba(0,0,0,.03) 1px 2px),
+    linear-gradient(180deg,#2e3033 0,#232527 12%,#1b1d1f 100%)}
+html[data-style="studio"] .tk-head{padding-top:10px}
+html[data-style="studio"] .tk-grab{display:none}
+
+/* volume rows: label on top, slider + % on one line */
+label.volrow{display:grid!important;grid-template-columns:1fr auto;align-items:center;gap:8px 12px}
+label.volrow .vt{grid-column:1/-1}
+label.volrow input[type=range]{width:100%;min-width:120px}
+.vol-pct{min-width:4ch;text-align:right;padding-left:2px}
+.dock-adv label:has(>#droneVol),.tr-vol{gap:8px}
+.dock-adv label>#droneVol{min-width:90px}
+label.volrow{align-content:start}
