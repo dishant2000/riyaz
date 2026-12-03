@@ -1538,3 +1538,9 @@ label.volrow{align-content:start}
 html[data-style="studio"] .tk-grab{background:linear-gradient(180deg,#000,#1d1f21);border:1px solid #000;box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,255,255,.2);opacity:1;height:8px}
 html[data-style="studio"] .tk-head{padding-top:4px}
 .tk-sheet.pull .tk-grab{opacity:.9}
+
+/* handle hint: two soft nudges downward when the sheet opens (transform only) */
+@keyframes grabHint{0%,100%{transform:translateY(0)}45%{transform:translateY(5px)}}
+html:not([data-motion="off"]) .tracks.open .tk-grab{animation:grabHint .8s ease-in-out .5s 2}
+.tk-sheet.pull .tk-grab{transform:scaleX(1.25)}
+@media(prefers-reduced-motion:reduce){.tracks.open .tk-grab{animation:none!important}}

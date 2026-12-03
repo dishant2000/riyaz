@@ -233,9 +233,9 @@ function initTracks() {
   (function () {
     const sh = $('#tkSheet'); let y0 = null, dy = 0;
     const zone = e => e.target.closest('.tk-grab,.tk-head') && !e.target.closest('button');
-    sh.addEventListener('touchstart', e => { if (zone(e)) { y0 = e.touches[0].clientY; dy = 0; sh.style.transition = 'none'; } }, { passive: true });
+    sh.addEventListener('touchstart', e => { if (zone(e)) { y0 = e.touches[0].clientY; dy = 0; sh.style.transition = 'none'; sh.classList.add('pull'); } }, { passive: true });
     sh.addEventListener('touchmove', e => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); sh.style.transform = 'translateY(' + dy + 'px)'; }, { passive: true });
-    const end = () => { if (y0 == null) return; const close = dy > 70; y0 = null; sh.style.transition = ''; sh.style.transform = ''; if (close) setOpen(false); };
+    const end = () => { if (y0 == null) return; const close = dy > 70; y0 = null; sh.classList.remove('pull'); sh.style.transition = ''; sh.style.transform = ''; if (close) setOpen(false); };
     sh.addEventListener('touchend', end); sh.addEventListener('touchcancel', end);
   })();
   tkRender();
