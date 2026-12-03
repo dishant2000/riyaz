@@ -529,3 +529,13 @@ details.restore li{display:flex;gap:10px;align-items:center;justify-content:spac
 .srow{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px dashed var(--line,#d8d2c4)}
 .srow b{display:block}.srow small{display:block;opacity:.7}
 .btn.danger{background:var(--paper);color:var(--bad,#c0392b);border-color:var(--bad,#c0392b)}
+.al-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.al-actions .big{min-width:150px}
+.al-sec{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.al-groups{display:grid;gap:12px;margin:12px 0}
+.al-groups fieldset{border:1.5px solid var(--ink);border-radius:12px;padding:10px 12px;margin:0;min-width:0}
+.al-groups legend{font-family:var(--head);font-weight:800;letter-spacing:.05em;padding:0 8px;font-size:13px}
+.al-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:8px}
+.al-opts .chkl{display:flex;gap:8px;align-items:flex-start}
+.al-opts small{display:block;font-weight:500;opacity:.7;font-size:12px}
+@media(max-width:720px){.al-sec{margin-left:0;width:100%}.al-actions .big{flex:1}}

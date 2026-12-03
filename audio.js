@@ -15,7 +15,7 @@ const saFreq = () => midiHz(S.cfg.sa);
 const semiFreq = s => saFreq() * Math.pow(2, s / 12);
 
 /* ---- sampled instruments (samples/*.js, base64 mp3, also work from file://) ---- */
-const INST = { synth: { label: 'SYNTH' }, harmonium: { label: 'HARMONIUM', gain: 2.6, rel: 0.12 }, piano: { label: 'GRAND PIANO', gain: 2.4, rel: 0.35 }, epiano: { label: 'E-PIANO', gain: 2.4, rel: 0.3 } };
+const INST = { synth: { label: 'SYNTH' }, harmonium: { label: 'HARMONIUM', gain: 3.1, rel: 0.12, lp: 1500 }, piano: { label: 'GRAND PIANO', gain: 2.4, rel: 0.35 }, epiano: { label: 'E-PIANO', gain: 2.4, rel: 0.3 } };
 const BUF = {}, LOADING = {};
 function instStatus(t) { const e = document.getElementById('instStat'); if (e) e.textContent = t; }
 function b64buf(b) { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
@@ -46,7 +46,8 @@ function sampTone(freq, t, dur, vol, I, B) {
   if (B.loop) { src.loop = true; src.loopStart = 0; src.loopEnd = best.buf.duration; }
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.02);
   g.gain.setValueAtTime(v, Math.max(t + 0.02, t + dur - rel)); g.gain.linearRampToValueAtTime(0.0001, t + dur);
-  src.connect(g); g.connect(MASTER); src.start(t); src.stop(t + dur + 0.05);
+  if (I.lp) { const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.max(I.lp, freq * 2.5); lp.Q.value = 0.5; src.connect(lp); lp.connect(g); } else src.connect(g);
+  g.connect(MASTER); src.start(t); src.stop(t + dur + 0.05);
   const vo = { g: g, o1: src, o2: { stop: function () { } } }; VOICES.add(vo);
   src.onended = () => { VOICES.delete(vo); try { g.disconnect(); } catch (e) { /* ignore */ } };
   return vo;
@@ -81,7 +82,7 @@ function killVoices() {
 }
 function refTone(semi, dur) { const a = ac(); tone(semiFreq(semi), a.currentTime + 0.03, dur || 4, 0.22); }
 
-function click(t, f, v) {
+function click(t, f, v, track) {
   // soft "FL Studio"-like tick: short sine blip with a woody 2nd partial + tiny noise transient
   const a = ac(), pitch = f >= 1800 ? 1500 : f >= 1200 ? 1000 : 720;
   const o = a.createOscillator(), o2 = a.createOscillator(), g = a.createGain(), g2 = a.createGain();
@@ -89,6 +90,7 @@ function click(t, f, v) {
   o2.type = 'sine'; o2.frequency.value = pitch * 2.41; g2.gain.value = 0.28;
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v * 1.7, t + 0.0015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
   o.connect(g); o2.connect(g2); g2.connect(g); g.connect(MASTER); o.start(t); o2.start(t); o.stop(t + 0.09); o2.stop(t + 0.09);
+  if (track) track.push(o, o2, g);
 }
 function beep(f, d, v) {
   const a = ac(); const t = a.currentTime;
@@ -218,11 +220,14 @@ function metStop(quiet) { if (MT.timer) clearInterval(MT.timer); MT.timer = null
 
 /* ============ SEQUENCE PLAYER (alankar / ear) ============ */
 const PL = { timers: [], on: false };
-function plStop() { PL.timers.forEach(clearTimeout); PL.timers = []; PL.on = false; killVoices(); }
+function plStop() {
+  PL.timers.forEach(clearTimeout); PL.timers = []; PL.on = false; killVoices();
+  (PL.clicks || []).forEach(n => { try { if (n.stop) n.stop(0); else if (n.disconnect) n.disconnect(); } catch (e) { /* ignore */ } }); PL.clicks = [];
+}
 // events: [{semi, beat, dur, amp}]  — o: {click, bar, onNote(e,i), onEnd()}
 function plPlay(events, bpm, o) {
   o = o || {}; plStop();
-  const a = ac(); PL.on = true;
+  const a = ac(); PL.on = true; PL.clicks = [];
   const spb = 60 / bpm; const t0 = a.currentTime + 0.12; let endB = 0;
   events.forEach((e, i) => {
     const t = t0 + e.beat * spb;
@@ -232,7 +237,7 @@ function plPlay(events, bpm, o) {
   });
   if (o.click) {
     const bar = o.bar || 4;
-    for (let b = 0; b < endB; b++) click(t0 + b * spb, b % bar === 0 ? 2000 : 1400, b % bar === 0 ? 0.28 : 0.18);
+    for (let b = 0; b < endB; b++) click(t0 + b * spb, b % bar === 0 ? 2000 : 1400, b % bar === 0 ? 0.28 : 0.18, PL.clicks);
   }
   PL.timers.push(setTimeout(() => { PL.on = false; if (o.onEnd) o.onEnd(); }, (t0 + endB * spb - a.currentTime) * 1000 + 80));
 }

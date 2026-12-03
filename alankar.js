@@ -80,27 +80,34 @@ TOOLS.alankar = box => {
   const optObj = (o, cur, pick) => Object.keys(o).map(k => '<option value="' + k + '" ' + (String(cur) === k ? 'selected' : '') + '>' + esc(pick ? pick(o[k]) : o[k]) + '</option>').join('');
   const rangeOpts = (cur, from, to) => { const sc = THAATS[A.thaat][1]; let s = ''; for (let k = from; k <= to; k++) s += '<option value="' + k + '" ' + (+cur === k ? 'selected' : '') + '>' + esc(degLabel(k, sc)) + '</option>'; return s; };
   box.innerHTML =
-    '<div class="ctl">' +
+    '<div class="al-actions"><button class="btn hot big" id="a-play">▶ PLAY</button><button class="btn hot" id="a-sur" title="New random alankar, then play">⚡ SURPRISE ME</button>' +
+    '<span class="al-sec"><button class="btn sm" id="a-rp" title="Random pattern numbers">🎲 RANDOM PATTERN</button><button class="btn sm" id="a-gen" title="Build the notation without playing">SHOW NOTATION</button><button class="btn sm" id="a-save">☆ SAVE</button></span></div>' +
+    '<div class="info" id="a-info"></div><div class="notation" id="a-not"></div>' +
+    '<div class="al-groups">' +
+    '<fieldset><legend>1 · PATTERN</legend><div class="ctl">' +
     '<label>THAAT / SCALE<select id="a-thaat">' + optObj(THAATS, A.thaat, v => v[0]) + '</select></label>' +
     '<label>FROM<select id="a-lo"></select></label><label>TO<select id="a-hi"></select></label>' +
     '<label>PATTERN (1 = start note)<input type="text" id="a-pat" value="' + esc(A.pat) + '"></label>' +
     '<label>PATTERN LIBRARY<select id="a-lib"><option value="">— choose —</option>' + PAT_LIB.map(p => '<option>' + p + '</option>').join('') + '</select></label>' +
-    '<label>DIRECTION<select id="a-dir">' + optObj(DIRS, A.dir) + '</select></label>' +
+    '<label>DIRECTION<select id="a-dir">' + optObj(DIRS, A.dir) + '</select></label></div></fieldset>' +
+    '<fieldset><legend>2 · FEEL</legend><div class="ctl">' +
     '<label>RHYTHM<select id="a-rhythm"><option value="mix">🎲 MIX (random per group)</option>' + optObj(RHY, A.rhythm, v => v[0]) + '</select></label>' +
     '<label>DYNAMICS<select id="a-dyn">' + optObj(DYNS, A.dyn) + '</select></label>' +
-    '<label>REST AFTER GROUP<select id="a-rest">' + optObj(RESTS, A.rest) + '</select></label>' +
+    '<label>REST AFTER GROUP<select id="a-rest">' + optObj(RESTS, A.rest) + '</select></label></div></fieldset>' +
+    '<fieldset><legend>3 · PLAYBACK</legend><div class="ctl">' +
     '<label>TEMPO <b id="a-bpmv">' + A.bpm + '</b> BPM<input type="range" id="a-bpm" min="30" max="200" value="' + A.bpm + '"></label></div>' +
-    '<div class="row"><label><input type="checkbox" id="a-click" ' + (A.click ? 'checked' : '') + '> BEAT CLICK</label><label><input type="checkbox" id="a-loop" ' + (A.loop ? 'checked' : '') + '> LOOP</label>' +
-    '<label><input type="checkbox" id="a-auto" ' + (A.auto ? 'checked' : '') + '> NEW RANDOM ALANKAR EVERY ROUND</label><label><input type="checkbox" id="a-hold" ' + (A.hold ? 'checked' : '') + '> END ON HELD NOTE</label></div>' +
-    '<div class="row"><button class="btn" id="a-rp">🎲 RANDOM PATTERN</button><button class="btn" id="a-gen">GENERATE</button><button class="btn hot" id="a-play">▶ PLAY</button><button class="btn" id="a-stop">■ STOP</button><button class="btn hot" id="a-sur">⚡ SURPRISE ME</button><button class="btn" id="a-save">☆ SAVE</button></div>' +
-    '<div class="info" id="a-info"></div><div class="notation" id="a-not"></div>' +
+    '<div class="al-opts">' +
+    '<label class="chkl"><input type="checkbox" id="a-click" ' + (A.click ? 'checked' : '') + '><span>BEAT CLICK<small>A click on every beat while this alankar plays. Separate from the top-bar METRO.</small></span></label>' +
+    '<label class="chkl"><input type="checkbox" id="a-loop" ' + (A.loop ? 'checked' : '') + '><span>LOOP<small>Repeat after the last note until you press STOP.</small></span></label>' +
+    '<label class="chkl"><input type="checkbox" id="a-auto" ' + (A.auto ? 'checked' : '') + '><span>NEW RANDOM ALANKAR EVERY ROUND<small>Works together with LOOP.</small></span></label>' +
+    '<label class="chkl"><input type="checkbox" id="a-hold" ' + (A.hold ? 'checked' : '') + '><span>END ON HELD NOTE<small>Finish with a long Sa to rest on.</small></span></label></div></fieldset></div>' +
     '<p class="mut">Method: (1) just listen (2) sing along (3) sing without looking at the notation (4) tempo +10 BPM. p/mp/mf/f = how soft or loud to sing. The small number below = note length (in beats).</p>' +
     '<h4>SAVED</h4><div class="saved" id="a-saved"></div>';
   const q = id => $('#' + id, box);
   function fillRange() {
     q('a-lo').innerHTML = rangeOpts(A.lo, -7, 13); q('a-hi').innerHTML = rangeOpts(A.hi, -6, 14);
   }
-  function setBtns() { q('a-play').textContent = playing ? '↻ RESTART' : '▶ PLAY'; }
+  function setBtns() { q('a-play').textContent = playing ? '■ STOP' : '▶ PLAY'; }
   function info() {
     if (!res) { q('a-info').textContent = ''; return; }
     if (res.err) { q('a-info').textContent = '⚠ ' + res.err; return; }
@@ -158,8 +165,7 @@ TOOLS.alankar = box => {
   q('a-pat').oninput = e => { A.pat = e.target.value; save(); };
   q('a-rp').onclick = () => { A.pat = randPattern(); q('a-pat').value = A.pat; save(); gen(); };
   q('a-gen').onclick = () => { gen(); };
-  q('a-play').onclick = () => { ac(); play(); };
-  q('a-stop').onclick = stop;
+  q('a-play').onclick = () => { if (playing) { stop(); return; } ac(); play(); };
   q('a-sur').onclick = () => { ac(); randomize(); play(); };
   q('a-save').onclick = () => {
     if (!parsePat(A.pat)) { toast('Pehle valid pattern likho'); return; }
