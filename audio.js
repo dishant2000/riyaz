@@ -20,9 +20,9 @@ const semiFreq = s => saFreq() * Math.pow(2, s / 12);
 
 /* ---- sampled instruments (samples/*.js, base64 mp3, also work from file://) ---- */
 const INST = { synth: { label: 'SYNTH' }, harmonium: { label: 'HARMONIUM', gain: 3.1, rel: 0.12, lp: 1500 }, piano: { label: 'GRAND PIANO', gain: 2.4, rel: 0.35 }, epiano: { label: 'E-PIANO', gain: 2.4, rel: 0.3 },
-  organ: { label: 'CHURCH ORGAN', gain: 3.1, rel: 0.2 }, reedorgan: { label: 'REED ORGAN', gain: 3.1, rel: 0.15, lp: 2200 }, accordion: { label: 'ACCORDION', gain: 3.1, rel: 0.15 },
-  warmpad: { label: 'WARM PAD', gain: 3.1, rel: 0.7 }, strings: { label: 'STRINGS', gain: 3.1, rel: 0.5 }, choir: { label: 'CHOIR AAH', gain: 3.1, rel: 0.5 },
-  flute: { label: 'FLUTE', gain: 3.1, rel: 0.2 }, shehnai: { label: 'SHEHNAI', gain: 3.1, rel: 0.2 }, vibes: { label: 'VIBRAPHONE', gain: 3.1, rel: 0.5 }, sitar: { label: 'SITAR', gain: 3.1, rel: 0.5 } };
+  organ: { label: 'CHURCH ORGAN', gain: 3.1, rel: 0.2, lp: 3800 }, reedorgan: { label: 'REED ORGAN', gain: 3.1, rel: 0.15, lp: 2200 }, accordion: { label: 'ACCORDION', gain: 3.1, rel: 0.15, lp: 3500 },
+  warmpad: { label: 'WARM PAD', gain: 3.1, rel: 0.7, lp: 2600 }, strings: { label: 'STRINGS', gain: 3.1, rel: 0.5, lp: 3200 }, choir: { label: 'CHOIR AAH', gain: 3.1, rel: 0.5, lp: 3500 },
+  flute: { label: 'FLUTE', gain: 3.1, rel: 0.2, lp: 5000 }, shehnai: { label: 'SHEHNAI', gain: 3.1, rel: 0.2 }, vibes: { label: 'VIBRAPHONE', gain: 3.1, rel: 0.5 }, sitar: { label: 'SITAR', gain: 3.1, rel: 0.5, lp: 6500 } };
 const BUF = {}, LOADING = {};
 function instStatus(t) { const e = document.getElementById('instStat'); if (e) e.textContent = t; }
 function b64buf(b) { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
@@ -187,29 +187,70 @@ function tanpuraRealStart(gen) {
   const s = a.createBufferSource(); s.buffer = best.buf; s.loop = true; s.playbackRate.value = Math.pow(2, (sa - best.m) / 12);
   const pg = a.createGain(); pg.gain.value = 0.5; s.connect(pg); pg.connect(DR.gain); s.start(); DR.src = s; DR.rootSa = sa; DR.on = true; syncDock();
 }
-/* ---- ambient drone: looped pad / organ / choir samples as a Sa-Pa-Sa chord with slow movement ---- */
-const AMB = { warmpad: 'WARM PAD', padchoir: 'CHOIR PAD', padbowed: 'BOWED PAD', atmos: 'ATMOSPHERE', strings: 'STRINGS', organ: 'ORGAN DRONE', reedorgan: 'SHRUTI BOX', choir: 'AAH CHOIR' };
+/* ---- ambient drone: warm synthesized pads (no loops, so no pulsing) as a Sa-Pa-Sa chord with slow movement + soft reverb ---- */
+const AMB = { warm: 'WARM PAD', choir: 'AAH CHOIR', strings: 'STRING PAD', organ: 'ORGAN DRONE', halo: 'HALO PAD', reedorgan: 'SHRUTI BOX' };
+let _amIR = null;
+function ambIR(a) { /* soft, dark reverb tail made from decaying noise */
+  if (_amIR && _amIR.sampleRate === a.sampleRate) return _amIR;
+  const n = Math.floor(a.sampleRate * 3.6), b = a.createBuffer(2, n, a.sampleRate);
+  let sd = 12345; const rn = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
+  for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let lp = 0; for (let i = 0; i < n; i++) { lp += (rn() * 2 - 1 - lp) * 0.22; d[i] = lp * Math.pow(1 - i / n, 2.6); } }
+  return (_amIR = b);
+}
+function ambBuild(a, dest, kind, sa, p) {
+  const nodes = [], mid = a.createGain(), lp = a.createBiquadFilter(), dry = a.createGain(), wet = a.createGain(), conv = a.createConvolver();
+  lp.type = 'lowpass'; lp.frequency.value = kind === 'strings' ? 2600 : kind === 'organ' ? 2200 : 1800; lp.Q.value = 0.4;
+  conv.buffer = ambIR(a); dry.gain.value = 0.8; wet.gain.value = 0.3;
+  mid.gain.value = { warm: 1, choir: 7.4, strings: 1.9, organ: 1.35, halo: 1.4 }[kind] || 1;
+  mid.connect(lp); lp.connect(dry); lp.connect(conv); conv.connect(wet); dry.connect(dest); wet.connect(dest);
+  const fq = m => 440 * Math.pow(2, (m - 69) / 12);
+  const voices = [[-12, 0.55], [p - 12, 0.3], [0, 0.42], [12, 0.18]];
+  const att = kind === 'strings' ? 2.2 : 1.4;
+  voices.forEach((v, vi) => {
+    const f = fq(sa + v[0]), vg = a.createGain(), t0 = a.currentTime + vi * 0.3;
+    vg.gain.setValueAtTime(0.0001, t0); vg.gain.linearRampToValueAtTime(v[1] * 0.34, t0 + att);
+    const slow = a.createOscillator(), sg = a.createGain(); slow.frequency.value = 0.045 + vi * 0.017; sg.gain.value = v[1] * 0.04; slow.connect(sg); sg.connect(vg.gain); slow.start(t0); nodes.push(slow);
+    let src;
+    const osc = (type, fr, det, g, outNode) => { const o = a.createOscillator(), og = a.createGain(); o.type = type; o.frequency.value = fr; o.detune.value = det; og.gain.value = g; o.connect(og); og.connect(outNode); o.start(t0); nodes.push(o); return o; };
+    if (kind === 'warm') {
+      const f1 = a.createBiquadFilter(); f1.type = 'lowpass'; f1.frequency.value = Math.min(1500, 380 + f * 2.2); f1.Q.value = 0.8; f1.connect(vg);
+      const lf = a.createOscillator(), lg = a.createGain(); lf.frequency.value = 0.06 + vi * 0.02; lg.gain.value = f1.frequency.value * 0.25; lf.connect(lg); lg.connect(f1.frequency); lf.start(t0); nodes.push(lf);
+      [-9, 0, 9].forEach(d => osc('sawtooth', f, d, d ? 0.15 : 0.55, f1)); osc('triangle', f, 0, 0.5, f1); osc('sine', f / 2, 0, 0.35, f1);
+    } else if (kind === 'choir') {
+      const sum = a.createGain(); sum.gain.value = 1; const os = [-7, 0, 7].map(d => osc('sawtooth', f, d, 0.3, sum));
+      [[700, 6, 1], [1150, 7, 0.5], [2600, 9, 0.2]].forEach(fm => { const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = fm[0]; bp.Q.value = fm[1]; const g = a.createGain(); g.gain.value = fm[2] * 1.6; sum.connect(bp); bp.connect(g); g.connect(vg); });
+      const vib = a.createOscillator(), vgn = a.createGain(); vib.frequency.value = 4.8 + vi * 0.3; vgn.gain.value = 6; vib.connect(vgn); os.forEach(o => vgn.connect(o.detune)); vib.start(t0); nodes.push(vib);
+    } else if (kind === 'strings') {
+      const f1 = a.createBiquadFilter(); f1.type = 'lowpass'; f1.frequency.value = Math.min(2800, 700 + f * 3); f1.Q.value = 0.5; f1.connect(vg);
+      [-11, -4, 0, 6].forEach(d => osc('sawtooth', f, d, d ? 0.1 : 0.5, f1)); osc('sine', f / 2, 0, 0.25, f1);
+    } else if (kind === 'organ') {
+      [[1, 1], [2, 0.8], [3, 0.5], [4, 0.34], [6, 0.18], [8, 0.1]].forEach(h => { if (f * h[0] < 5000) osc('sine', f * h[0], (h[0] % 2 ? 2 : -2), h[1] * 0.4, vg); });
+      const tr = a.createOscillator(), tg = a.createGain(); tr.frequency.value = 0.55 + vi * 0.07; tg.gain.value = v[1] * 0.05; tr.connect(tg); tg.connect(vg.gain); tr.start(t0); nodes.push(tr);
+    } else { /* halo */
+      [[1, 1], [2.001, 0.5], [3.004, 0.28], [4.995, 0.14]].forEach(h => osc('sine', f * h[0], 0, h[1] * 0.45, vg)); osc('triangle', f / 2, 3, 0.3, vg);
+    }
+    vg.connect(mid);
+  });
+  return nodes;
+}
 function ambPlay(key) {
-  const a = ac(), B = BUF[key]; if (!B || !DR.gain) return false;
+  const a = ac(); if (!DR.gain) return false;
   const sa = S.cfg.sa, p = S.cfg.drone.tune === 'Ma' ? 5 : 7;
-  const voices = [[-12, 0.5], [p - 12, 0.32], [0, 0.4], [12, 0.2]], nodes = [];
-  voices.forEach((v, vi) => [-1, 1].forEach(side => {
-    const m = sa + v[0] + 12; let best = B.list[0]; for (const x of B.list) if (Math.abs(x.m - m) < Math.abs(best.m - m)) best = x;
-    const s = a.createBufferSource(), g = a.createGain(), pan = a.createStereoPanner ? a.createStereoPanner() : null;
-    s.buffer = best.buf; s.loop = true; s.loopStart = 0; s.loopEnd = best.buf.duration; s.playbackRate.value = Math.pow(2, (m - best.m) / 12 + side * 0.0035);
-    g.gain.value = v[1] * 0.5;
-    const lfo = a.createOscillator(), lg = a.createGain(); lfo.frequency.value = 0.04 + vi * 0.021 + (side > 0 ? 0.013 : 0); lg.gain.value = v[1] * 0.22; lfo.connect(lg); lg.connect(g.gain);
-    s.connect(g); if (pan) { pan.pan.value = side * 0.55; g.connect(pan); pan.connect(DR.gain); } else g.connect(DR.gain);
-    const t = a.currentTime + vi * 0.35 + (side > 0 ? 0.17 : 0); s.start(t, (vi * 0.31) % best.buf.duration); lfo.start(t); nodes.push(s, lfo);
-  }));
-  DR.amb = nodes; DR.rootSa = sa; DR.on = true; syncDock(); return true;
+  if (key === 'reedorgan') { /* sample based shruti box (flat loop) */
+    const B = BUF[key]; if (!B) return false; const nodes = [];
+    [[-12, 0.5], [p - 12, 0.3], [0, 0.4]].forEach((v, vi) => [-1, 1].forEach(side => {
+      const m = sa + v[0] + 12; let best = B.list[0]; for (const x of B.list) if (Math.abs(x.m - m) < Math.abs(best.m - m)) best = x;
+      const s = a.createBufferSource(), g = a.createGain(); s.buffer = best.buf; s.loop = true; s.loopStart = 0; s.loopEnd = best.buf.duration; s.playbackRate.value = Math.pow(2, (m - best.m) / 12 + side * 0.0025);
+      g.gain.value = v[1] * 0.5; s.connect(g); g.connect(DR.gain); s.start(a.currentTime + vi * 0.2); nodes.push(s);
+    }));
+    DR.amb = nodes; DR.rootSa = sa; DR.on = true; syncDock(); return true;
+  }
+  DR.amb = ambBuild(a, DR.gain, key, sa, p); DR.rootSa = sa; DR.on = true; syncDock(); return true;
 }
 function ambStart(key) {
   DR.on = true; syncDock();
-  loadInst(key).then(ok => {
-    if (!DR.on || DR.amb || DR.src || DR.timer || !DR.gain) return;
-    if (!ok || !ambPlay(key)) { const a = ac(); DR.next = a.currentTime + 0.05; DR.i = 0; DR.timer = setInterval(droneTick, 120); droneTick(); }
-  });
+  const go = () => { if (!DR.on || DR.amb || DR.src || DR.timer || !DR.gain) return; if (!ambPlay(key)) { const a = ac(); DR.next = a.currentTime + 0.05; DR.i = 0; DR.timer = setInterval(droneTick, 120); droneTick(); } };
+  if (key === 'reedorgan') loadInst(key).then(go); else go();
 }
 function droneStart() {
   const a = ac(); droneStop(true);
@@ -217,7 +258,7 @@ function droneStart() {
   if (S.cfg.drone.useFile && TP.buf) {
     const s = a.createBufferSource(); s.buffer = TP.buf; s.loop = true; s.connect(DR.gain); s.start(); DR.src = s; DR.on = true; syncDock(); return;
   }
-  if (S.cfg.drone.amb && AMB[S.cfg.drone.amb]) { if (BUF[S.cfg.drone.amb] && ambPlay(S.cfg.drone.amb)) return; ambStart(S.cfg.drone.amb); return; }
+  if (S.cfg.drone.amb && AMB[S.cfg.drone.amb]) { if ((S.cfg.drone.amb !== 'reedorgan' || BUF.reedorgan) && ambPlay(S.cfg.drone.amb)) return; ambStart(S.cfg.drone.amb); return; }
   if (S.cfg.drone.real) {
     if (TPR.bufs) { tanpuraRealStart(); return; }
     DR.on = true; syncDock();

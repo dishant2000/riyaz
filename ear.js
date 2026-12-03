@@ -10,7 +10,7 @@ TOOLS.ear = box => {
   const MODE_HELP = { find: 'Ek note bajega. Feel karo aur sahi sur chuno.', phrase: 'Chhota phrase sunke sahi order me sur chuno.', resolve: 'Tension wala sur sunke batao wo kahan resolve hoga.', sing: 'Target sur bina suney gao, phir mic se check karo.', pocket: 'Phone jeb me rakho. Note bajega, thodi der baad awaaz batayegi.' };
   const GROUPS = [['STABLE', ['stable', 'restful']], ['PULLING', ['pull']], ['KOMAL / TIVRA', ['komal', 'tivra']]];
   box.innerHTML = '<div class="seg" id="e-modes" role="tablist"></div><p class="mut e-help" id="e-help"></p>' +
-    '<details class="e-set" id="e-det"><summary><span>NOTES</span><b id="e-sum"></b></summary><div class="e-lvrow"><select id="e-lvsel" aria-label="Level"></select></div><div class="chips" id="e-set"></div><p class="mut">Tap a note to include or skip it. Lowercase = komal, MA = tivra.</p></details>' +
+    '<details class="e-set" id="e-det"><summary><span>NOTES</span><b id="e-sum"></b></summary><div class="e-lvrow"><select id="e-lvsel" aria-label="Level"></select></div><div class="chips" id="e-set"></div><p class="mut">Tap a note to include or skip it. ♭ = komal, ♯ = tivra.</p></details>' +
     '<div id="e-body"></div><details class="e-stats"><summary>ACCURACY &amp; STATS</summary><div id="e-stats"></div></details>';
   const body = $('#e-body', box);
   const sorted = () => E.set.slice().sort((a, b) => a - b);
@@ -209,22 +209,23 @@ TOOLS.ear = box => {
   /* ---- POCKET: a note plays, a while later a voice says which note it was ---- */
   let pk = null;
   const pkSay = (s, done) => {
-    const w = SW[s], hi = { Sa: 'सा', re: 'रे', Re: 'रे', ga: 'ग', Ga: 'ग', ma: 'म', Ma: 'म', Pa: 'प', dha: 'ध', Dha: 'ध', ni: 'नि', Ni: 'नि' };
+    const w = SW[s];
     try {
       const ss = window.speechSynthesis; if (!ss) { done(); return; }
       const voices = ss.getVoices(), hv = voices.find(v => /^hi/i.test(v.lang)), ev = voices.find(v => /^en-IN/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
       /* male voice for Sa, female voice for every other swara (own voice if the device has one, otherwise one voice with a lower / higher pitch) */
       const pool = voices.filter(v => hv ? /^hi/i.test(v.lang) : ev ? v.lang === ev.lang || /^en-IN/i.test(v.lang) : false), isF = v => /female|kalpana|heera|neerja|swara|lekha|veena|priya|aditi|zira|samantha|susan|hazel|google/i.test(v.name), isM = v => !isF(v) && /male|hemant|ravi|prabhat|madhur|rishi|james|david|mark|guy|daniel|aaryan|rahul|arjun/i.test(v.name);
       const mv = pool.find(isM), fv = pool.find(isF) || pool.find(v => !isM(v));
-      const isSa = w.n === 'Sa'; const pv = isSa ? (mv || null) : (fv || null);
-      const pre = w.k === 'komal' ? (hv ? 'कोमल ' : 'komal ') : w.k === 'tivra' ? (hv ? 'तीव्र ' : 'teevra ') : '';
-      const lat = { Sa: 'Saa', Re: 'Ray', Ga: 'Gaa', Ma: 'Maa', Pa: 'Paa', Dha: 'Dhaa', Ni: 'Nee' };
-      const base = w.n.charAt(0).toUpperCase() + w.n.slice(1).toLowerCase();
-      const u = new SpeechSynthesisUtterance(pre + (hv ? hi[w.n] || w.n : lat[base] || w.n));
-      u.voice = pv || hv || ev || null; u.lang = u.voice ? u.voice.lang : (hv ? hv.lang : (ev ? ev.lang : 'en-IN')); u.rate = 0.85; u.volume = 1;
+      const isSa = w.s === 0; const pv = isSa ? (mv || null) : (fv || null);
+      /* spoken by semitone: "komal re", "teevra ma", "re", "ga" ... always the swara name, never a number */
+      const HI = ['\u0938\u093E', '\u0930\u0947', '\u0930\u0947', '\u0917\u093E', '\u0917\u093E', '\u092E\u093E', '\u092E\u093E', '\u092A\u093E', '\u0927\u093E', '\u0927\u093E', '\u0928\u0940', '\u0928\u0940'];
+      const LA = ['Saa', 'Ray', 'Ray', 'Gaa', 'Gaa', 'Maa', 'Maa', 'Paa', 'Dhaa', 'Dhaa', 'Nee', 'Nee'];
+      const pre = w.k === 'komal' ? (hv ? '\u0915\u094B\u092E\u0932 ' : 'komal ') : w.k === 'tivra' ? (hv ? '\u0924\u0940\u0935\u094D\u0930 ' : 'teevra ') : '';
+      const u = new SpeechSynthesisUtterance(pre + (hv ? HI[s] : LA[s]));
+      u.voice = pv || hv || ev || null; u.lang = u.voice ? u.voice.lang : (hv ? hv.lang : (ev ? ev.lang : 'en-IN')); u.rate = 0.8; u.volume = 1;
       u.pitch = isSa ? (mv ? 1 : 0.5) : (fv && isF(fv) ? 1 : (mv ? 1.0 : 1.35));
       u.onend = u.onerror = () => done(); ss.cancel(); ss.speak(u);
-    } catch (e) { done(); }
+    } catch (x) { done(); }
   };
   function pkStop() {
     if (!pk) return; pk.run = false; pk.timers.forEach(clearTimeout);
