@@ -317,7 +317,7 @@ function drawRunbar() {
   const r = $('#runbar');
   if (!Run.on) { r.hidden = true; r.innerHTML = ''; r.classList.remove('ask'); return; }
   const it = Run.list[Run.i], st = stageById(it.id), nx = Run.list[Run.i + 1];
-  r.hidden = false; r.classList.toggle('ask', !!Run.ask);
+  r.hidden = false; r.classList.toggle('ask', !!Run.ask); r.classList.toggle('paused', !!Run.paused);
   const askRow = Run.ask ? '<div class="rb-ask"><b>TIME\u2019S UP for ' + esc(st.short) + '. What next?</b>' +
     '<button class="btn hot" data-r="next">' + (nx ? 'NEXT STAGE \u2192 ' + esc(stageById(nx.id).short) + ' (' + nx.min + ' MIN)' : 'FINISH RIYAZ \u2713') + '</button>' +
     '<button class="btn sm" data-r="ext1">+1 MIN</button><button class="btn sm" data-r="ext2">+2 MIN</button><button class="btn sm" data-r="ext5">+5 MIN</button></div>' : '';
