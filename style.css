@@ -1712,3 +1712,4 @@ html[data-style="vice"] .hero .stats div b,html[data-style="vice"] .hero .stats 
 html[data-style="vice"] .btn.hot,html[data-style="vice"] .hero .btn.hot,html[data-style="vice"] #doneBtn{background:var(--hot);background-image:none;color:var(--on-hot);border:2px solid var(--hot);box-shadow:4px 4px 0 var(--ink)}
 html[data-style="vice"] .hero .btn.hot *{color:var(--on-hot)}
 @media(max-width:720px){html[data-style="vice"] .page-title{font-size:clamp(28px,9vw,40px);white-space:normal;overflow:visible}html[data-style="vice"] .box h2{font-size:17px}}
+.throw{align-items:end}
