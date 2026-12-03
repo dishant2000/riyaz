@@ -160,7 +160,7 @@ function applyTheme(t) {
   if (t.indexOf('~') > 0) { const v = themeVars(q.style, q.pal, q.mode); for (const k in v) { r.style.setProperty(k, v[k]); _tv.push(k); } }
   r.setAttribute('data-theme', t); r.setAttribute('data-style', q.style);
   if (q.style === 'studio' && !document.getElementById('studio-font')) { const l = document.createElement('link'); l.id = 'studio-font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Share+Tech+Mono&display=swap'; document.head.appendChild(l); }
-  if (q.style === 'vice' && !document.getElementById('vice-font')) { const l = document.createElement('link'); l.id = 'vice-font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800;900&family=Inter:wght@400;500;600;700&display=swap'; document.head.appendChild(l); }
+  if (q.style === 'vice' && !document.getElementById('vice-font')) { const l = document.createElement('link'); l.id = 'vice-font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;0,900;1,800;1,900&family=Inter+Tight:wght@600;800;900&family=Inter:wght@400;500;600;700&display=swap'; document.head.appendChild(l); }
   const cs = getComputedStyle(r), bg = cs.getPropertyValue('--bg').trim();
   const m = document.querySelector('meta[name="theme-color"]'); if (m && bg) m.setAttribute('content', bg);
   let dark = q.mode === 'dark';
