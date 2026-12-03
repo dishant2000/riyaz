@@ -2,8 +2,8 @@
 /* ============ SETTINGS: sub-menu (tabs) + AUDIO section (mic, output, MIDI, noise clean-up) ============ */
 (function () {
   const base = PAGES.settings;
-  const GROUPS = [['look', 'LOOK'], ['audio', 'AUDIO'], ['data', 'DATA & SYNC'], ['reset', 'RESET'], ['about', 'ABOUT']];
-  const groupOf = t => /^APPEARANCE/.test(t) ? 'look' : /^(MIDI KEYBOARD|MIC INPUT|SPEAKER|OUTPUT|BACKING TRACKS)/.test(t) ? 'audio' : /^(RESTORE|CLEAR YOUR DATA)/.test(t) ? 'reset' : /^(CREDITS|APP VERSION)/.test(t) ? 'about' : 'data';
+  const GROUPS = [['look', 'LOOK'], ['audio', 'AUDIO'], ['tracks', 'TRACKS'], ['data', 'DATA & SYNC'], ['reset', 'RESET'], ['about', 'ABOUT']];
+  const groupOf = t => /^APPEARANCE/.test(t) ? 'look' : /^(MIDI KEYBOARD|MIC INPUT|SPEAKER|OUTPUT)/.test(t) ? 'audio' : /^BACKING TRACKS/.test(t) ? 'tracks' : /^(RESTORE|CLEAR YOUR DATA)/.test(t) ? 'reset' : /^(CREDITS|APP VERSION)/.test(t) ? 'about' : 'data';
   const NS = [['0', 'OFF (raw mic)'], ['1', 'LIGHT (browser noise reduction + rumble filter)'], ['2', 'STRONG (light + noise gate for pitch)']];
 
   PAGES.settings = el => {
@@ -22,13 +22,16 @@
       '<p class="mut" id="auOutHint"></p>' +
       '<div class="row"><button class="btn" id="auSpk" data-noic>▶ TEST SOUND</button></div></section>';
     const tks = '<section class="box" id="tkSetBox"><h3>BACKING TRACKS</h3>' +
-      '<p class="mut">The TRACKS panel shows your saved tracks a page at a time. Choose how many per page, and see the whole list here.</p>' +
-      '<label class="fld">TRACKS PER PAGE<select id="tkPer"><option>4</option><option>6</option><option>8</option><option>12</option><option>20</option></select></label>' +
-      '<div class="mut" id="tkCount"></div><ul class="tr-list tk-all" id="tkAll"></ul></section>';
+      '<p class="mut">Your saved YouTube tracks. Search, sort, edit the name or the link, play or remove.</p>' +
+      '<div class="tkt-bar"><input type="search" id="tkQ" placeholder="Search tracks..." autocomplete="off"><select id="tkFilt" aria-label="Filter"><option value="all">All tracks</option><option value="new">Added last 7 days</option><option value="cur">Now playing</option></select><select id="tkSort" aria-label="Sort"><option value="added">Order added</option><option value="az">Name A-Z</option><option value="za">Name Z-A</option><option value="new">Newest first</option></select></div>' +
+      '<div class="tkt-wrap"><table class="tk-tbl"><thead><tr><th class="n">#</th><th>TRACK</th><th class="a">ACTIONS</th></tr></thead><tbody id="tkTb"></tbody></table></div>' +
+      '<div class="tk-pager" id="tkTPg"></div>' +
+      '<div class="tkt-set"><label class="fld">ROWS PER PAGE (this table)<select id="tkRows"><option>5</option><option>10</option><option>20</option><option>50</option></select></label>' +
+      '<label class="fld">TRACKS PER PAGE (TRACKS panel)<select id="tkPer"><option>4</option><option>6</option><option>8</option><option>12</option><option>20</option></select></label></div></section>';
     const midi = el.querySelector('#midiBox');
     (midi || el.lastElementChild).insertAdjacentHTML(midi ? 'beforebegin' : 'afterend', audio + tks);
     const boxes = [...el.children].filter(c => c.classList.contains('box') && c !== hero);
-    boxes.forEach(b => { const hs = [...b.querySelectorAll('h2,h3')].map(h => h.textContent.trim().toUpperCase()); b.dataset.grp = b.id === 'auBox' || b.id === 'auOutBox' || b.id === 'tkSetBox' ? 'audio' : (hs.map(groupOf).find(g => g !== 'data') || 'data'); });
+    boxes.forEach(b => { const hs = [...b.querySelectorAll('h2,h3')].map(h => h.textContent.trim().toUpperCase()); b.dataset.grp = b.id === 'tkSetBox' ? 'tracks' : b.id === 'auBox' || b.id === 'auOutBox' ? 'audio' : (hs.map(groupOf).find(g => g !== 'data') || 'data'); });
     const nav = document.createElement('div'); nav.className = 'setnav'; nav.id = 'setNav';
     nav.innerHTML = GROUPS.map(g => '<button class="chip" data-g="' + g[0] + '" data-noic>' + g[1] + '</button>').join('');
     if (hero) hero.insertAdjacentElement('afterend', nav); else el.insertAdjacentElement('afterbegin', nav);
@@ -37,12 +40,26 @@
     nav.onclick = e => { const b = e.target.closest('[data-g]'); if (b) { show(b.dataset.g); window.scrollTo(0, 0); } };
     show(cur);
 
-    /* ---- backing tracks: page size + full list ---- */
-    { const per = el.querySelector('#tkPer'), all = el.querySelector('#tkAll'), cnt = el.querySelector('#tkCount');
-      const cur = String(Math.max(3, Math.min(50, +S.cfg.tkPer || 6))); if (![...per.options].some(o => o.value === cur)) per.add(new Option(cur, cur)); per.value = cur;
-      per.onchange = () => { S.cfg.tkPer = +per.value; save(); if (window.tkRender) { TK.page = 0; tkRender(); } };
-      const draw = () => { if (!document.body.contains(all)) { window.tkSettingsRefresh = null; return; } const L = tkT().list; cnt.textContent = L.length + ' saved track' + (L.length === 1 ? '' : 's') + '.'; all.innerHTML = L.length ? L.map((t, i) => tkRow({ t: t, i: i })).join('') : '<li class="mut">No saved tracks yet. Open TRACKS and press + ADD.</li>'; };
-      all.onclick = tkListClick; window.tkSettingsRefresh = draw; draw(); }
+    /* ---- backing tracks table: search, filter, sort, pagination ---- */
+    { const Q = el.querySelector('#tkQ'), FL = el.querySelector('#tkFilt'), SO = el.querySelector('#tkSort'), TB = el.querySelector('#tkTb'), PG = el.querySelector('#tkTPg'), RW = el.querySelector('#tkRows'), PP = el.querySelector('#tkPer');
+      const opt = (sel, v) => { v = String(v); if (![...sel.options].some(o => o.value === v || o.text === v)) sel.add(new Option(v, v)); sel.value = v; };
+      opt(RW, S.cfg.tkRows || 10); opt(PP, Math.max(3, Math.min(50, +S.cfg.tkPer || 6)));
+      let page = 0;
+      RW.onchange = () => { S.cfg.tkRows = +RW.value; save(); page = 0; draw(); };
+      PP.onchange = () => { S.cfg.tkPer = +PP.value; save(); if (window.tkRender) { TK.page = 0; tkRender(); } };
+      [Q, FL, SO].forEach(x => { x.oninput = x.onchange = () => { page = 0; draw(); }; });
+      const e2 = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      function draw() {
+        if (!document.body.contains(TB)) { window.tkSettingsRefresh = null; return; }
+        const T = tkT(), q = Q.value.trim().toLowerCase(), wk = Date.now() - 7 * 864e5;
+        let rows = T.list.map((t, i) => ({ t: t, i: i })).filter(x => (!q || x.t.title.toLowerCase().includes(q) || x.t.vid.toLowerCase().includes(q)) && (FL.value === 'all' || (FL.value === 'new' ? (x.t.t || 0) >= wk : x.i === T.cur)));
+        const so = SO.value; if (so === 'az') rows.sort((a, b) => a.t.title.localeCompare(b.t.title)); else if (so === 'za') rows.sort((a, b) => b.t.title.localeCompare(a.t.title)); else if (so === 'new') rows.sort((a, b) => (b.t.t || 0) - (a.t.t || 0) || b.i - a.i);
+        const per = +RW.value || 10, pages = Math.max(1, Math.ceil(rows.length / per)); if (page >= pages) page = pages - 1; if (page < 0) page = 0;
+        TB.innerHTML = rows.length ? rows.slice(page * per, page * per + per).map(x => '<tr class="' + (x.i === T.cur ? 'cur' : '') + '"><td class="n">' + (x.i + 1) + '</td><td class="t"><b>' + e2(x.t.title) + '</b><a class="u" href="https://youtu.be/' + e2(x.t.vid) + '" target="_blank" rel="noopener">youtu.be/' + e2(x.t.vid) + '</a></td><td class="a"><button class="btn sm" data-noic data-i="' + x.i + '" title="Play" aria-label="Play">\u25B6</button><button class="btn sm" data-noic data-ren="' + x.i + '" title="Edit name / link" aria-label="Edit">\u270E</button><button class="btn sm danger" data-noic data-del="' + x.i + '" title="Remove" aria-label="Remove">\u2715</button></td></tr>').join('') : '<tr><td colspan="3" class="mut">' + (T.list.length ? 'No tracks match.' : 'No saved tracks yet. Open TRACKS and press + ADD.') + '</td></tr>';
+        PG.innerHTML = '<button class="btn sm" data-p="-1" data-noic ' + (page ? '' : 'disabled') + '>\u2039 PREV</button><span>' + (rows.length ? (page * per + 1) + '\u2013' + Math.min(rows.length, page * per + per) + ' of ' + rows.length : '0 tracks') + '</span><button class="btn sm" data-p="1" data-noic ' + (page < pages - 1 ? '' : 'disabled') + '>NEXT \u203A</button>';
+      }
+      PG.onclick = e => { const b = e.target.closest('[data-p]'); if (b && !b.disabled) { page += +b.dataset.p; draw(); } };
+      TB.onclick = tkListClick; window.tkSettingsRefresh = draw; draw(); }
 
     /* ---- wiring ---- */
     const $$ = s => el.querySelector(s), U = AU();

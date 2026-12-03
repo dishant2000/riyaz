@@ -47,17 +47,20 @@
       document.body.appendChild(bk);
       const ok = bk.querySelector('#uiOk'); ok.textContent = build.ok || 'OK';
       const inp = bk.querySelector('input'), prev = document.activeElement;
+      const col = () => build.collect ? build.collect(bk) : inp ? inp.value : true;
       let done = false;
       const close = v => { if (done) return; done = true; document.removeEventListener('keydown', key, true); bk.classList.add('out'); setTimeout(() => bk.remove(), 170); try { if (prev && prev.focus) prev.focus(); } catch (e) { /* ignore */ } res(v); };
-      const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(build.cancelVal); } else if (e.key === 'Enter' && (!e.target.matches || !e.target.matches('#uiNo'))) { e.preventDefault(); e.stopPropagation(); close(inp ? inp.value : true); } };
+      const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(build.cancelVal); } else if (e.key === 'Enter' && (!e.target.matches || !e.target.matches('#uiNo'))) { e.preventDefault(); e.stopPropagation(); close(col()); } };
       document.addEventListener('keydown', key, true);
       bk.onclick = e => { if (e.target === bk) close(build.cancelVal); };
       bk.querySelector('#uiNo').onclick = () => close(build.cancelVal);
-      ok.onclick = () => close(inp ? inp.value : true);
+      ok.onclick = () => close(col());
       setTimeout(() => { (inp || bk.querySelector('#uiNo')).focus(); if (inp) inp.select(); }, 30);
     });
   }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   window.uiAsk = (msg, o) => { o = o || {}; return dlg({ html: '<h3>' + esc(o.title || (o.danger ? 'ARE YOU SURE?' : 'CONFIRM')) + '</h3><p>' + esc(msg) + '</p>', ok: o.ok, danger: o.danger, cancelVal: false }); };
+  /* several text fields in one dialog: fields = [{k, label, value, ph}] -> resolves {k: value} or null */
+  window.uiForm = (title, fields, o) => { o = o || {}; return dlg({ html: '<h3>' + esc(title) + '</h3>' + fields.map(x => '<label class="fld">' + esc(x.label) + '<input type="text" data-k="' + x.k + '" value="' + esc(x.value || '') + '" placeholder="' + esc(x.ph || '') + '" maxlength="200"' + (x.mode ? ' inputmode="' + x.mode + '"' : '') + '></label>').join(''), ok: o.ok || 'SAVE', cancelVal: null, collect: bk => { const r = {}; bk.querySelectorAll('input[data-k]').forEach(i => { r[i.dataset.k] = i.value; }); return r; } }); };
   window.uiPrompt = (msg, def, o) => { o = o || {}; return dlg({ html: '<h3>' + esc(msg) + '</h3><label class="fld"><input type="text" value="' + esc(def || '') + '" maxlength="120"></label>', ok: o.ok || 'SAVE', cancelVal: null }); };
 })();
