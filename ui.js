@@ -288,7 +288,8 @@ function runTick() {
     return;
   }
   const t = $('#runT'); if (t) t.textContent = fmt(Math.ceil(left / 1000));
-  const b = $('#runBar'); if (b) b.style.width = clamp(100 - left / (Run.planned * 10), 0, 100) + '%';
+  const b = $('#runBar'); const pc = clamp(100 - left / (Run.planned * 10), 0, 100); if (b) b.style.width = pc + '%';
+  const zi = document.querySelector('#zenLine i'); if (zi) zi.style.width = pc + '%';
 }
 function runPause() {
   if (!Run.on || Run.ask) return;
@@ -315,7 +316,14 @@ function runEnd(finished) {
   if (finished) { fanfare(); toast('RIYAZ COMPLETE. Shabaash! Ab notes likh lo.'); } else toast('Riyaz roka gaya');
   if (TAB === 'today' || TAB === 'settings') setTab(TAB, false);
 }
+function zenLine() {
+  let z = document.getElementById('zenLine');
+  if (!z) { z = document.createElement('div'); z.id = 'zenLine'; z.setAttribute('aria-hidden', 'true'); z.innerHTML = '<i></i>'; document.body.appendChild(z); }
+  z.hidden = !Run.on; z.classList.toggle('paused', !!Run.paused); z.classList.toggle('ask', !!Run.ask);
+  return z;
+}
 function drawRunbar() {
+  zenLine();
   const r = $('#runbar');
   if (!Run.on) {
     r.classList.remove('ask', 'paused');

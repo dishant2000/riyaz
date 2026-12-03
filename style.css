@@ -1923,3 +1923,24 @@ html[data-style="vice"] .sgx-card,html[data-style="vice"] .sgd{border-radius:0;b
 .runbar.ended .rb-sum{font-size:14px;opacity:.85;flex:1 1 160px}
 .runbar.ended .rb-close{margin-left:auto}
 .runbar.ended::before{opacity:.5}
+
+/* ===== zen line: one thin line across the whole screen that fills as the stage runs ===== */
+#zenLine{position:fixed;left:0;top:0;width:100%;height:3px;z-index:300;pointer-events:none;background:color-mix(in srgb,var(--hot) 14%,transparent)}
+#zenLine[hidden]{display:none}
+#zenLine i{display:block;height:100%;width:0;position:relative;transition:width .5s linear;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--hot) 25%,transparent),var(--hot) 70%,var(--hot2,var(--hot)));
+  box-shadow:0 0 10px 1px color-mix(in srgb,var(--hot) 70%,transparent),0 0 24px 2px color-mix(in srgb,var(--hot) 35%,transparent)}
+#zenLine i::after{content:"";position:absolute;right:0;top:50%;width:46px;height:9px;margin-top:-4.5px;border-radius:50%;
+  background:radial-gradient(closest-side,var(--hot2,#fff),transparent);animation:zenHead 4.5s ease-in-out infinite}
+#zenLine.paused i::after{animation-play-state:paused;opacity:.35}
+#zenLine.paused i{filter:saturate(.4);box-shadow:none}
+#zenLine.ask i{animation:askPulse 1s ease-in-out infinite}
+@keyframes zenHead{0%,100%{opacity:.55;transform:scaleX(.8)}50%{opacity:1;transform:scaleX(1.3)}}
+html[data-style="brutal"] #zenLine{height:6px;background:transparent}
+html[data-style="brutal"] #zenLine i{background:var(--ink);box-shadow:none}
+html[data-style="brutal"] #zenLine i::after{display:none}
+html[data-style="paper"] #zenLine{height:2px}html[data-style="paper"] #zenLine i{background:var(--ink);box-shadow:none}
+html[data-style="terminal"] #zenLine i{box-shadow:0 0 8px var(--hot)}
+html[data-style="vice"] #zenLine{height:4px}
+html[data-style="vice"] #zenLine i{background:linear-gradient(90deg,var(--hot),var(--hot2,var(--hot)),var(--blue,var(--hot)))}
+@media(prefers-reduced-motion:reduce){html:not([data-motion="off"]) #zenLine i::after{animation:zenHead 4.5s ease-in-out infinite!important}}
