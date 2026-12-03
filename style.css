@@ -454,3 +454,13 @@ nav#tabs button .ic{margin-right:.45em}
 .chip{box-shadow:none;min-height:0;line-height:1.2}
 .nfilters{gap:6px}
 @media(max-width:720px){.qn{flex-direction:column}.qn select,.qn input,.qn .btn{width:100%;box-sizing:border-box}.qn .btn{justify-content:center}}
+.tr-seek{display:flex;align-items:center;gap:8px;margin:8px 0 4px}
+.tr-seek input[type=range]{flex:1;min-width:80px;height:28px}
+.tr-seek span{font-variant-numeric:tabular-nums;font-size:12px;font-weight:700;min-width:34px;text-align:center}
+.tr-seek2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.tr-seek .btn.sm,.tr-seek2 .btn.sm{min-width:40px;min-height:36px;padding:4px 8px;box-shadow:none}
+.tr-seek2 .btn.on{background:var(--ink);color:var(--on)}
+.tracks.big .tr-main{flex-direction:column;align-items:stretch}
+.tracks.big .ytbox{width:100%;height:auto;aspect-ratio:16/9;max-height:42vh}
+.tracks.big .ytbox iframe{position:absolute;inset:0}
+.tr-seek2 #trABt{font-size:12px;font-weight:700;flex:1 1 100%;order:9}.tr-seek2 #trBig{margin-left:auto}

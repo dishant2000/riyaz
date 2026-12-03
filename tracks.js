@@ -31,6 +31,7 @@ function tkRender() {
 async function tkPlayIdx(i, user) {
   const T = tkT(); if (!T.list.length) return;
   T.cur = ((i % T.list.length) + T.list.length) % T.list.length; save(); tkRender();
+  if (TK.ab) { TK.ab.a = TK.ab.b = null; const e = $('#trABt'); if (e) e.textContent = ''; $('#trA').classList.remove('on'); $('#trB').classList.remove('on'); }
   if (!location.protocol.startsWith('http')) { toast('Tracks sirf online link (https) pe bajte hain'); return; }
   try { await tkAPI(); } catch (e) { toast(e.message); return; }
   const vid = T.list[T.cur].vid;
@@ -125,9 +126,35 @@ function initTracks() {
     '<button class="btn sm" id="trLoop" title="Loop: OFF / ONE (ek video) / ALL (poori list)">↻ OFF</button>' +
     '<select id="trRate" title="Speed"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1">1x</option><option value="1.25">1.25x</option></select>' +
     '<label class="tr-vol">VOL <input id="trVol" type="range" min="0" max="100"></label><button class="btn sm" id="trMan">+ ADD / LIST</button></div>' +
+    '<div class="tr-seek"><button class="btn sm" id="trBack" title="10 sec peeche" data-noic>-10</button><span id="trCur">0:00</span><input id="trPos" type="range" min="0" max="1000" value="0" title="Video me aage-peeche"><span id="trDur">0:00</span><button class="btn sm" id="trFwd" title="10 sec aage" data-noic>+10</button></div>' +
+    '<div class="tr-seek2"><button class="btn sm" id="trA" title="Loop start yahan lagao" data-noic>A</button><button class="btn sm" id="trB" title="Loop end yahan lagao (A-B repeat)" data-noic>B</button><button class="btn sm" id="trAB" title="A-B clear" data-noic>A-B ✕</button><span id="trABt" class="mut"></span><button class="btn sm" id="trBig" title="Video bada / chhota" data-noic>⤢ VIDEO</button></div>' +
     '<div class="mut" id="trHint"></div></div></div>' +
     '<div id="trManage" class="tr-manage" hidden><div class="form"><input id="trUrl" placeholder="YouTube link paste karo" inputmode="url"><input id="trName" placeholder="Naam (link se apne aap aayega, edit kar sakte ho)"><button class="btn hot" id="trAdd">ADD</button></div><ul id="trList" class="tr-list"></ul></div>';
   $('#trkBtn').onclick = () => { TK.open = !TK.open; box.hidden = !TK.open; if (TK.open && !tkT().list.length) TK.man = true; tkRender(); };
+  const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  let dragging = false;
+  const pos = $('#trPos');
+  pos.oninput = () => { dragging = true; try { const d = TK.p.getDuration(); $('#trCur').textContent = fmt(pos.value / 1000 * d); } catch (x) { /* ignore */ } };
+  pos.onchange = () => { try { const d = TK.p.getDuration(); TK.p.seekTo(pos.value / 1000 * d, true); } catch (x) { /* ignore */ } dragging = false; };
+  const jump = dt => { try { TK.p.seekTo(Math.max(0, TK.p.getCurrentTime() + dt), true); } catch (x) { /* ignore */ } };
+  $('#trBack').onclick = () => jump(-10); $('#trFwd').onclick = () => jump(10);
+  const ab = TK.ab = { a: null, b: null };
+  const abTxt = () => { $('#trABt').textContent = ab.a != null ? 'A ' + fmt(ab.a) + (ab.b != null ? ' → B ' + fmt(ab.b) + ' (repeat)' : '') : ''; $('#trA').classList.toggle('on', ab.a != null); $('#trB').classList.toggle('on', ab.b != null); };
+  $('#trA').onclick = () => { try { ab.a = TK.p.getCurrentTime(); if (ab.b != null && ab.b <= ab.a) ab.b = null; abTxt(); } catch (x) { /* ignore */ } };
+  $('#trB').onclick = () => { try { const t = TK.p.getCurrentTime(); if (ab.a == null) ab.a = 0; if (t > ab.a + 1) { ab.b = t; abTxt(); } } catch (x) { /* ignore */ } };
+  $('#trAB').onclick = () => { ab.a = ab.b = null; abTxt(); };
+  const bigApply = () => { box.classList.toggle('big', !!tkT().big); };
+  $('#trBig').onclick = () => { tkT().big = !tkT().big; save(); bigApply(); };
+  bigApply();
+  setInterval(() => {
+    if (!TK.open || !TK.p || !TK.p.getCurrentTime) return;
+    try {
+      const t = TK.p.getCurrentTime(), d = TK.p.getDuration();
+      if (ab.a != null && ab.b != null && TK.state === 1 && t >= ab.b) { TK.p.seekTo(ab.a, true); return; }
+      if (!dragging && d) { pos.value = Math.round(t / d * 1000); $('#trCur').textContent = fmt(t); }
+      $('#trDur').textContent = fmt(d);
+    } catch (x) { /* ignore */ }
+  }, 400);
   $('#trPlay').onclick = tkToggle;
   $('#trNext').onclick = () => tkPlayIdx(tkT().cur + 1, true);
   $('#trPrev').onclick = () => tkPlayIdx(tkT().cur - 1, true);
