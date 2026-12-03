@@ -157,7 +157,7 @@ PAGES.data = el => {
     '<li><b>Grand piano:</b> Splendid Grand Piano (Alexander Holm), public domain, via <a href="https://github.com/sfzinstruments/SplendidGrandPiano" target="_blank" rel="noopener">sfzinstruments</a> and <a href="https://github.com/danigb/samples" target="_blank" rel="noopener">danigb/samples</a>.</li>' +
     '<li><b>E-piano:</b> Yamaha CP80 samples by Greg Sullivan, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, via danigb/samples.</li>' +
     '<li><b>Harmonium:</b> "Harmonium samples all keys and drones" by donyaquick on <a href="https://freesound.org/people/donyaquick/sounds/330410/" target="_blank" rel="noopener">Freesound</a>, CC BY 3.0 (as listed by <a href="https://github.com/nbrosowsky/tonejs-instruments" target="_blank" rel="noopener">tonejs-instruments</a>).</li>' +
-    '<li>Samples were trimmed, normalized and compressed. The real-tanpura loops and the tabla bols were synthesized for this app (no third-party recordings), and the synth tanpura is generated live in the browser.</li></ul></section>');
+    '<li>Samples were trimmed, normalized and compressed. The real-tanpura loops were synthesized for this app, and the synth tanpura is generated live in the browser. The tabla bols are from the &ldquo;Tabla&rdquo; sample pack by <b>msarkar</b> on Freesound (<a href="https://freesound.org/people/msarkar/" target="_blank" rel="noopener">freesound.org/people/msarkar</a>), licensed CC Sampling+ 1.0: trimmed, normalized, compressed and tuned to your SA here.</li></ul></section>');
   return clean;
 };
 

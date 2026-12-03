@@ -1,4 +1,4 @@
-/* TABLA: synthesized bols (no samples, nothing to license). Dayan is tuned to your SA. */
+/* TABLA: real bols (samples/tabla.js, Tabla pack by msarkar, CC Sampling+ 1.0) tuned to your SA; synthesized bols are the fallback while samples load. */
 function tablaVoice(kind, t, vol) {
   const a = ac(), sa = saFreq(); let f = sa; while (f > 260) f /= 2; while (f < 110) f *= 2;
   const fb = Math.max(62, Math.min(110, sa * 0.6)); // bayan (bass drum) pitch
@@ -51,10 +51,32 @@ const TAALS = {
 Object.keys(TAALS).forEach(k => {
   const T = TAALS[k]; T.cells = T.m.map(x => { if (typeof x === 'string') return [x]; return x.map(y => Array.isArray(y) ? y : y).reduce((acc, y) => acc.concat(y), []); });
 });
-function tablaPlay(bol, t, vol) { const k = BOL[bol]; if (k) tablaVoice(k, t, vol); }
+const TB = { st: 0, buf: {} }, TB_F0 = 262.6; // sample dayan fundamental (Hz)
+const TB_MAP = { Dha: ['Dha', 1, 1], Dhin: ['Dhin', 1, 1], Dhi: ['Dhin', 1, 0.8, 0.32], Tin: ['Tin', 1, 1], Na: ['Na', 1, 1], Ta: ['Ta', 1, 1], Ti: ['Te', 1, 0.9], Ra: ['Re', 1, 0.9], Te: ['Te', 1, 1], Ki: ['Ke', 0, 1], Ke: ['Ke', 0, 1], Ka: ['Ke', 0, 1], Kat: ['Ke', 0, 1], Tu: ['Tu', 1, 0.85], Ge: ['Ge', 0, 0.9], Ghe: ['Ge', 0, 0.9] };
+function tablaLoad() {
+  if (TB.st) return; TB.st = 1;
+  const s = document.createElement('script'); s.src = 'samples/tabla.js';
+  s.onload = () => { const a = ac(); Promise.all(Object.keys(window.TABLA_SAMPLES || {}).map(k => b64bufA(window.TABLA_SAMPLES[k]).then(ab => a.decodeAudioData(ab)).then(b => { TB.buf[k] = b; }).catch(() => {}))).then(() => { TB.st = 2; }); };
+  s.onerror = () => { TB.st = 0; }; document.head.appendChild(s);
+}
+function tablaPlay(bol, t, vol) {
+  tablaLoad();
+  const m = TB_MAP[bol], b = m && TB.buf[m[0]];
+  if (b) {
+    const a = ac(); let r = 1;
+    if (m[1]) { let f = saFreq(); r = f / TB_F0; while (r > 1.414) r /= 2; while (r < 0.707) r *= 2; }
+    const src = a.createBufferSource(), g = a.createGain(); src.buffer = b; src.playbackRate.value = r;
+    const lv = (vol == null ? 1 : vol) * m[2] * 0.9; g.gain.setValueAtTime(lv, t);
+    if (m[3]) { g.gain.setValueAtTime(lv, t + m[3] * 0.6); g.gain.linearRampToValueAtTime(0.0001, t + m[3]); }
+    src.connect(g); g.connect(MASTER); src.start(t); if (m[3]) src.stop(t + m[3] + 0.02);
+    return;
+  }
+  const k = BOL[bol]; if (k) tablaVoice(k, t, vol);
+}
 
 /* matra display: X = sam, 0 = khali, number = tali/other */
 function taalVis() {
+  tablaLoad();
   const box = document.getElementById('taalVis'); if (!box) return;
   const T = TAALS[S.cfg.metro.taal];
   if (!T) { box.hidden = true; box.innerHTML = ''; return; }
