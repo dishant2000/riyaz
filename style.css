@@ -1949,3 +1949,11 @@ html[data-style="vice"] #zenLine i{background:linear-gradient(90deg,var(--hot),v
 body.sb .dock.min .dock-row>*{display:revert!important}
 body.sb .dock.min .dock-row #dockMin{display:none!important}
 body.sb .dock.min .dock-row{flex-wrap:wrap;padding:8px 12px}
+
+/* phones: the master knob lives in the top bar too (compact, knob only), not in the settings drawer */
+@media(max-width:720px){
+  .dock-row>.knob-top{display:flex!important;flex:0 0 auto;margin:0 2px}
+  .knob-top .k3top{--kd:36px;gap:0}
+  .knob-top .k3txt,.knob-top .k3i{display:none}
+  #knobMaster{display:none!important}
+}
