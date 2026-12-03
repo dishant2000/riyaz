@@ -1,5 +1,5 @@
 'use strict';
-const APP_VER = 'v36 · 3 Dec 2026';
+const APP_VER = 'v37 · 3 Dec 2026';
 /* ============ helpers ============ */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -224,7 +224,7 @@ function defaults() {
   return {
     v: 4,
     cfg: {
-      sa: 50, inst: 'harmonium', theme: 'cream', drone: { vol: 0.5, tune: 'Pa', useFile: false, file: '', real: true }, lf: { on: false, auto: true, last: 0 }, look: { head: 'theme', body: 'theme', size: 1, motion: 'subtle' }, sync: { clientId: '', auto: false, consented: false, last: 0, lastRemote: 0 }, metro: { bpm: 80, sub: '1', bar: 4, taal: 'click' }, midi: { sound: true, answer: true, id: '' }, inv: false,
+      sa: 50, inst: 'harmonium', theme: 'studio~amber~dark', mode: 'dark', drone: { vol: 0.5, tune: 'Pa', useFile: false, file: '', real: true }, lf: { on: false, auto: true, last: 0 }, look: { head: 'theme', body: 'theme', size: 1, motion: 'subtle' }, sync: { clientId: '', auto: false, consented: false, last: 0, lastRemote: 0 }, metro: { bpm: 80, sub: '1', bar: 4, taal: 'click' }, midi: { sound: true, answer: true, id: '' }, inv: false,
       routine: STAGES.map(s => ({ id: s.id, on: s.id !== 'ear', min: s.min }))
     },
     ex: {}, focus: {}, days: {}, best: { breath: 0 },
@@ -253,7 +253,8 @@ function load() {
     STAGES.forEach(st => (s.ex[st.id] || []).forEach(e => { const d0 = st.ex.find(x => x.name === e.name); if (d0) { e.desc = d0.desc; if (d0.how) e.how = d0.how; if (d0.tip) e.tip = d0.tip; } }));
   }
   if (s.cfg.inv) { s.cfg.theme = 'night'; s.cfg.inv = false; }
-  s.v = 4;
+  if (!j || (j.v || 1) < 5) { s.cfg.theme = 'studio~amber~dark'; s.cfg.mode = 'dark'; }   // v5: STUDIO rack is the new default look
+  s.v = 5;
   STAGES.forEach(st => {
     if (!Array.isArray(s.ex[st.id])) s.ex[st.id] = copyEx(st);
     if (!Array.isArray(s.focus[st.id])) s.focus[st.id] = st.focus.slice();

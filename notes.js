@@ -34,7 +34,7 @@ PAGES.notes = el => {
   el.innerHTML = '<section class="box"><h2>NOTES</h2><p class="hint">All your stage notes in one place. Tap a note to open that stage.</p>' +
     '<h3>CURRENT FOCUS</h3><div id="nFocus"></div></section>' +
     '<section class="box"><h3>QUICK NOTE</h3><div class="qn"><select id="qnSt"><option value="quick">GENERAL</option>' + STAGES.map(s => '<option value="' + s.id + '">' + esc(s.short) + '</option>').join('') + '</select>' +
-    '<input id="qnTx" type="text" placeholder="What did you just notice? Write one line..." maxlength="300"><button class="btn hot" id="qnAdd" data-noic>' + ic('plus') + '<span class="lb">ADD</span></button></div></section>' +
+    '<input id="qnTx" type="text" placeholder="What did you notice?" maxlength="300"><button class="btn hot" id="qnAdd" data-noic>' + ic('plus') + '<span class="lb">ADD</span></button></div></section>' +
     '<section class="box"><div class="nfilters" id="nFlt"></div><input id="nSearch" type="search" placeholder="Search notes..."><div id="nList"></div></section>';
   $('#nFocus', el).innerHTML = focus();
   const chips = [['all', 'ALL']].concat(STAGES.map(s => [s.id, s.short])).concat([['quick', 'QUICK']]);
