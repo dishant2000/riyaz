@@ -556,3 +556,69 @@ label>.info-i{margin-left:4px}
 .mlev{height:8px;border:2px solid var(--ink);margin:8px 0;background:var(--paper)}.mlev i{display:block;height:100%;width:0;background:var(--hot);transition:width .06s}
 
 [hidden]{display:none!important}
+
+/* ===== phone UI v3: side drawer, slim header, calmer type ===== */
+.menu-btn,.page-title,#navScrim{display:none}
+@media(max-width:720px){
+  body{padding-bottom:18px;font-size:15.5px;line-height:1.6}
+  body.has-mini{padding-bottom:84px}
+  .menu-btn{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 44px!important;padding:0!important}
+  .page-title{display:block;flex:1 1 auto;min-width:0;font-family:var(--head);font-weight:800;font-size:17px;letter-spacing:.01em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+  #dockMin{display:none!important}
+  .dock-row{justify-content:flex-start;gap:6px}
+  .dock-row>#droneBtn,.dock-row>#metBtn,.dock-row>#trkBtn{flex:0 0 44px;padding:0;min-width:44px}
+  .dock-row>#dockTog{flex:0 0 44px}
+  .dock.min .dock-row>*:not(#droneBtn):not(#metBtn):not(#trkBtn):not(#menuBtn):not(#pageTitle){display:none!important}
+  /* drawer */
+  nav#tabs{position:fixed;top:0;bottom:0;left:0;right:auto;width:min(80vw,300px);z-index:90;flex-direction:column;flex-wrap:nowrap;overflow-y:auto;overflow-x:hidden;gap:2px;padding:max(14px,env(safe-area-inset-top)) 10px 18px;background:var(--paper);border:0;border-right:1.5px solid var(--ink);transform:translateX(-105%);transition:transform .22s ease;box-shadow:none}
+  body.nav-open nav#tabs{transform:none;box-shadow:6px 0 30px rgba(0,0,0,.25)}
+  nav#tabs::before{content:'RIYAZ TRAINER';font-family:var(--head);font-weight:800;font-size:18px;letter-spacing:.04em;padding:6px 10px 14px;opacity:.85}
+  nav#tabs button{flex:0 0 auto;width:100%;min-width:0;flex-direction:row;justify-content:flex-start;align-items:center;gap:14px;min-height:48px;padding:8px 12px;font-size:15px;font-weight:600;letter-spacing:.02em;text-align:left;border-radius:10px}
+  nav#tabs button .ic{width:22px;height:22px;margin:0;flex:none}
+  nav#tabs button[data-t=notes]{margin-top:10px;border-top:1px solid var(--line,#ccc);border-radius:0 0 10px 10px;padding-top:12px}
+  #navScrim{display:block;position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45)}
+  #navScrim[hidden]{display:none}
+  body.nav-open{overflow:hidden}
+  /* bottom player sits at the very bottom now */
+  .tk-mini{bottom:0;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  .tk-sheet{bottom:64px}
+  #toast{bottom:24px}body.has-mini #toast{bottom:92px}
+  #midiPill{bottom:18px}body.has-mini #midiPill{bottom:84px}
+  /* calmer cards, type and controls */
+  main{padding:10px 12px 20px}
+  h2{font-size:22px;letter-spacing:0}
+  h3{font-size:16px;border-bottom-width:1px;padding-bottom:6px;margin-bottom:10px}
+  .box,section.box{border-width:1px;padding:14px;margin-bottom:12px;border-radius:14px}
+  .hero{padding:16px}
+  .kicker{font-size:11px;opacity:.8}
+  .btn{font-size:13.5px;font-weight:600;letter-spacing:.01em;border-width:1.5px}
+  .btn.sm{font-size:12.5px}
+  .btn.big{font-size:20px}
+  .tag{border-width:1px;font-size:12px;font-weight:600;padding:1px 7px}
+  .x{width:36px;min-width:36px;min-height:36px;border-width:1px;background:transparent;opacity:.7}
+  .mut,small,.hint{font-size:13px;line-height:1.5}
+  .stats b{font-size:26px}
+  .stats div{padding:6px 8px;border-width:1px}
+  input[type=checkbox]{width:22px;height:22px}
+  .srow{padding:12px 0}
+  .ctl label,.fld{font-size:12px;letter-spacing:.02em}
+  fieldset{border-width:1px}
+  legend{font-size:12px}
+}
+@media(max-width:720px){
+  .hero .btn.big,.hero .btn.hot{width:100%;box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;box-shadow:none;border-width:1.5px}
+  .hero .btn{box-shadow:none}
+  .hero p{font-size:14.5px;line-height:1.55}
+}
+
+/* header decluttered: only menu, title, tanpura, metro, audio settings */
+@media(max-width:720px){
+  .dock-row>#trkBtn{display:none!important}
+  .dock-row>button:not(.menu-btn){border-color:transparent;background:transparent}
+  .dock-row>button.on,.dock-row>#droneBtn.on,.dock-row>#metBtn.on{background:var(--ink);color:var(--on);border-color:var(--ink)}
+  .dock-row>#droneBtn,.dock-row>#metBtn,.dock-row>#dockTog{flex:0 0 42px;min-width:42px}
+  .menu-btn{border-color:transparent!important;background:transparent!important}
+  nav#tabs button.nav-extra{margin-top:2px}
+  nav#tabs button[data-t=notes]{margin-top:2px}
+  .nav-extra{border-top:1px solid var(--line,#ccc)!important;border-radius:0 0 10px 10px!important;margin-top:10px!important;padding-top:12px!important}
+}

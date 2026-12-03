@@ -13,7 +13,9 @@
 <body>
 <header class="dock" id="dock">
   <div class="dock-row">
+    <button class="btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" data-noic><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <b class="logo">RIYAZ<span>TRAINER</span></b>
+    <span class="page-title" id="pageTitle"></span>
     <button class="btn" id="droneBtn">TANPURA OFF ▶</button>
     <button class="btn" id="metBtn">METRO OFF ▶</button>
     <button class="btn" id="trkBtn">♫ TRACKS</button>
@@ -42,6 +44,7 @@
   <div id="runbar" class="runbar" hidden></div>
 </header>
 
+<div id="navScrim" hidden></div>
 <nav id="tabs" aria-label="Sections"></nav>
 <main id="main"></main>
 <footer>RIYAZ TRAINER · based on THE VOCAL THEORY daily riyaz routine · headphones on, tanpura on, sing. <a href="#settings">Settings & sync</a></footer>

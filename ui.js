@@ -12,8 +12,14 @@ function pulseMetro() { const b = $('#metBtn'); if (!b) return; b.classList.add(
 const TABS = [{ id: 'today', label: 'TODAY' }].concat(STAGES.map(s => ({ id: s.id, label: s.n + ' ' + s.short }))).concat([{ id: 'notes', label: 'NOTES' }, { id: 'guide', label: 'GUIDE' }, { id: 'tips', label: 'TIPS' }, { id: 'settings', label: 'SETTINGS' }]);
 function buildTabs() {
   $('#tabs').innerHTML = TABS.map(t => '<button data-t="' + t.id + '" data-noic>' + ic(t.id) + '<span class="lb">' + esc(t.label.replace(/^\d\s/, '')) + '</span></button>').join('');
-  $('#tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) setTab(b.dataset.t); };
+  $('#tabs').insertAdjacentHTML('beforeend', '<button data-act="tracks" data-noic class="nav-extra">' + ic('tracks') + '<span class="lb">BACKING TRACKS</span></button>');
+  $('#tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { setTab(b.dataset.t); navClose(); return; } if (e.target.closest('[data-act=tracks]')) { navClose(); const t = $('#trkBtn'); if (t) t.click(); } };
+  $('#menuBtn').onclick = () => (document.body.classList.contains('nav-open') ? navClose() : navOpen());
+  $('#navScrim').onclick = navClose;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') navClose(); });
 }
+function navOpen() { document.body.classList.add('nav-open'); $('#navScrim').hidden = false; $('#menuBtn').setAttribute('aria-expanded', 'true'); }
+function navClose() { document.body.classList.remove('nav-open'); $('#navScrim').hidden = true; $('#menuBtn').setAttribute('aria-expanded', 'false'); }
 function setTab(id, push) {
   if (id === 'data') id = 'settings';
   if (!PAGES[id]) id = 'today';
@@ -21,6 +27,7 @@ function setTab(id, push) {
   TAB = id;
   if (push !== false && location.hash.slice(1) !== id) location.hash = id;
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id));
+  { const t = TABS.find(x => x.id === id), pt = $('#pageTitle'); if (pt && t) pt.textContent = t.label.replace(/^\d\s/, ''); }
   main.innerHTML = '';
   try { cleanup = PAGES[id](main) || null; } catch (e) { console.error(e); main.innerHTML = '<section class="box"><h2>ERROR</h2><pre>' + esc(e.stack || e) + '</pre></section>'; }
   window.scrollTo(0, 0);
