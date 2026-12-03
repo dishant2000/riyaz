@@ -28,7 +28,7 @@ function setTab(id, push) {
   if (push !== false && location.hash.slice(1) !== id) location.hash = id;
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id));
   { const t = TABS.find(x => x.id === id), pt = $('#pageTitle'); if (pt && t) pt.textContent = t.label.replace(/^\d\s/, ''); }
-  main.innerHTML = '';
+  main.innerHTML = ''; main.classList.remove('stagepg');
   try { cleanup = PAGES[id](main) || null; } catch (e) { console.error(e); main.innerHTML = '<section class="box"><h2>ERROR</h2><pre>' + esc(e.stack || e) + '</pre></section>'; }
   window.scrollTo(0, 0);
   main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter'); clearTimeout(window._enT); window._enT = setTimeout(() => main.classList.remove('enter'), 900);
@@ -457,6 +457,11 @@ function stagePage(el, st) {
   paint();
   exBlock($('#exBox'), st); focusBlock($('#focusBox'), st); noteBlock($('#noteBox'), st); tipBlock($('#tipBox'), st);
   const tb = $('#toolBox'); tb.innerHTML = '<h3>TOOL</h3><div id="toolIn"></div>';
+  el.classList.add('stagepg');
+  if (window.matchMedia && matchMedia('(max-width:720px)').matches) ['focusBox', 'tipBox'].forEach(id => {
+    const b = document.getElementById(id); if (!b) return; b.classList.add('fold', 'closed');
+    b.addEventListener('click', e => { const h = e.target.closest('h3'); if (h && b.contains(h) && h === b.querySelector('h3') && !e.target.closest('button,a,input')) b.classList.toggle('closed'); });
+  });
   const fn = TOOLS[st.id];
   return fn ? fn($('#toolIn')) : null;
 }
