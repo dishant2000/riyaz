@@ -212,19 +212,21 @@ TOOLS.ear = box => {
     const w = SW[s];
     try {
       const ss = window.speechSynthesis; if (!ss) { done(); return; }
-      const voices = ss.getVoices(), hv = voices.find(v => /^hi/i.test(v.lang)), ev = voices.find(v => /^en-IN/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
-      /* male voice for Sa, female voice for every other swara (own voice if the device has one, otherwise one voice with a lower / higher pitch) */
-      const pool = voices.filter(v => hv ? /^hi/i.test(v.lang) : ev ? v.lang === ev.lang || /^en-IN/i.test(v.lang) : false), isF = v => /female|kalpana|heera|neerja|swara|lekha|veena|priya|aditi|zira|samantha|susan|hazel|google/i.test(v.name), isM = v => !isF(v) && /male|hemant|ravi|prabhat|madhur|rishi|james|david|mark|guy|daniel|aaryan|rahul|arjun/i.test(v.name);
-      const mv = pool.find(isM), fv = pool.find(isF) || pool.find(v => !isM(v));
-      const isSa = w.s === 0; const pv = isSa ? (mv || null) : (fv || null);
+      const voices = ss.getVoices() || [];
+      const lang = v => (v.lang || '').replace('_', '-');
+      /* one voice for every swara: the one the user picked, else a soft Hindi / Indian-English voice */
+      const want = (E.pocket && E.pocket.voice) || '';
+      const pv = voices.find(v => v.name === want) || voices.find(v => /^hi/i.test(lang(v))) || voices.find(v => /^en-IN/i.test(lang(v))) || voices.find(v => /^en/i.test(lang(v))) || null, useHi = !!(pv && /^hi/i.test(lang(pv)));
       /* spoken by semitone: "komal re", "teevra ma", "re", "ga" ... always the swara name, never a number */
       const HI = ['\u0938\u093E', '\u0930\u0947', '\u0930\u0947', '\u0917\u093E', '\u0917\u093E', '\u092E\u093E', '\u092E\u093E', '\u092A\u093E', '\u0927\u093E', '\u0927\u093E', '\u0928\u0940', '\u0928\u0940'];
       const LA = ['Saa', 'Ray', 'Ray', 'Gaa', 'Gaa', 'Maa', 'Maa', 'Paa', 'Dhaa', 'Dhaa', 'Nee', 'Nee'];
-      const pre = w.k === 'komal' ? (hv ? '\u0915\u094B\u092E\u0932 ' : 'komal ') : w.k === 'tivra' ? (hv ? '\u0924\u0940\u0935\u094D\u0930 ' : 'teevra ') : '';
-      const u = new SpeechSynthesisUtterance(pre + (hv ? HI[s] : LA[s]));
-      u.voice = pv || hv || ev || null; u.lang = u.voice ? u.voice.lang : (hv ? hv.lang : (ev ? ev.lang : 'en-IN')); u.rate = 0.8; u.volume = 1;
-      u.pitch = isSa ? (mv ? 1 : 0.5) : (fv && isF(fv) ? 1 : (mv ? 1.0 : 1.35));
-      u.onend = u.onerror = () => done(); ss.cancel(); ss.speak(u);
+      const pre = w.k === 'komal' ? (useHi ? '\u0915\u094B\u092E\u0932 ' : 'komal ') : w.k === 'tivra' ? (useHi ? '\u0924\u0940\u0935\u094D\u0930 ' : 'teevra ') : '';
+      const u = new SpeechSynthesisUtterance(pre + (useHi ? HI[s] : LA[s]));
+      if (pv) { u.voice = pv; u.lang = lang(pv) || 'en-IN'; } else u.lang = 'en-IN';
+      u.rate = 0.75; u.volume = 0.8; u.pitch = 0.95; /* soft, not harsh */
+      let fin = false; const end = () => { if (fin) return; fin = true; clearTimeout(tm); done(); };
+      const tm = setTimeout(end, 4500);
+      u.onend = u.onerror = end; try { ss.cancel(); } catch (e) { /* ignore */ } ss.speak(u);
     } catch (x) { done(); }
   };
   function pkStop() {
@@ -235,9 +237,18 @@ TOOLS.ear = box => {
   }
   function bodyPocket() {
     E.pocket = E.pocket || { gap: 5 };
-    body.innerHTML = '<div class="pkx"><div class="row"><label>WAIT BEFORE VOICE <select id="p-gap">' + [3, 5, 8, 12].map(g => '<option value="' + g + '"' + (E.pocket.gap === g ? ' selected' : '') + '>' + g + ' s</option>').join('') + '</select></label></div>' +
+    body.innerHTML = '<div class="pkx"><div class="row"><label>WAIT BEFORE VOICE <select id="p-gap">' + [3, 5, 8, 12].map(g => '<option value="' + g + '"' + (E.pocket.gap === g ? ' selected' : '') + '>' + g + ' s</option>').join('') + '</select></label><label>VOICE <select id="p-voice"></select></label></div>' +
       '<button class="btn hot big" id="p-go">▶ START POCKET</button><div class="pk-st" id="p-st">Ready</div><p class="mut">Screen on rakhna padega (phone lock hone par browser ruk jata hai). Awaaz ke liye volume on rakho.</p></div>';
     $('#p-gap', body).onchange = e => { E.pocket.gap = +e.target.value; save(); };
+    const fillVoices = () => {
+      const sel = $('#p-voice', body); if (!sel) return;
+      let vs = []; try { vs = (window.speechSynthesis && speechSynthesis.getVoices()) || []; } catch (e) { /* ignore */ }
+      const rank = v => (/^hi/i.test(v.lang) ? 0 : /^en-IN/i.test(v.lang.replace('_', '-')) ? 1 : /^en/i.test(v.lang) ? 2 : 3);
+      vs = vs.slice().sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+      sel.innerHTML = '<option value="">Auto (soft)</option>' + vs.map(v => '<option value="' + esc(v.name) + '"' + (E.pocket.voice === v.name ? ' selected' : '') + '>' + esc(v.name + ' (' + v.lang + ')') + '</option>').join('');
+      sel.onchange = () => { E.pocket.voice = sel.value; save(); try { const u = new SpeechSynthesisUtterance('Saa'); const v = vs.find(x => x.name === sel.value); if (v) { u.voice = v; u.lang = v.lang; } u.rate = 0.75; u.volume = 0.8; u.pitch = 0.95; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { /* ignore */ } };
+    };
+    fillVoices(); try { if (window.speechSynthesis) speechSynthesis.onvoiceschanged = fillVoices; } catch (e) { /* ignore */ }
     $('#p-go', body).onclick = () => {
       if (pk) { pkStop(); return; }
       ac(); pk = { run: true, timers: [], last: -1, lock: null }; const go = $('#p-go', body); go.textContent = '■ STOP'; go.classList.add('on');

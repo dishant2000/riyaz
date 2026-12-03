@@ -40,6 +40,20 @@ document.addEventListener('click', e => {
   if (!ALOAD.n) return; const b = e.target.closest && e.target.closest('.btn,button'); if (!b || b.closest('#instBar,.dock-adv')) return;
   if (/PLAY|START|NEW TARGET|REVEAL|SA\b|▶|POCKET/i.test(b.textContent) || b.dataset.t != null) { b.classList.add('busy'); ALOAD.btns.add(b); }
 }, true);
+/* seamless loop: blend the last X ms into the start and drop them, so the wrap point is continuous (no click, no little pulse) */
+function declickLoop(a, buf, ms) {
+  /* loop samples carry a fade-in/out (~20 ms near-silence) at both ends: looping them dips to zero each wrap.
+     Trim that, then crossfade the tail into the head so the seam is continuous. */
+  const sr = buf.sampleRate, T = Math.floor(sr * 0.03), N = buf.length;
+  if (N < sr * 0.4) return buf;
+  const B = N - 2 * T, X = Math.max(8, Math.min(Math.floor(sr * ms / 1000), Math.floor(B / 4))), L = B - X;
+  const nb = a.createBuffer(buf.numberOfChannels, L, sr);
+  for (let c = 0; c < buf.numberOfChannels; c++) {
+    const s = buf.getChannelData(c).subarray(T, T + B), d = nb.getChannelData(c); d.set(s.subarray(0, L));
+    for (let i = 0; i < X; i++) { const t = i / X * Math.PI / 2; d[i] = s[i] * Math.sin(t) + s[L + i] * Math.cos(t); }
+  }
+  return nb;
+}
 function loadInst(name) { return aBusy(loadInst0(name)); }
 function loadInst0(name) {
   if (name === 'synth' || BUF[name]) return Promise.resolve(true);
@@ -52,6 +66,7 @@ function loadInst0(name) {
       Promise.all(Object.keys(D.roots).map(Number).map(m => b64bufA(D.roots[m]).then(ab => new Promise(r2 => { try { a.decodeAudioData(ab, b => r2({ m: m, buf: b }), () => r2(null)); } catch (e) { r2(null); } })).catch(() => null))).then(list => {
         list = list.filter(Boolean).sort((x, y) => x.m - y.m);
         if (!list.length) { done(false); return; }
+        if (D.loop) list = list.map(x => ({ m: x.m, buf: declickLoop(a, x.buf, 40) }));
         BUF[name] = { loop: D.loop, list: list }; done(true);
       });
     };
@@ -185,7 +200,7 @@ function loadTanpuraReal() {
     const D = window.TANPURA; if (!D) return Promise.resolve(false);
     const jobs = []; TPR.bufs = {};
     ['Pa', 'Ma'].forEach(k => Object.keys(D[k]).forEach(m => jobs.push(b64bufA(D[k][m]).then(ab => new Promise(r => {
-      try { a.decodeAudioData(ab, b => { try { flattenLoop(b, 1.5); } catch (e) { /* keep raw */ } (TPR.bufs[k] = TPR.bufs[k] || []).push({ m: +m, buf: b }); r(); }, () => r()); } catch (e) { r(); }
+      try { a.decodeAudioData(ab, b => { try { flattenLoop(b, 1.5); b = declickLoop(a, b, 24); } catch (e) { /* keep raw */ } (TPR.bufs[k] = TPR.bufs[k] || []).push({ m: +m, buf: b }); r(); }, () => r()); } catch (e) { r(); }
     })).catch(() => {}))));
     return Promise.all(jobs).then(() => { ['Pa', 'Ma'].forEach(k => TPR.bufs[k] && TPR.bufs[k].sort((x, y) => x.m - y.m)); const ok = !!(TPR.bufs.Pa && TPR.bufs.Pa.length); if (!ok) TPR.bufs = null; return ok; });
   };
