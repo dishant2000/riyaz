@@ -35,8 +35,28 @@ PAGES.notes = el => {
     '<h3>CURRENT FOCUS</h3><div id="nFocus"></div></section>' +
     '<section class="box"><h3>QUICK NOTE</h3><div class="qn"><select id="qnSt"><option value="quick">GENERAL</option>' + STAGES.map(s => '<option value="' + s.id + '">' + esc(s.short) + '</option>').join('') + '</select>' +
     '<input id="qnTx" type="text" placeholder="What did you notice?" maxlength="300"><button class="btn hot" id="qnAdd" data-noic>' + ic('plus') + '<span class="lb">ADD</span></button></div></section>' +
+    '<section class="box" id="nSong"><h3>SONG NOTES <small class="mut">(history per piece)</small></h3><div id="nsBody"></div></section>' +
     '<section class="box"><div class="nfilters" id="nFlt"></div><input id="nSearch" type="search" placeholder="Search notes..."><div id="nList"></div></section>';
   $('#nFocus', el).innerHTML = focus();
+  /* ---- per-piece history notes (Song of the week) ---- */
+  const nsDraw = () => {
+    const SG = S.song, ks = Object.keys(SG.items).sort().reverse(), host = $('#nsBody', el);
+    if (!ks.length) { host.innerHTML = '<p class="mut">No song yet. Start one in the SONG stage and its notes will show up here as a dated history.</p>'; return; }
+    if (!S.noteSong || !SG.items[S.noteSong]) S.noteSong = SG.cur && SG.items[SG.cur] ? SG.cur : ks[0];
+    const p = SG.items[S.noteSong]; if (!Array.isArray(p.log)) p.log = [];
+    const dn = []; p.days.forEach((d, i) => { if (d.note && d.note.trim()) dn.push({ i: i, t: songDayTitle(p, i), x: d.note }); });
+    const fmt = t => new Date(t).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    host.innerHTML = '<div class="ns-top"><select id="nsSel" aria-label="Song">' + ks.map(k => { const it = SG.items[k]; return '<option value="' + k + '"' + (k === S.noteSong ? ' selected' : '') + '>' + esc(k + ' \u00B7 ' + (it.title || 'untitled') + (it.raga ? ' \u00B7 ' + it.raga : '')) + '</option>'; }).join('') + '</select><button class="btn sm" id="nsOpen" data-noic>OPEN IN SONG</button></div>' +
+      '<div class="qn"><input id="nsTx" type="text" placeholder="Add a note for this song (what improved, what to fix, teacher said...)" maxlength="400"><button class="btn hot" id="nsAdd" data-noic>' + ic('plus') + '<span class="lb">ADD</span></button></div>' +
+      '<div class="ns-list">' + (p.log.length ? p.log.slice().sort((a, b) => b.t - a.t).map(x => '<div class="past nq">' + ic('notes') + '<div><b>' + esc(fmt(x.t)) + '</b> ' + esc(x.x) + '</div><button class="btn sm" data-nsd="' + x.id + '" aria-label="delete" data-noic>' + ic('x') + '</button></div>').join('') : '<p class="mut">No history notes yet for this song.</p>') + '</div>' +
+      (dn.length ? '<h4>FROM THE PRACTICE PLAN</h4><div class="ns-list">' + dn.map(d => '<div class="past nq">' + ic('notes') + '<div><b>DAY ' + (d.i + 1) + ' \u00B7 ' + esc(d.t) + '</b> ' + esc(d.x) + '</div></div>').join('') + '</div>' : '');
+    $('#nsSel', el).onchange = e => { S.noteSong = e.target.value; save(); nsDraw(); };
+    $('#nsOpen', el).onclick = () => { SG.cur = S.noteSong; save(); setTab('song'); };
+    const add = () => { const v = $('#nsTx', el).value.trim(); if (!v) return; p.log.push({ id: 'n' + Date.now().toString(36), t: Date.now(), x: v }); save(); nsDraw(); toast('Song note save ho gaya'); };
+    $('#nsAdd', el).onclick = add; $('#nsTx', el).onkeydown = e => { if (e.key === 'Enter') add(); };
+    host.onclick = e => { const b = e.target.closest('[data-nsd]'); if (!b) return; p.log = p.log.filter(x => x.id !== b.dataset.nsd); save(); nsDraw(); };
+  };
+  nsDraw();
   const chips = [['all', 'ALL']].concat(STAGES.map(s => [s.id, s.short])).concat([['quick', 'QUICK']]);
   const drawChips = () => { $('#nFlt', el).innerHTML = chips.map(c => '<button class="chip' + (flt === c[0] ? ' on' : '') + '" data-f="' + c[0] + '" data-noic>' + (c[0] !== 'all' && c[0] !== 'quick' ? ic(c[0]) : '') + '<span class="lb">' + esc(c[1]) + '</span></button>').join(''); };
   drawChips(); draw();
