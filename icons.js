@@ -101,7 +101,7 @@ function icDecorate(root) {
   });
 }
 (function () {
-  let q = 0; const run = () => { q = 0; try { icDecorate(document.body); } catch (e) { /* ignore */ } };
+  let q = 0; const run = () => { q = 0; try { icDecorate(document.body); if (typeof infoDecorate === 'function') infoDecorate(document.body); } catch (e) { /* ignore */ } };
   const obs = new MutationObserver(() => { if (!q) q = requestAnimationFrame(run); });
   const start = () => { run(); obs.observe(document.body, { childList: true, subtree: true, characterData: true }); };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);

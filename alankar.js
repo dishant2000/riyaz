@@ -12,7 +12,7 @@ const RHY = {
 };
 const RHY_MIX = ['even', 'double', 'triplet', 'dotted', 'taka', 'ssl', 'sync'];
 const DYNS = { flat: 'FLAT', accent: 'ACCENT 1st NOTE', cresc: 'CRESCENDO (p → f)', dim: 'DIMINUENDO (f → p)', swell: 'SWELL EACH GROUP', alt: 'SOFT / LOUD GROUPS', random: 'RANDOM' };
-const DIRS = { asc: 'ASCENDING', rev: 'ASCENDING · GROUPS REVERSED (PPT)', desc: 'DESCENDING', both: 'UP + DOWN' };
+const DIRS = { asc: 'ASCENDING', rev: 'REVERSE (each group backwards: 3 2 1 | 4 3 2)', desc: 'DESCENDING (whole run down)', both: 'UP + DOWN' };
 const RESTS = { '0': 'NONE', '0.5': '½ BEAT', '1': '1 BEAT', '2': '2 BEATS' };
 const PAT_LIB = ['1 2 3', '1 2 3 4', '1 3 2', '1 3 2 4', '1 2 3 2', '1 3 5', '1 2 1 3', '1 2 3 1', '1 4 3 2', '1 2 3 4 3 2', '1 1 2 3'];
 
@@ -75,7 +75,7 @@ function composeAl(o) {
 }
 
 TOOLS.alankar = box => {
-  const A = S.alank; let res = null, playing = false, alive = true;
+  const A = S.alank; A.bpm = S.cfg.metro.bpm; let res = null, playing = false, alive = true;
   const degLabel = (k, sc) => { const oct = Math.floor(k / 7), r = ((k % 7) + 7) % 7; return (oct < 0 ? '.' : '') + SW[sc[r]].n + (oct > 0 ? "'".repeat(oct) : '') + '  (' + k + ')'; };
   const optObj = (o, cur, pick) => Object.keys(o).map(k => '<option value="' + k + '" ' + (String(cur) === k ? 'selected' : '') + '>' + esc(pick ? pick(o[k]) : o[k]) + '</option>').join('');
   const rangeOpts = (cur, from, to) => { const sc = THAATS[A.thaat][1]; let s = ''; for (let k = from; k <= to; k++) s += '<option value="' + k + '" ' + (+cur === k ? 'selected' : '') + '>' + esc(degLabel(k, sc)) + '</option>'; return s; };
@@ -89,15 +89,16 @@ TOOLS.alankar = box => {
     '<label>FROM<select id="a-lo"></select></label><label>TO<select id="a-hi"></select></label>' +
     '<label>PATTERN (1 = start note)<input type="text" id="a-pat" value="' + esc(A.pat) + '"></label>' +
     '<label>PATTERN LIBRARY<select id="a-lib"><option value="">— choose —</option>' + PAT_LIB.map(p => '<option>' + p + '</option>').join('') + '</select></label>' +
-    '<label>DIRECTION<select id="a-dir">' + optObj(DIRS, A.dir) + '</select></label></div></fieldset>' +
+    '<label>DIRECTION<select id="a-dir">' + optObj(DIRS, A.dir) + '</select></label>' +
+    '<label class="chkl"><input type="checkbox" id="a-lockdir" ' + (A.lockDir ? 'checked' : '') + '><span>KEEP MY DIRECTION<small>RANDOM PATTERN / SURPRISE ME will not change it.</small></span></label></div></fieldset>' +
     '<fieldset><legend>2 · FEEL</legend><div class="ctl">' +
     '<label>RHYTHM<select id="a-rhythm"><option value="mix">🎲 MIX (random per group)</option>' + optObj(RHY, A.rhythm, v => v[0]) + '</select></label>' +
     '<label>DYNAMICS<select id="a-dyn">' + optObj(DYNS, A.dyn) + '</select></label>' +
     '<label>REST AFTER GROUP<select id="a-rest">' + optObj(RESTS, A.rest) + '</select></label></div></fieldset>' +
     '<fieldset><legend>3 · PLAYBACK</legend><div class="ctl">' +
-    '<label>TEMPO <b id="a-bpmv">' + A.bpm + '</b> BPM<input type="range" id="a-bpm" min="30" max="200" value="' + A.bpm + '"></label></div>' +
+    '<label>TEMPO <b id="a-bpmv">' + A.bpm + '</b> BPM (same as the top bar)<input type="range" id="a-bpm" min="30" max="200" value="' + A.bpm + '"></label></div>' +
     '<div class="al-opts">' +
-    '<label class="chkl"><input type="checkbox" id="a-click" ' + (A.click ? 'checked' : '') + '><span>BEAT CLICK<small>A click on every beat while this alankar plays. Separate from the top-bar METRO.</small></span></label>' +
+    '<div class="chkl al-beat"><span><b>BEATS</b><small id="a-beatnote"></small></span><button class="btn sm" id="a-metbtn" data-noic>TURN METRO ON</button></div>' +
     '<label class="chkl"><input type="checkbox" id="a-loop" ' + (A.loop ? 'checked' : '') + '><span>LOOP<small>Repeat after the last note until you press STOP.</small></span></label>' +
     '<label class="chkl"><input type="checkbox" id="a-auto" ' + (A.auto ? 'checked' : '') + '><span>NEW RANDOM ALANKAR EVERY ROUND<small>Works together with LOOP.</small></span></label>' +
     '<label class="chkl"><input type="checkbox" id="a-hold" ' + (A.hold ? 'checked' : '') + '><span>END ON HELD NOTE<small>Finish with a long Sa to rest on.</small></span></label></div></fieldset></div>' +
@@ -107,7 +108,12 @@ TOOLS.alankar = box => {
   function fillRange() {
     q('a-lo').innerHTML = rangeOpts(A.lo, -7, 13); q('a-hi').innerHTML = rangeOpts(A.hi, -6, 14);
   }
-  function setBtns() { q('a-play').textContent = playing ? '■ STOP' : '▶ PLAY'; }
+  function beatNote() {
+    const tl = S.cfg.metro.taal && S.cfg.metro.taal !== 'click' && typeof TAALS !== 'undefined' ? TAALS[S.cfg.metro.taal].name : 'CLICK';
+    q('a-beatnote').textContent = MT.on ? 'Top-bar METRO is ON (' + tl + ' at ' + S.cfg.metro.bpm + ' BPM). It restarts in sync with each play.' : 'Top-bar METRO is OFF, so no beats. Turn it on to practise with a click or a tabla taal.';
+    q('a-metbtn').textContent = MT.on ? 'TURN METRO OFF' : 'TURN METRO ON';
+  }
+  function setBtns() { q('a-play').textContent = playing ? '■ STOP' : '▶ PLAY'; beatNote(); }
   function info() {
     if (!res) { q('a-info').textContent = ''; return; }
     if (res.err) { q('a-info').textContent = '⚠ ' + res.err; return; }
@@ -128,8 +134,10 @@ TOOLS.alankar = box => {
   function play() {
     if (!alive) return; if (!gen()) return;
     playing = true; setBtns();
+    A.bpm = S.cfg.metro.bpm; q('a-bpm').value = A.bpm; q('a-bpmv').textContent = A.bpm;
+    let t0 = null; if (MT.on) { t0 = ac().currentTime + 0.15; metStart(t0); }
     plPlay(res.events, A.bpm, {
-      click: A.click, bar: 4, onNote: highlight,
+      click: false, t0: t0, bar: 4, onNote: highlight,
       onEnd: () => {
         $$('.nt.on', box).forEach(n => n.classList.remove('on'));
         if (A.loop && alive && playing) { if (A.auto) randomize(); setTimeout(() => { if (alive && playing) play(); }, 150); } else { playing = false; setBtns(); }
@@ -138,11 +146,11 @@ TOOLS.alankar = box => {
   }
   function stop() { playing = false; plStop(); $$('.nt.on', box).forEach(n => n.classList.remove('on')); setBtns(); }
   function syncUI() {
-    q('a-thaat').value = A.thaat; fillRange(); q('a-pat').value = A.pat; q('a-dir').value = A.dir; q('a-rhythm').value = A.rhythm; q('a-dyn').value = A.dyn; q('a-rest').value = A.rest;
+    q('a-lockdir').checked = !!A.lockDir; q('a-thaat').value = A.thaat; fillRange(); q('a-pat').value = A.pat; q('a-dir').value = A.dir; q('a-rhythm').value = A.rhythm; q('a-dyn').value = A.dyn; q('a-rest').value = A.rest;
     q('a-bpm').value = A.bpm; q('a-bpmv').textContent = A.bpm;
   }
   function randomize() {
-    A.pat = randPattern(); A.dir = rnd(Object.keys(DIRS)); A.rhythm = rnd(['mix', 'mix'].concat(Object.keys(RHY))); A.dyn = rnd(Object.keys(DYNS)); A.rest = rnd(['0', '0', '0.5', '1']);
+    A.pat = randPattern(); if (!A.lockDir) A.dir = rnd(['asc', 'rev', 'desc', 'both', 'rev']); A.rhythm = rnd(['mix', 'mix'].concat(Object.keys(RHY))); A.dyn = rnd(Object.keys(DYNS)); A.rest = rnd(['0', '0', '0.5', '1']);
     save(); syncUI();
   }
   function renderSaved() {
@@ -158,12 +166,14 @@ TOOLS.alankar = box => {
     else if (id === 'a-pat') A.pat = t.value;
     else if (id === 'a-lib') { if (t.value) { A.pat = t.value; q('a-pat').value = t.value; t.value = ''; } }
     else if (id === 'a-dir') A.dir = t.value; else if (id === 'a-rhythm') A.rhythm = t.value; else if (id === 'a-dyn') A.dyn = t.value; else if (id === 'a-rest') A.rest = t.value;
-    else if (id === 'a-click') A.click = t.checked; else if (id === 'a-loop') A.loop = t.checked; else if (id === 'a-auto') A.auto = t.checked; else if (id === 'a-hold') A.hold = t.checked;
+    else if (id === 'a-loop') A.loop = t.checked; else if (id === 'a-auto') A.auto = t.checked; else if (id === 'a-hold') A.hold = t.checked;
     save(); if (playing) info(); else gen();
   };
-  q('a-bpm').oninput = e => { num('bpm', e.target); q('a-bpmv').textContent = A.bpm; info(); };
+  q('a-bpm').oninput = e => { num('bpm', e.target); S.cfg.metro.bpm = A.bpm; const mb = $('#metBpm'); if (mb) mb.value = A.bpm; q('a-bpmv').textContent = A.bpm; info(); beatNote(); };
+  q('a-metbtn').onclick = () => { ac(); if (MT.on) metStop(); else metStart(); beatNote(); };
+  q('a-lockdir').onchange = e => { A.lockDir = e.target.checked; save(); };
   q('a-pat').oninput = e => { A.pat = e.target.value; save(); };
-  q('a-rp').onclick = () => { A.pat = randPattern(); q('a-pat').value = A.pat; save(); gen(); };
+  q('a-rp').onclick = () => { A.pat = randPattern(); if (!A.lockDir) A.dir = rnd(['asc', 'rev', 'desc', 'both', 'rev']); q('a-pat').value = A.pat; q('a-dir').value = A.dir; save(); gen(); };
   q('a-gen').onclick = () => { gen(); };
   q('a-play').onclick = () => { if (playing) { stop(); return; } ac(); play(); };
   q('a-sur').onclick = () => { ac(); randomize(); play(); };
@@ -173,9 +183,9 @@ TOOLS.alankar = box => {
   };
   q('a-saved').onclick = e => {
     const l = e.target.closest('[data-ld]'), r = e.target.closest('[data-rm]');
-    if (l) { Object.assign(A, A.saved[+l.dataset.ld]); save(); syncUI(); gen(); }
+    if (l) { Object.assign(A, A.saved[+l.dataset.ld]); S.cfg.metro.bpm = A.bpm; const mb = $('#metBpm'); if (mb) mb.value = A.bpm; save(); syncUI(); gen(); }
     else if (r) { A.saved.splice(+r.dataset.rm, 1); save(); renderSaved(); }
   };
-  gen();
+  gen(); setBtns();
   return () => { alive = false; playing = false; plStop(); };
 };

@@ -211,9 +211,9 @@ function metTick() {
     MT.next += 60 / S.cfg.metro.bpm / sub; MT.n++;
   }
 }
-function metStart() {
+function metStart(at) {
   const a = ac(); metStop(true);
-  MT.on = true; MT.next = a.currentTime + 0.08; MT.n = 0;
+  MT.on = true; MT.next = at != null ? at : a.currentTime + 0.08; MT.n = 0;
   MT.timer = setInterval(metTick, 25); metTick(); syncDock();
 }
 function metStop(quiet) { if (MT.timer) clearInterval(MT.timer); MT.timer = null; MT.on = false; if (!quiet) syncDock(); }
@@ -228,7 +228,7 @@ function plStop() {
 function plPlay(events, bpm, o) {
   o = o || {}; plStop();
   const a = ac(); PL.on = true; PL.clicks = [];
-  const spb = 60 / bpm; const t0 = a.currentTime + 0.12; let endB = 0;
+  const spb = 60 / bpm; const t0 = o.t0 != null ? o.t0 : a.currentTime + 0.12; let endB = 0;
   events.forEach((e, i) => {
     const t = t0 + e.beat * spb;
     tone(semiFreq(e.semi), t, Math.max(0.05, e.dur * spb * 0.96), e.amp == null ? 0.2 : e.amp);
