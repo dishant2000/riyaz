@@ -1920,3 +1920,6 @@ html[data-style="vice"] .sgx-card,html[data-style="vice"] .sgd{border-radius:0;b
   html:not([data-motion="off"]) .runbar .rb-bar i::after{animation:zenDot 4s ease-in-out infinite!important}
   html:not([data-motion="off"]) .runbar.paused::before,html:not([data-motion="off"]) .runbar.paused .rb-time,html:not([data-motion="off"]) .runbar.paused .rb-time::before,html:not([data-motion="off"]) .runbar.paused .rb-time::after,html:not([data-motion="off"]) .runbar.paused .rb-bar i,html:not([data-motion="off"]) .runbar.paused .rb-bar i::after{animation-play-state:paused!important}
 }
+.runbar.ended .rb-sum{font-size:14px;opacity:.85;flex:1 1 160px}
+.runbar.ended .rb-close{margin-left:auto}
+.runbar.ended::before{opacity:.5}

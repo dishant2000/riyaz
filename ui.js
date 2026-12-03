@@ -217,7 +217,7 @@ function buildDock() {
   $('#runbar').onclick = e => {
     const b2 = e.target.closest('[data-r]'); if (!b2) return;
     const a = b2.dataset.r;
-    if (a === 'pause') runPause(); else if (a === 'plus') runPlus(); else if (a === 'skip') runFinish(false); else if (a === 'stop') runStop(); else if (a === 'next') runFinish(true); else if (a === 'ext1') runExtend(1); else if (a === 'ext2') runExtend(2); else if (a === 'ext5') runExtend(5);
+    if (a === 'pause') runPause(); else if (a === 'plus') runPlus(); else if (a === 'skip') runFinish(false); else if (a === 'stop') runStop(); else if (a === 'close') { Run.fin = null; drawRunbar(); } else if (a === 'again') { Run.fin = null; drawRunbar(); runStart(); } else if (a === 'next') runFinish(true); else if (a === 'ext1') runExtend(1); else if (a === 'ext2') runExtend(2); else if (a === 'ext5') runExtend(5);
   };
   /* language: HINGLISH (default) / ENGLISH. Same control in the top bar and in Settings; reloads so every section re-renders */
   const langSet = v => { S.cfg.lang = v === 'en' ? 'en' : 'hi'; try { TOUR.setLang(S.cfg.lang === 'en' ? 1 : 0); } catch (x) { /* ignore */ } save(); toast(S.cfg.lang === 'en' ? 'Switching to English...' : 'Hinglish me badal rahe hain...'); setTimeout(() => location.reload(), 350); };
@@ -307,6 +307,8 @@ function runFinish(completed) {
 }
 function runStop() { if (!Run.on) return; const it = Run.list[Run.i]; logSecs(it.id, Run.planned - Math.max(0, runLeft()) / 1000); runEnd(false); }
 function runEnd(finished) {
+  const lastSt = Run.list[Run.i] ? stageById(Run.list[Run.i].id).short : '';
+  Run.fin = { done: !!finished, at: Date.now(), stage: lastSt, n: Run.i + (finished ? 1 : 0) };
   Run.on = false; clearInterval(Run.iv);
   try { if (Run.wl) Run.wl.release(); } catch (e) { /* ignore */ } Run.wl = null;
   drawRunbar();
@@ -315,7 +317,16 @@ function runEnd(finished) {
 }
 function drawRunbar() {
   const r = $('#runbar');
-  if (!Run.on) { r.hidden = true; r.innerHTML = ''; r.classList.remove('ask'); return; }
+  if (!Run.on) {
+    r.classList.remove('ask', 'paused');
+    if (!Run.fin) { r.hidden = true; r.innerHTML = ''; r.classList.remove('ended'); return; }
+    r.hidden = false; r.classList.add('ended');
+    r.innerHTML = '<div class="rb-main"><span class="tag inv">RIYAZ</span><b class="rb-name">' + (Run.fin.done ? 'COMPLETE \u2713 Shabaash!' : 'STOPPED' + (Run.fin.stage ? ' at ' + esc(Run.fin.stage) : '')) + '</b>' +
+      '<span class="rb-sum">' + (Run.fin.done ? 'All stages done. Ab notes likh lo.' : 'Your time so far is saved.') + '</span>' +
+      '<button class="btn sm hot" data-r="again" data-noic>START AGAIN \u25B6</button><button class="btn sm rb-close" data-r="close" data-noic aria-label="Close this bar">\u2715 CLOSE</button></div>';
+    return;
+  }
+  r.classList.remove('ended'); Run.fin = null;
   const it = Run.list[Run.i], st = stageById(it.id), nx = Run.list[Run.i + 1];
   r.hidden = false; r.classList.toggle('ask', !!Run.ask); r.classList.toggle('paused', !!Run.paused);
   const askRow = Run.ask ? '<div class="rb-ask"><b>TIME\u2019S UP for ' + esc(st.short) + '. What next?</b>' +
