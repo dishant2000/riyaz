@@ -2032,3 +2032,22 @@ html[data-style="glass"] .tipPop{background:rgba(24,20,100,.55);-webkit-backdrop
 .al-more>summary{position:relative;padding-right:26px}
 .al-more>summary::after{position:absolute;right:4px;top:50%;margin-top:-9px;margin-left:0}
 .al-more[open]>summary::after{transform:rotate(180deg)}
+
+/* STAGE NOTE SHEET */
+.noteSheet{position:fixed;left:calc(var(--ls,0px) + 12px);right:calc(var(--rs,0px) + 12px);bottom:calc(var(--tkh,0px) + 12px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:520px;z-index:62;box-sizing:border-box;padding:12px;border-radius:16px;background:var(--paper);color:var(--ink);border:1px solid var(--line,rgba(128,128,128,.4));box-shadow:0 14px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:8px;opacity:0;transform:translateY(18px);transition:opacity .3s ease,transform .3s ease}
+.noteSheet.on{opacity:1;transform:none}
+.noteSheet[hidden]{display:none}
+.ns-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;letter-spacing:.06em}
+.ns-x{width:34px;height:34px;border-radius:50%;border:1px solid var(--line,rgba(128,128,128,.4));background:transparent;color:inherit;cursor:pointer}
+.ns-rate{display:flex;gap:6px}
+.ns-rate button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line,rgba(128,128,128,.5));background:transparent;color:inherit;font-weight:800;cursor:pointer}
+.ns-rate button.on{background:var(--hot);color:#000;border-color:var(--hot)}
+.ns-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ns-chips button{min-height:34px;padding:4px 12px;border-radius:999px;border:1px solid var(--line,rgba(128,128,128,.5));background:transparent;color:inherit;font-size:13px;cursor:pointer}
+.ns-chips button.on{background:var(--ink);color:var(--paper)}
+.noteSheet textarea,.noteSheet input[type=text]{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line,rgba(128,128,128,.5));background:rgba(128,128,128,.1);color:inherit;padding:8px 10px;font:inherit;font-size:14px;resize:none}
+.ns-f{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ns-f small{opacity:.65}
+html[data-style="studio"] .noteSheet{background:linear-gradient(180deg,#26282b,#17191b);color:#e9e9ea;border-color:#000}
+html[data-style="studio"] .ns-chips button.on{background:#e9e9ea;color:#17191b}
+@media(prefers-reduced-motion:reduce){.noteSheet{transition:none}}

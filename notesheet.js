@@ -1,0 +1,53 @@
+'use strict';
+/* ============ STAGE NOTE SHEET ============
+   When a stage timer runs out (the TIME'S UP bar), a small sheet slides up: rate the session, tap a quick feeling,
+   type one line for tomorrow. It writes into the same NOTES of that stage (today), so nobody has to scroll to the bottom of the page.
+   Not blocking: ignore it, or press NEXT STAGE, and it goes away on its own. */
+window.NoteSheet = (function () {
+  let el = null, key = '', skip = '';
+  const FEEL = ['Easy', 'Okay', 'Struggled', 'Voice tired', 'Best day'];
+  const note = id => { const d = D(); return d.notes[id] || (d.notes[id] = { feel: '', improve: '', next: '', rating: 0 }); };
+  function build() {
+    if (el) return el;
+    el = document.createElement('section'); el.id = 'noteSheet'; el.className = 'noteSheet'; el.hidden = true; el.setAttribute('aria-label', 'Quick note for this stage');
+    document.body.appendChild(el); return el;
+  }
+  function paint(id) {
+    const st = stageById(id), n = note(id), box = build();
+    box.innerHTML = '<div class="ns-h"><b>HOW DID ' + esc(st.short) + ' FEEL?</b><button class="ns-x" data-ns="skip" type="button" data-noic aria-label="Skip the note">✕</button></div>' +
+      '<div class="ns-rate" role="group" aria-label="Rating">' + [1, 2, 3, 4, 5].map(i => '<button type="button" data-noic data-ns="rate" data-v="' + i + '" class="' + (n.rating === i ? 'on' : '') + '" aria-pressed="' + (n.rating === i) + '">' + i + '</button>').join('') + '</div>' +
+      '<div class="ns-chips">' + FEEL.map(f => '<button type="button" data-noic data-ns="chip" data-v="' + esc(f) + '" class="' + ((n.feel || '').toLowerCase().includes(f.toLowerCase()) ? 'on' : '') + '">' + esc(f) + '</button>').join('') + '</div>' +
+      '<textarea data-ns="feel" rows="2" placeholder="One line: how did it feel / what did you catch?">' + esc(n.feel) + '</textarea>' +
+      '<input data-ns="next" type="text" placeholder="For tomorrow: what to fix first" value="' + esc(n.next) + '" maxlength="140">' +
+      '<div class="ns-f"><small>Saved in NOTES · ' + esc(dkey()) + '</small><button class="btn sm hot" data-ns="done" type="button" data-noic>DONE ✓</button></div>';
+  }
+  function show(id) { const b = build(); paint(id); b.hidden = false; void b.offsetWidth; b.classList.add('on'); }
+  function hide(refresh) {
+    if (!el || el.hidden) return; el.classList.remove('on'); setTimeout(() => { if (el && !el.classList.contains('on')) el.hidden = true; }, 300);
+    if (refresh && key) { const nb = document.getElementById('noteBox'), st = stageById(key.split(':')[0]); if (nb && st && typeof noteBlock === 'function') noteBlock(nb, st); }
+  }
+  document.addEventListener('click', e => {
+    if (!el || !el.contains(e.target)) return; const b = e.target.closest('[data-ns]'); if (!b) return;
+    const id = key.split(':')[0]; if (!id) return; const n = note(id), a = b.dataset.ns;
+    if (a === 'skip') { skip = key; hide(true); return; }
+    if (a === 'done') { skip = key; hide(true); toast('Note saved.'); return; }
+    if (a === 'rate') { n.rating = n.rating === +b.dataset.v ? 0 : +b.dataset.v; save(); paint(id); return; }
+    if (a === 'chip') {
+      const w = b.dataset.v, has = (n.feel || '').toLowerCase().includes(w.toLowerCase());
+      n.feel = has ? (n.feel || '').replace(new RegExp('(^|,\\s*)' + w + '(?=,|$)', 'i'), '').replace(/^,\s*/, '').trim() : ((n.feel || '').trim() ? n.feel.trim() + ', ' + w : w);
+      save(); paint(id);
+    }
+  });
+  document.addEventListener('input', e => {
+    if (!el || !el.contains(e.target)) return; const t = e.target, a = t.dataset && t.dataset.ns, id = key.split(':')[0];
+    if (id && (a === 'feel' || a === 'next')) { note(id)[a] = t.value; save(); }
+  });
+  setInterval(() => {
+    const on = typeof Run !== 'undefined' && Run.on && Run.ask && Run.list && Run.list[Run.i];
+    if (!on) { if (key) { hide(true); key = ''; } return; }
+    const k = Run.list[Run.i].id + ':' + Run.i;
+    if (k === key) return; key = k;
+    if (skip !== k) show(Run.list[Run.i].id);
+  }, 700);
+  return { show: show, hide: hide };
+})();

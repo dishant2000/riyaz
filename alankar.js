@@ -75,7 +75,7 @@ function composeAl(o) {
 }
 
 TOOLS.alankar = box => {
-  const A = S.alank; A.bpm = S.cfg.metro.bpm; let res = null, playing = false, alive = true;
+  const A = S.alank; if (A.link == null) A.link = false; if (A.link || !A.bpm) A.bpm = S.cfg.metro.bpm; let res = null, playing = false, alive = true;
   const degLabel = (k, sc) => { const oct = Math.floor(k / 7), r = ((k % 7) + 7) % 7; return (oct < 0 ? '.' : '') + SW[sc[r]].n + (oct > 0 ? "'".repeat(oct) : '') + '  (' + k + ')'; };
   const optObj = (o, cur, pick) => Object.keys(o).map(k => '<option value="' + k + '" ' + (String(cur) === k ? 'selected' : '') + '>' + esc(pick ? pick(o[k]) : o[k]) + '</option>').join('');
   const rangeOpts = (cur, from, to) => { const sc = THAATS[A.thaat][1]; let s = ''; for (let k = from; k <= to; k++) s += '<option value="' + k + '" ' + (+cur === k ? 'selected' : '') + '>' + esc(degLabel(k, sc)) + '</option>'; return s; };
@@ -99,7 +99,8 @@ TOOLS.alankar = box => {
     '<label>DYNAMICS<select id="a-dyn">' + optObj(DYNS, A.dyn) + '</select></label>' +
     '<label>REST AFTER GROUP<select id="a-rest">' + optObj(RESTS, A.rest) + '</select></label></div></fieldset>' +
     '<fieldset><legend>3 · PLAYBACK</legend><div class="ctl">' +
-    '<label class="tempo"><span class="tl2">TEMPO <b id="a-bpmv">' + A.bpm + '</b> BPM <small>(same as the top bar)</small></span><input type="range" id="a-bpm" min="30" max="240" value="' + A.bpm + '"></label></div>' +
+    '<label class="tempo"><span class="tl2">TEMPO <b id="a-bpmv">' + A.bpm + '</b> BPM <small id="a-tnote"></small></span><input type="range" id="a-bpm" min="30" max="240" value="' + A.bpm + '"></label>' +
+    '<label class="chkl"><input type="checkbox" id="a-link" ' + (A.link ? 'checked' : '') + '><span>LINK TO TOP-BAR TEMPO<small>OFF = alankar has its own tempo. ON = it follows the global tempo (both move together).</small></span></label></div>' +
     '<div class="al-opts">' +
     '<div class="chkl al-beat"><span><b>BEATS</b><small id="a-beatnote"></small></span><button class="btn sm" id="a-metbtn" data-noic>TURN METRO ON</button></div>' +
     '<label class="chkl"><input type="checkbox" id="a-loop" ' + (A.loop ? 'checked' : '') + '><span>LOOP<small>Repeat after the last note until you press STOP.</small></span></label>' +
@@ -114,7 +115,7 @@ TOOLS.alankar = box => {
   }
   function beatNote() {
     const tl = S.cfg.metro.taal && S.cfg.metro.taal !== 'click' && typeof TAALS !== 'undefined' ? TAALS[S.cfg.metro.taal].name : 'CLICK';
-    q('a-beatnote').textContent = MT.on ? 'Top-bar METRO is ON (' + tl + ' at ' + S.cfg.metro.bpm + ' BPM). It restarts in sync with each play.' : 'Top-bar METRO is OFF, so no beats. Turn it on to practise with a click or a tabla taal.';
+    q('a-beatnote').textContent = MT.on ? 'Top-bar METRO is ON (' + tl + ' at ' + (A.link ? S.cfg.metro.bpm : A.bpm) + ' BPM' + (A.link ? '' : ', switched to the alankar tempo while it plays') + '). It restarts in sync with each play.' : 'Top-bar METRO is OFF, so no beats. Turn it on to practise with a click or a tabla taal.';
     q('a-metbtn').textContent = MT.on ? 'TURN METRO OFF' : 'TURN METRO ON'; moreSum();
   }
   function setBtns() { q('a-play').textContent = playing ? '■ STOP' : '▶ PLAY'; beatNote(); }
@@ -138,17 +139,20 @@ TOOLS.alankar = box => {
   function play() {
     if (!alive) return; if (!gen()) return;
     playing = true; setBtns();
-    A.bpm = S.cfg.metro.bpm; q('a-bpm').value = A.bpm; q('a-bpmv').textContent = A.bpm;
-    let t0 = null; if (MT.on) { t0 = ac().currentTime + 0.15; metStart(t0); }
+    if (A.link) { A.bpm = S.cfg.metro.bpm; q('a-bpm').value = A.bpm; q('a-bpmv').textContent = A.bpm; }
+    let t0 = null;
+    if (MT.on) { if (!A.link) { if (prevBpm == null) prevBpm = S.cfg.metro.bpm; S.cfg.metro.bpm = A.bpm; const mb = $('#metBpm'); if (mb) mb.value = A.bpm; } t0 = ac().currentTime + 0.15; metStart(t0); }
     plPlay(res.events, A.bpm, {
       click: false, t0: t0, bar: 4, onNote: highlight,
       onEnd: () => {
         $$('.nt.on', box).forEach(n => n.classList.remove('on'));
-        if (A.loop && alive && playing) { if (A.auto) randomize(); setTimeout(() => { if (alive && playing) play(); }, Math.max(50, (+A.gap || 0) * 60000 / S.cfg.metro.bpm)); } else { playing = false; setBtns(); }
+        if (A.loop && alive && playing) { if (A.auto) randomize(); setTimeout(() => { if (alive && playing) play(); }, Math.max(50, (+A.gap || 0) * 60000 / A.bpm)); } else { playing = false; restoreMet(); setBtns(); }
       }
     });
   }
-  function stop() { playing = false; plStop(); $$('.nt.on', box).forEach(n => n.classList.remove('on')); setBtns(); }
+  let prevBpm = null;
+  const restoreMet = () => { if (prevBpm != null) { S.cfg.metro.bpm = prevBpm; const mb = $('#metBpm'); if (mb) mb.value = prevBpm; prevBpm = null; save(); beatNote(); } };
+  function stop() { restoreMet(); playing = false; plStop(); $$('.nt.on', box).forEach(n => n.classList.remove('on')); setBtns(); }
   function syncUI() {
     q('a-lockdir').checked = !!A.lockDir; q('a-thaat').value = A.thaat; fillRange(); q('a-pat').value = A.pat; q('a-dir').value = A.dir; q('a-rhythm').value = A.rhythm; q('a-dyn').value = A.dyn; q('a-rest').value = A.rest;
     q('a-bpm').value = A.bpm; q('a-bpmv').textContent = A.bpm; phint(); renderSaved(); moreSum();
@@ -190,8 +194,11 @@ TOOLS.alankar = box => {
     else if (id === 'a-loop') A.loop = t.checked; else if (id === 'a-gap') A.gap = +t.value; else if (id === 'a-auto') A.auto = t.checked; else if (id === 'a-hold') A.hold = t.checked;
     save(); phint(); renderSaved(); moreSum(); if (playing) info(); else gen();
   };
-  q('a-bpm').oninput = e => { num('bpm', e.target); S.cfg.metro.bpm = A.bpm; const mb = $('#metBpm'); if (mb) mb.value = A.bpm; q('a-bpmv').textContent = A.bpm; info(); beatNote(); moreSum(); };
+  q('a-bpm').oninput = e => { num('bpm', e.target); if (A.link) { S.cfg.metro.bpm = A.bpm; const mb = $('#metBpm'); if (mb) mb.value = A.bpm; } else if (MT.on && playing) { S.cfg.metro.bpm = A.bpm; const mb = $('#metBpm'); if (mb) mb.value = A.bpm; } q('a-bpmv').textContent = A.bpm; info(); beatNote(); moreSum(); tnote(); };
   q('a-metbtn').onclick = () => { ac(); if (MT.on) metStop(); else metStart(); beatNote(); };
+  const tnote = () => { q('a-tnote').textContent = A.link ? '(linked: same as the top bar)' : '(own tempo, top bar stays ' + S.cfg.metro.bpm + ')'; };
+  q('a-link').onchange = e => { A.link = e.target.checked; if (A.link) { A.bpm = S.cfg.metro.bpm; q('a-bpm').value = A.bpm; q('a-bpmv').textContent = A.bpm; toast('Linked: alankar ab top-bar tempo follow karega.'); } else toast('Unlinked: alankar ka apna tempo (' + A.bpm + ').'); save(); tnote(); info(); beatNote(); moreSum(); };
+  tnote();
   q('a-lockdir').onchange = e => { A.lockDir = e.target.checked; save(); };
   let _pt = 0;
   q('a-pat').oninput = e => { A.pat = e.target.value; save(); phint(); clearTimeout(_pt); _pt = setTimeout(() => { if (!playing && alive) { gen(); renderSaved(); } }, 300); };
@@ -216,11 +223,11 @@ TOOLS.alankar = box => {
   q('a-mine').onclick = () => { const d = q('a-sv'); d.open = !d.open; if (d.open) d.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
   q('a-saved').onclick = e => {
     const l = e.target.closest('[data-ld]'), p = e.target.closest('[data-lp]'), r = e.target.closest('[data-rm]');
-    const load = i => { if (playing) stop(); Object.assign(A, A.saved[i]); S.cfg.metro.bpm = A.bpm; const mb = $('#metBpm'); if (mb) mb.value = A.bpm; save(); syncUI(); gen(); };
+    const load = i => { if (playing) stop(); const lk = A.link, mo = A.more; Object.assign(A, A.saved[i]); A.link = lk; A.more = mo; if (A.link) { S.cfg.metro.bpm = A.bpm; const mb = $('#metBpm'); if (mb) mb.value = A.bpm; } save(); syncUI(); gen(); };
     if (l) { load(+l.dataset.ld); toast('Loaded. Ab editor me edit ya PLAY kar sakte ho.'); }
     else if (p) { load(+p.dataset.lp); ac(); play(); }
     else if (r) { const i = +r.dataset.rm; uiAsk('Delete this saved alankar?\n' + savedName(A.saved[i]), { ok: 'DELETE', danger: 1 }).then(y => { if (y) { A.saved.splice(i, 1); save(); renderSaved(); } }); }
   };
   gen(); setBtns();
-  return () => { alive = false; playing = false; plStop(); };
+  return () => { alive = false; playing = false; plStop(); restoreMet(); };
 };
