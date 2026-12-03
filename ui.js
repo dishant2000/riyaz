@@ -212,7 +212,11 @@ function buildDock() {
     loadInst(S.cfg.inst).then(ok => { instStatus(ok ? 'READY' : 'LOAD FAIL → SYNTH'); if (ok && preview) refTone(0, 1.3); });
   };
   inst.onchange = () => { S.cfg.inst = inst.value; save(); loadNow(true); };
-  loadNow(false);
+  // sample loading (276KB+) waits until the app is idle, so first paint and boot stay fast
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 1200));
+  let _il = false; const loadOnce = () => { if (_il) return; _il = true; loadNow(false); };
+  idle(() => setTimeout(loadOnce, 600), { timeout: 5000 });
+  ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => setTimeout(loadOnce, 0), { once: true, passive: true }));
   const tps = $('#tpSrc'); tps.value = (S.cfg.drone.useFile && S.cfg.drone.file) ? 'file' : (S.cfg.drone.real ? 'real' : 'synth');
   tps.onchange = () => {
     if (tps.value === 'file' && !TP.buf) { toast('Pehle LOAD FILE se apna tanpura audio chuno'); tps.value = S.cfg.drone.real ? 'real' : 'synth'; return; }
