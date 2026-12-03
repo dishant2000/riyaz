@@ -25,7 +25,7 @@ function tkRender() {
   $('#trRate').value = String(T.rate); $('#trVol').value = T.vol;
   $('#trHint').textContent = location.protocol.startsWith('http') ? '' : 'Tracks bajane ke liye app ko online link (https) se kholo. File se kholne par YouTube block karta hai.';
   $('#trManage').hidden = !TK.man;
-  $('#trList').innerHTML = T.list.length ? T.list.map((t, i) => '<li class="' + (i === T.cur ? 'cur' : '') + '"><button class="tl" data-i="' + i + '">♫ ' + esc(t.title) + '</button><button class="x" data-del="' + i + '" title="hatao">✕</button></li>').join('') : '<li class="mut">Abhi koi saved track nahi.</li>';
+  $('#trList').innerHTML = T.list.length ? T.list.map((t, i) => '<li class="' + (i === T.cur ? 'cur' : '') + '"><button class="tl" data-i="' + i + '">♫ ' + esc(t.title) + '</button><button class="x" data-ren="' + i + '" title="naam badlo">✎</button><button class="x" data-del="' + i + '" title="hatao">✕</button></li>').join('') : '<li class="mut">Abhi koi saved track nahi.</li>';
   $('#trkBtn').classList.toggle('on', TK.open);
 }
 async function tkPlayIdx(i, user) {
@@ -61,18 +61,41 @@ function tkToggle() {
   if (!p) { tkPlayIdx(tkT().cur, true); return; }
   if (TK.state === 1) p.pauseVideo(); else p.playVideo();
 }
+const TK_TITLES = {};
+async function tkTitle(vid) {
+  if (TK_TITLES[vid]) return TK_TITLES[vid];
+  const u = encodeURIComponent('https://www.youtube.com/watch?v=' + vid);
+  for (const api of ['https://www.youtube.com/oembed?format=json&url=', 'https://noembed.com/embed?url=']) {
+    try {
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 6000);
+      const r = await fetch(api + u, { signal: ctl.signal }); clearTimeout(to);
+      if (r.ok) { const j = await r.json(); if (j && j.title) { TK_TITLES[vid] = j.title; return j.title; } }
+    } catch (e) { /* try next */ }
+  }
+  return '';
+}
+let tkTyped = false, tkLastVid = null;
+const TK_PH = 'Naam (link se apne aap aayega, edit kar sakte ho)';
+async function tkPrefill() {
+  const url = $('#trUrl'), nm = $('#trName'), vid = ytId(url.value);
+  if (!vid) { if (!url.value.trim()) { nm.value = ''; tkTyped = false; tkLastVid = null; nm.placeholder = TK_PH; } return; }
+  if (vid === tkLastVid) return;
+  tkLastVid = vid; tkTyped = false; nm.value = ''; nm.placeholder = 'Title fetch ho raha hai...';
+  const title = await tkTitle(vid);
+  if (tkLastVid !== vid) return;
+  if (title && !tkTyped) nm.value = title;
+  nm.placeholder = title ? 'Naam (edit kar sakte ho)' : 'Title nahi mila. Apna naam likh do.';
+}
 async function tkAdd() {
   const url = $('#trUrl'), nm = $('#trName'), vid = ytId(url.value);
   if (!vid) { toast('Ye YouTube link nahi lag raha. youtu.be, watch?v= ya shorts link paste karo.'); return; }
   const T = tkT();
   if (T.list.some(t => t.vid === vid)) { toast('Ye track pehle se saved hai'); return; }
   let title = nm.value.trim();
-  if (!title) {
-    try { const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + vid)); if (r.ok) title = (await r.json()).title; } catch (e) { /* ignore */ }
-  }
+  if (!title) title = await tkTitle(vid);
   T.list.push({ vid: vid, title: title || 'Track ' + (T.list.length + 1), t: Date.now() });
   if (T.list.length === 1) T.cur = 0;
-  url.value = ''; nm.value = ''; save(); tkRender(); toast('Track save ho gaya');
+  url.value = ''; nm.value = ''; tkTyped = false; tkLastVid = null; nm.placeholder = TK_PH; save(); tkRender(); toast('Track save ho gaya');
 }
 function initTracks() {
   const box = $('#tracks');
@@ -83,7 +106,7 @@ function initTracks() {
     '<select id="trRate" title="Speed"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1">1x</option><option value="1.25">1.25x</option></select>' +
     '<label class="tr-vol">VOL <input id="trVol" type="range" min="0" max="100"></label><button class="btn sm" id="trMan">+ ADD / LIST</button></div>' +
     '<div class="mut" id="trHint"></div></div></div>' +
-    '<div id="trManage" class="tr-manage" hidden><div class="form"><input id="trUrl" placeholder="YouTube link paste karo" inputmode="url"><input id="trName" placeholder="Naam (optional)"><button class="btn hot" id="trAdd">ADD</button></div><ul id="trList" class="tr-list"></ul></div>';
+    '<div id="trManage" class="tr-manage" hidden><div class="form"><input id="trUrl" placeholder="YouTube link paste karo" inputmode="url"><input id="trName" placeholder="Naam (link se apne aap aayega, edit kar sakte ho)"><button class="btn hot" id="trAdd">ADD</button></div><ul id="trList" class="tr-list"></ul></div>';
   $('#trkBtn').onclick = () => { TK.open = !TK.open; box.hidden = !TK.open; if (TK.open && !tkT().list.length) TK.man = true; tkRender(); };
   $('#trPlay').onclick = tkToggle;
   $('#trNext').onclick = () => tkPlayIdx(tkT().cur + 1, true);
@@ -94,9 +117,18 @@ function initTracks() {
   $('#trMan').onclick = () => { TK.man = !TK.man; tkRender(); };
   $('#trAdd').onclick = tkAdd;
   $('#trUrl').onkeydown = e => { if (e.key === 'Enter') tkAdd(); };
+  $('#trUrl').oninput = tkPrefill;
+  $('#trUrl').onpaste = () => setTimeout(tkPrefill, 0);
+  $('#trUrl').onchange = tkPrefill;
+  $('#trName').oninput = () => { tkTyped = true; };
+  $('#trName').onkeydown = e => { if (e.key === 'Enter') tkAdd(); };
   $('#trList').onclick = e => {
-    const p = e.target.closest('[data-i]'), d = e.target.closest('[data-del]');
-    if (p) tkPlayIdx(+p.dataset.i, true);
+    const p = e.target.closest('[data-i]'), d = e.target.closest('[data-del]'), rn = e.target.closest('[data-ren]');
+    if (rn) {
+      const T = tkT(), i = +rn.dataset.ren, v = prompt('Track ka naam:', T.list[i].title);
+      if (v !== null && v.trim()) { T.list[i].title = v.trim(); save(); tkRender(); }
+    }
+    else if (p) tkPlayIdx(+p.dataset.i, true);
     else if (d) {
       const T = tkT(), i = +d.dataset.del; if (!confirm('"' + T.list[i].title + '" hata du?')) return;
       T.list.splice(i, 1); if (T.cur >= T.list.length) T.cur = Math.max(0, T.list.length - 1); save(); tkRender();
