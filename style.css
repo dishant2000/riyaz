@@ -1755,3 +1755,43 @@ html[data-style="vice"] section.box.hero>h2,html[data-style="vice"] .hero h2{dis
   body.sb #tracks{z-index:47}
 }
 @media(min-width:721px) and (max-width:999px){body.sb .logo{display:none}}
+
+/* sync-paused alert (shown right after opening the app) */
+.sybar{position:sticky;top:calc(var(--dh,64px) + 8px);z-index:49;box-shadow:0 8px 24px rgba(0,0,0,.35);margin:10px 12px 0;padding:10px 12px;border:2px solid var(--hot,#e5a100);background:color-mix(in srgb,var(--hot,#e5a100) 18%,var(--paper,#fff));color:var(--ink);border-radius:10px;display:grid;gap:8px}
+.sybar[hidden]{display:none}
+.sybar .syrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sybar .syic{font-size:18px;line-height:1}
+.sybar .syt{flex:1 1 240px;font-size:14px;line-height:1.4}
+.sybar .sx{flex:0 0 auto;min-width:36px;min-height:36px;padding:0;margin-left:auto}
+@media(min-width:721px){body.sb .sybar{margin-left:max(calc(var(--ls) + 12px),calc((100vw - var(--ls) - var(--rs) - 1100px)/2 + var(--ls)));margin-right:max(calc(var(--rs) + 12px),calc((100vw - var(--ls) - var(--rs) - 1100px)/2 + var(--rs)))}}
+
+/* sidebars: per-theme finish (spacing, borders, surfaces) */
+@media(min-width:721px){
+  body.sb nav#tabs{padding:18px 18px 32px 14px}
+  body.sb #dockAdv{padding:18px 18px 32px 18px}
+  html[data-style="brutal"] body.sb nav#tabs{border-right:4px solid var(--ink);gap:10px}
+  html[data-style="brutal"] body.sb #dockAdv{border-left:4px solid var(--ink)}
+  html[data-style="brutal"] body.sb nav#tabs button{box-shadow:4px 4px 0 var(--ink)}
+  html[data-style="brutal"] body.sb nav#tabs button.on{box-shadow:none;transform:translate(4px,4px)}
+  html[data-style="brutal"] body.sb .sbh{border:3px solid var(--ink);border-left:0}
+  html[data-style="brutal"] body.sb #sbHR{border:3px solid var(--ink);border-right:0}
+  html[data-style="glass"] body.sb nav#tabs,html[data-style="glass"] body.sb #dockAdv{background:rgba(16,18,60,.5);-webkit-backdrop-filter:blur(26px) saturate(160%);backdrop-filter:blur(26px) saturate(160%);border-color:rgba(255,255,255,.2)}
+  html[data-style="glass"] body.sb .sbh{background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-color:rgba(255,255,255,.28)}
+  html[data-style="soft"] body.sb nav#tabs{border-right:0;border-radius:0 24px 24px 0;box-shadow:6px 0 24px rgba(60,40,20,.08)}
+  html[data-style="soft"] body.sb #dockAdv{border-left:0;border-radius:24px 0 0 24px;box-shadow:-6px 0 24px rgba(60,40,20,.08)}
+  html[data-style="soft"] body.sb nav#tabs button{border-radius:14px}
+  html[data-style="soft"] body.sb .sbh{border-radius:0 14px 14px 0;border-color:transparent;box-shadow:0 2px 10px rgba(60,40,20,.12)}
+  html[data-style="soft"] body.sb #sbHR{border-radius:14px 0 0 14px}
+  html[data-style="terminal"] body.sb nav#tabs,html[data-style="terminal"] body.sb #dockAdv{background:#030803;border-color:var(--hot,#3cff7b)}
+  html[data-style="terminal"] body.sb nav#tabs button{border-radius:0}
+  html[data-style="terminal"] body.sb .sbh{border-radius:0;border-color:var(--hot,#3cff7b)}
+  html[data-style="paper"] body.sb nav#tabs,html[data-style="paper"] body.sb #dockAdv{background:var(--paper);border-color:var(--ink)}
+  html[data-style="paper"] body.sb nav#tabs{gap:9px}
+  html[data-style="studio"] body.sb nav#tabs,html[data-style="studio"] body.sb #dockAdv{background:linear-gradient(180deg,#26282b,#181a1c);border-color:#0c0d0e;box-shadow:inset -1px 0 0 rgba(255,255,255,.06)}
+  html[data-style="studio"] body.sb #dockAdv{box-shadow:inset 1px 0 0 rgba(255,255,255,.06)}
+  html[data-style="studio"] body.sb .sbh{background:linear-gradient(180deg,#2c2e31,#1c1e20);color:#e8e8e8;border-color:#0c0d0e}
+  html[data-style="vice"] body.sb nav#tabs{border-right:2px solid var(--hot,#ffb000);background:var(--paper)}
+  html[data-style="vice"] body.sb #dockAdv{border-left:2px solid var(--hot,#ffb000);background:var(--paper)}
+  html[data-style="vice"] body.sb nav#tabs button{clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+  html[data-style="vice"] body.sb .sbh{border-color:var(--hot,#ffb000);color:var(--hot,#ffb000)}
+}

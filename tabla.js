@@ -68,7 +68,11 @@ function tablaPlay(bol, t, vol, maxd) { // maxd: let the bol ring at most this l
     const src = a.createBufferSource(), g = a.createGain(); src.buffer = b; src.playbackRate.value = r;
     const lv = (vol == null ? 1 : vol) * m[2] * 0.9; g.gain.setValueAtTime(lv, t);
     if (m[3]) { g.gain.setValueAtTime(lv, t + m[3] * 0.6); g.gain.linearRampToValueAtTime(0.0001, t + m[3]); }
-    let ed = m[3] || 0; if (maxd && maxd > 0.12 && (!ed || maxd < ed)) { ed = maxd; g.gain.setValueAtTime(lv, t + ed * 0.55); g.gain.linearRampToValueAtTime(0.0001, t + ed); }
+    let ed = m[3] || 0;
+    if (maxd && maxd > 0 && (!ed || maxd < ed)) { ed = Math.max(0.07, maxd); g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(lv, t + ed * 0.4); g.gain.linearRampToValueAtTime(0.0001, t + ed); }
+    /* fast tempo: the previous bol is damped smoothly when the next one lands (no pile-up, no click) */
+    const pv = TB.prev; if (pv && maxd && maxd < 0.6 && t > pv.t) { try { pv.g.gain.cancelScheduledValues(t); pv.g.gain.setTargetAtTime(0, t, 0.02); pv.src.stop(t + 0.15); } catch (e) { /* ignore */ } }
+    TB.prev = { g, src, t };
     src.connect(g); g.connect(MASTER); src.start(t); if (ed) src.stop(t + ed + 0.02);
     return;
   }

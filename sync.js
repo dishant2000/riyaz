@@ -173,3 +173,32 @@ setTimeout(async () => {
     await loadGIS(); await syConnect(); delete S.cfg.sync.err; save(); toast('Sync reconnected.');
   } catch (e) { toast('Could not reconnect: ' + (e.message || e)); }
 }, 3500);
+
+/* ---- on every app open: if auto sync / local file save is set up but not running, say so right away (with a one-tap fix) ---- */
+(function () {
+  const bar = document.createElement('div'); bar.id = 'syBar'; bar.className = 'sybar'; bar.hidden = true; bar.setAttribute('role', 'alert');
+  const main = document.getElementById('main'); main.parentNode.insertBefore(bar, main);
+  function issues() {
+    const o = [];
+    const sy = S.cfg.sync || {};
+    if ((sy.auto || sy.err) && !syOk()) o.push({ k: 'g', t: 'Google Drive sync is PAUSED' + (sy.err ? ' (' + sy.err.m + ')' : ' – Google sign-in is not active in this session') + '. Your changes are saved only on this device until you reconnect.', b: 'RECONNECT SYNC' });
+    if (typeof LF !== 'undefined' && S.cfg.lf && S.cfg.lf.on && LF.h && LF.perm !== 'granted') o.push({ k: 'f', t: 'Local file save is PAUSED – the browser needs your permission again for “' + LF.name + '”.', b: 'ALLOW ACCESS' });
+    return o;
+  }
+  function show() {
+    const o = issues(); if (!o.length || SY.barOff) { bar.hidden = true; return; }
+    bar.innerHTML = o.map((x, i) => '<div class="syrow"><span class="syic">⚠</span><span class="syt">' + esc(x.t) + '</span><button class="btn sm hot" data-k="' + x.k + '" data-noic>' + x.b + '</button>' + (i === 0 ? '<button class="btn sm sx" id="syX" aria-label="Dismiss" data-noic>✕</button>' : '') + '</div>').join('');
+    bar.hidden = false;
+  }
+  bar.onclick = async e => {
+    if (e.target.id === 'syX') { SY.barOff = 1; bar.hidden = true; return; }
+    const b = e.target.closest('[data-k]'); if (!b) return; b.disabled = true;
+    try {
+      if (b.dataset.k === 'g') { await syConnect(); delete S.cfg.sync.err; toast(await syncNow()); }
+      else { if ((await lfPerm(true)) === 'granted') { await lfSync(false); lfUi(); toast('Local file save is ON again.'); } }
+    } catch (err) { toast('Could not reconnect: ' + (err && err.message || err)); }
+    b.disabled = false; show();
+  };
+  setTimeout(show, 1800); setTimeout(show, 5000);
+  const _sb = syBad; syBad = function (m) { _sb(m); SY.barOff = 0; show(); };
+})();

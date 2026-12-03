@@ -163,6 +163,19 @@ function droneTick() {
   }
 }
 const TPR = { bufs: null, loading: null };
+/* the tanpura loop has a 4-string pluck cycle, so its level swells and dips every few seconds; flatten that (circularly, so the loop stays seamless) */
+function flattenLoop(buf, amt) {
+  const sr = buf.sampleRate, n = buf.length, W = Math.floor(sr * 0.5), step = 512, m = Math.ceil(n / step);
+  const ch = []; for (let c = 0; c < buf.numberOfChannels; c++) ch.push(buf.getChannelData(c));
+  const e = new Float32Array(m); /* energy per step block */
+  for (let i = 0; i < m; i++) { let q = 0, k = 0; for (let j = i * step; j < Math.min(n, i * step + step); j++) { for (const d of ch) q += d[j] * d[j]; k++; } e[i] = q / Math.max(1, k * ch.length); }
+  const w = Math.max(1, Math.floor(W / step)), sm = new Float32Array(m); let tot = 0;
+  for (let i = 0; i < m; i++) { let q = 0; for (let j = -w; j <= w; j++) q += e[(i + j + m * 4) % m]; sm[i] = q / (2 * w + 1); tot += sm[i]; }
+  const mean = tot / m, g = new Float32Array(m); let gs = 0;
+  for (let i = 0; i < m; i++) { g[i] = Math.min(3, Math.max(0.35, Math.pow(mean / (sm[i] + 1e-12), 0.5 * amt))); gs += g[i] * g[i] * sm[i]; }
+  const norm = Math.sqrt(mean / (gs / m + 1e-12));
+  for (const d of ch) for (let j = 0; j < n; j++) { const f = j / step, i0 = Math.floor(f), t = f - i0; d[j] *= norm * (g[i0 % m] * (1 - t) + g[(i0 + 1) % m] * t); }
+}
 function loadTanpuraReal() {
   if (TPR.bufs) return Promise.resolve(true);
   if (TPR.loading) return TPR.loading;
@@ -171,7 +184,7 @@ function loadTanpuraReal() {
     const D = window.TANPURA; if (!D) return Promise.resolve(false);
     const jobs = []; TPR.bufs = {};
     ['Pa', 'Ma'].forEach(k => Object.keys(D[k]).forEach(m => jobs.push(b64bufA(D[k][m]).then(ab => new Promise(r => {
-      try { a.decodeAudioData(ab, b => { (TPR.bufs[k] = TPR.bufs[k] || []).push({ m: +m, buf: b }); r(); }, () => r()); } catch (e) { r(); }
+      try { a.decodeAudioData(ab, b => { try { flattenLoop(b, 1.5); } catch (e) { /* keep raw */ } (TPR.bufs[k] = TPR.bufs[k] || []).push({ m: +m, buf: b }); r(); }, () => r()); } catch (e) { r(); }
     })).catch(() => {}))));
     return Promise.all(jobs).then(() => { ['Pa', 'Ma'].forEach(k => TPR.bufs[k] && TPR.bufs[k].sort((x, y) => x.m - y.m)); const ok = !!(TPR.bufs.Pa && TPR.bufs.Pa.length); if (!ok) TPR.bufs = null; return ok; });
   };
