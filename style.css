@@ -1010,6 +1010,19 @@ html[data-theme="sakura"]{--heat:#e0407d}
   .dock-adv label>.tag{order:4;flex:0 0 100%;margin-top:2px}
   .dock-adv label.btn,.dock-adv #taalVis{grid-column:1/3}
   .dock-adv label.btn{justify-content:center;height:var(--ctl);min-height:var(--ctl)}
-  .dock-adv label:has(#themeSel){grid-column:1/3}
   #metSub{}
 }
+
+/* two-level theme picker */
+.stychips{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0 12px}
+.stychip{text-align:left;display:flex;flex-direction:column;gap:2px;padding:10px 12px;cursor:pointer}
+.stychip small{font-weight:400;opacity:.75;font-size:12px;text-transform:none;letter-spacing:0}
+.stychip.on{background:var(--ink);color:var(--on)}
+.throw{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end;margin:8px 0}
+.throw .fld{margin:0}
+.thMode:disabled{opacity:.55}
+.stychip{background:var(--paper)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;border-radius:var(--rad,12px);box-shadow:none!important;opacity:1}
+.stychip.on{background:var(--hot)!important;color:var(--on-hot,#111)!important;border-color:var(--hot)!important}
+.stychip.on small{opacity:.85}
+.throw .thMode{width:100%;min-width:110px;height:44px}
+.thMode:disabled{color:var(--ink)!important;-webkit-text-fill-color:var(--ink);opacity:.7}

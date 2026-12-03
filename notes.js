@@ -59,7 +59,7 @@ PAGES.notes = el => {
     const row = (id, label, hint, cls) => '<div class="srow"><div><b>' + label + '</b><small>' + hint + '</small></div><button class="btn sm ' + (cls || '') + '" id="' + id + '" data-noic>' + (cls === 'danger' ? 'CLEAR' : 'RUN') + '</button></div>';
     el.insertAdjacentHTML('afterbegin',
       '<section class="box"><h2>SETTINGS</h2><h3>APPEARANCE</h3>' +
-      '<label class="fld">THEME<select id="stTheme">' + themeOptions() + '</select></label>' +
+      '<div class="throw"><label class="fld">STYLE<select class="thStyle"></select></label><label class="fld">COLOUR<select class="thPal"></select></label><label class="fld">MODE<select class="thMode"></select></label></div>' +
       '<label class="chkl"><input type="checkbox" id="stMin"> Minimize the top bar (keeps only Tanpura / Metro / Tracks icons)</label></section>' +
       '<section class="box"><h3>RESTORE &amp; RESET CONTENT</h3><p class="mut">Safe actions. Things you added yourself are kept unless the button says reset.</p>' +
       row('stRestEx', 'Restore removed exercises', 'Brings back every default exercise you deleted, in all stages.') +
@@ -76,8 +76,7 @@ PAGES.notes = el => {
       row('stClrHist', 'Clear practice history', 'Minutes, streak and heatmap (notes are kept).', 'danger') + '</section>');
     el.insertAdjacentHTML('beforeend', '<section class="box"><h3>APP VERSION</h3><p class="mut">You are running <b>' + esc(typeof APP_VER === 'string' ? APP_VER : '?') + '</b>. If new features or themes do not show up after an update, press UPDATE APP. It clears the saved copy of the app (your data is NOT touched) and reloads.</p><div class="row"><button class="btn hot" id="stUpd" data-noic>UPDATE APP</button></div></section>');
     $('#stUpd', el).onclick = async () => { try { if (navigator.serviceWorker) (await navigator.serviceWorker.getRegistrations()).forEach(r => r.unregister()); if (window.caches) (await caches.keys()).forEach(k => caches.delete(k)); } catch (e) { /* ignore */ } window.__noUnloadSave = false; location.reload(); };
-    const th = $('#stTheme', el); th.value = S.cfg.theme || 'cream';
-    th.onchange = () => { S.cfg.theme = th.value; applyTheme(th.value); save(); const d = $('#themeSel'); if (d) d.value = th.value; };
+    themeBind(el); themeSync();
     const mn = $('#stMin', el); mn.checked = !!S.cfg.dockMin;
     mn.onchange = () => { S.cfg.dockMin = mn.checked; save(); $('#dock').classList.toggle('min', mn.checked); };
     const act = (id, ask, fn, msg) => { $('#' + id, el).onclick = () => { if (ask && !confirm(ask)) return; fn(); save(); toast(msg); }; };

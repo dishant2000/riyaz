@@ -36,25 +36,112 @@ function setTab(id, push) {
 
 /* ---------- themes ---------- */
 const STYLES = [
-  { id: 'brutal', name: 'BRUTALISM', desc: 'Thick borders, hard shadows, loud colour.', themes: [['cream', 'CREAM'], ['sage', 'SAGE'], ['sky', 'SKY'], ['lavender', 'LAVENDER'], ['sakura', 'SAKURA'], ['sunset', 'SUNSET'], ['ocean', 'OCEAN'], ['night', 'NIGHT'], ['forest', 'FOREST'], ['midnight', 'MIDNIGHT'], ['gta', 'GTA 6 \u00B7 VICE']] },
-  { id: 'glass', name: 'LIQUID GLASS', desc: 'Frosted glass over slowly drifting colour (Apple-style).', themes: [['aurora', 'AURORA'], ['glass-sunset', 'SUNSET'], ['glass-ocean', 'OCEAN'], ['glass-mono', 'GRAPHITE']] },
-  { id: 'soft', name: 'SOFT \u00B7 BENTO', desc: 'Clean, rounded cards with soft shadows (modern app look).', themes: [['soft-cloud', 'CLOUD'], ['soft-peach', 'PEACH'], ['soft-mint', 'MINT'], ['soft-lilac', 'LILAC'], ['soft-ink', 'INK (dark)']] },
-  { id: 'terminal', name: 'TERMINAL', desc: 'Retro monospace on black with a glow.', themes: [['terminal', 'GREEN'], ['terminal-amber', 'AMBER'], ['terminal-cyan', 'CYAN']] },
-  { id: 'paper', name: 'PAPER', desc: 'Warm serif notebook feel.', themes: [['paper', 'NOTEBOOK']] }
+  { id: 'brutal', name: 'BRUTALISM', desc: 'Thick borders, hard shadows, loud colour.', dark: 'both' },
+  { id: 'glass', name: 'LIQUID GLASS', desc: 'Frosted glass over slowly drifting colour (Apple-style).', dark: 'dark' },
+  { id: 'soft', name: 'SOFT · BENTO', desc: 'Clean, rounded cards with soft shadows (modern app look).', dark: 'both' },
+  { id: 'terminal', name: 'TERMINAL', desc: 'Retro monospace on black with a glow.', dark: 'dark' },
+  { id: 'paper', name: 'PAPER', desc: 'Warm serif notebook feel.', dark: 'light' }
 ];
-const THEMES = STYLES.reduce((a, s) => a.concat(s.themes.map(t => [t[0], s.name + ' \u00B7 ' + t[1]])), []);
-const themeStyle = id => (STYLES.find(s => s.themes.some(t => t[0] === id)) || STYLES[0]).id;
-const themeOptions = () => STYLES.map(s => '<optgroup label="' + s.name + '">' + s.themes.map(t => '<option value="' + t[0] + '">' + t[1] + '</option>').join('') + '</optgroup>').join('');
+/* shared colour palettes: id, name, hue, accent, accent2, blue, dark-by-default */
+const PALS = [
+  ['cream', 'CREAM', 45, '#ff5f93', '#ffe08a', '#4757e0'], ['sakura', 'SAKURA', 340, '#ff6397', '#ffd1e3', '#9a4fd0'],
+  ['sunset', 'SUNSET', 14, '#ff6b5e', '#ffc857', '#8a3fa8'], ['peach', 'PEACH', 20, '#ff7a59', '#ffe0d3', '#e8603f'],
+  ['gold', 'GOLD', 42, '#f5b301', '#ffe08a', '#b07a00'], ['crimson', 'CRIMSON', 355, '#e5484d', '#ffb4a2', '#b4262b'],
+  ['sage', 'SAGE', 140, '#4fae78', '#d3e7aa', '#4d7a9c'], ['mint', 'MINT', 160, '#1fb386', '#cdeedf', '#128a68'],
+  ['green', 'MATRIX', 135, '#39ff88', '#1fae52', '#4de3ff'], ['forest', 'FOREST', 150, '#ffb36b', '#c6e46a', '#7fd6bd', 1],
+  ['ocean', 'OCEAN', 190, '#12a8c9', '#ffe08a', '#0277bd'], ['sky', 'SKY', 215, '#4f93f0', '#ffe39a', '#3d5fc0'],
+  ['midnight', 'MIDNIGHT', 225, '#7aa2ff', '#ffd166', '#8fd8ff', 1], ['violet', 'AURORA', 255, '#7a8cff', '#ff8ad8', '#5ee0ff', 1],
+  ['lavender', 'LAVENDER', 265, '#9a78ee', '#ffe08a', '#6a5bd0'], ['night', 'NIGHT', 35, '#ff7fa1', '#e8c24a', '#8fa2ff', 1],
+  ['gta', 'GTA 6 · VICE', 320, '#ff3d9a', '#ffb347', '#2de2e6', 1], ['graphite', 'GRAPHITE', 220, '#8791a8', '#d5d9e3', '#3a4252', 0, 1]
+];
+/* hand-tuned originals, kept where they exist: LEG[style][palette] = css theme id */
+const LEG = {
+  brutal: { cream: 'cream', sage: 'sage', sky: 'sky', lavender: 'lavender', sakura: 'sakura', sunset: 'sunset', ocean: 'ocean', night: 'night', forest: 'forest', midnight: 'midnight', gta: 'gta' },
+  glass: { violet: 'aurora', sunset: 'glass-sunset', ocean: 'glass-ocean', graphite: 'glass-mono' },
+  soft: { sky: 'soft-cloud', peach: 'soft-peach', mint: 'soft-mint', lavender: 'soft-lilac', midnight: 'soft-ink' },
+  terminal: { green: 'terminal', gold: 'terminal-amber', ocean: 'terminal-cyan' },
+  paper: { cream: 'paper' }
+};
+const LEG_DARK = { night: 1, forest: 1, midnight: 1, gta: 1, 'soft-ink': 1 };
+const palOf = id => PALS.find(p => p[0] === id) || PALS[0];
+const styleOf = id => STYLES.find(s => s.id === id) || STYLES[0];
+function resolveTheme(style, pal, mode) {
+  const st = styleOf(style), p = palOf(pal);
+  let m = st.dark === 'dark' ? 'dark' : st.dark === 'light' ? 'light' : (mode === 'light' || mode === 'dark' ? mode : (p[6] ? 'dark' : 'light'));
+  const lg = (LEG[st.id] || {})[p[0]];
+  if (lg) { const ld = st.dark === 'dark' || LEG_DARK[lg] ? 'dark' : 'light'; if (ld === m) return lg; }
+  return st.id + '~' + p[0] + '~' + m;
+}
+function parseTheme(id) {
+  if (id && id.indexOf('~') > 0) { const a = id.split('~'); if (STYLES.some(s => s.id === a[0]) && PALS.some(p => p[0] === a[1])) return { style: a[0], pal: a[1], mode: a[2] || 'light' }; }
+  for (const s in LEG) for (const p in LEG[s]) if (LEG[s][p] === id) return { style: s, pal: p, mode: (s === 'glass' || s === 'terminal' || LEG_DARK[id]) ? 'dark' : 'light' };
+  return { style: 'brutal', pal: 'cream', mode: 'light' };
+}
+const validTheme = id => !!id && (id.indexOf('~') > 0 ? (a => STYLES.some(x => x.id === a[0]) && PALS.some(x => x[0] === a[1]))(id.split('~')) : Object.keys(LEG).some(k => Object.values(LEG[k]).includes(id)));
+const themeStyle = id => parseTheme(id).style;
+const THEMES = [].concat.apply([], Object.keys(LEG).map(s => Object.values(LEG[s]).map(id => [id, s])));
+function hsl(h, s, l, a) { return 'hsl(' + Math.round(h) + ' ' + Math.round(s) + '% ' + Math.round(l) + '%' + (a != null ? ' / ' + a : '') + ')'; }
+function themeVars(style, pal, mode) {
+  const p = palOf(pal), h = p[2], mono = p[7], hot = p[3], hot2 = p[4], blue = p[5], dk = mode === 'dark', sat = mono ? 6 : 1;
+  const v = { '--hot': hot, '--hot2': hot2, '--blue': blue, '--heat': hot };
+  const ink = (l, s) => hsl(h, mono ? 8 : s, l);
+  if (style === 'glass') {
+    Object.assign(v, { '--bg': hsl(h, mono ? 6 : 55, 6), '--paper': hsl(h, mono ? 6 : 40, 14), '--b1': hsl(h, 90, 55, .5), '--b2': hsl(h + 40, 85, 55, .38), '--b3': hsl(h - 45, 85, 55, .32), '--b4': hsl(h + 90, 80, 60, .26), '--on-hot': hsl(h, 50, 8) });
+    if (mono) { v['--hot'] = '#e8ecf5'; v['--hot2'] = '#cfd6e6'; v['--blue'] = '#b9c4dc'; v['--on-hot'] = '#111'; v['--heat'] = '#c9d1e3'; }
+  } else if (style === 'terminal') {
+    const tc = mono ? 'hsl(0 0% 80%)' : hsl(h, 100, 70);
+    Object.assign(v, { '--bg': hsl(h, mono ? 0 : 60, 3), '--paper': hsl(h, mono ? 0 : 50, 6), '--ink': tc, '--on': hsl(h, mono ? 0 : 60, 3), '--hot': mono ? '#eee' : hsl(h, 100, 55), '--hot2': mono ? '#aaa' : hsl(h, 90, 40), '--blue': mono ? '#ccc' : hsl(h, 100, 80), '--mut': hsl(h, mono ? 0 : 45, 45), '--line': hsl(h, mono ? 0 : 100, 70, .4), '--grid': hsl(h, mono ? 0 : 100, 70, .04), '--glow': hsl(h, mono ? 0 : 100, 55, .28), '--soft': 'rgba(0,0,0,.4)' });
+    v['--heat'] = v['--hot'];
+  } else if (style === 'soft') {
+    if (dk) Object.assign(v, { '--bg': hsl(h, mono ? 5 : 22, 7), '--paper': hsl(h, mono ? 5 : 20, 12), '--ink': hsl(h, mono ? 5 : 40, 93), '--on': hsl(h, 22, 7), '--on-hot': hsl(h, 22, 7), '--hot2': hsl(h, 30, 22), '--blue': hot, '--mut': hsl(h, 12, 66), '--soft': 'rgba(0,0,0,.35)', '--line': 'rgba(255,255,255,.14)', '--grid': 'rgba(255,255,255,.03)' });
+    else Object.assign(v, { '--bg': hsl(h, mono ? 6 : 50, 94), '--paper': '#fff', '--ink': ink(16, 38), '--on': '#fff', '--hot2': hsl(h, mono ? 6 : 85, 91), '--blue': blue, '--mut': hsl(h, 14, 40) });
+  } else if (style === 'paper') {
+    Object.assign(v, { '--head': 'Georgia,"Times New Roman",serif', '--body': 'Georgia,"Times New Roman",serif', '--bg': '#efe6d2', '--paper': '#fffcf3', '--ink': '#2e2a26', '--on': '#fffcf3', '--hot': hsl(h, 55, 46), '--hot2': '#ecd9a0', '--blue': '#356a9c', '--mut': '#7a6f60', '--soft': 'rgba(60,45,20,.12)', '--line': 'rgba(46,42,38,.3)', '--grid': 'rgba(46,42,38,.03)' });
+    v['--heat'] = v['--hot'];
+  } else if (dk) {
+    Object.assign(v, { '--bg': hsl(h, mono ? 5 : 30, 9), '--paper': hsl(h, mono ? 5 : 25, 14), '--ink': hsl(h, mono ? 5 : 30, 90), '--on': hsl(h, 30, 9), '--mut': hsl(h, 14, 66), '--grid': 'rgba(255,255,255,.03)', '--soft': 'rgba(0,0,0,.35)', '--line': 'rgba(255,255,255,.3)' });
+  } else {
+    Object.assign(v, { '--bg': hsl(h, mono ? 6 : 42, 90), '--paper': hsl(h, mono ? 6 : 60, 98), '--ink': ink(18, 35), '--on': hsl(h, 60, 98), '--mut': hsl(h, 14, 38), '--grid': 'rgba(0,0,0,.04)', '--soft': 'rgba(0,0,0,.14)', '--line': 'rgba(0,0,0,.35)' });
+  }
+  return v;
+}
+const themeOptions = () => STYLES.map(s => '<option value="' + s.id + '">' + s.name + '</option>').join('');
+const palOptions = () => PALS.map(p => '<option value="' + p[0] + '">' + p[1] + '</option>').join('');
+let _tv = [];
 function applyTheme(t) {
-  if (!THEMES.some(x => x[0] === t)) t = 'cream';
-  const r = document.documentElement;
-  r.setAttribute('data-theme', t); r.setAttribute('data-style', themeStyle(t));
+  if (!validTheme(t)) t = 'cream';
+  const r = document.documentElement, q = parseTheme(t);
+  _tv.forEach(k => r.style.removeProperty(k)); _tv = [];
+  if (t.indexOf('~') > 0) { const v = themeVars(q.style, q.pal, q.mode); for (const k in v) { r.style.setProperty(k, v[k]); _tv.push(k); } }
+  r.setAttribute('data-theme', t); r.setAttribute('data-style', q.style);
   const cs = getComputedStyle(r), bg = cs.getPropertyValue('--bg').trim();
   const m = document.querySelector('meta[name="theme-color"]'); if (m && bg) m.setAttribute('content', bg);
-  const hx = bg.replace('#', ''); let dark = false;
-  if (/^[0-9a-f]{6}$/i.test(hx)) { const n = parseInt(hx, 16); dark = (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) < 110; }
+  let dark = q.mode === 'dark';
   if (dark) r.setAttribute('data-dark', ''); else r.removeAttribute('data-dark');
   try { window.dispatchEvent(new Event('themechange')); } catch (e) { /* ignore */ }
+}
+/* two-level theme choice: STYLE, COLOUR, LIGHT/DARK. Used by dock, settings and the themes page. */
+function setTheme(style, pal, mode) {
+  const c = S.cfg; style = style || parseTheme(c.theme).style; pal = pal || parseTheme(c.theme).pal;
+  if (!(mode === 'light' || mode === 'dark')) mode = 'auto';
+  c.mode = mode; const id = resolveTheme(style, pal, mode);
+  c.theme = id; applyTheme(id); save(); themeSync();
+}
+function themeSync() {
+  const q = parseTheme(S.cfg.theme), st = styleOf(q.style);
+  document.querySelectorAll('.thStyle').forEach(s => { s.value = q.style; });
+  document.querySelectorAll('.thPal').forEach(s => { s.value = q.pal; });
+  document.querySelectorAll('.thMode').forEach(s => { s.value = st.dark === 'both' ? q.mode : st.dark; s.disabled = st.dark !== 'both'; });
+  document.querySelectorAll('.tcard[data-pal]').forEach(b => b.classList.toggle('on', b.dataset.pal === q.pal));
+  document.querySelectorAll('.stychip').forEach(b => b.classList.toggle('on', b.dataset.sty === q.style));
+}
+function themeBind(root) {
+  const g = c => root.querySelector(c), sS = g('.thStyle'), sP = g('.thPal'), sM = g('.thMode');
+  const cur = () => [sS ? sS.value : parseTheme(S.cfg.theme).style, sP ? sP.value : parseTheme(S.cfg.theme).pal];
+  if (sM) sM.innerHTML = '<option value="light">LIGHT</option><option value="dark">DARK</option>';
+  if (sS) { sS.innerHTML = themeOptions(); sS.onchange = () => setTheme(sS.value, cur()[1], sM ? sM.value : S.cfg.mode); }
+  if (sP) { sP.innerHTML = palOptions(); sP.onchange = () => setTheme(cur()[0], sP.value, 'auto'); }
+  if (sM) sM.onchange = () => setTheme(cur()[0], cur()[1], sM.value);
 }
 
 /* ---------- dock ---------- */
@@ -76,8 +163,7 @@ function buildDock() {
   taalVis();
   const su = $('#metSub'); su.value = S.cfg.metro.sub;
   su.onchange = () => { S.cfg.metro.sub = su.value; save(); if (MT.on) metStart(); };
-  const th = $('#themeSel'); th.innerHTML = themeOptions(); th.value = S.cfg.theme || 'cream';
-  th.onchange = () => { S.cfg.theme = th.value; applyTheme(th.value); save(); };
+  themeBind($('#dockAdv')); themeSync();
   $('#runbar').onclick = e => {
     const b2 = e.target.closest('[data-r]'); if (!b2) return;
     const a = b2.dataset.r;

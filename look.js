@@ -38,42 +38,50 @@ function applyLook() {
   r.dataset.motion = L.motion;
 }
 function themeColors(id) {
-  const r = document.documentElement, pt = r.getAttribute('data-theme'), ps = r.getAttribute('data-style'); r.setAttribute('data-theme', id); r.setAttribute('data-style', themeStyle(id));
+  if (id.indexOf('~') > 0) { const q = parseTheme(id), v = themeVars(q.style, q.pal, q.mode); return { bg: v['--bg'], paper: v['--paper'], ink: v['--ink'], hot: v['--hot'], b1: v['--b1'], b2: v['--b2'], b3: v['--b3'], dark: q.mode === 'dark' }; }
+  const r = document.documentElement, pt = r.getAttribute('data-theme'), ps = r.getAttribute('data-style'), saved = _tv.map(k => [k, r.style.getPropertyValue(k)]);
+  _tv.forEach(k => r.style.removeProperty(k)); r.setAttribute('data-theme', id); r.setAttribute('data-style', themeStyle(id));
   const cs = getComputedStyle(r), g = k => cs.getPropertyValue(k).trim();
   const c = { bg: g('--bg'), paper: g('--paper'), ink: g('--ink'), hot: g('--hot'), b1: g('--b1'), b2: g('--b2'), b3: g('--b3') };
   if (pt) r.setAttribute('data-theme', pt); else r.removeAttribute('data-theme');
   if (ps) r.setAttribute('data-style', ps); else r.removeAttribute('data-style');
+  saved.forEach(x => r.style.setProperty(x[0], x[1]));
   return c;
 }
 PAGES.look = el => {
   S.cfg.look = Object.assign(lookDef(), S.cfg.look || {});
   const L = S.cfg.look, opt = (list, cur, fmt) => list.map(x => '<option value="' + x[0] + '"' + (String(x[0]) === String(cur) ? ' selected' : '') + '>' + esc(fmt ? fmt(x) : x[1]) + '</option>').join('');
-  const card = (t, st) => {
-    const c = themeColors(t[0]);
-    const bgp = st.id === 'glass' ? 'radial-gradient(90px 70px at 20% 20%,' + c.b1 + ',transparent),radial-gradient(90px 70px at 85% 30%,' + c.b2 + ',transparent),radial-gradient(90px 70px at 60% 100%,' + c.b3 + ',transparent),' + c.bg : (LOOK_PREV[t[0]] || c.bg);
-    return '<button class="tcard sty-' + st.id + ((S.cfg.theme || 'cream') === t[0] ? ' on' : '') + '" data-th="' + t[0] + '" data-noic><div class="tprev" style="background:' + bgp + '"><div class="pc" style="background:' + (st.id === 'glass' ? 'rgba(255,255,255,.16)' : c.paper) + ';color:' + c.ink + '">Aa Sa Re Ga</div><span class="pill" style="background:' + c.hot + '">START</span></div><div class="tname">' + esc(t[1]) + '</div></button>';
+  const gallery = () => {
+    const q = parseTheme(S.cfg.theme), st = styleOf(q.style), md = S.cfg.mode || 'auto';
+    return PALS.map(p => {
+      const id = resolveTheme(st.id, p[0], md), c = themeColors(id);
+      const bgp = st.id === 'glass' ? 'radial-gradient(90px 70px at 20% 20%,' + c.b1 + ',transparent),radial-gradient(90px 70px at 85% 30%,' + c.b2 + ',transparent),radial-gradient(90px 70px at 60% 100%,' + c.b3 + ',transparent),' + c.bg : (LOOK_PREV[id] || c.bg);
+      return '<button class="tcard sty-' + st.id + (q.pal === p[0] ? ' on' : '') + '" data-pal="' + p[0] + '" data-noic><div class="tprev" style="background:' + bgp + '"><div class="pc" style="background:' + (st.id === 'glass' ? 'rgba(255,255,255,.16)' : c.paper) + ';color:' + c.ink + '">Aa Sa Re Ga</div><span class="pill" style="background:' + c.hot + '">START</span></div><div class="tname">' + esc(p[1]) + '</div></button>';
+    }).join('');
   };
-  const cards = STYLES.map(st => '<section class="box"><h3>' + esc(st.name) + '</h3><p class="mut">' + esc(st.desc) + '</p><div class="tgal">' + st.themes.map(t => card(t, st)).join('') + '</div></section>').join('');
   el.innerHTML =
-    '<section class="box"><h2>THEMES &amp; FONTS</h2><p class="mut">Pick a look. It applies instantly and is remembered on this device.</p></section>' +
-    '<div id="lkTh">' + cards + '</div>' +
+    '<section class="box"><h2>THEMES &amp; FONTS</h2><p class="mut">Two choices: a <b>STYLE</b> (how things are shaped) and a <b>COLOUR</b> (any colour works with any style). Applies instantly and is remembered on this device.</p>' +
+    '<h3>1 \u00B7 STYLE</h3><div class="stychips">' + STYLES.map(s => '<button class="stychip" data-sty="' + s.id + '" data-noic><b>' + esc(s.name) + '</b><small>' + esc(s.desc) + '</small></button>').join('') + '</div>' +
+    '<div class="throw"><label class="fld">MODE<select class="thMode"></select></label><span class="mut" id="lkModeNote"></span></div>' +
+    '<h3>2 \u00B7 COLOUR</h3><div class="tgal" id="lkTh">' + gallery() + '</div></section>' +
     '<section class="box"><h3>FONTS</h3><div class="ctl">' +
     '<label>HEADINGS<select id="lkHead">' + opt(FONTS, L.head) + '</select></label>' +
     '<label>TEXT<select id="lkBody">' + opt(FONTS, L.body) + '</select></label></div>' +
-    '<div class="lkprev" id="lkPrev"><h3>Sa Re Ga Ma Pa Dha Ni Sa’</h3><p>Riyaz roz karo, thoda hi sahi. Slow start, steady pitch, relaxed throat. सा रे ग म प ध नि सा</p></div>' +
+    '<div class="lkprev" id="lkPrev"><h3>Sa Re Ga Ma Pa Dha Ni Sa\u2019</h3><p>Riyaz roz karo, thoda hi sahi. Slow start, steady pitch, relaxed throat. \u0938\u093E \u0930\u0947 \u0917 \u092E \u092A \u0927 \u0928\u093F \u0938\u093E</p></div>' +
     '<p class="mut">Some fonts load from Google Fonts, so they need internet the first time. Without it the app falls back to a similar system font.</p></section>' +
     '<section class="box"><h3>TEXT SIZE &amp; MOTION</h3><div class="ctl">' +
-    '<label>TEXT SIZE (page content)<select id="lkSize">' + opt(LOOK_SIZES, L.size, x => x[1] + ' · ' + Math.round(x[0] * 100) + '%') + '</select></label>' +
+    '<label>TEXT SIZE (page content)<select id="lkSize">' + opt(LOOK_SIZES, L.size, x => x[1] + ' \u00B7 ' + Math.round(x[0] * 100) + '%') + '</select></label>' +
     '<label>MOTION<select id="lkMot">' + opt(LOOK_MOTION, L.motion) + '</select></label></div>' +
-    '<p class="mut">Motion = page fade-in, button feel, and the slow drifting wallpaper in AURORA. Turn it off if it distracts you or drains battery.</p>' +
+    '<p class="mut">Motion = page fade-in, button feel, and the slow drifting wallpaper in LIQUID GLASS. Turn it off if it distracts you or drains battery.</p>' +
     '<div class="row"><button class="btn danger" id="lkReset" data-noic>RESET FONTS, SIZE &amp; MOTION</button></div></section>';
   const prev = () => { const p = $('#lkPrev', el), h = lookFont(L.head), b = lookFont(L.body); p.querySelector('h3').style.fontFamily = h[2] || ''; p.querySelector('p').style.fontFamily = b[2] || ''; };
   const set = () => { save(); applyLook(); prev(); };
-  $('#lkTh', el).onclick = e => {
-    const b = e.target.closest('[data-th]'); if (!b) return;
-    S.cfg.theme = b.dataset.th; applyTheme(S.cfg.theme); save();
-    $$('.tcard', el).forEach(x => x.classList.toggle('on', x === b)); const d = $('#themeSel'); if (d) d.value = S.cfg.theme;
-  };
+  themeBind(el); themeSync();
+  const note = () => { const n = $('#lkModeNote', el); if (n) n.textContent = styleOf(parseTheme(S.cfg.theme).style).dark === 'both' ? '' : 'This style has one fixed mode.'; };
+  note();
+  el.querySelector('.stychips').onclick = e => { const b = e.target.closest('[data-sty]'); if (!b) return; setTheme(b.dataset.sty, parseTheme(S.cfg.theme).pal, S.cfg.mode); $('#lkTh', el).innerHTML = gallery(); note(); themeSync(); };
+  $('#lkTh', el).onclick = e => { const b = e.target.closest('[data-pal]'); if (!b) return; setTheme(parseTheme(S.cfg.theme).style, b.dataset.pal, S.cfg.mode); themeSync(); };
+  el.querySelector('.thMode').addEventListener('change', () => { $('#lkTh', el).innerHTML = gallery(); themeSync(); });
   $('#lkHead', el).onchange = e => { L.head = e.target.value; set(); };
   $('#lkBody', el).onchange = e => { L.body = e.target.value; set(); };
   $('#lkSize', el).onchange = e => { L.size = +e.target.value; set(); };
