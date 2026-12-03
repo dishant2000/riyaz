@@ -120,7 +120,7 @@ TOOLS.alankar = box => {
     const sec = res.total * 60 / A.bpm;
     q('a-info').textContent = 'PATTERN ' + A.pat + ' · ' + DIRS[A.dir] + ' · RHYTHM ' + (A.rhythm === 'mix' ? 'MIX' : RHY[A.rhythm][0]) + ' · ' + DYNS[A.dyn] + ' · ' + res.events.length + ' NOTES · ' + res.total.toFixed(1) + ' BEATS · ' + fmt(sec) + ' @ ' + A.bpm + ' BPM';
   }
-  function chip(e) { return '<span class="nt" data-i="' + e.i + '" style="min-width:' + (30 + e.dur * 28) + 'px"><b>' + esc(e.label) + '</b><i>' + durTxt(e.dur) + '</i><u>' + e.dyn + '</u></span>'; }
+  function chip(e) { return '<span class="nt" title="Tap to hear this note" data-i="' + e.i + '" style="min-width:' + (30 + e.dur * 28) + 'px"><b>' + esc(e.label) + '</b><i>' + durTxt(e.dur) + '</i><u>' + e.dyn + '</u></span>'; }
   function gen() {
     res = composeAl(A); info();
     if (res.err) { q('a-not').innerHTML = ''; return false; }
@@ -175,6 +175,13 @@ TOOLS.alankar = box => {
   q('a-pat').oninput = e => { A.pat = e.target.value; save(); };
   q('a-rp').onclick = () => { A.pat = randPattern(); if (!A.lockDir) A.dir = rnd(['asc', 'rev', 'desc', 'both', 'rev']); q('a-pat').value = A.pat; q('a-dir').value = A.dir; save(); gen(); };
   q('a-gen').onclick = () => { gen(); };
+  // tap a tile to hear that note (only when the alankar is not playing)
+  q('a-not').onclick = e => {
+    const t = e.target.closest('.nt'); if (!t || !res || res.err || playing) return;
+    const ev = res.events[+t.dataset.i]; if (!ev) return;
+    ac(); killVoices(); tone(semiFreq(ev.semi), AC.currentTime + 0.01, 1.4, 0.26);
+    $$('.nt.on', box).forEach(n => n.classList.remove('on')); t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 450);
+  };
   q('a-play').onclick = () => { if (playing) { stop(); return; } ac(); play(); };
   q('a-sur').onclick = () => { ac(); randomize(); play(); };
   q('a-save').onclick = () => {
