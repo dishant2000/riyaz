@@ -385,7 +385,7 @@ PAGES.today = el => {
       if ($('#deDone', bk).checked) dd.done.manual = true; else delete dd.done.manual;
       save(); toast('Saved ' + key + ' \u00B7 ' + v + ' min'); done();
     };
-    $('#deClr', bk).onclick = () => { if (!confirm('Clear minutes and done-marks for this day? Notes are kept.')) return; const dd = D(key); dd.secs = {}; dd.done = {}; dd.ex = {}; save(); toast('Day cleared'); done(); };
+    $('#deClr', bk).onclick = async () => { if (!(await uiAsk('Clear minutes and done-marks for this day? Notes are kept.', { ok: 'CLEAR DAY', danger: 1 }))) return; const dd = D(key); dd.secs = {}; dd.done = {}; dd.ex = {}; save(); toast('Day cleared'); done(); };
     $('#deMin', bk).focus(); $('#deMin', bk).select();
   }
   const plan = $('#plan');
@@ -394,7 +394,7 @@ PAGES.today = el => {
     if ((b = e.target.closest('[data-m]'))) { const r = R.find(x => x.id === b.dataset.m); r.min = clamp(r.min + (+b.dataset.d), 0, 120); }
     else if ((b = e.target.closest('[data-mv]'))) { const i = +b.dataset.mv, j = i + (+b.dataset.d); if (j >= 0 && j < R.length) { const t = R[i]; R[i] = R[j]; R[j] = t; } }
     else if ((b = e.target.closest('[data-fit]'))) fit(+b.dataset.fit);
-    else if ((b = e.target.closest('[data-reset]'))) { if (!confirm('Routine default (PPT) pe wapas?')) return; S.cfg.routine = STAGES.map(s => ({ id: s.id, on: s.id !== 'ear', min: s.min })); }
+    else if ((b = e.target.closest('[data-reset]'))) { uiAsk('Reset the routine planner to the 30-minute default?', { ok: 'RESET', danger: 1 }).then(y => { if (y) { S.cfg.routine = STAGES.map(s => ({ id: s.id, on: s.id !== 'ear', min: s.min })); save(); drawPlan(); } }); return; }
     else return;
     save(); drawPlan();
   };
@@ -423,7 +423,7 @@ function exBlock(box, st) {
   box.onchange = e => { const c = e.target.closest('[data-ex]'); if (c) { D().ex[c.dataset.ex] = c.checked; save(); } };
   box.onclick = e => {
     const del = e.target.closest('[data-del]');
-    if (del) { if (!confirm('Is exercise ko hata du?')) return; S.ex[st.id] = S.ex[st.id].filter(x => x.id !== del.dataset.del); save(); exBlock(box, st); return; }
+    if (del) { uiAsk('Remove this exercise?', { ok: 'REMOVE', danger: 1 }).then(y => { if (y) { S.ex[st.id] = S.ex[st.id].filter(x => x.id !== del.dataset.del); save(); exBlock(box, st); } }); return; }
     const rs = e.target.closest('[data-rs]');
     if (rs) { S.ex[st.id].push(Object.assign({ id: uid() }, missEx[+rs.dataset.rs])); save(); exBlock(box, st); toast('Exercise wapas aa gaya'); return; }
     if (e.target.id === 'exRestAll') { missEx.forEach(m => S.ex[st.id].push(Object.assign({ id: uid() }, m))); save(); exBlock(box, st); toast('Sab wapas aa gaye'); return; }
@@ -431,7 +431,7 @@ function exBlock(box, st) {
       const n = $('#exN', box).value.trim(); if (!n) { toast('Naam likho'); return; }
       S.ex[st.id].push({ id: uid(), name: n, min: +$('#exM', box).value || 0, desc: $('#exD', box).value.trim() }); save(); exBlock(box, st); return;
     }
-    if (e.target.id === 'exReset') { if (!confirm('Exercises default (PPT) pe wapas?')) return; S.ex[st.id] = copyEx(st); save(); exBlock(box, st); }
+    if (e.target.id === 'exReset') uiAsk('Reset exercises to the defaults? Ones you added will be removed.', { ok: 'RESET', danger: 1 }).then(y => { if (y) { S.ex[st.id] = copyEx(st); save(); exBlock(box, st); } });
   };
 }
 function focusBlock(box, st) {
@@ -449,7 +449,7 @@ function focusBlock(box, st) {
     if (fr) { S.focus[st.id].push(missF[+fr.dataset.fr]); save(); focusBlock(box, st); return; }
     if (e.target.id === 'fcRestAll') { missF.forEach(t => S.focus[st.id].push(t)); save(); focusBlock(box, st); return; }
     if (e.target.id === 'fcAdd') add();
-    if (e.target.id === 'fcReset') { if (!confirm('Points default pe wapas?')) return; S.focus[st.id] = st.focus.slice(); save(); focusBlock(box, st); }
+    if (e.target.id === 'fcReset') uiAsk('Reset these points to the defaults? Ones you added will be removed.', { ok: 'RESET', danger: 1 }).then(y => { if (y) { S.focus[st.id] = st.focus.slice(); save(); focusBlock(box, st); } });
   };
   $('#fcT', box).onkeydown = e => { if (e.key === 'Enter') add(); };
 }
@@ -535,7 +535,7 @@ PAGES.data = el => {
     rd.onload = () => { try { const o = JSON.parse(rd.result); localStorage.setItem(KEY, JSON.stringify(merge(defaults(), o))); location.reload(); } catch (err) { toast('File galat hai: ' + err.message); } };
     rd.readAsText(f);
   };
-  $('#wipe').onclick = () => { if (confirm('SAB KUCH DELETE? Ye wapas nahi aayega.') && confirm('Pakka? Pehle EXPORT kar liya?')) { localStorage.removeItem(KEY); location.reload(); } };
+  $('#wipe').onclick = async () => { if (await uiAsk('Delete EVERYTHING? This cannot be undone.', { ok: 'CONTINUE', danger: 1 }) && await uiAsk('Really sure? Did you EXPORT a backup first?', { ok: 'DELETE ALL', danger: 1 })) { localStorage.removeItem(KEY); location.reload(); } };
   const keys = Object.keys(S.days).sort().reverse().filter(k => daySecs(k) || Object.values(S.days[k].notes || {}).some(n => n && (n.feel || n.improve || n.next))).slice(0, 40);
   $('#log').innerHTML = keys.length ? keys.map(k => {
     const x = S.days[k];

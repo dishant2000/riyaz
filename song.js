@@ -41,7 +41,7 @@ TOOLS.song = box => {
   function bind() {
     const n = $('#sg-new', box); if (n) n.onclick = newPiece;
     const sel = $('#sg-sel', box); if (sel) sel.onchange = () => { SG.cur = sel.value; save(); draw(); };
-    const del = $('#sg-del', box); if (del) del.onclick = () => { if (confirm('Ye piece aur uske notes delete?')) { delete SG.items[SG.cur]; SG.cur = null; save(); draw(); } };
+    const del = $('#sg-del', box); if (del) del.onclick = () => uiAsk('Delete this piece and its notes?', { ok: 'DELETE', danger: 1 }).then(y => { if (y) { delete SG.items[SG.cur]; SG.cur = null; save(); draw(); } });
   }
   box.oninput = e => {
     const p = SG.items[SG.cur]; if (!p) return; const t = e.target;

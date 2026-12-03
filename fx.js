@@ -35,3 +35,27 @@
     });
   };
 })();
+
+/* themed replacements for confirm() / prompt() */
+(function () {
+  function dlg(build) {
+    return new Promise(res => {
+      const bk = document.createElement('div'); bk.className = 'dlg-back'; bk.id = 'uiDlg';
+      bk.innerHTML = '<div class="box dlg" role="alertdialog" aria-modal="true">' + build.html + '<div class="row dlg-btns"><button class="btn ' + (build.danger ? 'danger' : 'hot') + '" id="uiOk" data-noic></button><button class="btn" id="uiNo" data-noic>CANCEL</button></div></div>';
+      document.body.appendChild(bk);
+      const ok = bk.querySelector('#uiOk'); ok.textContent = build.ok || 'OK';
+      const inp = bk.querySelector('input'), prev = document.activeElement;
+      let done = false;
+      const close = v => { if (done) return; done = true; document.removeEventListener('keydown', key, true); bk.classList.add('out'); setTimeout(() => bk.remove(), 170); try { if (prev && prev.focus) prev.focus(); } catch (e) { /* ignore */ } res(v); };
+      const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(build.cancelVal); } else if (e.key === 'Enter' && (!e.target.matches || !e.target.matches('#uiNo'))) { e.preventDefault(); e.stopPropagation(); close(inp ? inp.value : true); } };
+      document.addEventListener('keydown', key, true);
+      bk.onclick = e => { if (e.target === bk) close(build.cancelVal); };
+      bk.querySelector('#uiNo').onclick = () => close(build.cancelVal);
+      ok.onclick = () => close(inp ? inp.value : true);
+      setTimeout(() => { (inp || bk.querySelector('#uiNo')).focus(); if (inp) inp.select(); }, 30);
+    });
+  }
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  window.uiAsk = (msg, o) => { o = o || {}; return dlg({ html: '<h3>' + esc(o.title || (o.danger ? 'ARE YOU SURE?' : 'CONFIRM')) + '</h3><p>' + esc(msg) + '</p>', ok: o.ok, danger: o.danger, cancelVal: false }); };
+  window.uiPrompt = (msg, def, o) => { o = o || {}; return dlg({ html: '<h3>' + esc(msg) + '</h3><label class="fld"><input type="text" value="' + esc(def || '') + '" maxlength="120"></label>', ok: o.ok || 'SAVE', cancelVal: null }); };
+})();

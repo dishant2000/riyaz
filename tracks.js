@@ -32,12 +32,12 @@ function tkRender() {
   const q = ($('#trSearch').value || '').trim().toLowerCase();
   const rows = T.list.map((t, i) => ({ t: t, i: i })).filter(x => !q || x.t.title.toLowerCase().includes(q));
   $('#trList').innerHTML = rows.length ? rows.map(x => '<li class="' + (x.i === T.cur ? 'cur' : '') + '" style="--i:' + Math.min(x.i, 8) + '"><button class="tl" data-noic data-i="' + x.i + '"><span class="tl-i">' + (x.i === T.cur && TK.state === 1 ? '<span class="eq sm" aria-hidden="true"><i></i><i></i><i></i></span>' : '\u266B') + '</span>' + esc(x.t.title) + '</button><button class="x" data-noic data-ren="' + x.i + '" title="rename">✎</button><button class="x" data-noic data-del="' + x.i + '" title="remove">✕</button></li>').join('') : '<li class="mut">' + (T.list.length ? 'Koi match nahi.' : 'Abhi koi saved track nahi.') + '</li>';
-  const has = T.list.length > 0 || TK.open;
+  const has = (T.list.length > 0 && !TK.dismissed) || TK.open;
   box.classList.toggle('open', !!TK.open); box.classList.toggle('has', has); document.body.classList.toggle('has-mini', has);
   $('#trkBtn').classList.toggle('on', !!TK.open);
 }
 async function tkPlayIdx(i, user) {
-  const T = tkT(); if (!T.list.length) return;
+  const T = tkT(); if (!T.list.length) return; TK.dismissed = false;
   T.cur = ((i % T.list.length) + T.list.length) % T.list.length; save(); tkRender();
   if (TK.ab) { TK.ab.a = TK.ab.b = null; const e = $('#trABt'); if (e) e.textContent = ''; $('#trA').classList.remove('on'); $('#trB').classList.remove('on'); }
   if (!location.protocol.startsWith('http')) { toast('Tracks sirf online link (https) pe bajte hain'); return; }
@@ -66,7 +66,7 @@ function tkState(e) {
   tkRender();
 }
 function tkToggle() {
-  const p = TK.p;
+  const p = TK.p; TK.dismissed = false;
   if (!p) { tkPlayIdx(tkT().cur, true); return; }
   if (TK.state === 1) p.pauseVideo(); else p.playVideo();
 }
@@ -130,7 +130,7 @@ function initTracks() {
   const box = $('#tracks');
   box.innerHTML =
     '<div class="tk-scrim" id="tkScrim"></div>' +
-    '<div class="tk-sheet" id="tkSheet"><div class="tk-grab"></div><div class="tk-head"><b>BACKING TRACKS</b><button class="btn sm" id="tkClose" aria-label="Close" data-noic>\u25BE</button></div><div class="tk-body">' +
+    '<div class="tk-sheet" id="tkSheet"><div class="tk-grab"></div><div class="tk-head"><b>BACKING TRACKS</b><span class="tk-hd-r"><button class="btn sm" id="tkStop" aria-label="Stop and hide player" data-noic title="Stop playback and hide the player">\u25A0 STOP &amp; HIDE</button><button class="btn sm" id="tkClose" aria-label="Close" data-noic>\u25BE</button></span></div><div class="tk-body">' +
     '<div class="tr-main"><div class="ytbox"><div id="ytp"></div></div><div class="tr-side">' +
     '<div class="tr-now"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="trState">PAUSED</span></div>' +
     '<b id="trTitle" class="tr-title"></b>' +
@@ -146,13 +146,15 @@ function initTracks() {
     '<div id="trManage" class="tr-manage" hidden><div class="form"><input id="trUrl" placeholder="Paste a YouTube link" inputmode="url"><input id="trName" placeholder="Name (auto-filled from the link, editable)"><button class="btn hot" id="trAdd">ADD</button></div></div>' +
     '<ul id="trList" class="tr-list"></ul></div></div></div>' +
     '<div class="tk-mini" id="tkMini"><i class="tk-prog"><b id="tkProg"></b></i><button class="tk-open" id="tkOpen" data-noic aria-label="Open tracks"><span class="tk-art"><span class="note">\u266B</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></span><span id="trTitle2" class="tk-t"></span></button>' +
-    '<button class="btn sm" id="trPrev2" aria-label="Previous" data-noic>\u23EE</button><button class="btn hot sm" id="trPlay2" aria-label="Play / Pause" data-noic>\u25B6</button><button class="btn sm" id="trNext2" aria-label="Next" data-noic>\u23ED</button></div>';
-  const setOpen = o => { TK.open = o; if (o && !tkT().list.length) TK.man = true; if (o) { box.classList.add('fresh'); clearTimeout(TK.ft); TK.ft = setTimeout(() => box.classList.remove('fresh'), 900); } tkRender(); };
+    '<button class="btn sm" id="trPrev2" aria-label="Previous" data-noic>\u23EE</button><button class="btn hot sm" id="trPlay2" aria-label="Play / Pause" data-noic>\u25B6</button><button class="btn sm" id="trNext2" aria-label="Next" data-noic>\u23ED</button><button class="btn sm tk-x" id="trHide" aria-label="Stop and hide player" title="Stop and hide" data-noic>\u2715</button></div>';
+  const setOpen = o => { if (o) TK.dismissed = false; TK.open = o; if (o && !tkT().list.length) TK.man = true; if (o) { box.classList.add('fresh'); clearTimeout(TK.ft); TK.ft = setTimeout(() => box.classList.remove('fresh'), 900); } tkRender(); };
   $('#tkScrim').onclick = () => setOpen(false);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && TK.open) setOpen(false); });
   $('#trkBtn').onclick = () => setOpen(!TK.open);
   $('#tkOpen').onclick = () => setOpen(!TK.open);
   $('#tkClose').onclick = () => setOpen(false);
+  const hideAll = () => { try { if (TK.p && TK.state === 1) TK.p.pauseVideo(); } catch (x) { /* ignore */ } TK.dismissed = true; TK.open = false; tkRender(); toast('Player hidden. Open it again from TRACKS.'); };
+  $('#trHide').onclick = hideAll; $('#tkStop').onclick = hideAll;
   $('#trPlay2').onclick = () => tkToggle();
   $('#trNext2').onclick = () => tkPlayIdx(tkT().cur + 1, true);
   $('#trPrev2').onclick = () => tkPlayIdx(tkT().cur - 1, true);
@@ -199,13 +201,13 @@ function initTracks() {
   $('#trList').onclick = e => {
     const p = e.target.closest('[data-i]'), d = e.target.closest('[data-del]'), rn = e.target.closest('[data-ren]');
     if (rn) {
-      const T = tkT(), i = +rn.dataset.ren, v = prompt('Track ka naam:', T.list[i].title);
-      if (v !== null && v.trim()) { T.list[i].title = v.trim(); save(); tkRender(); }
+      const T = tkT(), i = +rn.dataset.ren;
+      uiPrompt('Rename track', T.list[i].title).then(v => { if (v !== null && v.trim()) { T.list[i].title = v.trim(); save(); tkRender(); } });
     }
     else if (p) tkPlayIdx(+p.dataset.i, true);
     else if (d) {
-      const T = tkT(), i = +d.dataset.del; if (!confirm('"' + T.list[i].title + '" hata du?')) return;
-      T.list.splice(i, 1); if (T.cur >= T.list.length) T.cur = Math.max(0, T.list.length - 1); save(); tkRender();
+      const T = tkT(), i = +d.dataset.del;
+      uiAsk('Remove \u201C' + T.list[i].title + '\u201D from your tracks?', { ok: 'REMOVE', danger: 1 }).then(y => { if (!y) return; T.list.splice(i, 1); if (T.cur >= T.list.length) T.cur = Math.max(0, T.list.length - 1); save(); tkRender(); });
     }
   };
   tkRender();

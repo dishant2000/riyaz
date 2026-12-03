@@ -40,7 +40,7 @@ TOOLS.ear = box => {
     if (i >= 0) { if (E.set.length <= 1) { toast('Kam se kam ek swara chahiye'); return; } E.set.splice(i, 1); } else E.set.push(s);
     save(); drawTop(); drawStats(); if (E.mode === 'find' || E.mode === 'phrase') { const keep = E.mode; setMode(keep); }
   };
-  $('#e-stats', box).onclick = e => { if (e.target.id === 'e-reset' && confirm('Stats reset?')) { E.stats = {}; E.sing = { c: 0, t: 0 }; E.hist = []; st.streak = 0; save(); drawStats(); } };
+  $('#e-stats', box).onclick = e => { if (e.target.id === 'e-reset') uiAsk('Reset all ear-training stats?', { ok: 'RESET', danger: 1 }).then(y => { if (y) { E.stats = {}; E.sing = { c: 0, t: 0 }; E.hist = []; st.streak = 0; save(); drawStats(); } }); };
 
   /* ---- FIND THE SUR ---- */
   function bodyFind() {

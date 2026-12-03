@@ -141,8 +141,8 @@ PAGES.data = el => {
   };
   $('#syConn', el).onclick = run('Connect ho raha hai', async () => { await syConnect(); return 'Google connected. Ab SYNC NOW dabao.'; });
   $('#syNow', el).onclick = run('Sync ho raha hai', syncNow);
-  $('#syUp', el).onclick = () => { if (confirm('Drive ka data is device ke data se overwrite hoga. Pakka?')) run('Upload ho raha hai', syncUpload)(); };
-  $('#syDown', el).onclick = () => { if (confirm('Is device ka data Drive ke data se overwrite hoga. Pakka?')) run('Download ho raha hai', syncDownload)(); };
+  $('#syUp', el).onclick = () => { uiAsk('Drive data will be overwritten by this device\u2019s data. Continue?', { ok: 'UPLOAD' }).then(y => { if (y) run('Upload ho raha hai', syncUpload)(); }); };
+  $('#syDown', el).onclick = () => { uiAsk('This device\u2019s data will be overwritten by the Drive data. Continue?', { ok: 'DOWNLOAD' }).then(y => { if (y) run('Download ho raha hai', syncDownload)(); }); };
   $('#syOff', el).onclick = () => { try { if (SY.tok && window.google) google.accounts.oauth2.revoke(SY.tok, () => { }); } catch (e) { /* ignore */ } SY.tok = null; S.cfg.sync.consented = false; S.cfg.sync.auto = false; au.checked = false; save(); syMsg('Disconnect ho gaya.'); };
   el.insertAdjacentHTML('beforeend',
     '<section class="box"><h3>CREDITS (SOUNDS)</h3><ul class="credits">' +
