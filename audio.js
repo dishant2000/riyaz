@@ -1,6 +1,6 @@
 'use strict';
 /* ============ audio engine (Web Audio, no files needed) ============ */
-let AC = null, MASTER = null;
+let AC = null, MASTER = null, NOTEBUS = null;
 /* audio device + mic-cleanup preferences (Settings > Audio) */
 function AU() { const c = S.cfg; if (!c.audio || typeof c.audio !== 'object') c.audio = {}; const u = c.audio; if (u.inDev == null) u.inDev = ''; if (u.outDev == null) u.outDev = ''; if (u.ns == null) u.ns = 1; if (u.gate == null) u.gate = 0; return u; }
 function micConstraints() { const u = AU(), c = { echoCancellation: false, noiseSuppression: u.ns > 0, autoGainControl: false, channelCount: 1 }; if (u.inDev) c.deviceId = { ideal: u.inDev }; return c; }
@@ -8,7 +8,8 @@ function applySink() { try { const u = AU(); if (AC && AC.setSinkId && u.outDev)
 function ac() {
   if (!AC) {
     AC = new (window.AudioContext || window.webkitAudioContext)();
-    MASTER = AC.createGain(); MASTER.gain.value = 0.9;
+    MASTER = AC.createGain(); MASTER.gain.value = 0.9; NOTEBUS = AC.createGain(); NOTEBUS.connect(MASTER);
+    if (typeof applyVols === 'function') applyVols();
     const comp = AC.createDynamicsCompressor();
     MASTER.connect(comp); comp.connect(AC.destination); applySink();
   }
@@ -68,7 +69,7 @@ function sampTone(freq, t, dur, vol, I, B) {
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.02);
   g.gain.setValueAtTime(v, Math.max(t + 0.02, t + dur - rel)); g.gain.linearRampToValueAtTime(0.0001, t + dur);
   if (I.lp) { const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.max(I.lp, freq * 2.5); lp.Q.value = 0.5; src.connect(lp); lp.connect(g); } else src.connect(g);
-  g.connect(MASTER); src.start(t); src.stop(t + dur + 0.05);
+  g.connect(NOTEBUS); src.start(t); src.stop(t + dur + 0.05);
   const vo = { g: g, o1: src, o2: { stop: function () { } } }; VOICES.add(vo);
   src.onended = () => { VOICES.delete(vo); try { g.disconnect(); } catch (e) { /* ignore */ } };
   return vo;
@@ -89,7 +90,7 @@ function tone(freq, t, dur, vol) {
   g.gain.linearRampToValueAtTime(vol, t + atk);
   g.gain.setValueAtTime(vol, Math.max(t + atk, t + dur - rel));
   g.gain.linearRampToValueAtTime(0.0001, t + dur);
-  o1.connect(f); o2.connect(f); f.connect(g); g.connect(MASTER);
+  o1.connect(f); o2.connect(f); f.connect(g); g.connect(NOTEBUS);
   o1.start(t); o2.start(t); o1.stop(t + dur + 0.03); o2.stop(t + dur + 0.03);
   const v = { g, o1, o2 }; VOICES.add(v);
   o1.onended = () => { VOICES.delete(v); try { g.disconnect(); f.disconnect(); } catch (e) { /* ignore */ } };
@@ -131,7 +132,7 @@ function glidePath(points, amp) {
   for (let i = 1; i < points.length; i++) { t += points[i].sec; o.frequency.exponentialRampToValueAtTime(semiFreq(points[i].semi), t); }
   g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(amp, t0 + 0.1);
   g.gain.setValueAtTime(amp, Math.max(t0 + 0.1, t - 0.1)); g.gain.linearRampToValueAtTime(0.0001, t);
-  o.connect(g); g.connect(MASTER); o.start(t0); o.stop(t + 0.05);
+  o.connect(g); g.connect(NOTEBUS); o.start(t0); o.stop(t + 0.05);
   const v = { g, o1: o, o2: o }; VOICES.add(v); o.onended = () => VOICES.delete(v);
   return t - t0;
 }

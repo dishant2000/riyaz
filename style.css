@@ -1795,3 +1795,21 @@ html[data-style="vice"] section.box.hero>h2,html[data-style="vice"] .hero h2{dis
   html[data-style="vice"] body.sb nav#tabs button{clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
   html[data-style="vice"] body.sb .sbh{border-color:var(--hot,#ffb000);color:var(--hot,#ffb000)}
 }
+
+/* round volume knobs (knobs.js) */
+.knobrow{display:flex;gap:18px;align-items:center;justify-content:flex-start;padding:4px 2px}
+.knob{position:relative;width:64px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--ink);outline:none}
+.knob svg{width:46px;height:46px;display:block;overflow:visible}
+.knob circle{fill:none;stroke-width:5;stroke-linecap:round;transform-origin:24px 24px;transform:rotate(135deg)}
+.knob .kt{stroke:var(--line,rgba(128,128,128,.35));opacity:.7}
+.knob .kv{stroke:var(--hot,currentColor)}
+.knob .ki{stroke:currentColor;stroke-width:3;stroke-linecap:round;transform:none}
+.knob:focus-visible svg{filter:drop-shadow(0 0 3px var(--hot,currentColor))}
+.knob .kl{font-size:10px;letter-spacing:.08em;font-weight:700;opacity:.85}
+.knob output{font-size:11px;font-variant-numeric:tabular-nums;opacity:.8;margin-top:-1px}
+.knob-top{display:none}
+.knobrow .k-m2{display:none}
+@media(min-width:721px){body.sb .knob-top{display:flex;margin-left:auto;margin-right:10px}body.sb #dockTog{margin-left:0}.knob-top .knob{flex-direction:row;width:auto;gap:8px}.knob-top .knob svg{width:38px;height:38px}.knob-top .knob .kl{display:none}}
+@media(max-width:720px){.knobrow .k-m2{display:flex}.knobrow{grid-column:1/-1;justify-content:space-around}}
+.knob .info-i{position:absolute;top:-2px;right:0;margin:0;transform:scale(.85)}
+.knob-top .knob .info-i{position:static;order:3;transform:scale(.85)}
