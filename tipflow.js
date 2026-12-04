@@ -37,12 +37,12 @@ window.TipFlow = { sub: null };
     el.querySelector('.tp-t').textContent = t;
     const tk = document.getElementById('tkMini'); el.style.setProperty('--tkh', (tk && tk.offsetHeight ? tk.offsetHeight : 0) + 'px');
     el.hidden = false; void el.offsetWidth; el.classList.add('on');
-    const len = Math.max(6000, Math.min(14000, 3500 + t.length * 55)); hideAt = now + len; nextAt = now + Math.max(len + 3000, cfg().every * 1000);
+    const len = Math.max(manual ? 9000 : 6000, Math.min(16000, 3500 + t.length * 60)); hideAt = now + len; nextAt = now + Math.max(len + 3000, cfg().every * 1000);
     if (!manual) idx++;
   }
   setInterval(() => {
     const c = cfg(); const L = c.on ? list() : null; const now = Date.now();
-    if (!L) { if (ctx) { ctx = ''; hide(); } return; }
+    if (!L) { if (hideAt && now >= hideAt) hide(); if (ctx && !hideAt) ctx = ''; return; }
     if (L.key !== ctx) { ctx = L.key; idx = 0; nextAt = now + 3500; hide(); return; }
     if (hideAt && now >= hideAt) hide();
     if (now >= nextAt && L.items.length) show(false);

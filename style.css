@@ -2291,3 +2291,10 @@ main .btn.sm{min-height:34px}
 .btn.hot small{color:inherit;opacity:.7;font-weight:600;letter-spacing:.04em}
 .segb.on small{opacity:1;color:#000}
 .row>label[data-inf]:has(input[type=checkbox]){justify-content:flex-start!important;gap:10px}
+/* v112 calendar: compact on large screens, round rings, no square flashes */
+#heat{max-width:460px;margin-inline:auto}
+.heat i{-webkit-tap-highlight-color:transparent;outline:none!important}
+.heat i:focus,.heat i:focus-visible{outline:none!important}
+html[data-style] .heat i.now{box-shadow:0 0 0 2px var(--ink),inset 0 2px 4px #000}
+html[data-style] .heat i.sel,html[data-style] .heat i.now.sel{box-shadow:0 0 0 2px var(--hot),inset 0 2px 4px #000}
+.heat i.tap:active{transform:scale(.96)}
