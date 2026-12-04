@@ -3199,3 +3199,79 @@ html[data-style="hollow"] .fb,html[data-style="hollow"] #f-fb{text-align:left!im
 html[data-style="hollow"] #pageTitle,html[data-style="hollow"] .page-title{font-size:clamp(14px,4vw,20px);letter-spacing:.07em;white-space:nowrap}
 html[data-style="hollow"] #e-body{border:0;background:none;padding-left:0;padding-right:0}
 html[data-style="hollow"] #pageTitle{font-size:clamp(12px,3.4vw,18px);letter-spacing:.05em;max-width:62vw}
+
+/* ===== v144: HALLOWNEST premium pass — chrome, motion, controls ===== */
+html[data-style="hollow"]{--glow:color-mix(in srgb,var(--hot) 45%,transparent);--ease:cubic-bezier(.22,.7,.2,1)}
+html[data-style="hollow"] ::selection{background:color-mix(in srgb,var(--hot) 35%,transparent);color:var(--ink)}
+html[data-style="hollow"]{accent-color:var(--hot);caret-color:var(--hot);scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--hot) 40%,var(--line)) transparent}
+html[data-style="hollow"] ::-webkit-scrollbar{width:7px;height:7px}
+html[data-style="hollow"] ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--hot) 35%,var(--line));border-radius:0}
+html[data-style="hollow"] :focus-visible{outline:1px solid var(--hot)!important;outline-offset:3px;box-shadow:0 0 12px var(--glow)}
+
+/* top bar: a carved lintel with a centre jewel */
+html[data-style="hollow"] header.dock{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 96%,#000),color-mix(in srgb,var(--bg) 86%,transparent));border:0;border-bottom:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.55);position:sticky}
+html[data-style="hollow"] header.dock::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--hot) 50%,transparent);opacity:.55;pointer-events:none}
+html[data-style="hollow"] .logo{font-size:15px;letter-spacing:.2em;border:0;background:none;padding:0 4px;box-shadow:none;color:var(--ink)}
+html[data-style="hollow"] .logo span{color:var(--hot);margin-left:.5em;font-weight:500;letter-spacing:.3em;font-size:.72em;text-shadow:0 0 10px var(--glow)}
+html[data-style="hollow"] .logo-ic{filter:grayscale(.4) brightness(1.05) drop-shadow(0 0 5px var(--glow))}
+html[data-style="hollow"] .dock-row>.btn{background:transparent;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+html[data-style="hollow"] .dock-row>.btn:hover{border-color:var(--hot);background:color-mix(in srgb,var(--hot) 8%,transparent)}
+html[data-style="hollow"] .dock-row>.btn.on,html[data-style="hollow"] #droneBtn.on,html[data-style="hollow"] #metBtn.on{background:color-mix(in srgb,var(--hot) 16%,transparent);color:var(--hot);border-color:var(--hot);box-shadow:0 0 14px var(--glow),inset 0 0 10px color-mix(in srgb,var(--hot) 14%,transparent)}
+html[data-style="hollow"] .dock.open,html[data-style="hollow"] .dock-adv{animation:hkDrop .32s var(--ease)}
+@keyframes hkDrop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+html[data-style="hollow"] .dock-adv .dg-h{font-family:var(--head);letter-spacing:.16em;color:var(--hot);border-bottom:1px solid var(--line);padding-bottom:6px}
+
+/* sidebar / menu: lit diamonds mark where you are */
+html[data-style="hollow"] nav#tabs{background:linear-gradient(180deg,color-mix(in srgb,var(--paper) 92%,#000),var(--bg));border-right:1px solid var(--line);box-shadow:inset -1px 0 0 color-mix(in srgb,var(--hot) 10%,transparent),8px 0 30px rgba(0,0,0,.5)}
+html[data-style="hollow"] body.sb nav#tabs{border-right:1px solid var(--line);background-image:linear-gradient(180deg,transparent,color-mix(in srgb,var(--hot) 40%,transparent) 30%,color-mix(in srgb,var(--hot) 40%,transparent) 70%,transparent);background-size:1px 100%;background-position:right top;background-repeat:no-repeat;background-color:var(--paper)}
+html[data-style="hollow"] nav#tabs button{position:relative;border-radius:0;padding-left:26px;transition:color .25s,background .35s,padding .3s var(--ease),text-shadow .3s;letter-spacing:.14em;font-size:13px}
+html[data-style="hollow"] nav#tabs button::before{content:"";position:absolute;left:10px;top:50%;width:6px;height:6px;margin-top:-3px;transform:rotate(45deg) scale(.4);border:1px solid var(--mut);background:transparent;opacity:.55;transition:transform .3s var(--ease),background .3s,border-color .3s,box-shadow .3s,opacity .3s}
+html[data-style="hollow"] nav#tabs button:hover{color:var(--ink);background:linear-gradient(90deg,color-mix(in srgb,var(--hot) 8%,transparent),transparent);padding-left:30px}
+html[data-style="hollow"] nav#tabs button:hover::before{transform:rotate(45deg) scale(.9);border-color:var(--hot);opacity:1}
+html[data-style="hollow"] nav#tabs button.on{color:var(--hot);background:linear-gradient(90deg,color-mix(in srgb,var(--hot) 16%,transparent),transparent 90%);text-shadow:0 0 12px var(--glow)}
+html[data-style="hollow"] nav#tabs button.on::before{transform:rotate(45deg) scale(1.1);background:var(--hot);border-color:var(--hot);box-shadow:0 0 10px var(--hot);opacity:1;animation:hkBreath 3.6s ease-in-out infinite}
+@keyframes hkBreath{50%{box-shadow:0 0 16px var(--hot),0 0 3px var(--hot2);transform:rotate(45deg) scale(1.25)}}
+html[data-style="hollow"] nav#tabs button svg,html[data-style="hollow"] nav#tabs button .ic{opacity:.8}
+@media(max-width:720px){html[data-style="hollow"] nav#tabs{animation:hkDrop .3s var(--ease)}}
+
+/* motion: pages rise out of the dark; ornaments breathe */
+html[data-style="hollow"] main>.box,html[data-style="hollow"] main>section,html[data-style="hollow"] main>details{animation:hkRise .55s var(--ease) both}
+html[data-style="hollow"] main>:nth-child(2){animation-delay:.05s}html[data-style="hollow"] main>:nth-child(3){animation-delay:.1s}html[data-style="hollow"] main>:nth-child(4){animation-delay:.15s}html[data-style="hollow"] main>:nth-child(5){animation-delay:.2s}html[data-style="hollow"] main>:nth-child(n+6){animation-delay:.25s}
+@keyframes hkRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+html[data-style="hollow"] .box::after{animation:hkJewel 5s ease-in-out infinite}
+@keyframes hkJewel{50%{box-shadow:0 0 14px var(--hot),0 0 2px var(--hot2);opacity:.75}}
+html[data-style="hollow"] .box{transition:border-color .4s,box-shadow .4s}
+html[data-style="hollow"] .box:hover{border-color:color-mix(in srgb,var(--hot) 35%,var(--line))}
+/* slow soul-motes rising behind everything (second ash layer) */
+html[data-style="hollow"] body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;background-image:radial-gradient(90px 90px at 15% 85%,color-mix(in srgb,var(--hot) 9%,transparent),transparent),radial-gradient(120px 120px at 80% 70%,color-mix(in srgb,var(--hot) 7%,transparent),transparent),radial-gradient(70px 70px at 50% 95%,color-mix(in srgb,var(--hot2) 6%,transparent),transparent);background-size:100% 100%;animation:hkMotes 26s ease-in-out infinite alternate}
+@keyframes hkMotes{from{transform:translateY(0) scale(1)}to{transform:translateY(-40px) scale(1.08)}}
+@media(prefers-reduced-motion:reduce){html[data-style="hollow"] *,html[data-style="hollow"] body::after{animation:none!important;transition:none!important}}
+
+/* soul meter shimmer */
+html[data-style="hollow"] .rb-bar i,html[data-style="hollow"] .pbar i,html[data-style="hollow"] .tk-prog b{background-size:200% 100%;animation:hkSoul 3.2s linear infinite;background-image:linear-gradient(90deg,color-mix(in srgb,var(--hot) 55%,#000),var(--hot),var(--hot2),var(--hot),color-mix(in srgb,var(--hot) 55%,#000))}
+@keyframes hkSoul{to{background-position:-200% 0}}
+
+/* buttons feel pressed into stone */
+html[data-style="hollow"] .btn{position:relative;overflow:hidden;transition:box-shadow .3s,border-color .3s,background .3s,transform .12s}
+html[data-style="hollow"] .btn:active{transform:scale(.98)}
+html[data-style="hollow"] .btn::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) 120%,color-mix(in srgb,var(--hot) 28%,transparent),transparent 60%);opacity:0;transition:opacity .35s;pointer-events:none}
+html[data-style="hollow"] .btn:hover::before{opacity:1}
+
+/* carved controls */
+html[data-style="hollow"] input[type=checkbox],html[data-style="hollow"] input[type=radio]{appearance:none;-webkit-appearance:none;width:16px;height:16px;border:1px solid color-mix(in srgb,var(--ink) 50%,transparent);background:rgba(0,0,0,.4);transform:rotate(45deg) scale(.82);border-radius:0;display:inline-grid;place-content:center;flex:none;transition:all .25s var(--ease);margin:0 6px 0 3px}
+html[data-style="hollow"] input[type=checkbox]:checked,html[data-style="hollow"] input[type=radio]:checked{background:var(--hot);border-color:var(--hot);box-shadow:0 0 12px var(--glow)}
+html[data-style="hollow"] input[type=checkbox]::after,html[data-style="hollow"] input[type=radio]::after{content:none}
+html[data-style="hollow"] input[type=range]{appearance:none;-webkit-appearance:none;height:2px;background:linear-gradient(90deg,var(--hot),var(--line));border:0;box-shadow:none;border-radius:0;padding:0}
+html[data-style="hollow"] input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;background:var(--bg);border:1px solid var(--hot);transform:rotate(45deg);box-shadow:0 0 10px var(--glow);border-radius:0;cursor:pointer}
+html[data-style="hollow"] input[type=range]::-moz-range-thumb{width:10px;height:10px;background:var(--bg);border:1px solid var(--hot);transform:rotate(45deg);border-radius:0;box-shadow:0 0 10px var(--glow)}
+html[data-style="hollow"] select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--hot) 50%),linear-gradient(135deg,var(--hot) 50%,transparent 50%);background-position:calc(100% - 15px) 55%,calc(100% - 10px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}
+/* heat map + calendar: cells light up like soul vessels */
+html[data-style="hollow"] .heat i{border-radius:0;transform:rotate(0);transition:box-shadow .3s}
+html[data-style="hollow"] .heat i.l3,html[data-style="hollow"] .heat i.l4,html[data-style="hollow"] .heat i[class*="l4"]{box-shadow:0 0 8px var(--glow)}
+html[data-style="hollow"] hr{border:0;height:9px;background:color-mix(in srgb,var(--hot) 50%,var(--line));-webkit-mask:var(--vine) repeat-x center/48px 9px;mask:var(--vine) repeat-x center/48px 9px;margin:16px 0;opacity:.8}
+/* stats: big glowing figures */
+html[data-style="hollow"] .hero .stats div b,html[data-style="hollow"] .big,html[data-style="hollow"] .bigtime,html[data-style="hollow"] .rb-time{font-family:var(--head);font-weight:600;letter-spacing:.06em}
+/* runbar + toast + info pop slide up softly */
+html[data-style="hollow"] #toast,html[data-style="hollow"] #infoPop,html[data-style="hollow"] .tk-sheet{animation:hkRise .35s var(--ease) both}
+html[data-style="hollow"] nav#tabs button{letter-spacing:.1em;font-size:12.5px;white-space:nowrap}
+html[data-style="hollow"] input[type=checkbox],html[data-style="hollow"] input[type=radio]{width:15px!important;height:15px!important;min-width:15px!important;min-height:15px!important;max-width:15px!important;padding:0!important;aspect-ratio:1;flex:none;margin:4px 8px 4px 4px!important}
