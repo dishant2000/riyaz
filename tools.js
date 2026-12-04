@@ -217,7 +217,7 @@ TOOLS.sovt = box => {
   const GL = { a: 7, b: 12, c: 4 };
   box.innerHTML =
     '<div id="svSet"><h4>CHOOSE TODAY’S EXERCISES</h4><p class="mut">Tick the ones you want in today’s practice.</p><div class="pk-list">' + list.map(e => '<label class="pk-it"><input type="checkbox" data-pkc="' + e.id + '"' + (pick.has(e.id) ? ' checked' : '') + '><span><b>' + esc(e.name) + '</b><small>' + (e.sec || 30) + 's</small></span></label>').join('') + '</div>' +
-    '<div class="row"><button class="btn sm" data-pkr="1" data-noic>↺ SUGGESTED FOR TODAY</button></div><h4>TIMING</h4>' +
+    '<div class="row"><button class="btn sm" data-pkr="1" data-noic>↺ SUGGESTED FOR TODAY</button><button class="btn sm" data-exed="1" data-noic>✎ EDIT EXERCISES</button></div><h4>TIMING</h4>' +
     '<div class="row"><label>GLIDE SPEED <select id="gs"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label><label>REF Sa LENGTH <select id="rl"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label><button class="btn sm" data-g="s">SILENCE</button></div></div>' +
     '<div class="sv-bar"><span class="sv-nav"><button class="btn sm" data-svn="-1" data-noic aria-label="Previous exercise">‹</button><b class="sv-pg">1 / 1</b><button class="btn sm" data-svn="1" data-noic aria-label="Next exercise">›</button></span></div>' +
     '<div class="sv-track" id="svT">' + list.map(e => '<details class="gcard" data-id="' + e.id + '" open><summary><b>' + esc(e.name) + '</b> ' + '<span class="tag">' + (e.sec || 30) + 's</span></summary>' +
@@ -252,6 +252,7 @@ TOOLS.sovt = box => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.g === 's') { killVoices(); return; }
     if (b.dataset.svn) { goto(pg() + +b.dataset.svn); return; }
+    if (b.dataset.exed) { if (shM) shM.close(); setTimeout(() => ExEdit.open('sovt', () => { ToolSheet.clear(); TOOLS.sovt(box); }), 250); return; }
     if (b.dataset.pkr) { delete d.sovtPick; pick.clear(); sugg.forEach(id => pick.add(id)); save(); document.querySelectorAll('[data-pkc]').forEach(c => { c.checked = pick.has(c.dataset.pkc); }); applyView(); sumChips(); return; }
     if (b.dataset.rf != null) { refTone(+b.dataset.rf, +($('#rl').value) || 5); return; }
     if (b.dataset.gl) { const sec = +$('#gs').value; killVoices(); glidePath([{ semi: 0 }, { semi: GL[b.dataset.gl], sec: sec }, { semi: 0, sec: sec }]); return; }

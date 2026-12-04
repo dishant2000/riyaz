@@ -2258,3 +2258,14 @@ html[data-style="studio"] .ns-chips button.on{background:#e9e9ea;color:#17191b}
 .pk-it span{display:flex;justify-content:space-between;align-items:center;gap:8px;flex:1;min-width:0}
 .pk-it b{font-size:14px;font-weight:600}.pk-it small{opacity:.6;font-size:12px}
 .pk-it:has(input:checked){border-color:var(--hot);background:rgba(255,184,0,.08)}
+/* v105 exercise editor */
+.exe-list{display:flex;flex-direction:column;gap:8px;width:100%}
+.exe-it{border:1px solid var(--line,rgba(128,128,128,.35));border-radius:12px;overflow:hidden}
+.exe-it.on{border-color:var(--hot)}
+.exe-hd{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:8px 12px;background:transparent;border:0;color:inherit;text-align:left;cursor:pointer}
+.exe-hd b{flex:1;min-width:0;font-size:14px;font-weight:600}.exe-hd small{opacity:.6}.exe-hd span{opacity:.7;width:18px;text-align:center}
+.exe-f{display:flex;flex-direction:column;gap:10px;padding:4px 12px 12px}
+.exe-f label{display:flex;flex-direction:column;gap:4px;font-size:11px;letter-spacing:.1em;opacity:.9}
+.exe-f input,.exe-f textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;letter-spacing:0}
+.exe-a{display:flex;justify-content:flex-end}
+.ts-sheet.exe>.btn{align-self:stretch}
