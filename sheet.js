@@ -22,7 +22,7 @@ window.ToolSheet = {
     const sum = () => chips.forEach((c, i) => { const b = bar.querySelector('[data-ci="' + i + '"]'); if (b) { try { b.textContent = c.t(); } catch (e) { /* ignore */ } } });
     const open = f => { sum(); if (node.parentNode !== document.body) { document.body.appendChild(back); document.body.appendChild(node); } node.hidden = false; back.hidden = false; void node.offsetWidth; node.classList.add('on'); back.classList.add('on'); if (f) { const el = document.getElementById(f); if (el) setTimeout(() => { try { el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }, 120); } };
     const close = () => { node.classList.remove('on'); back.classList.remove('on'); setTimeout(() => { if (!node.classList.contains('on')) { node.hidden = true; back.hidden = true; if (home.parentNode) { home.parentNode.insertBefore(node, home); home.parentNode.insertBefore(back, home); } } }, 220); sum(); };
-    bar.onclick = e => { const c = e.target.closest('[data-ci]'); if (c) { open(chips[+c.dataset.ci].f); return; } if (e.target.closest('[data-tso]')) open(); };
+    bar.onclick = e => { const c = e.target.closest('[data-ci]'); if (c) { const ch = chips[+c.dataset.ci]; if (ch.fn) ch.fn(); else open(ch.f); return; } if (e.target.closest('[data-tso]')) open(); };
     back.onclick = close; head.querySelector('[data-tsx]').onclick = close;
     node.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
     node.addEventListener('change', () => setTimeout(sum, 0)); node.addEventListener('input', () => setTimeout(sum, 0));

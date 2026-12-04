@@ -216,10 +216,8 @@ TOOLS.sovt = box => {
   const pick = new Set(Array.isArray(d.sovtPick) ? d.sovtPick.filter(id => list.some(e => e.id === id)) : sugg);
   const GL = { a: 7, b: 12, c: 4 };
   box.innerHTML =
-    '<div id="svSet"><h4>CHOOSE TODAY’S EXERCISES</h4><p class="mut">Tick the ones you want in today’s practice.</p><div class="pk-list">' + list.map(e => '<label class="pk-it"><input type="checkbox" data-pkc="' + e.id + '"' + (pick.has(e.id) ? ' checked' : '') + '><span><b>' + esc(e.name) + '</b><small>' + (e.sec || 30) + 's</small></span></label>').join('') + '</div>' +
-    '<div class="row"><button class="btn sm" data-pkr="1" data-noic>↺ SUGGESTED FOR TODAY</button><button class="btn sm" data-exed="1" data-noic>✎ EDIT EXERCISES</button></div><h4>TIMING</h4>' +
-    '<div class="row"><label>GLIDE SPEED <select id="gs"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label><label>REF Sa LENGTH <select id="rl"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label><button class="btn sm" data-g="s">SILENCE</button></div></div>' +
-    '<div class="sv-bar"><span class="sv-nav"><button class="btn sm" data-svn="-1" data-noic aria-label="Previous exercise">‹</button><b class="sv-pg">1 / 1</b><button class="btn sm" data-svn="1" data-noic aria-label="Next exercise">›</button></span></div>' +
+    '<div id="svSet"><h4>TIMING</h4><div class="row"><label>GLIDE SPEED <select id="gs"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label><label>REF Sa LENGTH <select id="rl"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label></div></div>' +
+    '<div class="sv-bar"><span class="sv-nav"><button class="btn sm" data-svn="-1" data-noic aria-label="Previous exercise">‹</button><b class="sv-pg">1 / 1</b><button class="btn sm" data-svn="1" data-noic aria-label="Next exercise">›</button></span><button class="btn sm sv-sil" data-g="s" data-noic>SILENCE</button></div>' +
     '<div class="sv-track" id="svT">' + list.map(e => '<details class="gcard" data-id="' + e.id + '" open><summary><b>' + esc(e.name) + '</b> ' + '<span class="tag">' + (e.sec || 30) + 's</span></summary>' +
       '<p>' + esc(e.how) + '</p>' + (e.tip ? '<p class="snip">TIP: ' + esc(e.tip) + '</p>' : '') +
       '<div class="row"><button class="btn hot sm" data-tm="' + e.id + '">▶ TIMER</button><button class="btn sm" data-ps="' + e.id + '" data-noic hidden>❚❚ PAUSE</button><span class="tag" data-tv="' + e.id + '">' + fmt(e.sec || 30) + '</span>' +
@@ -228,7 +226,7 @@ TOOLS.sovt = box => {
     '<h4 class="sv-mh">LIVE PITCH METER (retest: Sa hold)</h4><div id="mt"></div>' +
     '<hr><h4>BEFORE → AFTER</h4><table class="plan"><tr><td></td><td><b>BEFORE</b></td><td><b>AFTER</b></td><td><b>Δ</b></td></tr>' +
     MET.map(m => '<tr><td>' + m[1] + '</td><td><select data-ba="b.' + m[0] + '">' + opt(d.sovt.b[m[0]]) + '</select></td><td><select data-ba="a.' + m[0] + '">' + opt(d.sovt.a[m[0]]) + '</select></td><td id="dl-' + m[0] + '">-</td></tr>').join('') + '</table>';
-  let shM = null; { const st = $('#svSet', box); if (st) shM = ToolSheet.mount(box, st, { title: 'SOVT EXERCISES', chips: [{ t: () => 'Exercises ' + (pick.size || list.length) + ' of ' + list.length, f: 'svSet' }, { t: () => 'Glide ' + $('#gs').value + 's', f: 'gs' }, { t: () => 'Ref Sa ' + $('#rl').value + 's', f: 'rl' }] }); }
+  let shM = null; { const st = $('#svSet', box); if (st) shM = ToolSheet.mount(box, st, { title: 'SOVT EXERCISES', chips: [{ t: () => 'Exercises ' + (pick.size || list.length) + ' of ' + list.length, fn: () => openEx() }, { t: () => 'Glide ' + $('#gs').value + 's', f: 'gs' }, { t: () => 'Ref Sa ' + $('#rl').value + 's', f: 'rl' }] }); }
   /* timer row first, text below: the timer is the first thing you see on a small screen */
   box.querySelectorAll('details.gcard').forEach(c => { const r = c.querySelector('.row'), p = c.querySelector('p'); if (r && p) c.insertBefore(r, p); });
   const track = $('#svT', box), view = () => 'one';
@@ -245,15 +243,15 @@ TOOLS.sovt = box => {
   addEventListener('resize', pg);
   const upd = () => MET.forEach(m => { const b = +d.sovt.b[m[0]], a = +d.sovt.a[m[0]]; const el = $('#dl-' + m[0], box); if (b && a) { const x = a - b; el.textContent = (x > 0 ? '+' : '') + x; el.style.color = x > 0 ? 'green' : x < 0 ? 'red' : ''; el.style.fontWeight = 700; } else el.textContent = '-'; });
   const sumChips = () => { if (shM) shM.sum(); };
-  box.onchange = e => { const k = e.target.closest && e.target.closest('[data-pkc]'); if (k) { if (k.checked) pick.add(k.dataset.pkc); else pick.delete(k.dataset.pkc); d.sovtPick = [...pick]; save(); applyView(); sumChips(); return; } const s = e.target.closest('[data-ba]'); if (!s) return; const p = s.dataset.ba.split('.'); d.sovt[p[0]][p[1]] = s.value ? +s.value : undefined; save(); upd(); };
+  const picker = { has: id => pick.has(id), toggle: (id, on) => { if (on) pick.add(id); else pick.delete(id); d.sovtPick = [...pick]; save(); applyView(); sumChips(); }, reset: () => { delete d.sovtPick; pick.clear(); sugg.forEach(id => pick.add(id)); save(); applyView(); sumChips(); } };
+  const openEx = () => ExEdit.open('sovt', () => { ToolSheet.clear(); if (box._svc) box._svc(); TOOLS.sovt(box); }, picker);
+  box.onchange = e => { const s = e.target.closest('[data-ba]'); if (!s) return; const p = s.dataset.ba.split('.'); d.sovt[p[0]][p[1]] = s.value ? +s.value : undefined; save(); upd(); };
   const tm = {};
   const stopT = id => { if (window.TipFlow && TipFlow.sub && TipFlow.sub.id === id) TipFlow.sub = null; if (tm[id]) { clearInterval(tm[id].iv); delete tm[id]; } const e = S.ex.sovt.find(x => x.id === id); const v = box.querySelector('[data-tv="' + id + '"]'); if (v && e) v.textContent = fmt(e.sec || 30); const b = box.querySelector('[data-tm="' + id + '"]'); if (b) b.textContent = '▶ TIMER'; const pb = box.querySelector('[data-ps="' + id + '"]'); if (pb) { pb.hidden = true; pb.textContent = '❚❚ PAUSE'; } };
   box.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.g === 's') { killVoices(); return; }
     if (b.dataset.svn) { goto(pg() + +b.dataset.svn); return; }
-    if (b.dataset.exed) { if (shM) shM.close(); setTimeout(() => ExEdit.open('sovt', () => { ToolSheet.clear(); TOOLS.sovt(box); }), 250); return; }
-    if (b.dataset.pkr) { delete d.sovtPick; pick.clear(); sugg.forEach(id => pick.add(id)); save(); document.querySelectorAll('[data-pkc]').forEach(c => { c.checked = pick.has(c.dataset.pkc); }); applyView(); sumChips(); return; }
     if (b.dataset.rf != null) { refTone(+b.dataset.rf, +($('#rl').value) || 5); return; }
     if (b.dataset.gl) { const sec = +$('#gs').value; killVoices(); glidePath([{ semi: 0 }, { semi: GL[b.dataset.gl], sec: sec }, { semi: 0, sec: sec }]); return; }
     if (b.dataset.ps) { const q = tm[b.dataset.ps]; if (!q) return; if (q.pa) { q.end = Date.now() + q.pa; q.pa = 0; b.textContent = '❚❚ PAUSE'; } else { q.pa = Math.max(0, q.end - Date.now()); b.textContent = '▶ RESUME'; } if (TipFlow.sub && TipFlow.sub.id === b.dataset.ps) TipFlow.sub.paused = !!q.pa; return; }
@@ -267,6 +265,7 @@ TOOLS.sovt = box => {
       const q = tm[id]; if (!q) return; if (q.pa) { const v0 = box.querySelector('[data-tv="' + id + '"]'); if (v0) v0.textContent = fmt(Math.ceil(q.pa / 1000)); return; }
       const left = Math.max(0, Math.ceil((q.end - Date.now()) / 1000));
       const v = box.querySelector('[data-tv="' + id + '"]'); if (v) v.textContent = fmt(left);
+      if (left > 0 && left <= 3 && q.tk !== left) { q.tk = left; beep(620 + (3 - left) * 90, 0.08, 0.06); }
       if (left <= 0) {
         stopT(id); if (typeof Chime !== 'undefined') Chime.play('sub'); else if (typeof SFX !== 'undefined') SFX.play('subend'); else beep(880, 0.15, 0.1);
         D().ex[id] = true; save();
@@ -277,5 +276,6 @@ TOOLS.sovt = box => {
   };
   upd(); applyView();
   const mc = makeMeter($('#mt', box), { target: 0 });
-  return () => { mc(); killVoices(); TipFlow.sub = null; Object.keys(tm).forEach(k => clearInterval(tm[k].iv)); };
+  box._svc = () => { mc(); killVoices(); TipFlow.sub = null; Object.keys(tm).forEach(k => clearInterval(tm[k].iv)); };
+  return () => { if (box._svc) box._svc(); };
 };

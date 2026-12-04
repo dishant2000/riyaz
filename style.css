@@ -2269,3 +2269,13 @@ html[data-style="studio"] .ns-chips button.on{background:#e9e9ea;color:#17191b}
 .exe-f input,.exe-f textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;letter-spacing:0}
 .exe-a{display:flex;justify-content:flex-end}
 .ts-sheet.exe>.btn{align-self:stretch}
+/* v106 sovt split */
+.sv-bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sv-sil{margin-left:auto}
+.exe-top{display:flex;align-items:center}
+.exe-ck{display:flex;align-items:center;justify-content:center;width:46px;min-height:46px;cursor:pointer}
+.exe-ck input{width:20px;height:20px;accent-color:var(--hot)}
+.exe-top .exe-hd{flex:1;padding-left:0}
+.exe-sub{margin:0 0 8px}
+.exe-list,.exe-it,.ts-sheet.exe>.btn{flex:none}
+.exe-f{align-items:stretch}.exe-f label{width:100%;align-items:stretch}
