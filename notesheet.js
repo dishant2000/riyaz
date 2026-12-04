@@ -49,5 +49,20 @@ window.NoteSheet = (function () {
     if (k === key) return; key = k;
     if (skip !== k) show(Run.list[Run.i].id);
   }, 700);
-  return { show: show, hide: hide };
+  /* ---- end of the whole session: which exercises did you do? (one tap each) ---- */
+  function end() {
+    const d = D(), se = sessCur(d), ids = STAGES.filter(st => se.secs && se.secs[st.id] > 0 && (S.ex[st.id] || []).length);
+    if (!ids.length) return;
+    const old = document.getElementById('endSheet'); if (old) old.remove();
+    const bk = document.createElement('div'); bk.id = 'endSheet'; bk.className = 'dlg-back';
+    bk.innerHTML = '<div class="box dlg es" role="dialog" aria-modal="true"><div class="ds-h"><h3>WHAT DID YOU DO?</h3><button class="ds-x" data-es="x" data-noic aria-label="Skip">\u2715</button></div>' +
+      ids.map(st => '<div class="es-g"><b>' + esc(st.short) + '</b>' + S.ex[st.id].map(e => '<label class="es-r"><input type="checkbox" data-ex="' + e.id + '"' + (d.ex[e.id] ? ' checked' : '') + '><span>' + esc(e.name) + '</span></label>').join('') + '</div>').join('') +
+      '<input class="es-n" type="text" maxlength="40" placeholder="Session name (optional)" value="' + esc(se.name || '') + '"><div class="row"><button class="btn hot big" data-es="ok" data-noic>DONE \u2713</button></div></div>';
+    document.body.appendChild(bk);
+    const close = () => { bk.classList.add('out'); setTimeout(() => bk.remove(), 170); };
+    bk.addEventListener('change', e => { const c = e.target.closest('[data-ex]'); if (c) { d.ex[c.dataset.ex] = c.checked; save(); } });
+    bk.addEventListener('input', e => { if (e.target.classList.contains('es-n')) { se.name = e.target.value; save(); } });
+    bk.addEventListener('click', e => { if (e.target === bk || e.target.closest('[data-es]')) { close(); if (typeof TAB !== 'undefined' && TAB === 'today') setTab('today', false); } });
+  }
+  return { show: show, hide: hide, end: end };
 })();

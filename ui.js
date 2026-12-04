@@ -330,6 +330,7 @@ function runEnd(finished) {
   drawRunbar();
   if (finished) { fanfare(); toast('RIYAZ COMPLETE. Shabaash! Ab notes likh lo.'); } else toast('Riyaz roka gaya');
   if (TAB === 'today' || TAB === 'settings') setTab(TAB, false);
+  setTimeout(() => { if (typeof NoteSheet !== 'undefined' && NoteSheet.end) NoteSheet.end(); }, finished ? 1800 : 400);
 }
 function zenLine() {
   let z = document.getElementById('zenLine');
@@ -524,12 +525,11 @@ function stagePage(el, st) {
     '<section class="box hero head"><div class="kicker">STEP ' + st.n + ' / ' + STAGES.length + '</div><h2>' + esc(st.name) + '</h2>' +
     '<div class="stats"><div><b>' + (r && r.on ? r.min : 0) + '</b><span>PLAN MIN</span></div><div><b id="hdLog">' + fmt(d.secs[st.id] || 0) + '</b><span>TODAY</span></div></div>' +
     '<div class="row"><button class="btn hot big" id="doneBtn"></button></div></section>' +
-    '<section class="box" id="toolBox"></section><details class="box fold" id="exFold"><summary><b>EXERCISES</b></summary><div id="exBox"></div></details>';
+    '<section class="box" id="toolBox"></section>';
   const db = $('#doneBtn');
   const paint = () => { const x = !!D().done[st.id]; db.textContent = x ? '✔ AAJ HO GAYA' : '○ MARK DONE'; db.classList.toggle('on', x); };
   db.onclick = () => { const dd = D(); dd.done[st.id] = !dd.done[st.id]; save(); paint(); if (dd.done[st.id] && window.fxCelebrate) { fxCelebrate(db); toast('Shabash! ' + st.short + ' done \u2714'); } };
   paint();
-  exBlock($('#exBox'), st);
   const tb = $('#toolBox'); tb.innerHTML = '<h3>TOOL</h3><div id="toolIn"></div>';
   el.classList.add('stagepg');
   const fn = TOOLS[st.id];

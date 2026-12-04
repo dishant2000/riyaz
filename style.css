@@ -2102,3 +2102,6 @@ html[data-style="studio"] .ns-chips button.on{background:#e9e9ea;color:#17191b}
 .ds-nt>summary{font-size:12px;opacity:.7;cursor:pointer;min-height:36px;display:flex;align-items:center}
 .ds-nt textarea{width:100%;margin:4px 0}
 .ds select{margin:8px 8px 8px 0}
+.es-g{margin:10px 0}.es-g>b{display:block;font-size:12px;letter-spacing:.08em;opacity:.7;margin-bottom:4px}
+.es-r{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}.es-r input{width:24px;height:24px;flex:none}
+.es-n{width:100%;margin:12px 0}
