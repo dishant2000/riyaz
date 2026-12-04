@@ -425,7 +425,7 @@ PAGES.today = el => {
       cells.push('<i ' + (fut ? '' : 'role="button" tabindex="0" data-k="' + key + '" ') + 'class="' + (fut ? 'fut ' : 'tap ') + (on ? 'act ' : '') + 'l' + lv + ' ' + (lv > 2 ? 'hi ' : '') + (key === k ? 'now' : '') + '"' + (d.getDate() === 1 ? ' data-mon="' + d.toLocaleString('en', { month: 'short' }).toUpperCase() + '"' : '') + ' style="--a:' + a.toFixed(2) + '" title="' + key + ' · ' + (on ? m + ' min' + (nd ? ' \u00B7 ' + nd + '/' + nst + ' stages' : '') : 'no riyaz') + (fut ? '' : ' · tap to edit') + '">' + d.getDate() + '</i>');
       d.setDate(d.getDate() + 1);
     }
-    $('#heat').innerHTML = '<div class="heat">' + cells.join('') + '</div><div class="heat-leg"><span>0</span><i class="heat-bar"></i><span>30+ min or all stages</span></div><p class="mut">Stronger colour = more minutes that day. Faint = marked done with little time. Outlined = today. <b>Tap a day to edit it</b> (if you forgot to log).</p>';
+    $('#heat').innerHTML = '<div class="heat">' + cells.join('') + '</div><div class="heat-leg"><span>0</span><i class="heat-bar"></i><span>30+ min or all stages</span></div><p class="mut">Tap a day to edit.</p>';
     const hh = $('#heat'); hh.onclick = e => { const c = e.target.closest('[data-k]'); if (c) dayEdit(c.dataset.k); };
     hh.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { const c = e.target.closest('[data-k]'); if (c) { e.preventDefault(); dayEdit(c.dataset.k); } } };
   }
@@ -549,10 +549,10 @@ function stagePage(el, st) {
   const d = D(); const r = S.cfg.routine.find(x => x.id === st.id);
   let wk = 0; { const t0 = new Date(); for (let i = 0; i < 7; i++) { const x = new Date(t0); x.setDate(t0.getDate() - i); const dd = S.days[dkey(x)]; if (dd && dd.secs) wk += (dd.secs[st.id] || 0); } wk = Math.round(wk / 60); }
   el.innerHTML =
-    '<section class="box hero head"><div class="kicker">STEP ' + st.n + ' / ' + STAGES.length + '</div><h2>' + esc(st.name) + '</h2><p class="hint">GOAL \u2192 ' + esc(st.goal) + '</p>' +
-    '<div class="stats"><div><b>' + (r && r.on ? r.min : 0) + '</b><span>PLAN MIN</span></div><div><b id="hdLog">' + fmt(d.secs[st.id] || 0) + '</b><span>LOGGED TODAY</span></div><div><b>' + wk + '</b><span>MIN THIS WEEK</span></div></div>' +
+    '<section class="box hero head"><div class="kicker">STEP ' + st.n + ' / ' + STAGES.length + '</div><h2>' + esc(st.name) + '</h2>' +
+    '<div class="stats"><div><b>' + (r && r.on ? r.min : 0) + '</b><span>PLAN MIN</span></div><div><b id="hdLog">' + fmt(d.secs[st.id] || 0) + '</b><span>TODAY</span></div></div>' +
     '<div class="row"><button class="btn hot big" id="doneBtn"></button></div></section>' +
-    '<section class="box" id="toolBox"></section><section class="box" id="exBox"></section>';
+    '<section class="box" id="toolBox"></section><details class="box fold" id="exFold"><summary><b>EXERCISES</b></summary><div id="exBox"></div></details>';
   const db = $('#doneBtn');
   const paint = () => { const x = !!D().done[st.id]; db.textContent = x ? '✔ AAJ HO GAYA' : '○ MARK DONE'; db.classList.toggle('on', x); };
   db.onclick = () => { const dd = D(); dd.done[st.id] = !dd.done[st.id]; save(); paint(); if (dd.done[st.id] && window.fxCelebrate) { fxCelebrate(db); toast('Shabash! ' + st.short + ' done \u2714'); } };

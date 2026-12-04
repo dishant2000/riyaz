@@ -2081,3 +2081,4 @@ html[data-style="studio"] .ns-chips button.on{background:#e9e9ea;color:#17191b}
 .box.fold>summary::after{content:'+';margin-left:auto;font-size:22px;opacity:.6}
 .box.fold[open]>summary::after{content:'\2212'}
 .box.fold>div{padding:0 18px 16px}
+@media(max-width:720px){main.stagepg>#exFold{order:2}}

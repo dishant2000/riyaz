@@ -8,7 +8,7 @@ function makeMeter(box, opts) {
   box.innerHTML =
     '<div class="meter"><div class="row"><button class="btn hot" id="mBtn">🎤 START MIC</button>' +
     (opts.noTarget ? '' : '<label><b>TARGET</b> <select id="mT">' + tOpts + '</select></label>') +
-    '</div><p><span class="warn">⚠ Use HEADPHONES, otherwise the tanpura leaks from the speaker into the mic and pitch detection gets confused.</span></p>' +
+    '</div><p><span class="warn">🎧 Headphones on</span></p>' +
     '<div class="mread"><div id="mN" class="mnote">--</div><div><div id="mHz" class="big">-- HZ</div><div id="mC" class="big">-- ¢</div></div></div>' +
     '<div class="mlev" title="Mic input level"><i id="mLev"></i></div>' +
     '<div class="mbar"><i class="band"></i><i class="mid"></i><b id="mNeedle"></b></div>' +
@@ -96,7 +96,7 @@ function takePlayer(url, nm) {
 
 function recorderWidget(box) {
   box.innerHTML = '<div class="row"><button class="btn hot" data-r="rec">● REC</button><button class="btn" data-r="stop" disabled>■ STOP</button><span class="tag" data-r="t">00:00</span></div>' +
-    '<p class="mut">Recordings only last for this session. DOWNLOAD before you refresh.</p><div data-r="list"></div>';
+    '<div data-r="list"></div>';
   let mr = null, stream = null, chunks = [], t0 = 0, iv = 0;
   const q = k => box.querySelector('[data-r="' + k + '"]');
   async function start() {
@@ -132,7 +132,7 @@ TOOLS.breath = box => {
     '<div class="row"><label>IN <input id="bi" type="number" step="0.5" min="0" value="4"></label><label>HOLD <input id="bh" type="number" step="0.5" min="0" value="0"></label><label>OUT <input id="bo" type="number" step="0.5" min="0" value="8"></label><label>HOLD <input id="bh2" type="number" step="0.5" min="0" value="0"></label>' +
     '<label><input type="checkbox" id="bc" checked> CUE BEEP</label><label><input type="checkbox" id="bv" ' + (S.cfg.breathVoice === false ? '' : 'checked') + '> SOFT VOICE</label></div>' +
     '<div class="row"><button class="btn hot" id="bs">START ▶</button><span class="tag" id="bcnt">CYCLES 0</span></div><hr>' +
-    '<h4>ONE-BREATH CHALLENGE</h4><p>Sa Re Ga Ma Pa Dha Ni Sa\' → Sa\' Ni Dha Pa Ma Ga Re Sa. Sing the whole cycle in one breath, again and again. Press STOP when the breath runs out.</p>' +
+    '<h4>ONE-BREATH CHALLENGE</h4><p class="mut">Whole cycle, one breath.</p>' +
     '<div class="bigtime" id="sw">0.0s</div><div class="row"><button class="btn hot" id="ss">START ▶</button><span class="tag" id="sbest">BEST ' + (S.best.breath || 0).toFixed(1) + 's</span><span class="tag" id="slast">LAST --</span></div>';
   box.querySelector('.row').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; const v = P[b.dataset.p]; $('#bi', box).value = v[0]; $('#bh', box).value = v[1]; $('#bo', box).value = v[2]; $('#bh2', box).value = v[3]; if (run) { stopP(); startP(); } };
   let run = null, swT = 0, swIv = 0;
@@ -185,7 +185,7 @@ TOOLS.breath = box => {
 TOOLS.stable = box => {
   box.innerHTML =
     '<h4>REFERENCE</h4><div class="row"><button class="btn" data-t="0">PLAY Sa 5s</button><button class="btn" data-t="7">PLAY Pa 5s</button><button class="btn" data-t="12">PLAY Sa\' 5s</button><button class="btn sm" data-t="stop">SILENCE</button></div>' +
-    '<p class="mut">Start the TANPURA from the top bar, close your eyes and hold Sa. Then turn the mic on and see how stable the pitch is.</p>' +
+    '<p class="mut">Tanpura on, hold Sa, mic on.</p>' +
     '<h4>LIVE PITCH METER</h4><div id="mt"></div><h4>SELF-CHECK</h4><div id="cl"></div>';
   box.querySelector('.row').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; if (b.dataset.t === 'stop') killVoices(); else refTone(+b.dataset.t, 5); };
   const mc = makeMeter($('#mt', box), { target: 0 });
@@ -204,7 +204,7 @@ TOOLS.sovt = box => {
   const pick = new Set(Array.isArray(d.sovtPick) ? d.sovtPick.filter(id => list.some(e => e.id === id)) : sugg);
   const GL = { a: 7, b: 12, c: 4 };
   box.innerHTML =
-    '<h4>10 SOVT EXERCISES (GUIDED)</h4><p class="mut">Four exercises are suggested for today (marked ★ TODAY, they change daily). You can choose your own: press ☆ in any exercise to add or remove it from today. When the timer ends the exercise checkbox is ticked automatically. You can edit the list in the EXERCISES box above.</p>' +
+    '<h4>10 SOVT EXERCISES (GUIDED)</h4><p class="mut">★ = today’s picks. ☆ to add or remove.</p>' +
     '<div class="row"><label>GLIDE SPEED <select id="gs"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label><label>REF Sa LENGTH <select id="rl"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label><button class="btn sm" data-g="s">SILENCE</button><button class="btn sm" data-pkr="1" data-noic>↺ SUGGESTED FOR TODAY</button></div>' +
     '<div class="sv-bar"><div class="sv-seg"><button class="btn sm" data-sv="one" data-noic>ONE BY ONE</button><button class="btn sm" data-sv="list" data-noic>LIST</button></div><span class="sv-nav"><button class="btn sm" data-svn="-1" data-noic aria-label="Previous exercise">‹</button><b class="sv-pg">1 / 1</b><button class="btn sm" data-svn="1" data-noic aria-label="Next exercise">›</button></span></div>' +
     '<div class="sv-track" id="svT">' + list.map(e => '<details class="gcard ' + (pick.has(e.id) ? 'pick' : '') + '" ' + (pick.has(e.id) ? 'open' : '') + '><summary><b>' + esc(e.name) + '</b> ' + (pick.has(e.id) ? '<span class="tag today">★ AAJ</span> ' : '') + '<span class="tag">' + (e.sec || 30) + 's</span></summary>' +

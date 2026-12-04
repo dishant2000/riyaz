@@ -31,7 +31,7 @@ TOOLS.song = box => {
     let h = '<div class="sgx-top"><button class="btn hot" id="sg-new" data-noic>+ NEW PIECE <small>(starts today)</small></button>';
     if (ks.length) h += '<label class="sgx-sel"><span>PIECE</span><select id="sg-sel">' + ks.map(k => { const it = SG.items[k]; const dn = it.days.filter(d => d.done).length; return '<option value="' + k + '" ' + (k === SG.cur ? 'selected' : '') + '>' + esc(k + ' · ' + (it.title || 'untitled') + ' · ' + dn + '/' + it.days.length) + '</option>'; }).join('') + '</select></label>';
     h += '</div>';
-    if (!p) { box.innerHTML = h + '<p>No piece yet. Pick this week’s song or swaramalika and press <b>NEW PIECE</b>. Each piece gets a practice plan (7 days by default, fully editable), notes and recordings.</p>'; bind(); return; }
+    if (!p) { box.innerHTML = h + '<p>No piece yet. Press <b>NEW PIECE</b>.</p>'; bind(); return; }
     if (!Array.isArray(p.log)) p.log = [];
     const idx = dayIdx(p.id), n = p.days.length, done = p.days.filter(d => d.done).length;
     h += '<section class="sgx-card"><div class="sgx-meta">' +
