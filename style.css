@@ -2431,3 +2431,60 @@ html[data-style] .nb-sa .btn svg{color:#2b2416}
 html[data-motion="lively"] .btn.big:not([data-run]),html[data-motion="lively"] .hero .btn.hot:not([data-run]){animation:none}
 #bre{margin-left:6px}#bre.hot{animation:glowp 1.6s ease-in-out infinite;--gl0:0 0 0 0 transparent;--gl1:0 0 0 6px color-mix(in srgb,var(--hot) 30%,transparent)}
 html[data-motion="off"] #bre.hot{animation:none}
+
+/* v121 notebook: each style gets its own material */
+/* STUDIO: hardware faceplate, recessed fields, pressable keys, LED stars */
+html[data-style="studio"] .nb-ed{border:1px solid #000;border-radius:10px 10px 0 0;background:
+ radial-gradient(circle at 12px 12px,#9a9a96 0 1.5px,#3c3c3a 2.5px 4px,#101010 4.5px,transparent 5px) top left/100% 100% no-repeat,
+ radial-gradient(circle at calc(100% - 12px) 12px,#9a9a96 0 1.5px,#3c3c3a 2.5px 4px,#101010 4.5px,transparent 5px) top left/100% 100% no-repeat,
+ repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 1px,rgba(0,0,0,.03) 1px 2px),
+ linear-gradient(180deg,#34363a,#26282b);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 -10px 30px rgba(0,0,0,.6);padding-top:26px}
+html[data-style="studio"] .nb-ico{background:linear-gradient(180deg,#0a0b0a,#1b1c1b);box-shadow:inset 0 2px 5px #000,0 1px 0 rgba(255,255,255,.14);border-radius:6px}
+html[data-style="studio"] .nb-ed input,html[data-style="studio"] .nb-ed textarea,html[data-style="studio"] .nb-book input,html[data-style="studio"] .nb-book textarea,html[data-style="studio"] .nb-book select{background:linear-gradient(180deg,#060706,#101210);color:#efe3bf;border:1px solid #000;border-radius:3px;box-shadow:inset 0 2px 7px #000,0 1px 0 rgba(255,255,255,.12)}
+html[data-style="studio"] .nb-ed input:focus,html[data-style="studio"] .nb-ed textarea:focus,html[data-style="studio"] .nb-book input:focus,html[data-style="studio"] .nb-book textarea:focus,html[data-style="studio"] .nb-book select:focus{box-shadow:inset 0 2px 7px #000,0 0 0 2px color-mix(in srgb,var(--hot) 55%,transparent)}
+html[data-style="studio"] .nb-fc button,html[data-style="studio"] .nb-prompts button{font-family:var(--head);text-transform:uppercase;letter-spacing:.08em;font-size:11px;font-weight:600;color:#e9e6dc;background:linear-gradient(180deg,#54565a 0,#3a3c3f 48%,#2b2d30 52%,#303235 100%);border:1px solid #050505;border-radius:4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 2px 0 #000,0 3px 6px rgba(0,0,0,.5);padding:8px 12px;text-shadow:0 -1px 0 rgba(0,0,0,.7)}
+html[data-style="studio"] .nb-fc button.on{background:linear-gradient(180deg,#1b1c1e,#27292b);color:var(--hot);text-shadow:0 0 8px var(--glowc);box-shadow:inset 0 3px 8px rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.12);transform:translateY(1px)}
+html[data-style="studio"] .nb-rate{background:linear-gradient(180deg,#060706,#101210);border:1px solid #000;border-radius:4px;box-shadow:inset 0 2px 7px #000,0 1px 0 rgba(255,255,255,.12);padding:6px 10px}
+html[data-style="studio"] .nb-rate button.on{color:var(--hot);text-shadow:0 0 10px var(--glowc)}
+html[data-style="studio"] .nb-rate button{color:#2a2c2a}
+html[data-style="studio"] .nb-entry,html[data-style="studio"] .nb-card{background:linear-gradient(180deg,#0a0b0a,#131513);border:1px solid #000;border-radius:4px;box-shadow:inset 0 2px 8px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.1)}
+html[data-style="studio"] .nb-card{border-left:4px solid var(--cc)}
+html[data-style="studio"] .nb-q,html[data-style="studio"] .nb-body{color:#efe3bf}
+html[data-style="studio"] .nb-tab{font-family:var(--head)}
+html[data-style="studio"] .nb-day::before{box-shadow:0 0 8px var(--glowc),0 0 0 4px #1a1b1a}
+html[data-style="studio"] .nb-del{font-family:var(--head);text-transform:uppercase;letter-spacing:.1em;font-size:11px;text-decoration:none;border:1px solid #3a1a18;border-radius:3px;padding:8px 12px}
+/* GLASS: translucent, blurred */
+html[data-style="glass"] .nb-ed{backdrop-filter:blur(22px) saturate(1.4);background:color-mix(in srgb,var(--paper) 62%,transparent);border:1px solid rgba(255,255,255,.16);border-bottom:0}
+html[data-style="glass"] .nb-entry,html[data-style="glass"] .nb-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);border-radius:16px}
+html[data-style="glass"] .nb-ed input,html[data-style="glass"] .nb-ed textarea,html[data-style="glass"] .nb-book input,html[data-style="glass"] .nb-book textarea,html[data-style="glass"] .nb-book select{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:14px}
+html[data-style="glass"] .nb-fc button.on,html[data-style="glass"] .nb-prompts button:hover{box-shadow:0 0 16px color-mix(in srgb,var(--hot) 55%,transparent)}
+/* VICE (GTA): sharp, skewed, neon underline */
+html[data-style="vice"] .nb-ed input,html[data-style="vice"] .nb-ed textarea,html[data-style="vice"] .nb-book input,html[data-style="vice"] .nb-book textarea,html[data-style="vice"] .nb-book select{border-radius:2px;border:0;border-bottom:2px solid var(--hot);background:rgba(255,255,255,.05)}
+html[data-style="vice"] .nb-entry,html[data-style="vice"] .nb-card{border-radius:2px;border:0;border-left:3px solid var(--hot);background:linear-gradient(90deg,color-mix(in srgb,var(--hot) 10%,transparent),rgba(255,255,255,.03))}
+html[data-style="vice"] .nb-fc button,html[data-style="vice"] .nb-prompts button{border-radius:0;transform:skewX(-8deg);text-transform:uppercase;letter-spacing:.08em;font-size:11px;font-weight:700}
+html[data-style="vice"] .nb-fc button.on{box-shadow:0 0 14px color-mix(in srgb,var(--hot) 60%,transparent)}
+html[data-style="vice"] .nb-hero h2,html[data-style="vice"] .nb-eh2 b{text-transform:uppercase;font-style:italic}
+html[data-style="vice"] .nb-date{border-radius:0;transform:skewX(-6deg)}
+/* SOFT (Bento): big radii, soft shadows */
+html[data-style="soft"] .nb-ed{border-radius:28px 28px 0 0}
+html[data-style="soft"] .nb-entry,html[data-style="soft"] .nb-card{border:0;border-radius:20px;background:color-mix(in srgb,var(--paper) 70%,#fff);box-shadow:0 6px 18px rgba(20,30,60,.12)}
+html[data-style="soft"] .nb-ed input,html[data-style="soft"] .nb-ed textarea,html[data-style="soft"] .nb-book input,html[data-style="soft"] .nb-book textarea,html[data-style="soft"] .nb-book select{border:0;border-radius:18px;box-shadow:inset 0 2px 6px rgba(20,30,60,.12)}
+html[data-style="soft"] .nb-fc button.on{box-shadow:0 6px 14px color-mix(in srgb,var(--hot) 40%,transparent)}
+html[data-style="soft"] .nb-date{border-radius:16px;border:0;background:color-mix(in srgb,var(--paper) 70%,#fff);box-shadow:0 4px 12px rgba(20,30,60,.12)}
+/* BRUTAL: hard borders, offset shadows */
+html[data-style="brutal"] .nb-entry,html[data-style="brutal"] .nb-card{border:3px solid var(--ink);border-radius:0;background:var(--paper);box-shadow:4px 4px 0 var(--ink)}
+html[data-style="brutal"] .nb-ed input,html[data-style="brutal"] .nb-ed textarea,html[data-style="brutal"] .nb-book input,html[data-style="brutal"] .nb-book textarea,html[data-style="brutal"] .nb-book select{border:3px solid var(--ink);border-radius:0;background:var(--paper)}
+html[data-style="brutal"] .nb-fc button,html[data-style="brutal"] .nb-prompts button{border:2px solid var(--ink);border-radius:0;font-weight:800;text-transform:uppercase;font-size:11px;box-shadow:2px 2px 0 var(--ink)}
+html[data-style="brutal"] .nb-fc button.on{box-shadow:none;transform:translate(2px,2px)}
+html[data-style="brutal"] .nb-date{border:3px solid var(--ink);border-radius:0;box-shadow:3px 3px 0 var(--ink)}
+html[data-style="brutal"] .nb-ed{border-top:4px solid var(--ink);border-radius:0}
+/* TERMINAL: monospace, bracketed */
+html[data-style="terminal"] .nb-entry,html[data-style="terminal"] .nb-card{border:1px solid color-mix(in srgb,var(--hot) 55%,transparent);border-radius:0;background:transparent}
+html[data-style="terminal"] .nb-fc button,html[data-style="terminal"] .nb-prompts button{border-radius:0;font-family:var(--mono);text-transform:lowercase}
+html[data-style="terminal"] .nb-fc button::before{content:'['}html[data-style="terminal"] .nb-fc button::after{content:']'}
+html[data-style="terminal"] .nb-ed input,html[data-style="terminal"] .nb-ed textarea,html[data-style="terminal"] .nb-book input,html[data-style="terminal"] .nb-book textarea{border-radius:0;font-family:var(--mono);font-style:normal}
+html[data-style="terminal"] .nb-q,html[data-style="terminal"] .nb-body{font-family:var(--mono);font-style:normal;font-size:14px}
+html[data-style="terminal"] .nb-date,html[data-style="terminal"] .nb-tag,html[data-style="terminal"] .nb-tags span{border-radius:0}
+/* PAPER: handwritten serif, torn feel */
+html[data-style="paper"] .nb-entry,html[data-style="paper"] .nb-card{border-radius:3px;background:color-mix(in srgb,var(--paper) 88%,#c9a76a);box-shadow:0 1px 0 rgba(60,45,20,.18),0 3px 8px rgba(60,45,20,.1)}
+html[data-style="paper"] .nb-fc button,html[data-style="paper"] .nb-prompts button{border-radius:3px;font-family:Georgia,serif;font-style:italic}
