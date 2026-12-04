@@ -52,8 +52,13 @@ function composeAl(o) {
   const mn = Math.min.apply(null, offs), mx = Math.max.apply(null, offs), lo = +o.lo, hi = +o.hi;
   if (hi - lo < mx - mn) return { err: 'RANGE chhota hai. "TO" ko badhao.' };
   const gs = [];
-  const up = rev => { for (let s = lo - mn; s <= hi - mx; s++) { const g = offs.map(x => s + x); if (rev) g.reverse(); gs.push(g); } };
-  const down = () => { for (let s = hi + mn; s >= lo + mx; s--) gs.push(offs.map(x => s - x)); };
+  /* the run always lands on Sa: after the last full group, keep stepping (at most 3 more groups) until a group ends on the top Sa (or the bottom Sa when coming down) */
+  const up = rev => { let s = lo - mn; for (; s <= hi - mx; s++) { const g = offs.map(x => s + x); if (rev) g.reverse(); gs.push(g); }
+    const endOff = rev ? offs[0] : offs[offs.length - 1], sT = hi - endOff;
+    if (sT >= s && sT - s < 3) for (; s <= sT; s++) { const g = offs.map(x => s + x); if (rev) g.reverse(); gs.push(g); } };
+  const down = () => { let s = hi + mn; for (; s >= lo + mx; s--) gs.push(offs.map(x => s - x));
+    const sT = lo + offs[offs.length - 1];
+    if (sT <= s && s - sT < 3) for (; s >= sT; s--) gs.push(offs.map(x => s - x)); };
   if (o.dir === 'asc') up(false); else if (o.dir === 'rev') up(true); else if (o.dir === 'desc') down(); else { up(false); down(); }
   const G = gs.length, rest = parseFloat(o.rest) || 0; let beat = 0; const events = [], groups = [];
   gs.forEach((g, gi) => {
@@ -75,7 +80,7 @@ function composeAl(o) {
 }
 
 TOOLS.alankar = box => {
-  const A = S.alank; if (A.link == null) A.link = false; if (A.link || !A.bpm) A.bpm = S.cfg.metro.bpm; let res = null, playing = false, alive = true;
+  const A = S.alank; if (!A.dirBoth) { A.dirBoth = 1; if (A.dir === 'asc') A.dir = 'both'; } if (A.link == null) A.link = false; if (A.link || !A.bpm) A.bpm = S.cfg.metro.bpm; let res = null, playing = false, alive = true;
   const degLabel = (k, sc) => { const oct = Math.floor(k / 7), r = ((k % 7) + 7) % 7; return (oct < 0 ? '.' : '') + SW[sc[r]].n + (oct > 0 ? "'".repeat(oct) : '') + '  (' + k + ')'; };
   const optObj = (o, cur, pick) => Object.keys(o).map(k => '<option value="' + k + '" ' + (String(cur) === k ? 'selected' : '') + '>' + esc(pick ? pick(o[k]) : o[k]) + '</option>').join('');
   const rangeOpts = (cur, from, to) => { const sc = THAATS[A.thaat][1]; let s = ''; for (let k = from; k <= to; k++) s += '<option value="' + k + '" ' + (+cur === k ? 'selected' : '') + '>' + esc(degLabel(k, sc)) + '</option>'; return s; };
@@ -115,7 +120,7 @@ TOOLS.alankar = box => {
       { t: () => (THAATS[A.thaat] ? THAATS[A.thaat][0].split(' ')[0] : 'Scale'), f: 'a-thaat' },
       { t: () => 'Pattern ' + A.pat, f: 'a-pat' },
       { t: () => A.bpm + ' BPM', f: 'a-bpm' },
-      { t: () => (DIRS[A.dir] || 'Direction').toString().split(' ')[0], f: 'a-dir' },
+      { t: () => ({ asc: 'Up', rev: 'Up reversed', desc: 'Down', both: 'Up + down' }[A.dir] || 'Direction'), f: 'a-dir' },
       { t: () => (A.loop ? 'Loop on' : 'Loop off'), f: 'a-loop' }] }); }
   function fillRange() {
     q('a-lo').innerHTML = rangeOpts(A.lo, -7, 13); q('a-hi').innerHTML = rangeOpts(A.hi, -6, 14);

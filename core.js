@@ -1,5 +1,5 @@
 'use strict';
-const APP_VER = 'v133 · 4 Dec 2026';
+const APP_VER = 'v134 · 4 Dec 2026';
 /* ============ helpers ============ */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -228,7 +228,7 @@ function defaults() {
       routine: STAGES.map(s => ({ id: s.id, on: s.id !== 'ear', min: s.min }))
     },
     ex: {}, focus: {}, days: {}, best: { breath: 0 },
-    alank: { thaat: 'bilawal', lo: 0, hi: 7, pat: '1 2 3', dir: 'asc', rhythm: 'even', dyn: 'flat', rest: '0', bpm: 80, click: true, loop: false, gap: 1, auto: false, hold: true, saved: [] },
+    alank: { thaat: 'bilawal', lo: 0, hi: 7, pat: '1 2 3', dir: 'both', rhythm: 'even', dyn: 'flat', rest: '0', bpm: 80, click: true, loop: false, gap: 1, auto: false, hold: true, saved: [] },
     ear: { set: [0, 2, 4, 5, 7, 9, 11], stats: {}, sing: { c: 0, t: 0 }, ms: 700, len: 3, adapt: true, hist: [], octave: false, auto: true, mode: 'find', startSa: false },
     song: { cur: null, items: {} },
     tips: {}, quick: [], tracks: { list: [], cur: 0, loop: 'off', vol: 80, rate: 1 }

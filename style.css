@@ -2965,3 +2965,12 @@ html[data-style="soft"] body.sb #dockAdv{border-radius:14px 0 0 14px}
 .sv-pg{min-width:56px;font-size:14px}
 .meter>.row:first-child{grid-template-columns:minmax(0,1fr) 156px!important}.meter>.row:first-child select{width:156px!important;max-width:156px}
 main.stagepg>#exBox{order:2}
+
+/* ===== v134: tool setting pills — all visible, tidy, thumb-sized ===== */
+.ts-bar{align-items:flex-start;gap:10px}
+.ts-chips{flex-wrap:wrap;overflow:visible;gap:8px;flex:1;padding:0}
+.ts-chip{min-height:40px;padding:0 14px;font-size:12.5px;letter-spacing:.02em;text-transform:none;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ts-gear{width:40px;height:40px;min-width:40px}
+.al-sec{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.al-sec .btn{width:100%;min-height:44px;margin:0;justify-content:center;white-space:nowrap;padding-left:8px;padding-right:8px}
+.al-actions>.al-sec{grid-template-columns:repeat(2,minmax(0,1fr))!important}.al-sec .btn{white-space:normal!important;line-height:1.15}
