@@ -2596,3 +2596,40 @@ table.plan.ba td:nth-child(3){grid-column:2!important;grid-row:2!important;displ
 table.plan.ba td:nth-child(4){grid-column:3!important;grid-row:2!important;display:flex!important;flex-direction:column;justify-content:flex-end;align-items:center!important;text-align:center}
 table.plan.ba td[data-c]::before{display:block;margin-bottom:4px}
 }
+
+/* v125 audio panel: grouped with icons, rarely used controls tucked away */
+.dg-h{grid-column:1/-1;flex:0 0 100%;display:flex;align-items:center;gap:7px;margin:6px 0 0;font-size:10px;letter-spacing:.16em;font-weight:700;opacity:.7}
+.dg-h:first-child{margin-top:0}
+.dg-h svg{width:14px;height:14px}
+.dg-more{grid-column:1/-1;flex:0 0 100%;border-top:1px dashed var(--line);margin-top:6px;padding-top:4px}
+.dg-more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:40px;font-size:11px;letter-spacing:.14em;font-weight:700;opacity:.85}
+.dg-more>summary::-webkit-details-marker{display:none}
+.dg-more>summary svg{width:15px;height:15px}
+.dg-more>summary::after{content:'';margin-left:auto;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);opacity:.7;transition:transform .2s}
+.dg-more[open]>summary::after{transform:rotate(-135deg)}
+.dg-body{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding-top:6px}
+@media(max-width:720px){.dg-body{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;align-items:start}}
+
+/* icon + label chips, quieter filters */
+.chip .ic,.nfilters .chip svg,.setnav .chip svg,#e-modes .btn svg{width:15px;height:15px;flex:none}
+.nfilters .chip,.setnav .chip,#qnCat .chip{display:inline-flex;align-items:center;gap:6px}
+.nfilters{gap:6px}
+.nb-book .nfilters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-bottom:8px}.nb-book .nfilters::-webkit-scrollbar{display:none}
+.nb-book .nfilters .chip{flex:none}
+@media(max-width:720px){
+ .setnav{display:grid!important;grid-template-columns:repeat(6,1fr);gap:4px;overflow:visible}
+ .setnav .chip{flex-direction:column;gap:4px;padding:8px 2px;min-width:0;font-size:9px;letter-spacing:.04em;text-align:center}
+ .setnav .chip svg{width:18px;height:18px}
+ #e-modes{display:grid!important;grid-template-columns:repeat(5,1fr);gap:4px}
+ #e-modes .btn{flex-direction:column;gap:3px;padding:8px 2px;font-size:9px;letter-spacing:.04em;min-width:0}
+ #e-modes .btn svg{width:18px;height:18px}
+}
+@media(max-width:720px){
+ html[data-style] .setnav .chip{display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:4px;padding:8px 2px!important;min-width:0;width:auto;font-size:9px!important;letter-spacing:.03em!important;overflow:hidden}
+ html[data-style] .setnav .chip .lb{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ html[data-style] #e-modes .btn{display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;overflow:hidden}
+}
+/* info icon stays on the label line (labels are blocks, not columns) */
+.ctl>label{display:block!important}
+.ctl>label>select,.ctl>label>input[type=text],.ctl>label>input[type=number]{margin-top:6px!important}
+.ctl>label .info-i{display:inline-block;vertical-align:middle;margin-left:6px;flex:none;min-width:18px}

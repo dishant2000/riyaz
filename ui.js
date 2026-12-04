@@ -225,6 +225,9 @@ function buildDock() {
   const su = $('#metSub'); su.value = S.cfg.metro.sub;
   su.onchange = () => { S.cfg.metro.sub = su.value; save(); if (MT.on) metStart(); };
   themeBind($('#dockAdv')); themeSync();
+  /* audio panel: group headers get their icons; the "more" part remembers whether it was open */
+  document.querySelectorAll('#dockAdv [data-dgic]').forEach(n => { n.innerHTML = ic(n.dataset.dgic); });
+  { const mo = $('#dgMore'); if (mo) { mo.open = !!(S.cfg && S.cfg.dockMore); mo.addEventListener('toggle', () => { S.cfg.dockMore = mo.open; save(); }); } }
   $('#runbar').onclick = e => {
     const b2 = e.target.closest('[data-r]'); if (!b2) return;
     const a = b2.dataset.r;

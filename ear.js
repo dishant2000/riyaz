@@ -6,6 +6,7 @@ TOOLS.ear = box => {
   let alive = true, meterClean = null; const timers = [];
   const later = (fn, ms) => { timers.push(setTimeout(() => { if (alive) fn(); }, ms)); };
   const LEVELS = [['1 · STABLE (Sa Ga Pa)', [0, 4, 7]], ['2 · + RE MA', [0, 2, 4, 5, 7]], ['3 · ALL 7', [0, 2, 4, 5, 7, 9, 11]], ['4 · ALL 12', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]]];
+  const MIC = { find: 'ear', phrase: 'list', resolve: 'check', sing: 'mic', pocket: 'timer' };
   const MODES = [['find', 'FIND'], ['phrase', 'PHRASE'], ['resolve', 'RESOLVE'], ['sing', 'SING'], ['pocket', 'POCKET']];
   const MODE_HELP = { find: 'Ek note bajega. Feel karo aur sahi sur chuno.', phrase: 'Chhota phrase sunke sahi order me sur chuno.', resolve: 'Tension wala sur sunke batao wo kahan resolve hoga.', sing: 'Target sur bina suney gao, phir mic se check karo.', pocket: 'Phone jeb me rakho. Note bajega, thodi der baad awaaz batayegi.' };
   const GROUPS = [['STABLE', ['stable', 'restful']], ['PULLING', ['pull']], ['KOMAL / TIVRA', ['komal', 'tivra']]];
@@ -21,7 +22,7 @@ TOOLS.ear = box => {
   const stat = s => E.stats[s] || (E.stats[s] = { c: 0, t: 0 });
 
   function drawTop() {
-    $('#e-modes', box).innerHTML = MODES.map(m => '<button class="btn ' + (E.mode === m[0] ? 'on' : '') + '" data-mode="' + m[0] + '" role="tab">' + m[1] + '</button>').join('');
+    $('#e-modes', box).innerHTML = MODES.map(m => '<button class="btn ' + (E.mode === m[0] ? 'on' : '') + '" data-mode="' + m[0] + '" role="tab" data-noic aria-label="' + m[1] + '">' + ic(MIC[m[0]]) + '<span class="lb">' + m[1] + '</span></button>').join('');
     $('#e-help', box).textContent = MODE_HELP[E.mode] || '';
     const cur = LEVELS.findIndex(l => l[1].length === E.set.length && l[1].every(s => E.set.indexOf(s) >= 0));
     $('#e-lvsel', box).innerHTML = LEVELS.map((l, i) => '<option value="' + i + '"' + (i === cur ? ' selected' : '') + '>' + l[0] + '</option>').join('') + (cur < 0 ? '<option selected value="-1">Custom</option>' : '');
