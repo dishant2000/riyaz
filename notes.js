@@ -229,7 +229,11 @@ PAGES.notes = el => {
       row('stClrAl', 'Clear saved alankars', 'The saved list in the ALANKAR tab.', 'danger') +
       row('stClrEar', 'Clear ear-training stats', 'Per-swara accuracy history.', 'danger') +
       row('stClrTk', 'Clear backing-tracks list', 'All saved YouTube tracks.', 'danger') +
-      row('stClrHist', 'Clear practice history', 'Minutes, streak and heatmap (notes are kept).', 'danger') + '</section>');
+      row('stClrHist', 'Clear practice history', 'Minutes, streak and heatmap (notes are kept).', 'danger') + '</section>' +
+      '<section class="box" id="stRsBox"><h3>RESET SETTINGS TO DEFAULT</h3><p class="mut">Theme, fonts, text size, motion, sounds, drone, metronome, voice and tip settings go back to how the app first looked. <b>Your notes, history, songs, exercises and Google connection are kept.</b></p>' +
+      '<div class="row"><button class="btn danger" id="stRsCfg" data-noic>' + ic('loop') + '<span class="lb">RESET SETTINGS</span></button></div></section>' +
+      '<section class="box rs-danger" id="stRsAll"><h3>RESET WHOLE APP</h3><p class="mut">Like a fresh install: <b>everything is deleted from this device</b> (notes, history, songs, exercises, tracks, settings). Cannot be undone. Take a backup first.</p>' +
+      '<div class="row"><button class="btn" id="stRsBk" data-noic>' + ic('download') + '<span class="lb">DOWNLOAD BACKUP</span></button><button class="btn danger" id="stRsApp" data-noic>' + ic('wipe') + '<span class="lb">RESET WHOLE APP</span></button></div></section>');
     el.insertAdjacentHTML('beforeend', '<section class="box"><h3>APP VERSION</h3><p class="mut">You are running <b>' + esc(typeof APP_VER === 'string' ? APP_VER : '?') + '</b>. If new features or themes do not show up after an update, press UPDATE APP. It clears the saved copy of the app (your data is NOT touched) and reloads.</p><div class="row"><button class="btn hot" id="stUpd" data-noic>UPDATE APP</button></div></section>');
     $('#stUpd', el).onclick = async () => { try { if (navigator.serviceWorker) (await navigator.serviceWorker.getRegistrations()).forEach(r => r.unregister()); if (window.caches) (await caches.keys()).forEach(k => caches.delete(k)); } catch (e) { /* ignore */ } window.__noUnloadSave = false; location.reload(); };
     themeBind(el); themeSync();
@@ -245,6 +249,20 @@ PAGES.notes = el => {
     act('stRestTips', null, () => Object.keys(S.tips).forEach(k => (TIPS[k] || []).forEach(t => { if (!S.tips[k].includes(t)) S.tips[k].push(t); })), 'Removed tips restored.');
     act('stClrTips', 'Reset ALL tips to the originals? Your own tips will be removed.', () => { S.tips = {}; }, 'Tips reset.');
     act('stRstEx', 'Reset all exercises to defaults? Your own exercises will be removed.', () => STAGES.forEach(st => { S.ex[st.id] = copyEx(st); }), 'Exercises reset.');
+    /* settings only: keep every piece of practice data */
+    $('#stRsCfg', el).onclick = async () => {
+      if (!(await uiAsk('Reset all settings to default? Your notes, history, songs and exercises stay.', { ok: 'RESET SETTINGS', danger: 1 }))) return;
+      const keep = { sync: S.cfg.sync, routine: S.cfg.routine, notesTab: S.cfg.notesTab }, d = defaults().cfg;
+      S.cfg = Object.assign({}, d, keep); save(); toast('Settings reset'); setTimeout(() => { window.__noUnloadSave = false; location.reload(); }, 500);
+    };
+    $('#stRsBk', el).onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' })); a.download = 'riyaz-backup-' + dkey() + '.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast('Backup downloaded'); };
+    $('#stRsApp', el).onclick = async () => {
+      if (!(await uiAsk('Reset the WHOLE app? All notes, history, songs, tracks and settings on this device will be deleted.', { ok: 'CONTINUE', danger: 1 }))) return;
+      if (!(await uiAsk('Last check: this cannot be undone. Did you download a backup?', { ok: 'DELETE EVERYTHING', danger: 1 }))) return;
+      window.__noUnloadSave = true;
+      try { localStorage.removeItem(KEY); sessionStorage.clear(); if (navigator.serviceWorker) (await navigator.serviceWorker.getRegistrations()).forEach(r => r.unregister()); if (window.caches) (await caches.keys()).forEach(k => caches.delete(k)); } catch (e) { /* ignore */ }
+      location.reload();
+    };
     act('stRstRt', 'Reset the routine planner?', () => { S.cfg.routine = STAGES.map(s => ({ id: s.id, on: s.id !== 'ear', min: s.min })); }, 'Routine reset.');
     act('stClrNotes', 'Delete ALL notes (stage notes and quick notes)?', () => { Object.keys(S.days).forEach(k => { S.days[k].notes = {}; if (S.days[k].sessions) S.days[k].sessions.forEach(se => { se.notes = {}; }); }); S.quick = []; }, 'Notes cleared.');
     act('stClrAl', 'Delete all saved alankars?', () => { if (S.alank) S.alank.saved = []; }, 'Saved alankars cleared.');

@@ -624,9 +624,9 @@ PAGES.tips = el => {
 /* ---------- DATA ---------- */
 PAGES.data = el => {
   el.innerHTML =
-    '<section class="box"><h2>DATA & BACKUP</h2><p>Everything is saved in this browser\u2019s localStorage. Clearing browser data will erase it, so <b>EXPORT</b> a backup once in a while.</p>' +
+    '<section class="box"><h3>DATA & BACKUP</h3><p class="mut">Everything is saved in this browser\u2019s localStorage. Clearing browser data will erase it, so <b>EXPORT</b> a backup once in a while.</p>' +
     '<p class="mut"><b>Phone \u2194 laptop without any account:</b> EXPORT on one device, send the .json file to yourself (WhatsApp / email / Drive), then IMPORT it on the other device. Nothing is uploaded anywhere.</p>' +
-    '<div class="row"><button class="btn hot" id="exp">EXPORT BACKUP (.json)</button><label class="btn">IMPORT BACKUP<input type="file" id="imp" accept=".json" hidden></label><button class="btn sm" id="wipe">RESET EVERYTHING</button></div></section>' +
+    '<div class="row"><button class="btn hot" id="exp">EXPORT BACKUP (.json)</button><label class="btn">IMPORT BACKUP<input type="file" id="imp" accept=".json" hidden></label></div></section>' +
     '<section class="box"><h3>LEKHA JOKHA · NOTES LOG</h3><div id="log"></div></section>';
   $('#exp').onclick = () => download('riyaz-backup-' + dkey() + '.json', JSON.stringify(S, null, 1));
   $('#imp').onchange = e => {
@@ -635,7 +635,7 @@ PAGES.data = el => {
     rd.onload = () => { try { const o = JSON.parse(rd.result); localStorage.setItem(KEY, JSON.stringify(merge(defaults(), o))); location.reload(); } catch (err) { toast('File galat hai: ' + err.message); } };
     rd.readAsText(f);
   };
-  $('#wipe').onclick = async () => { if (await uiAsk('Delete EVERYTHING? This cannot be undone.', { ok: 'CONTINUE', danger: 1 }) && await uiAsk('Really sure? Did you EXPORT a backup first?', { ok: 'DELETE ALL', danger: 1 })) { localStorage.removeItem(KEY); location.reload(); } };
+  const _w = $("#wipe"); if (_w) _w.onclick = async () => { if (await uiAsk('Delete EVERYTHING? This cannot be undone.', { ok: 'CONTINUE', danger: 1 }) && await uiAsk('Really sure? Did you EXPORT a backup first?', { ok: 'DELETE ALL', danger: 1 })) { window.__noUnloadSave = true; localStorage.removeItem(KEY); location.reload(); } };
   const keys = Object.keys(S.days).sort().reverse().filter(k => daySecs(k) || Object.values(S.days[k].notes || {}).some(n => n && (n.feel || n.improve || n.next))).slice(0, 40);
   $('#log').innerHTML = keys.length ? keys.map(k => {
     const x = S.days[k];

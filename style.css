@@ -2633,3 +2633,23 @@ table.plan.ba td[data-c]::before{display:block;margin-bottom:4px}
 .ctl>label{display:block!important}
 .ctl>label>select,.ctl>label>input[type=text],.ctl>label>input[type=number]{margin-top:6px!important}
 .ctl>label .info-i{display:inline-block;vertical-align:middle;margin-left:6px;flex:none;min-width:18px}
+
+.rs-danger{border-color:var(--bad)!important}.rs-danger h3{color:var(--bad)}
+
+/* v126 phone settings: even spacing, full-width action rows */
+@media(max-width:720px){
+ main .box .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+ main .box .row>.btn{width:100%;min-width:0;justify-content:center;text-align:center;white-space:normal}
+ main .box .row>.btn.hot:only-child,main .box .row>.btn:only-child{grid-column:1/-1}
+ main .box .row>.btn[hidden]{display:none}
+ #syncBox details>summary.btn{width:100%;justify-content:center}
+ #syncBox .fld input,#lfBox .fld input{width:100%;box-sizing:border-box;font-size:13px}
+ main .box .chkl{display:flex;align-items:center;gap:10px;margin:10px 0}
+ main .box .chkl input{flex:none;margin:0}
+ main .box>p.mut,main .box>.info{margin:8px 0}
+}
+@media(max-width:720px){
+ main .box .row:has(#syUp),main .box .row:has(#exp){grid-template-columns:1fr}
+ main .box .row:has(#syUp)>.btn,main .box .row:has(#exp)>.btn{white-space:nowrap}
+ main .box>.info{font-size:13px;font-weight:600;line-height:1.45}
+}

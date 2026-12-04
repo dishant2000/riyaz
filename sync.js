@@ -129,8 +129,8 @@ const _dataPage = PAGES.data;
 PAGES.data = el => {
   const clean = _dataPage(el);
   el.insertAdjacentHTML('afterbegin',
-    '<section class="box" id="syncBox"><h2>GOOGLE DRIVE SYNC <small class="mut">(optional)</small></h2>' +
-    '<p>Turn this on if you want the same data on your phone and laptop. Data goes into one small file in your Google Drive\u2019s private "app data" folder (it does not show up among normal Drive files). The app works fully without it too.</p>' +
+    '<section class="box" id="syncBox"><h3>GOOGLE DRIVE SYNC (optional)</h3>' +
+    '<p class="mut">Turn this on if you want the same data on your phone and laptop. Data goes into one small file in your Google Drive\u2019s private "app data" folder (it does not show up among normal Drive files). The app works fully without it too.</p>' +
     '<p class="mut">Sync uses <b>your own</b> free Google project, so nothing is shared with anyone else. Don\u2019t want to set it up? Use EXPORT / IMPORT BACKUP in the box below instead.</p>' +
     '<details><summary class="btn sm">SETUP GUIDE (ek baar, ~5 min)</summary><ol class="steps">' +
     '<li>Open console.cloud.google.com and create a new project.</li>' +
@@ -140,7 +140,7 @@ PAGES.data = el => {
     '<li>Paste the Client ID below (or, as a developer, put it once in <code>config.js</code> as <code>RIYAZ_GOOGLE_CLIENT_ID</code>, then every device only needs CONNECT) → CONNECT GOOGLE. Only the "drive.appdata" permission is requested.</li>' +
     '<li>On the other device open the same link, enter the same Client ID and press SYNC NOW.</li>' +
     '</ol><p class="mut">Note: if the consent screen is in "Testing" mode Google may ask you to sign in again after a few days. This is normal.</p></details>' +
-    '<label class="fld">OAUTH CLIENT ID<input id="syId" type="text" autocomplete="off" placeholder="xxxx.apps.googleusercontent.com"></label>' +
+    '<label class="fld">OAUTH CLIENT ID<input id="syId" type="text" autocomplete="off" placeholder="…apps.googleusercontent.com"></label>' +
     '<div class="row"><button class="btn hot" id="syConn">CONNECT GOOGLE</button><button class="btn" id="syNow">⇅ SYNC NOW</button></div>' +
     '<div class="row"><button class="btn sm" id="syUp">⬆ UPLOAD (overwrite Drive)</button><button class="btn sm" id="syDown">⬇ DOWNLOAD (overwrite this device)</button><button class="btn sm" id="syOff">DISCONNECT</button></div>' +
     '<label class="chkl"><input type="checkbox" id="syAuto"> AUTO SYNC: upload automatically after changes (once connected)</label>' +
