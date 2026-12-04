@@ -216,48 +216,43 @@ TOOLS.sovt = box => {
   const pick = new Set(Array.isArray(d.sovtPick) ? d.sovtPick.filter(id => list.some(e => e.id === id)) : sugg);
   const GL = { a: 7, b: 12, c: 4 };
   box.innerHTML =
-    '<h4>10 SOVT EXERCISES (GUIDED)</h4><p class="mut">★ = today’s picks. ☆ to add or remove.</p>' +
-    '<div class="row"><label>GLIDE SPEED <select id="gs"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label><label>REF Sa LENGTH <select id="rl"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label><button class="btn sm" data-g="s">SILENCE</button><button class="btn sm" data-pkr="1" data-noic>↺ SUGGESTED FOR TODAY</button></div>' +
-    '<div class="sv-bar"><div class="sv-seg"><button class="btn sm" data-sv="one" data-noic>ONE BY ONE</button><button class="btn sm" data-sv="list" data-noic>LIST</button></div><span class="sv-nav"><button class="btn sm" data-svn="-1" data-noic aria-label="Previous exercise">‹</button><b class="sv-pg">1 / 1</b><button class="btn sm" data-svn="1" data-noic aria-label="Next exercise">›</button></span></div>' +
-    '<div class="sv-track" id="svT">' + list.map(e => '<details class="gcard ' + (pick.has(e.id) ? 'pick' : '') + '" ' + (pick.has(e.id) ? 'open' : '') + '><summary><b>' + esc(e.name) + '</b> ' + (pick.has(e.id) ? '<span class="tag today">★ AAJ</span> ' : '') + '<span class="tag">' + (e.sec || 30) + 's</span></summary>' +
+    '<div id="svSet"><h4>CHOOSE TODAY’S EXERCISES</h4><p class="mut">Tick the ones you want in today’s practice.</p><div class="pk-list">' + list.map(e => '<label class="pk-it"><input type="checkbox" data-pkc="' + e.id + '"' + (pick.has(e.id) ? ' checked' : '') + '><span><b>' + esc(e.name) + '</b><small>' + (e.sec || 30) + 's</small></span></label>').join('') + '</div>' +
+    '<div class="row"><button class="btn sm" data-pkr="1" data-noic>↺ SUGGESTED FOR TODAY</button></div><h4>TIMING</h4>' +
+    '<div class="row"><label>GLIDE SPEED <select id="gs"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label><label>REF Sa LENGTH <select id="rl"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label><button class="btn sm" data-g="s">SILENCE</button></div></div>' +
+    '<div class="sv-bar"><span class="sv-nav"><button class="btn sm" data-svn="-1" data-noic aria-label="Previous exercise">‹</button><b class="sv-pg">1 / 1</b><button class="btn sm" data-svn="1" data-noic aria-label="Next exercise">›</button></span></div>' +
+    '<div class="sv-track" id="svT">' + list.map(e => '<details class="gcard" data-id="' + e.id + '" open><summary><b>' + esc(e.name) + '</b> ' + '<span class="tag">' + (e.sec || 30) + 's</span></summary>' +
       '<p>' + esc(e.how) + '</p>' + (e.tip ? '<p class="snip">TIP: ' + esc(e.tip) + '</p>' : '') +
-      '<div class="row"><button class="btn hot sm" data-tm="' + e.id + '">▶ TIMER</button><button class="btn sm" data-ps="' + e.id + '" data-noic hidden>❚❚ PAUSE</button><button class="btn sm pkb" data-pk="' + e.id + '" data-noic aria-pressed="' + pick.has(e.id) + '">' + (pick.has(e.id) ? '★ TODAY' : '☆ ADD TO TODAY') + '</button><span class="tag" data-tv="' + e.id + '">' + fmt(e.sec || 30) + '</span>' +
+      '<div class="row"><button class="btn hot sm" data-tm="' + e.id + '">▶ TIMER</button><button class="btn sm" data-ps="' + e.id + '" data-noic hidden>❚❚ PAUSE</button><span class="tag" data-tv="' + e.id + '">' + fmt(e.sec || 30) + '</span>' +
       (e.ref != null ? '<button class="btn sm" data-rf="' + e.ref + '" data-sec="' + Math.min(8, e.sec || 5) + '">♪ REF Sa</button>' : '') +
       (e.glide ? '<button class="btn sm" data-gl="' + e.glide + '">~ GLIDE REF</button>' : '') + '</div></details>').join('') + '</div>' +
     '<h4 class="sv-mh">LIVE PITCH METER (retest: Sa hold)</h4><div id="mt"></div>' +
     '<hr><h4>BEFORE → AFTER</h4><table class="plan"><tr><td></td><td><b>BEFORE</b></td><td><b>AFTER</b></td><td><b>Δ</b></td></tr>' +
     MET.map(m => '<tr><td>' + m[1] + '</td><td><select data-ba="b.' + m[0] + '">' + opt(d.sovt.b[m[0]]) + '</select></td><td><select data-ba="a.' + m[0] + '">' + opt(d.sovt.a[m[0]]) + '</select></td><td id="dl-' + m[0] + '">-</td></tr>').join('') + '</table>';
-  { const rw = $('#gs', box) && $('#gs', box).closest('.row'); if (rw) ToolSheet.mount(box, rw, { title: 'SOVT SETTINGS', chips: [{ t: () => 'Glide ' + $('#gs').value + 's', f: 'gs' }, { t: () => 'Ref Sa ' + $('#rl').value + 's', f: 'rl' }] }); }
+  let shM = null; { const st = $('#svSet', box); if (st) shM = ToolSheet.mount(box, st, { title: 'SOVT EXERCISES', chips: [{ t: () => 'Exercises ' + (pick.size || list.length) + ' of ' + list.length, f: 'svSet' }, { t: () => 'Glide ' + $('#gs').value + 's', f: 'gs' }, { t: () => 'Ref Sa ' + $('#rl').value + 's', f: 'rl' }] }); }
   /* timer row first, text below: the timer is the first thing you see on a small screen */
   box.querySelectorAll('details.gcard').forEach(c => { const r = c.querySelector('.row'), p = c.querySelector('p'); if (r && p) c.insertBefore(r, p); });
-  const track = $('#svT', box), view = () => (S.cfg.sovtView === 'list' ? 'list' : 'one');
+  const track = $('#svT', box), view = () => 'one';
   const vis = () => [...track.querySelectorAll('details.gcard:not(.sv-hide)')];
   const pg = () => { const v = vis(), w = track.clientWidth || 1, i = view() === 'one' ? Math.min(v.length - 1, Math.round(track.scrollLeft / w)) : 0; const el = $('.sv-pg', box); if (el) el.textContent = (v.length ? i + 1 : 0) + ' / ' + v.length; return i; };
   function applyView() {
     const one = view() === 'one'; box.classList.toggle('sv-one', one);
     box.querySelectorAll('[data-sv]').forEach(b => b.classList.toggle('on', b.dataset.sv === view()));
-    track.querySelectorAll('details.gcard').forEach(c => { const id = c.querySelector('[data-pk]').dataset.pk; const hide = one && pick.size > 0 && !pick.has(id); c.classList.toggle('sv-hide', hide); if (one && !hide) c.open = true; });
+    track.querySelectorAll('details.gcard').forEach(c => { const id = c.dataset.id; const hide = one && pick.size > 0 && !pick.has(id); c.classList.toggle('sv-hide', hide); if (one && !hide) c.open = true; });
     if (one) track.scrollLeft = 0; pg();
   }
   const goto = i => { const v = vis(); if (!v.length) return; i = Math.max(0, Math.min(v.length - 1, i)); track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' }); setTimeout(pg, 350); };
   track.addEventListener('scroll', () => { clearTimeout(track._t); track._t = setTimeout(pg, 80); });
   addEventListener('resize', pg);
   const upd = () => MET.forEach(m => { const b = +d.sovt.b[m[0]], a = +d.sovt.a[m[0]]; const el = $('#dl-' + m[0], box); if (b && a) { const x = a - b; el.textContent = (x > 0 ? '+' : '') + x; el.style.color = x > 0 ? 'green' : x < 0 ? 'red' : ''; el.style.fontWeight = 700; } else el.textContent = '-'; });
-  box.onchange = e => { const s = e.target.closest('[data-ba]'); if (!s) return; const p = s.dataset.ba.split('.'); d.sovt[p[0]][p[1]] = s.value ? +s.value : undefined; save(); upd(); };
+  const sumChips = () => { if (shM) shM.sum(); };
+  box.onchange = e => { const k = e.target.closest && e.target.closest('[data-pkc]'); if (k) { if (k.checked) pick.add(k.dataset.pkc); else pick.delete(k.dataset.pkc); d.sovtPick = [...pick]; save(); applyView(); sumChips(); return; } const s = e.target.closest('[data-ba]'); if (!s) return; const p = s.dataset.ba.split('.'); d.sovt[p[0]][p[1]] = s.value ? +s.value : undefined; save(); upd(); };
   const tm = {};
   const stopT = id => { if (window.TipFlow && TipFlow.sub && TipFlow.sub.id === id) TipFlow.sub = null; if (tm[id]) { clearInterval(tm[id].iv); delete tm[id]; } const e = S.ex.sovt.find(x => x.id === id); const v = box.querySelector('[data-tv="' + id + '"]'); if (v && e) v.textContent = fmt(e.sec || 30); const b = box.querySelector('[data-tm="' + id + '"]'); if (b) b.textContent = '▶ TIMER'; const pb = box.querySelector('[data-ps="' + id + '"]'); if (pb) { pb.hidden = true; pb.textContent = '❚❚ PAUSE'; } };
   box.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.g === 's') { killVoices(); return; }
-    if (b.dataset.sv) { S.cfg.sovtView = b.dataset.sv; save(); applyView(); return; }
     if (b.dataset.svn) { goto(pg() + +b.dataset.svn); return; }
-    if (b.dataset.pk || b.dataset.pkr) {
-      if (b.dataset.pkr) { delete d.sovtPick; pick.clear(); sugg.forEach(id => pick.add(id)); }
-      else { const id = b.dataset.pk; if (pick.has(id)) pick.delete(id); else pick.add(id); d.sovtPick = [...pick]; }
-      if (b.dataset.pkr) save(); else save();
-      box.querySelectorAll('details.gcard').forEach((c, i) => { const id = list[i].id, on = pick.has(id); c.classList.toggle('pick', on); const sm = c.querySelector('summary'); const tg = sm.querySelector('.tag.today'); if (on && !tg) sm.querySelector('b').insertAdjacentHTML('afterend', ' <span class="tag today">★ AAJ</span>'); else if (!on && tg) tg.remove(); const pb = c.querySelector('.pkb'); pb.textContent = on ? '★ TODAY' : '☆ ADD TO TODAY'; pb.setAttribute('aria-pressed', on); }); applyView();
-      return;
-    }
+    if (b.dataset.pkr) { delete d.sovtPick; pick.clear(); sugg.forEach(id => pick.add(id)); save(); document.querySelectorAll('[data-pkc]').forEach(c => { c.checked = pick.has(c.dataset.pkc); }); applyView(); sumChips(); return; }
     if (b.dataset.rf != null) { refTone(+b.dataset.rf, +($('#rl').value) || 5); return; }
     if (b.dataset.gl) { const sec = +$('#gs').value; killVoices(); glidePath([{ semi: 0 }, { semi: GL[b.dataset.gl], sec: sec }, { semi: 0, sec: sec }]); return; }
     if (b.dataset.ps) { const q = tm[b.dataset.ps]; if (!q) return; if (q.pa) { q.end = Date.now() + q.pa; q.pa = 0; b.textContent = '❚❚ PAUSE'; } else { q.pa = Math.max(0, q.end - Date.now()); b.textContent = '▶ RESUME'; } if (TipFlow.sub && TipFlow.sub.id === b.dataset.ps) TipFlow.sub.paused = !!q.pa; return; }
