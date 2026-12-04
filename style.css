@@ -2820,3 +2820,30 @@ a.zn-chip{text-decoration:none}
 #zen .zn-orb small{color:var(--mut)}
 .zn-t-breath .pphase{color:#fff!important;font-size:24px;letter-spacing:.1em}
 .zn-t-breath .pfill{background:rgba(244,180,0,.5)!important}
+
+/* ===== v130 audit fixes ===== */
+/* touch targets: 44px in zen, a larger invisible hit area for the (i) buttons */
+#zen .zn-chip,.zn-tool .btn,.zn-tool .chip,.zn-tool button.sm{min-height:44px!important}
+.zn-tool .chip{min-width:48px}
+#zen .zn-sa select{min-height:42px}
+#zen .zn-rb small,#zen .zn-orb small,#zen .zn-kick,#zen .zn-next{font-size:11px}
+.zn-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.info-i{position:relative}
+.info-i::after{content:"";position:absolute;inset:-9px}
+details.gcard>summary{min-height:40px}
+/* text that was 9px */
+.stats span,.prog .lbl{font-size:10.5px!important}
+.nb-tab,.nb-tab.on{font-size:11px!important}
+@media(max-width:720px){
+ .setnav .chip,html[data-style] .setnav .chip,#e-modes .btn,html[data-style] #e-modes .btn{font-size:10.5px!important}
+ .setnav .chip .lb,#e-modes .btn .lb{font-size:10.5px}
+}
+/* zen in landscape: clock and name on the left, the exercise on the right */
+@media(max-height:480px) and (orientation:landscape){
+ #zen .zn-in{max-width:880px}
+ #zen .zn-mid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr);grid-auto-rows:min-content;align-content:center;column-gap:28px;row-gap:6px;overflow-y:auto}
+ #zen .zn-mid>.zn-name,#zen .zn-mid>.zn-step,#zen .zn-mid>.zn-orb{grid-column:1;justify-self:center}
+ #zen .zn-mid>.zn-tool-slot,#zen .zn-mid>.zn-panel,#zen .zn-mid>.zn-acts{grid-column:2;grid-row:1/span 4;align-self:center}
+ #zen .zn-mid>.zn-acts{grid-row:5}
+ #zen .zn-bot{min-height:0}
+}

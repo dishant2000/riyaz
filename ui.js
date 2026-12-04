@@ -427,9 +427,9 @@ PAGES.today = el => {
     const R = S.cfg.routine; const total = R.filter(r => r.on).reduce((a, r) => a + (+r.min || 0), 0);
     $('#plan').innerHTML = '<table class="plan">' + R.map((r, i) => {
       const st = stageById(r.id);
-      return '<tr class="' + (r.on ? '' : 'off') + '"><td><input type="checkbox" data-on="' + r.id + '" ' + (r.on ? 'checked' : '') + '></td>' +
+      return '<tr class="' + (r.on ? '' : 'off') + '"><td><input type="checkbox" aria-label="Include ' + stageById(r.id).short + ' in the routine" data-on="' + r.id + '" ' + (r.on ? 'checked' : '') + '></td>' +
         '<td><b>' + st.n + '</b> ' + esc(st.short) + '</td>' +
-        '<td class="num"><span class="stp"><button class="btn sm" data-m="' + r.id + '" data-d="-1">−</button><input type="number" min="0" max="120" value="' + r.min + '" data-min="' + r.id + '"><button class="btn sm" data-m="' + r.id + '" data-d="1">+</button><i>MIN</i></span></td>' +
+        '<td class="num"><span class="stp"><button class="btn sm" data-m="' + r.id + '" data-d="-1" aria-label="One minute less">−</button><input type="number" min="0" max="120" value="' + r.min + '" data-min="' + r.id + '" aria-label="' + stageById(r.id).short + ' minutes"><button class="btn sm" data-m="' + r.id + '" data-d="1" aria-label="One minute more">+</button><i>MIN</i></span></td>' +
         '<td class="pa"><span class="pbtns"><span class="pmv"><button class="btn sm" data-mv="' + i + '" data-d="-1" aria-label="Move up">▲</button><button class="btn sm" data-mv="' + i + '" data-d="1" aria-label="Move down">▼</button></span><a class="btn sm" href="#' + r.id + '">OPEN</a></span></td></tr>';
     }).join('') + '</table><div class="row"><span class="tag big">TOTAL ' + total + ' MIN</span><button class="btn" data-fit="30">FIT TO 30</button><button class="btn" data-fit="20">FIT TO 20</button><button class="btn" data-fit="10">LIGHT DAY (10)</button><button class="btn sm" data-reset="1">RESET DEFAULT</button></div>';
     drawStats();

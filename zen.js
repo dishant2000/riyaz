@@ -32,9 +32,10 @@
     if (v === 'idle') {
       const sa = saOptions(), sl = sessLast();
       return '<div class="zn-top">' + close + '</div><div class="zn-mid">' +
-        '<button class="zn-orb zn-start" data-noic data-z="start" aria-label="Start riyaz, ' + tot + ' minutes"><span class="zn-orbfill"></span><b>' + ic('play', 'solo') + '</b><small>' + (sl ? 'NEW SESSION' : 'START') + '</small></button>' +
-        '<div class="zn-meta">' + tot + ' MIN</div>' +
-        (sl ? '<button class="zn-chip" data-z="cont">' + ic('loop') + '<span>CONTINUE · ' + esc(sessTag(sl)) + '</span></button>' : '') + '</div>' +
+        (tot ? '' : '<div class="zn-kick">NO STAGES ON</div>') +
+        '<button class="zn-orb zn-start" data-noic data-z="start"' + (tot ? '' : ' disabled') + ' aria-label="Start riyaz, ' + tot + ' minutes"><span class="zn-orbfill"></span><b>' + ic('play', 'solo') + '</b><small>' + (sl ? 'NEW SESSION' : 'START') + '</small></button>' +
+        '<div class="zn-meta">' + (tot ? tot + ' MIN' : 'Switch some stages on in Plan (Today page)') + '</div>' +
+        (sl && tot ? '<button class="zn-chip" data-z="cont">' + ic('loop') + '<span>CONTINUE · ' + esc(sessTag(sl)) + '</span></button>' : '') + '</div>' +
         '<div class="zn-bot"><div class="zn-opts">' + drone + (sa ? '<label class="zn-chip zn-sa"><span>SA</span><select id="znSa" aria-label="Sa (base note)">' + sa.html + '</select></label>' : '') + '</div></div>';
     }
     if (v === 'end') {
@@ -101,7 +102,9 @@
       Z.toolEl = document.createElement('div'); Z.toolEl.className = 'zn-tool zn-t-' + id; Z.toolStage = id;
       slot.appendChild(Z.toolEl);   // attach first: some tools look themselves up by id
       if (id === 'ear' && S.ear) { Z.earMode = S.ear.mode; S.ear.mode = 'find'; }
+      Z.pacerOff = false;
       try { Z.toolClean = TOOLS[id](Z.toolEl) || null; } catch (e) { console.error(e); }
+      if (id === 'ear') { const fb = Z.toolEl.querySelector('#f-fb'); if (fb) fb.textContent = 'TAP NEXT NOTE'; }
       if (id === 'breath') setTimeout(() => { const g = Z.toolEl && Z.toolEl.querySelector('#bs'); if (g && /START/i.test(g.textContent)) g.click(); }, 150);
     }
     if (id === 'breath') {   // pick the pacer preset that matches the exercise now running
@@ -138,6 +141,13 @@
     }
   }
   function loop() {
+    if (Run.on && Z.toolStage === 'breath' && Z.toolEl) {   // the breath pacer follows pause / time-up
+      const g = Z.toolEl.querySelector('#bs'); if (g) {
+        const running = !/START/i.test(g.textContent), want = !Run.paused && !Run.ask;
+        if (!want && running) { g.click(); Z.pacerOff = true; } else if (want && !running && Z.pacerOff) { g.click(); Z.pacerOff = false; }
+      }
+    }
+    if (Run.on && Z.lastStage !== Run.i) { Z.lastStage = Run.i; const lv = root && root.querySelector('#znLive'); if (lv) lv.textContent = 'Stage ' + (Run.i + 1) + ' of ' + Run.list.length + ': ' + stageById(Run.list[Run.i].id).name; }
     if (Run.on) Z.sawRun = true;
     else if (Z.sawRun) {
       Z.sawRun = false; Z.ended = Run.fin || { done: false }; unmountTool();
@@ -148,7 +158,7 @@
 
   function build() {
     root = document.createElement('div'); root.id = 'zen'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Zen mode');
-    root.innerHTML = '<div class="zn-in"></div>';
+    root.innerHTML = '<div class="zn-sr" id="znLive" role="status" aria-live="polite"></div><div class="zn-in"></div>';
     document.body.appendChild(root);
     root.addEventListener('click', onClick);
     root.addEventListener('change', e => { if (e.target.id === 'znSa') { const s = document.getElementById('saSel'); if (s) { s.value = e.target.value; s.dispatchEvent(new Event('change', { bubbles: true })); } } });
@@ -159,10 +169,12 @@
     else if (a === 'mic') { Z.mt = !Z.mt; root.classList.toggle('zn-showmt', Z.mt); draw(true); }
     else if (a === 'drone') { if (DR.on) droneStop(); else droneStart(); Z.byZen = false; draw(true); }
     else if (a === 'start') {
+      if (!plan().length) return;
       ac(); Z.ended = null;
       if (!DR.on && S.cfg.zenDrone !== false) { try { droneStart(); Z.byZen = true; } catch (x) { /* ignore */ } }
       runStart(); draw(true);
     } else if (a === 'cont') {
+      if (!plan().length) return;
       ac(); Z.ended = null;
       if (!DR.on && S.cfg.zenDrone !== false) { try { droneStart(); Z.byZen = true; } catch (x) { /* ignore */ } }
       runStart(true); draw(true);
@@ -188,6 +200,7 @@
   Z.show = function () {
     if (Z.open) return; if (!root) build();
     if (window.TAB && TAB !== 'today' && typeof setTab === 'function') setTab('today', false);
+    try { history.pushState({ zen: 1 }, '', location.href); Z.pushed = true; } catch (e) { Z.pushed = false; }
     Z.open = true; Z.back = document.activeElement; Z.ended = null; Z.sawRun = !!Run.on; Z.key = '';
     document.body.classList.add('zen-on');
     try { Z.theme = S.cfg.theme; applyTheme(resolveTheme('studio', 'gold', 'dark')); } catch (e) { /* ignore */ }   // zen always looks the same, whatever theme the app uses
@@ -197,7 +210,8 @@
     Z.iv = setInterval(loop, 250);
   };
   Z.hide = function () {
-    if (!Z.open) return; Z.open = false; clearInterval(Z.iv); unmountTool(); try { killVoices(); } catch (e) { /* ignore */ }
+    if (!Z.open) return; Z.open = false; clearInterval(Z.iv); Z.lastStage = -1;
+    if (Z.pushed) { Z.pushed = false; try { history.back(); } catch (e) { /* ignore */ } } unmountTool(); try { killVoices(); } catch (e) { /* ignore */ }
     document.body.classList.remove('zen-on');
     try { if (Z.theme) applyTheme(Z.theme); Z.theme = null; } catch (e) { /* ignore */ }
     ['dock', 'tabs', 'main'].forEach(id => { const n = document.getElementById(id); if (n) n.inert = false; });
@@ -206,6 +220,7 @@
     if (window.TAB === 'today' && typeof setTab === 'function') setTab('today', false);
     if (typeof drawRunbar === 'function') drawRunbar();
   };
+  window.addEventListener('popstate', () => { if (Z.open) { Z.pushed = false; Z.hide(); } });
   document.addEventListener('keydown', onKey);
   document.addEventListener('keydown', e => { if (root && e.key !== 'Escape') root.classList.add('zn-kb'); }, true);
   document.addEventListener('pointerdown', () => { if (root) root.classList.remove('zn-kb'); }, true);
