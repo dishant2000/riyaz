@@ -3284,3 +3284,55 @@ html[data-style="hollow"] #hkBanner i{display:block;height:1px;margin-top:8px;ba
 html[data-style="hollow"] #hkBanner.on{animation:hkArea 3.2s ease both}
 @keyframes hkArea{0%{opacity:0;transform:translateX(14px)}14%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){html[data-style="hollow"] #hkBanner.on{animation:none;opacity:0}}
+
+/* ===== v146: HALLOWNEST area scenery (hollow.js) — layered depth, lights, particles, stone cards ===== */
+#hkScene{display:none}
+html[data-style="hollow"]{background:var(--bg) radial-gradient(ellipse 90% 50% at 50% -8%,color-mix(in srgb,var(--hot) 13%,transparent),transparent 70%) fixed}
+html[data-style="hollow"] body{background:transparent!important}
+html[data-style="hollow"] body::after{z-index:-1}
+html[data-style="hollow"] #hkScene{display:block;position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden}
+#hkScene .hk-l{position:absolute;left:-4%;top:-5%;will-change:transform}
+#hkScene svg{display:block}
+#hkScene .hk-far{fill:color-mix(in srgb,var(--hot) 9%,color-mix(in srgb,var(--bg) 80%,#fff 6%));stroke:none;filter:blur(1.6px);opacity:.85}
+#hkScene .hk-far .hk-line{fill:none;stroke:color-mix(in srgb,var(--hot) 22%,var(--bg));stroke-width:1.2}
+#hkScene .hk-far .hk-cry{fill:color-mix(in srgb,var(--hot) 22%,var(--bg));stroke:color-mix(in srgb,var(--hot) 40%,transparent);stroke-width:1}
+#hkScene .hk-mid{fill:color-mix(in srgb,var(--bg) 55%,#000);filter:drop-shadow(0 -1px 0 color-mix(in srgb,var(--hot) 38%,transparent)) drop-shadow(0 0 14px rgba(0,0,0,.7))}
+#hkScene .hk-mid .hk-line{fill:none;stroke:color-mix(in srgb,var(--bg) 40%,#000);stroke-width:3}
+#hkScene .hk-mid .hk-cry{fill:color-mix(in srgb,var(--hot) 20%,#000);stroke:color-mix(in srgb,var(--hot) 70%,transparent);stroke-width:1.2}
+#hkScene .hk-blob{fill:var(--hot);opacity:.55;filter:drop-shadow(0 0 10px var(--hot))}
+#hkScene .hk-win{fill:var(--hot2);opacity:.35}
+#hkScene .hk-glow{mix-blend-mode:screen}
+#hkScene .hk-lamp{fill:var(--hot2);filter:drop-shadow(0 0 8px var(--hot2)) drop-shadow(0 0 26px var(--hot));animation:hkLamp 5s ease-in-out infinite}
+#hkScene .hk-lamp:nth-child(2n){animation-delay:-2.3s}
+@keyframes hkLamp{50%{opacity:.55}}
+/* particles per area */
+#hkScene .hk-fx{position:absolute;inset:0}
+#hkScene .hk-fx i{position:absolute;display:block;width:calc(3px*var(--s));height:calc(3px*var(--s));border-radius:50%;background:var(--hot);opacity:0;animation:hkUp 12s linear infinite;box-shadow:0 0 6px var(--hot)}
+@keyframes hkUp{0%{opacity:0;transform:translate(0,30px)}15%{opacity:.7}85%{opacity:.5}100%{opacity:0;transform:translate(20px,-160px)}}
+#hkScene .hk-rain i{width:1px;height:calc(28px*var(--s));border-radius:0;background:linear-gradient(transparent,color-mix(in srgb,var(--hot2) 70%,transparent));box-shadow:none;animation-name:hkRain;animation-duration:1.1s!important}
+@keyframes hkRain{0%{opacity:0;transform:translate(0,-60vh) rotate(8deg)}10%{opacity:.6}100%{opacity:.6;transform:translate(-40px,60vh) rotate(8deg)}}
+#hkScene .hk-glint i{width:calc(4px*var(--s));height:calc(4px*var(--s));border-radius:0;transform:rotate(45deg);background:var(--hot2);animation-name:hkGlint;box-shadow:0 0 10px var(--hot),0 0 2px #fff}
+@keyframes hkGlint{0%,70%,100%{opacity:0;transform:rotate(45deg) scale(.3)}80%{opacity:.95;transform:rotate(45deg) scale(1.2)}}
+#hkScene .hk-wind i{width:calc(24px*var(--s));height:1px;border-radius:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ink) 60%,transparent),transparent);box-shadow:none;animation-name:hkWind}
+@keyframes hkWind{0%{opacity:0;transform:translateX(-30vw)}20%{opacity:.6}100%{opacity:0;transform:translateX(40vw)}}
+#hkScene .hk-blob i{width:calc(7px*var(--s));height:calc(7px*var(--s));background:var(--hot);box-shadow:0 0 12px var(--hot)}
+#hkScene .hk-bubble i{width:calc(6px*var(--s));height:calc(6px*var(--s));background:transparent;border:1px solid color-mix(in srgb,var(--hot2) 70%,transparent);box-shadow:none}
+#hkScene .hk-petal i{width:calc(6px*var(--s));height:calc(3px*var(--s));border-radius:60% 0;background:var(--hot);animation-name:hkFall;box-shadow:none}
+#hkScene .hk-ash i{background:color-mix(in srgb,var(--ink) 70%,transparent);box-shadow:none;animation-name:hkFall}
+@keyframes hkFall{0%{opacity:0;transform:translate(0,-40px) rotate(0)}15%{opacity:.7}100%{opacity:0;transform:translate(-50px,180px) rotate(300deg)}}
+#hkScene .hk-mote i{background:var(--hot2);opacity:0}
+/* cards: carved stone — fine grain, top light, bottom shade, and a touch of translucency so the world shows at the edges */
+html[data-style="hollow"]{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+html[data-style="hollow"] .box,html[data-style="hollow"] section.box{background:var(--grain),linear-gradient(180deg,color-mix(in srgb,var(--ink) 4%,color-mix(in srgb,var(--paper) 90%,transparent)),color-mix(in srgb,var(--paper) 86%,transparent));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 10%,transparent),inset 0 -14px 24px -14px rgba(0,0,0,.6),inset 0 0 0 3px color-mix(in srgb,var(--bg) 70%,transparent),inset 0 0 0 4px color-mix(in srgb,var(--line) 60%,transparent),0 14px 34px rgba(0,0,0,.6),0 2px 0 rgba(0,0,0,.5)}
+html[data-style="hollow"] section.box.hero,html[data-style="hollow"] .hero{background:var(--grain),radial-gradient(ellipse at 30% 0,color-mix(in srgb,var(--hot) 15%,var(--paper)),color-mix(in srgb,var(--paper) 88%,transparent) 72%)}
+html[data-style="hollow"] .btn{background-image:var(--grain)}
+html[data-style="hollow"] .hero .stats div,html[data-style="hollow"] .mstat{background:var(--grain),rgba(0,0,0,.32);box-shadow:inset 0 2px 6px rgba(0,0,0,.55),inset 0 -1px 0 color-mix(in srgb,var(--ink) 8%,transparent)}
+@media(prefers-reduced-motion:reduce){#hkScene .hk-l{transform:none!important}}
+#hkScene .hk-far{fill:color-mix(in srgb,var(--hot) 14%,color-mix(in srgb,var(--bg) 78%,#fff 9%));opacity:.95}
+#hkScene .hk-far .hk-line{stroke:color-mix(in srgb,var(--hot) 34%,var(--bg));stroke-width:1.4}
+#hkScene .hk-blob{opacity:.32}
+#hkScene::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,color-mix(in srgb,var(--hot) 9%,transparent),transparent 35%),radial-gradient(ellipse 70% 55% at 50% 45%,transparent,rgba(0,0,0,.55));pointer-events:none}
+/* cards let the world show through, like panes of dark glass set into stone */
+html[data-style="hollow"] .box,html[data-style="hollow"] section.box{-webkit-backdrop-filter:blur(3px) saturate(1.1);backdrop-filter:blur(3px) saturate(1.1);background:var(--grain),linear-gradient(180deg,color-mix(in srgb,var(--paper) 80%,transparent),color-mix(in srgb,var(--paper) 72%,transparent))}
+html[data-style="hollow"] section.box.hero,html[data-style="hollow"] .hero{background:var(--grain),radial-gradient(ellipse at 30% 0,color-mix(in srgb,var(--hot) 15%,color-mix(in srgb,var(--paper) 85%,transparent)),color-mix(in srgb,var(--paper) 74%,transparent) 72%)}
+html[data-style="hollow"] nav#tabs,html[data-style="hollow"] body.sb nav#tabs{background-color:color-mix(in srgb,var(--paper) 78%,transparent);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
