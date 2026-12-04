@@ -128,7 +128,7 @@ function chkList(box, key, items) {
 TOOLS.breath = box => {
   const P = { 'Anulom Vilom': [4, 4, 4, 0], 'Vocal breath': [4, 0, 12, 0], 'Long exhale (S/F hiss)': [4, 0, 20, 0], 'Box 4-4-4-4': [4, 4, 4, 4], 'Pulse 1/sec': [0.5, 0, 0.5, 0] };
   box.innerHTML =
-    '<h4>BREATH PACER</h4><div class="pacer"><div class="pfill" id="pf"></div><div class="pphase" id="pp">READY</div></div>' +
+    '<h4>BREATH PACER</h4><div class="pacer" id="pcr"><div class="porb"><i class="pring"></i><i class="pcore"></i><div class="ptxt"><div class="pphase" id="pp">Ready</div><div class="pnum" id="pn"></div></div></div><span id="pf" hidden></span></div>' +
     '<div class="row">' + Object.keys(P).map(k => '<button class="btn sm" data-p="' + esc(k) + '">' + esc(k) + '</button>').join('') + '</div>' +
     '<div class="num4"><label>IN <input id="bi" type="number" step="0.5" min="0" value="4"></label><label>HOLD <input id="bh" type="number" step="0.5" min="0" value="0"></label><label>OUT <input id="bo" type="number" step="0.5" min="0" value="8"></label><label>HOLD <input id="bh2" type="number" step="0.5" min="0" value="0"></label></div>' +
     '<div class="row">' +
@@ -154,7 +154,7 @@ TOOLS.breath = box => {
   };
   VoiceClips.bind($('#bvs', box));
   $('#bv', box).onchange = e => { S.cfg.breathVoice = e.target.checked; save(); if (!e.target.checked) { try { speechSynthesis.cancel(); } catch (x) { /* ignore */ } } };
-  function stopP() { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* ignore */ } if (run) cancelAnimationFrame(run.raf); run = null; $('#bs', box).textContent = 'START ▶'; $('#bre', box).hidden = true; $('#bre', box).classList.remove('hot'); $('#pf', box).style.width = '0'; $('#pp', box).textContent = 'READY'; }
+  function stopP() { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* ignore */ } if (run) cancelAnimationFrame(run.raf); run = null; $('#bs', box).textContent = 'START ▶'; $('#bre', box).hidden = true; $('#bre', box).classList.remove('hot'); $('#pcr', box).style.setProperty('--lvl', 0); $('#pp', box).textContent = 'Ready'; $('#pn', box).textContent = ''; }
   function startP() {
     const raw = [['INHALE', +$('#bi', box).value], ['HOLD', +$('#bh', box).value], ['EXHALE', +$('#bo', box).value], ['HOLD', +$('#bh2', box).value]].filter(x => x[1] > 0);
     if (!raw.length) { toast('Timings daalo'); return; }
@@ -170,10 +170,10 @@ TOOLS.breath = box => {
       while (i < run.seq.length - 1 && r >= run.seq[i].lead + run.seq[i].len) { r -= run.seq[i].lead + run.seq[i].len; i++; }
       const s = run.seq[i], inLead = r < s.lead, e = inLead ? 0 : r - s.lead, p = clamp(e / s.len, 0, 1), prev = run.seq[(i + run.seq.length - 1) % run.seq.length];
       let lvl; if (s.nm === 'INHALE') lvl = inLead ? 0 : p; else if (s.nm === 'EXHALE') lvl = inLead ? 1 : 1 - p; else lvl = prev.nm === 'INHALE' ? 1 : 0;
-      $('#pf', box).style.width = (lvl * 100) + '%';
-      const word = s.nm === 'INHALE' ? 'BREATHE IN' : s.nm === 'EXHALE' ? 'BREATHE OUT' : 'HOLD';
+      $('#pcr', box).style.setProperty('--lvl', lvl.toFixed(3));
+      const word = s.nm === 'INHALE' ? 'Breathe in' : s.nm === 'EXHALE' ? 'Breathe out' : 'Hold';
       let n; if (s.nm === 'EXHALE') n = Math.max(1, Math.ceil(s.len - e)); else n = Math.min(Math.ceil(s.len), Math.floor(e) + 1); /* in/hold count up, out counts down */
-      $('#pp', box).textContent = inLead ? word + ' \u2026' : word + '  ' + n;
+      $('#pp', box).textContent = word; $('#pn', box).textContent = inLead ? '' : n;
       $('#bcnt', box).textContent = 'CYCLES ' + k;
       const key = k * run.seq.length + i;
       if (key !== run.last) { run.last = key; if ($('#bc', box).checked) beep(s.nm === 'INHALE' ? 520 : s.nm === 'EXHALE' ? 330 : 420, 0.08, 0.06); if (voice() && s.len >= 1.5) bSay(s.nm); }

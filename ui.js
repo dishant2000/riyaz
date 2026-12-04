@@ -322,7 +322,7 @@ function runTick() {
   if (!Run.on) return;
   const left = runLeft();
   if (left <= 0 && !Run.paused) {
-    if (!Run.ask) { Run.ask = true; Run.askAt = Date.now(); Chime.play('end'); drawRunbar(); }
+    if (!Run.ask) { Run.ask = true; Run.askAt = Date.now(); stopRunTools(); Chime.play('end'); drawRunbar(); }
     else if (Date.now() - Run.askAt > 20000) { Run.askAt = Date.now(); Chime.play('half'); }   // gentle reminder every 20s
     return;
   }
@@ -343,16 +343,22 @@ function runPlus() { if (!Run.on) return; if (Run.ask) { runExtend(1); return; }
 function runFinish(completed) {
   if (!Run.on) return;
   const it = Run.list[Run.i];
-  const spent = completed ? Run.planned : Run.planned - Math.max(0, runLeft()) / 1000;
+  const spent = Run.planned - Math.max(0, runLeft()) / 1000;   // always the time really spent: finishing early counts only what you did
   logSecs(it.id, spent);
   if (completed) { D().done[it.id] = true; save(); }
   if (Run.i + 1 < Run.list.length) runStage(Run.i + 1); else runEnd(true);
 }
 function runStop() { if (!Run.on) return; const it = Run.list[Run.i]; logSecs(it.id, Run.planned - Math.max(0, runLeft()) / 1000); runEnd(false); }
+/* the breath pacer / alankar / tones stop when a stage ends, so the note popup never lands on top of a running tool */
+function stopRunTools() {
+  try { const b = document.getElementById('bs'); if (b && /STOP/i.test(b.textContent)) b.click(); } catch (e) { /* ignore */ }
+  try { const a = document.getElementById('a-play'); if (a && /STOP|PAUSE/i.test(a.textContent)) a.click(); } catch (e) { /* ignore */ }
+  try { if (typeof killVoices === 'function') killVoices(); } catch (e) { /* ignore */ }
+}
 function runEnd(finished) {
   const lastSt = Run.list[Run.i] ? stageById(Run.list[Run.i].id).short : '';
   Run.fin = { done: !!finished, at: Date.now(), stage: lastSt, n: Run.i + (finished ? 1 : 0) };
-  Run.on = false; clearInterval(Run.iv);
+  Run.on = false; clearInterval(Run.iv); stopRunTools();
   try { if (Run.wl) Run.wl.release(); } catch (e) { /* ignore */ } Run.wl = null;
   drawRunbar();
   if (finished) { Chime.play('done'); toast('RIYAZ COMPLETE. Shabaash! Ab notes likh lo.'); } else toast('Riyaz roka gaya');
@@ -391,8 +397,8 @@ function drawRunbar() {
   } else {
     r.innerHTML = '<div class="rb-main"><button class="rb-pp" data-r="pause" data-noic aria-label="' + (Run.paused ? 'Resume' : 'Pause') + '">' + (Run.paused ? '\u25B6' : '\u275A\u275A') + '</button>' +
       '<div class="rb-c"><b class="rb-name">' + esc(st.short) + '</b><small>' + (Run.i + 1) + '/' + Run.list.length + (nx ? ' \u00B7 ' + esc(nxs) + ' next' : '') + '</small></div>' +
-      '<span id="runT" class="rb-time">' + fmt(Math.max(0, Math.ceil(runLeft() / 1000))) + '</span><button class="rb-more" data-r="more" data-noic aria-label="More">\u22EF</button></div>' +
-      (open ? '<div class="rb-chips"><button class="btn sm" data-r="plus">+1 MIN</button><button class="btn sm" data-r="skip">SKIP</button><button class="btn sm" data-r="stop">END</button></div>' : '') +
+      '<span id="runT" class="rb-time">' + fmt(Math.max(0, Math.ceil(runLeft() / 1000))) + '</span><button class="rb-done" data-r="next" data-noic title="Finish this stage now and tick it as done">DONE \u2713</button><button class="rb-more" data-r="more" data-noic aria-label="More">\u22EF</button></div>' +
+      (open ? '<div class="rb-chips"><button class="btn sm" data-r="plus">+1 MIN</button><button class="btn sm" data-r="skip">SKIP</button><button class="btn sm" data-r="stop">END</button><small class="rb-hint">DONE \u2713 ticks this stage and moves on \u00B7 SKIP moves on without ticking \u00B7 END stops everything. Time spent is always saved.</small></div>' : '') +
       '<div class="rb-bar"><i id="runBar"></i></div>';
   }
   runTick();
@@ -439,11 +445,11 @@ PAGES.today = el => {
   function sessRows(key, edit) {
     const x = S.days[key], L = x ? sessList(x).filter(se => Object.keys(se.secs || {}).length) : [];
     return L.map((se, i) => '<div class="sr"><span class="sr-t">' + hm2(se.t) + '</span><b>' + esc(se.name || 'Session ' + (i + 1)) + '</b><span class="sr-m">' + seMin(se) + ' min</span>' +
-      '<span class="sr-s">' + Object.keys(se.secs).filter(id => se.secs[id] > 0 && stageById(id)).map(id => esc(stageById(id).short)).join(' \u00B7 ') + '</span></div>').join('') || '<div class="sr none">No riyaz logged</div>';
+      '<span class="sr-s">' + Object.keys(se.secs).filter(id => se.secs[id] > 0 && stageById(id)).map(id => esc(stageById(id).short)).join(' \u00B7 ') + '</span></div>').join('') || '<div class="sr none">Nothing yet today. Press START.</div>';
   }
   function drawStatus() {
     const h = $('#sessToday');
-    h.innerHTML = '<div class="sr-h"><b>TODAY\u2019S SESSIONS</b><button class="btn sm" data-sess="1" data-noic>' + (S.days[k] && sessList(S.days[k]).some(se => Object.keys(se.secs || {}).length) ? '\u270E EDIT' : '+ ADD ONE') + '</button></div>' + sessRows(k);
+    h.innerHTML = '<div class="sr-h"><b>TODAY\u2019S RIYAZ</b><button class="btn sm" data-sess="1" data-noic>' + (S.days[k] && sessList(S.days[k]).some(se => Object.keys(se.secs || {}).length) ? '\u270E EDIT' : '+ ADD ONE') + '</button></div>' + sessRows(k);
   }
   /* PROGRESS: last 7 days vs goal, week-over-week, stage balance, mood */
   function drawProg() {
@@ -567,8 +573,6 @@ function noteBlock(box, st) {
   const d = D(); const list = sessList(d); const se = sessCur(d); const si = list.indexOf(se); const n = sessNote(st.id, d);
   const past = Object.keys(S.days).sort().reverse().filter(k => k !== dkey()).map(k => ({ k: k, n: S.days[k].notes && S.days[k].notes[st.id] })).filter(x => x.n && (x.n.feel || x.n.improve || x.n.next)).slice(0, 10);
   box.innerHTML = '<h3>NOTES · ' + dkey() + '</h3>' +
-    '<div class="sess-bar">' + list.map((x, i) => '<button class="btn sm ' + (x === se ? 'on' : '') + '" data-sess="' + x.id + '">' + esc(sessLabel(x, i)) + '</button>').join('') +
-    '<button class="btn sm hot" data-sess="new" title="Another riyaz sitting today">+ NEW SESSION</button></div>' +
     '<label class="fld">HOW DID IT FEEL?<textarea data-n="feel" rows="3" placeholder="How did this stage feel today...">' + esc(n.feel) + '</textarea></label>' +
     '<label class="fld">WHAT IMPROVED / WHAT DID YOU CATCH?<textarea data-n="improve" rows="3" placeholder="What felt better than before...">' + esc(n.improve) + '</textarea></label>' +
     '<label class="fld">FOR TOMORROW (NEXT FOCUS)<textarea data-n="next" rows="2" placeholder="What to fix first tomorrow...">' + esc(n.next) + '</textarea></label>' +
@@ -589,7 +593,9 @@ function stagePage(el, st) {
     '<section class="box hero head"><div class="kicker">STEP ' + st.n + ' / ' + STAGES.length + '</div><h2>' + esc(st.short) + '</h2>' +
     '<div class="stats"><div><b>' + (r && r.on ? r.min : 0) + '</b><span>PLAN MIN</span></div><div><b id="hdLog">' + fmt(d.secs[st.id] || 0) + '</b><span>TODAY</span></div></div>' +
     '<div class="row"><button class="btn hot" id="doneBtn"></button></div></section>' +
+    (st.id === 'sovt' || st.id === 'song' ? '' : '<section class="box" id="exBox"></section>') +
     '<section class="box" id="toolBox"></section>';
+  { const eb = $('#exBox', el); if (eb) exBlock(eb, st); }   // your exercises for this stage: tick them, edit them, add your own
   const db = $('#doneBtn');
   const paint = () => { const x = !!D().done[st.id]; db.textContent = x ? '✔ AAJ HO GAYA' : '○ MARK DONE'; db.classList.toggle('on', x); };
   db.onclick = () => { const dd = D(); dd.done[st.id] = !dd.done[st.id]; save(); paint(); if (dd.done[st.id] && window.fxCelebrate) { fxCelebrate(db); toast('Shabash! ' + st.short + ' done \u2714'); } };

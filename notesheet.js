@@ -17,10 +17,8 @@ window.NoteSheet = (function () {
     box.innerHTML = '<div class="ns-h"><b>HOW DID ' + esc(st.short) + ' FEEL?</b><button class="ns-x" data-ns="skip" type="button" data-noic aria-label="Skip the note">✕</button></div>' +
       '<div class="ns-rate" role="group" aria-label="Rating">' + [1, 2, 3, 4, 5].map(i => '<button type="button" data-noic data-ns="rate" data-v="' + i + '" class="' + (n.rating === i ? 'on' : '') + '" aria-pressed="' + (n.rating === i) + '">' + i + '</button>').join('') + '</div>' +
       '<div class="ns-chips">' + FEEL.map(f => '<button type="button" data-noic data-ns="chip" data-v="' + esc(f) + '" class="' + ((n.feel || '').toLowerCase().includes(f.toLowerCase()) ? 'on' : '') + '">' + esc(f) + '</button>').join('') + '</div>' +
-      '<label class="ns-q"><span>HOW DID IT FEEL?</span><textarea data-ns="feel" rows="2" placeholder="Voice, breath, body...">' + esc(n.feel) + '</textarea></label>' +
-      '<label class="ns-q"><span>WHAT IMPROVED?</span><textarea data-ns="improve" rows="2" placeholder="Something you caught or did better">' + esc(n.improve) + '</textarea></label>' +
       '<label class="ns-q"><span>FIX NEXT TIME</span><input data-ns="next" type="text" placeholder="One thing for tomorrow" value="' + esc(n.next) + '" maxlength="140"></label>' +
-      '<div class="ns-f"><small>Saved to this sitting</small><button class="btn sm hot" data-ns="done" type="button" data-noic>DONE \u2713</button></div>';
+      '<div class="ns-f"><small>Saved to today\'s notes</small><button class="btn sm hot" data-ns="done" type="button" data-noic>DONE \u2713</button></div>';
   }
   function show(id) { const b = build(); paint(id); b.hidden = false; void b.offsetWidth; b.classList.add('on'); }
   function hide(refresh) {
@@ -58,7 +56,7 @@ window.NoteSheet = (function () {
     const bk = document.createElement('div'); bk.id = 'endSheet'; bk.className = 'dlg-back';
     bk.innerHTML = '<div class="box dlg es" role="dialog" aria-modal="true"><div class="ds-h"><h3>WHAT DID YOU DO?</h3><button class="ds-x" data-es="x" data-noic aria-label="Skip">\u2715</button></div>' +
       ids.map(st => '<div class="es-g"><b>' + esc(st.short) + '</b>' + S.ex[st.id].map(e => '<label class="es-r"><input type="checkbox" data-ex="' + e.id + '"' + (d.ex[e.id] ? ' checked' : '') + '><span>' + esc(e.name) + '</span></label>').join('') + '</div>').join('') +
-      '<input class="es-n" type="text" maxlength="40" placeholder="Session name (optional)" value="' + esc(se.name || '') + '"><div class="row"><button class="btn hot big" data-es="ok" data-noic>DONE \u2713</button></div></div>';
+      '<div class="row"><button class="btn hot big" data-es="ok" data-noic>DONE \u2713</button></div></div>';
     document.body.appendChild(bk);
     const close = () => { bk.classList.add('out'); setTimeout(() => bk.remove(), 170); };
     bk.addEventListener('change', e => { const c = e.target.closest('[data-ex]'); if (c) { d.ex[c.dataset.ex] = c.checked; save(); } });

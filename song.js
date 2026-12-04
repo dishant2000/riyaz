@@ -1,10 +1,9 @@
 'use strict';
-/* ============ 6 · SONG / SWARAMALIKA OF THE WEEK ============
-   Each piece has its own practice plan. It starts as the 7-day plan, but days can be renamed, added, removed,
-   and your own plan can be saved as the default for every new piece. Dated history notes per piece live in NOTES. */
+/* ============ 6 · SONG / SWARAMALIKA ============
+   Each piece has its own list of steps (no calendar, no deadline): tick them off in any order, rename, add or remove them,
+   and save your own steps as the default for every new piece. Dated history notes per piece live in NOTES. */
 const SONG_DAYS = [
-  ['DAY 1', 'Listen & understand'], ['DAY 2', 'Sing & record'], ['DAY 3', 'Review mistakes'], ['DAY 4', 'Correct & re-record'],
-  ['DAY 5', 'Refine technique'], ['DAY 6', 'Add expression'], ['DAY 7', 'Final recording']
+  ['STEP 1', 'Listen and understand'], ['STEP 2', 'Sing it slowly'], ['STEP 3', 'Record and review'], ['STEP 4', 'Fix the tricky parts'], ['STEP 5', 'Sing it with feeling']
 ];
 const songTpl = () => (S.song.tpl && S.song.tpl.length ? S.song.tpl : SONG_DAYS.map(d => d[1]));
 const songDayTitle = (p, i) => { const d = p.days[i]; return d && d.t != null ? d.t : (SONG_DAYS[i] ? SONG_DAYS[i][1] : 'Step ' + (i + 1)); };
@@ -17,31 +16,27 @@ TOOLS.song = box => {
     if (!SG.items[k]) SG.items[k] = { id: k, type: 'SONG', title: '', by: '', raga: '', link: '', text: '', log: [], days: songTpl().map(t => ({ t: t, done: false, note: '' })) };
     SG.cur = k; save(); draw();
   }
-  const status = (p, idx) => idx < 0 ? 'STARTS ' + p.id : idx < p.days.length ? 'TODAY = DAY ' + (idx + 1) : 'PLAN OVER (' + (idx - p.days.length + 1) + ' days ago)';
   function progress(p) {
     const n = p.days.length, done = p.days.filter(d => d.done).length;
     const bar = $('.sgx-bar i', box); if (bar) bar.style.width = (n ? done / n * 100 : 0) + '%';
-    const tg = $('.sgx-cnt', box); if (tg) tg.textContent = done + ' / ' + n + ' DAYS DONE';
+    const tg = $('.sgx-cnt', box); if (tg) tg.textContent = done + ' / ' + n + ' DONE';
   }
-  const pieceLbl = (k, it) => (it.title || 'Untitled') + ' \u00B7 ' + new Date(k + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ' \u00B7 ' + it.days.filter(d => d.done).length + '/' + it.days.length + ' days';
+  const pieceLbl = (k, it) => (it.title || 'Untitled') + ' \u00B7 ' + it.days.filter(d => d.done).length + '/' + it.days.length + ' steps';
   const selMap = {}, detMap = {};
   const detOpen = p => detMap[p.id] != null ? detMap[p.id] : !p.title;
-  const curDay = p => { const n = p.days.length, i = selMap[p.id]; return i != null ? Math.max(0, Math.min(n - 1, i)) : Math.max(0, Math.min(n - 1, dayIdx(p.id))); };
-  /* practice plan: a horizontal day strip + ONE day card at a time, so there is a single place to write */
+  /* steps: a simple checklist. Tick = done. Pencil = open the note for that step. Nothing is tied to a date. */
   function planHTML(p) {
-    const idx = dayIdx(p.id), n = p.days.length, done = p.days.filter(d => d.done).length, c = curDay(p), d = p.days[c];
-    return '<div class="sgx-head"><h3>PRACTICE PLAN</h3><div class="sgx-prog"><span class="sgx-cnt tag big">' + done + ' / ' + n + ' DAYS DONE</span><span class="tag">' + status(p, idx) + '</span></div></div>' +
+    const n = p.days.length, done = p.days.filter(d => d.done).length, open = selMap[p.id];
+    return '<div class="sgx-head"><h3>STEPS</h3><div class="sgx-prog"><span class="sgx-cnt tag big">' + done + ' / ' + n + ' DONE</span></div></div>' +
       '<div class="sgx-bar"><i style="width:' + (n ? done / n * 100 : 0) + '%"></i></div>' +
-      '<div class="pl-strip" role="tablist" aria-label="Days">' + p.days.map((x, i) => '<button type="button" role="tab" aria-selected="' + (i === c) + '" class="pl-d' + (i === c ? ' on' : '') + (x.done ? ' done' : '') + (i === idx ? ' today' : '') + '" data-pd="' + i + '" data-noic><b>' + (i + 1) + '</b><small>' + (x.done ? '\u2713' : i === idx ? 'TODAY' : 'DAY') + '</small></button>').join('') + '</div>' +
-      '<div class="sgd pl-card' + (d.done ? ' done' : '') + (c === idx ? ' today' : '') + '" data-i="' + c + '">' +
-        '<div class="sgd-h"><span class="sgd-n">DAY ' + (c + 1) + ' OF ' + n + '</span>' + (c === idx ? '<span class="sgd-today">TODAY</span>' : '') + '</div>' +
-        '<input class="sgd-t" type="text" data-dt="' + c + '" value="' + esc(songDayTitle(p, c)) + '" aria-label="Day ' + (c + 1) + ' goal" maxlength="60" placeholder="Goal for this day">' +
-        '<textarea data-dn="' + c + '" rows="4" placeholder="Notes for this day (what happened, what to fix)">' + esc(d.note) + '</textarea>' +
-        '<div class="sgd-sv"><span class="sv-st" data-sv>Saves as you type</span><button class="sgd-sb" data-sv-btn data-noic>SAVE</button></div>' +
-        '<div class="pl-nav"><button class="btn sm" data-pn="' + (c - 1) + '" data-noic' + (c === 0 ? ' disabled' : '') + '>\u2190 PREV</button>' +
-        '<button class="btn hot sgd-ok" data-d="' + c + '" data-noic>' + (d.done ? '\u2713 DAY ' + (c + 1) + ' DONE \u00B7 UNDO' : c < n - 1 ? '\u2713 FINISH DAY ' + (c + 1) + ' \u2192' : '\u2713 FINISH DAY ' + (c + 1)) + '</button>' +
-        '<button class="btn sm" data-pn="' + (c + 1) + '" data-noic' + (c >= n - 1 ? ' disabled' : '') + '>NEXT \u2192</button></div></div>' +
-      '<details class="pl-opts"><summary>PLAN OPTIONS</summary><div class="sgx-acts"><button class="btn sm" id="sg-add" data-noic>+ ADD DAY</button><button class="btn sm" data-rm="' + c + '" data-noic>REMOVE DAY ' + (c + 1) + '</button><button class="btn sm" id="sg-tpl" data-noic title="New pieces will start with this plan">SAVE AS MY DEFAULT PLAN</button><button class="btn sm" id="sg-rst" data-noic>RESET TO 7 DAYS</button></div></details>';
+      '<ol class="st-list">' + p.days.map((d, i) => { const isOpen = open === i;
+        return '<li class="st-i' + (d.done ? ' done' : '') + (isOpen ? ' open' : '') + '" data-i="' + i + '"><div class="st-r">' +
+          '<button type="button" class="st-ck" data-d="' + i + '" data-noic aria-pressed="' + !!d.done + '" aria-label="' + (d.done ? 'Mark step not done' : 'Mark step done') + '">' + (d.done ? '✓' : '') + '</button>' +
+          '<input class="st-t" type="text" data-dt="' + i + '" value="' + esc(songDayTitle(p, i)) + '" aria-label="Step ' + (i + 1) + '" maxlength="60" placeholder="Step">' +
+          '<button type="button" class="st-n' + (d.note ? ' has' : '') + '" data-pd="' + i + '" data-noic aria-expanded="' + isOpen + '" aria-label="Note for this step">✎</button></div>' +
+          (isOpen ? '<div class="st-b"><textarea data-dn="' + i + '" rows="3" placeholder="Note: what happened, what to fix">' + esc(d.note) + '</textarea><div class="sgd-sv"><span class="sv-st" data-sv>Saves as you type</span><button class="btn sm" data-rm="' + i + '" data-noic>REMOVE STEP</button></div></div>' : '') + '</li>'; }).join('') + '</ol>' +
+      '<div class="st-add"><input id="st-new" type="text" maxlength="60" placeholder="Add your own step" aria-label="New step"><button class="btn sm hot" id="sg-add" data-noic>+ ADD</button></div>' +
+      '<details class="pl-opts"><summary>MORE</summary><div class="sgx-acts"><button class="btn sm" id="sg-tpl" data-noic title="New pieces will start with these steps">SAVE THESE AS MY DEFAULT STEPS</button><button class="btn sm" id="sg-rst" data-noic>RESET TO SUGGESTED STEPS</button></div></details>';
   }
   const rePlan = () => { const p = SG.items[SG.cur], h = $('#sgPlan', box); if (p && h) { h.innerHTML = planHTML(p); bindPlan(); } };
   function draw() {
@@ -49,12 +44,11 @@ TOOLS.song = box => {
     const ks = keys();
     if (!SG.cur || !SG.items[SG.cur]) SG.cur = ks[0] || null;
     const p = SG.cur ? SG.items[SG.cur] : null;
-    let h = '<div class="sgx-top"><button class="btn hot" id="sg-new" data-noic>+ NEW PIECE <small>(starts today)</small></button>';
+    let h = '<div class="sgx-top"><button class="btn hot" id="sg-new" data-noic>+ NEW PIECE</button>';
     if (ks.length) h += '<label class="sgx-sel"><span>PIECE</span><select id="sg-sel">' + ks.map(k => { const it = SG.items[k]; const dn = it.days.filter(d => d.done).length; return '<option value="' + k + '" ' + (k === SG.cur ? 'selected' : '') + '>' + esc(pieceLbl(k, it)) + '</option>'; }).join('') + '</select></label>';
     h += '</div>';
     if (!p) { box.innerHTML = h + '<p>No piece yet. Press <b>NEW PIECE</b>.</p>'; bind(); return; }
     if (!Array.isArray(p.log)) p.log = [];
-    const idx = dayIdx(p.id), n = p.days.length, done = p.days.filter(d => d.done).length;
     h += '<div class="sg-save ok" id="sgSv" role="status" aria-live="polite"><i></i><span>\u2713 Everything is saved automatically</span></div>' +
       '<section class="sgx-card" id="sgPlan">' + planHTML(p) + '</section>' +
       '<details class="sgx-card sgx-det"' + (detOpen(p) ? ' open' : '') + '><summary>PIECE DETAILS <small>' + esc([p.title, p.raga, p.by].filter(Boolean).join(' \u00B7 ') || 'give it a name') + '</small></summary><div class="sgx-meta">' +
@@ -71,9 +65,11 @@ TOOLS.song = box => {
     recClean = recorderWidget($('#sg-rec', box));
   }
   function bindPlan() {
-    const add = $('#sg-add', box); if (add) add.onclick = () => { const p = SG.items[SG.cur]; p.days.push({ t: 'New step', done: false, note: '' }); selMap[p.id] = p.days.length - 1; save(); rePlan(); const l = $('.sgd-t', box); if (l) { l.focus(); l.select(); } };
-    const tp = $('#sg-tpl', box); if (tp) tp.onclick = () => { const p = SG.items[SG.cur]; SG.tpl = p.days.map((d, i) => songDayTitle(p, i)); save(); toast('Ye plan ab har naye piece ka default hai (' + SG.tpl.length + ' days).'); };
-    const rs = $('#sg-rst', box); if (rs) rs.onclick = () => uiAsk('Reset this piece to the standard 7-day plan? Your notes in days 1-7 stay.', { ok: 'RESET' }).then(y => { if (y) { const p = SG.items[SG.cur]; p.days = SONG_DAYS.map((d, i) => ({ t: d[1], done: p.days[i] ? p.days[i].done : false, note: p.days[i] ? p.days[i].note : '' })); save(); draw(); } });
+    const addStep = () => { const p = SG.items[SG.cur], inp = $('#st-new', box), t = (inp && inp.value.trim()) || 'New step'; p.days.push({ t: t, done: false, note: '' }); save(); rePlan(); const i2 = $('#st-new', box); if (i2) i2.focus(); };
+    const add = $('#sg-add', box); if (add) add.onclick = addStep;
+    const ni = $('#st-new', box); if (ni) ni.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addStep(); } };
+    const tp = $('#sg-tpl', box); if (tp) tp.onclick = () => { const p = SG.items[SG.cur]; SG.tpl = p.days.map((d, i) => songDayTitle(p, i)); save(); toast('Saved. New pieces will start with these ' + SG.tpl.length + ' steps.'); };
+    const rs = $('#sg-rst', box); if (rs) rs.onclick = () => uiAsk('Reset to the suggested steps? Ticks and notes on the first steps stay.', { ok: 'RESET' }).then(y => { if (y) { const p = SG.items[SG.cur]; p.days = SONG_DAYS.map((d, i) => ({ t: d[1], done: p.days[i] ? p.days[i].done : false, note: p.days[i] ? p.days[i].note : '' })); selMap[p.id] = null; save(); rePlan(); } });
   }
   function bind() {
     bindPlan();
@@ -87,19 +83,15 @@ TOOLS.song = box => {
     const rm = e.target.closest('[data-rm]');
     if (rm) {
       const i = +rm.dataset.rm;
-      if (p.days.length <= 1) { toast('Kam se kam 1 din rakhna padega.'); return; }
-      const go = () => { p.days.splice(i, 1); selMap[p.id] = Math.max(0, i - 1); save(); rePlan(); };
-      if (p.days[i].note || p.days[i].done) uiAsk('Remove DAY ' + (i + 1) + ' (' + songDayTitle(p, i) + ') and its note?', { ok: 'REMOVE', danger: 1 }).then(y => { if (y) go(); }); else go();
+      if (p.days.length <= 1) { toast('Keep at least one step.'); return; }
+      const go = () => { p.days.splice(i, 1); selMap[p.id] = null; save(); rePlan(); };
+      if (p.days[i].note || p.days[i].done) uiAsk('Remove "' + songDayTitle(p, i) + '" and its note?', { ok: 'REMOVE', danger: 1 }).then(y => { if (y) go(); }); else go();
       return;
     }
-    const ok = e.target.closest('.sgd-ok');
-    if (ok) {
-      const i = +ok.dataset.d, d = p.days[i]; d.done = !d.done; save();
-      if (d.done && i < p.days.length - 1) { selMap[p.id] = i + 1; toast('Day ' + (i + 1) + ' done'); }
-      rePlan();
-    }
-    const pd = e.target.closest('[data-pd],[data-pn]');
-    if (pd) { selMap[p.id] = +(pd.dataset.pd != null ? pd.dataset.pd : pd.dataset.pn); rePlan(); const t = $('.pl-strip .on', box); if (t && t.scrollIntoView) t.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+    const ck = e.target.closest('.st-ck');
+    if (ck) { const d = p.days[+ck.dataset.d]; d.done = !d.done; save(); rePlan(); return; }
+    const pd = e.target.closest('[data-pd]');
+    if (pd) { const i = +pd.dataset.pd; selMap[p.id] = selMap[p.id] === i ? null : i; rePlan(); const ta = $('.st-b textarea', box); if (ta) ta.focus(); }
   };
   box.oninput = e => {
     const p = SG.items[SG.cur]; if (!p) return; const t = e.target;
@@ -111,7 +103,7 @@ TOOLS.song = box => {
   };
   /* visible save feedback: the field's own status line + one global chip at the top */
   const flash = t => {
-    const g = $('#sgSv', box), host = t.closest('.sgd,.sgx-card'), st = host && host.querySelector('[data-sv]');
+    const g = $('#sgSv', box), host = t.closest('.sgd,.st-b,.sgx-card'), st = host && host.querySelector('[data-sv]');
     if (st) { st.textContent = 'Saving\u2026'; st.classList.remove('ok'); }
     if (g) { g.classList.remove('ok'); g.querySelector('span').textContent = 'Saving\u2026'; }
     clearTimeout(flash._t); flash._t = setTimeout(() => {
