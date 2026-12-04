@@ -4,8 +4,8 @@
   const DEF = 0.7;
   const get = k => { const v = S.cfg[k]; return v == null ? DEF : v; };
   window.applyVols = function () {
-    if (OUTVOL && AC) OUTVOL.gain.setTargetAtTime(get('masterVol') / DEF, AC.currentTime, 0.02);
-    if (NOTEBUS) NOTEBUS.gain.value = get('instVol') / DEF;
+    if (OUTVOL && AC) OUTVOL.gain.setTargetAtTime(volCurve(get('masterVol'), DEF), AC.currentTime, 0.02);
+    if (NOTEBUS) NOTEBUS.gain.value = volCurve(get('instVol'), DEF);
   };
   const sl = document.getElementById('instVol');
   if (sl) { sl.value = get('instVol'); sl.addEventListener('input', () => { S.cfg.instVol = +sl.value; applyVols(); save(); }); }
@@ -20,7 +20,7 @@
     ['pointerdown', 'dblclick'].forEach(t => ib.addEventListener(t, e => e.stopPropagation())); el.appendChild(ib);
     host.appendChild(el);
     const draw = () => { const v = get('masterVol'); el.querySelector('.k3rot').style.transform = 'rotate(' + (-A + 2 * A * v) + 'deg)'; el.querySelector('output').textContent = Math.round(v * 100) + '%'; el.setAttribute('aria-valuenow', Math.round(v * 100)); };
-    const set = v => { S.cfg.masterVol = Math.max(0, Math.min(1, Math.round(v * 100) / 100)); applyVols(); save(); all.forEach(d => d()); };
+    const set = v => { S.cfg.masterVol = Math.max(0, Math.min(1, Math.round(v * 100) / 100)); applyVols(); save(); all.forEach(d => d()); if (window.VolHUD) VolHUD.show('MASTER', S.cfg.masterVol); };
     let x0 = 0, y0 = 0, v0 = 0, drag = false;
     el.addEventListener('pointerdown', e => { if (e.target.closest('.info-i')) return; drag = true; x0 = e.clientX; y0 = e.clientY; v0 = get('masterVol'); el.setPointerCapture(e.pointerId); el.classList.add('grab'); e.preventDefault(); });
     el.addEventListener('pointermove', e => { if (drag) set(v0 + ((e.clientX - x0) + (y0 - e.clientY)) / 190); });
@@ -33,4 +33,22 @@
   const host = document.getElementById('knobMaster'); if (host) mk(host, 'full');
   const dk = document.querySelector('.dock-row'), tog = document.getElementById('dockTog');
   if (dk && tog) { const w = document.createElement('div'); w.className = 'knob-top'; dk.insertBefore(w, tog); mk(w, 'top'); }
+})();
+
+/* VOLUME HUD: every volume change shows a small level pill and plays a tiny blip whose pitch follows the level, so you hear and see how far up/down you went */
+window.VolHUD = (function () {
+  let el, t = 0, lastBlip = 0, lastPct = -1;
+  const mk = () => { el = document.createElement('div'); el.id = 'volHud'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); el.innerHTML = '<b></b><div class="vh-bar"><i></i><u></u></div><output></output>'; document.body.appendChild(el); };
+  function blip(v) { try { if (!AC || AC.state !== 'running' || !MASTER) return; const n = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = 330 * Math.pow(2, v * 1.2); g.gain.setValueAtTime(0.0001, n); g.gain.linearRampToValueAtTime(0.16, n + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, n + 0.12); o.connect(g); g.connect(MASTER); o.start(n); o.stop(n + 0.14); } catch (e) { /* ignore */ } }
+  function show(label, v, quiet) {
+    if (!el) mk(); const pct = Math.round(v * 100);
+    el.querySelector('b').textContent = label; el.querySelector('i').style.width = pct + '%'; el.querySelector('output').textContent = pct + '%';
+    el.classList.toggle('lo', pct === 0); el.classList.add('on'); clearTimeout(t); t = setTimeout(() => el.classList.remove('on'), 1100);
+    const now = performance.now(); if (!quiet && now - lastBlip > 140 && pct !== lastPct) { lastBlip = now; blip(v); } lastPct = pct;
+  }
+  return { show: show };
+})();
+(function () {
+  const L = { droneVol: 'DRONE', metVol: 'METRO', instVol: 'SOUND', sfVol: 'EFFECTS', trVol: 'TRACK' };
+  document.addEventListener('input', e => { const t = e.target; if (!t || !t.id || !L[t.id]) return; const mx = +t.max || 1, v = (+t.value) / mx; if (t.id === 'trVol') VolHUD.show(L[t.id], v, true); else VolHUD.show(L[t.id], v); });
 })();

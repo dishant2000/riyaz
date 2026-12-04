@@ -1,74 +1,78 @@
-/* GLOBAL NOTES: every note from every stage in one place + quick notes */
+/* NOTES: three clearly separate notebooks.  RIYAZ = what you wrote after each stage of a sitting (3 questions).  SONG = history per piece.  MY NOTES = free notes (teacher said, ideas, reminders). */
 PAGES.notes = el => {
-  let flt = 'all', q = '';
   const stg = id => STAGES.find(s => s.id === id);
-  const entries = () => {
+  let tab = (S.cfg && S.cfg.notesTab) || 'riyaz', flt = 'all', q = '', cat = 'general';
+  const CATS = [['general', 'General'], ['teacher', 'Teacher said'], ['idea', 'Idea'], ['todo', 'To remember']];
+  const fmtD = k => { const d = new Date(k + 'T00:00:00'); return isNaN(d) ? k : d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }); };
+  /* every written stage note, newest first, from the real sittings (not only the latest per stage) */
+  const riyazEntries = () => {
     const out = [];
-    Object.keys(S.days).forEach(k => {
-      const nn = S.days[k].notes || {};
-      Object.keys(nn).forEach(id => { const n = nn[id]; if (stg(id) && n && (n.feel || n.improve || n.next)) out.push({ k: k, id: id, n: n, t: new Date(k).getTime() || 0 }); });
-    });
-    (S.quick || []).forEach(x => out.push({ k: new Date(x.t).toISOString().slice(0, 10), id: x.stage || 'quick', quick: x, t: x.t }));
+    Object.keys(S.days).forEach(k => { const x = S.days[k]; sessList(x).forEach((se, si) => Object.keys(se.notes || {}).forEach(id => { const n = se.notes[id]; if (stg(id) && hasNote(n)) out.push({ k: k, id: id, n: n, t: se.t || 0, sn: se.name || '' }); })); });
     return out.sort((a, b) => b.k.localeCompare(a.k) || b.t - a.t);
   };
-  const focus = () => {
-    const rows = STAGES.map(s => {
-      const e = entries().find(x => x.id === s.id && x.n && x.n.next);
-      return e ? '<a class="nfocus" href="#' + s.id + '">' + ic(s.id) + '<span><b>' + esc(s.short) + '</b><i>' + esc(e.n.next) + '</i><u>' + e.k + '</u></span></a>' : '';
-    }).join('');
-    return rows ? '<div class="nfocus-grid">' + rows + '</div>' : '<p class="mut">When you write "what to fix tomorrow" in a stage\u2019s NOTES, it shows up here as your focus.</p>';
-  };
-  const draw = () => {
-    const all = entries();
-    const list = all.filter(e => (flt === 'all' || e.id === flt) &&
-      (!q || JSON.stringify(e.n || e.quick).toLowerCase().includes(q)));
+  const quickList = () => (S.quick || []).slice().sort((a, b) => b.t - a.t);
+  const count = { riyaz: riyazEntries().length, song: Object.keys(S.song.items || {}).length, mine: (S.quick || []).length };
+  el.innerHTML = '<section class="box"><h2>NOTES</h2><div class="seg" id="nSeg" role="tablist">' +
+    [['riyaz', 'RIYAZ', 'After each stage'], ['song', 'SONG', 'Per piece'], ['mine', 'MY NOTES', 'Free notes']].map(t => '<button class="segb' + (tab === t[0] ? ' on' : '') + '" role="tab" data-t="' + t[0] + '" data-noic><b>' + t[1] + '</b><small>' + t[2] + '</small></button>').join('') + '</div></section>' +
+    '<div id="nBody"></div>';
+  const setT = t => { tab = t; S.cfg.notesTab = t; save(); $$('.segb', el).forEach(b => b.classList.toggle('on', b.dataset.t === t)); body(); };
+  $('#nSeg', el).onclick = e => { const b = e.target.closest('[data-t]'); if (b) setT(b.dataset.t); };
+
+  /* ---------------- RIYAZ ---------------- */
+  function riyaz() {
+    const all = riyazEntries();
+    const fix = STAGES.map(s => { const e = all.find(x => x.id === s.id && x.n.next); return e ? { s: s, e: e } : null; }).filter(Boolean);
+    const chips = [['all', 'ALL']].concat(STAGES.filter(s => all.some(e => e.id === s.id)).map(s => [s.id, s.short]));
+    const list = all.filter(e => (flt === 'all' || e.id === flt) && (!q || JSON.stringify(e.n).toLowerCase().includes(q)));
     const byDay = {}; list.forEach(e => (byDay[e.k] = byDay[e.k] || []).push(e));
-    $('#nList', el).innerHTML = list.length ? Object.keys(byDay).sort().reverse().map(k =>
-      '<div class="logday"><h4>' + k + '</h4>' + byDay[k].map(e => {
-        if (e.quick) return '<div class="past nq">' + ic('notes') + '<div><b>' + (stg(e.id) ? esc(stg(e.id).short) : 'QUICK') + '</b> ' + esc(e.quick.text) + '</div><button class="btn sm" data-qd="' + e.quick.id + '" aria-label="delete" data-noic>' + ic('x') + '</button></div>';
-        const n = e.n;
-        return '<a class="past nlink" href="#' + e.id + '">' + ic(e.id) + '<div><b>' + esc(stg(e.id).short) + '</b> ' + (n.rating ? '<span class="stars">' + '★'.repeat(n.rating) + '</span>' : '') +
-          (n.feel ? '<div><em>FEEL</em> ' + esc(n.feel) + '</div>' : '') + (n.improve ? '<div><em>IMPROVE</em> ' + esc(n.improve) + '</div>' : '') + (n.next ? '<div><em>NEXT</em> ' + esc(n.next) + '</div>' : '') + '</div></a>';
-      }).join('') + '</div>').join('') : '<p class="mut">No notes found.</p>';
-  };
-  el.innerHTML = '<section class="box"><h2>NOTES</h2><p class="hint">All your stage notes in one place. Tap a note to open that stage.</p>' +
-    '<h3>CURRENT FOCUS</h3><div id="nFocus"></div></section>' +
-    '<section class="box"><h3>QUICK NOTE</h3><div class="qn"><select id="qnSt"><option value="quick">GENERAL</option>' + STAGES.map(s => '<option value="' + s.id + '">' + esc(s.short) + '</option>').join('') + '</select>' +
-    '<input id="qnTx" type="text" placeholder="What did you notice?" maxlength="300"><button class="btn hot" id="qnAdd" data-noic>' + ic('plus') + '<span class="lb">ADD</span></button></div></section>' +
-    '<section class="box" id="nSong"><h3>SONG NOTES <small class="mut">(history per piece)</small></h3><div id="nsBody"></div></section>' +
-    '<section class="box"><div class="nfilters" id="nFlt"></div><input id="nSearch" type="search" placeholder="Search notes..."><div id="nList"></div></section>';
-  $('#nFocus', el).innerHTML = focus();
-  /* ---- per-piece history notes (Song of the week) ---- */
-  const nsDraw = () => {
-    const SG = S.song, ks = Object.keys(SG.items).sort().reverse(), host = $('#nsBody', el);
-    if (!ks.length) { host.innerHTML = '<p class="mut">No song yet. Start one in the SONG stage and its notes will show up here as a dated history.</p>'; return; }
+    $('#nBody', el).innerHTML =
+      (fix.length ? '<section class="box"><h3>FIX NEXT TIME</h3><div class="nfocus-grid">' + fix.map(f => '<a class="nfocus" href="#' + f.s.id + '">' + ic(f.s.id) + '<span><b>' + esc(f.s.short) + '</b><i>' + esc(f.e.n.next) + '</i><u>' + fmtD(f.e.k) + '</u></span></a>').join('') + '</div></section>' : '') +
+      '<section class="box"><div class="nfilters">' + chips.map(c => '<button class="chip' + (flt === c[0] ? ' on' : '') + '" data-f="' + c[0] + '" data-noic><span class="lb">' + esc(c[1]) + '</span></button>').join('') + '</div>' +
+      '<input id="nSearch" type="search" placeholder="Search your riyaz notes" value="' + esc(q) + '">' +
+      (list.length ? Object.keys(byDay).sort().reverse().map(k => '<div class="logday"><h4>' + fmtD(k) + '</h4>' + byDay[k].map(e => { const n = e.n;
+        return '<a class="past nlink" href="#' + e.id + '">' + ic(e.id) + '<div class="nbody"><div class="nh"><b>' + esc(stg(e.id).short) + '</b>' + (e.sn ? '<span class="mut"> · ' + esc(e.sn) + '</span>' : '') + (n.rating ? '<span class="stars">' + '★'.repeat(n.rating) + '</span>' : '') + '</div>' +
+          (n.feel ? '<div class="nq3"><em>How it felt</em>' + esc(n.feel) + '</div>' : '') + (n.improve ? '<div class="nq3"><em>What improved</em>' + esc(n.improve) + '</div>' : '') + (n.next ? '<div class="nq3"><em>Fix next time</em>' + esc(n.next) + '</div>' : '') + '</div></a>'; }).join('') + '</div>').join('')
+        : '<p class="mut">' + (all.length ? 'Nothing matches.' : 'Nothing yet. When a stage ends you are asked three short questions; the answers collect here.') + '</p>') + '</section>';
+    $('#nBody', el).onclick = e => { const b = e.target.closest('[data-f]'); if (b) { flt = b.dataset.f; riyaz(); } };
+    $('#nSearch', el).oninput = e => { q = e.target.value.trim().toLowerCase(); const pos = e.target.selectionStart; riyaz(); const n = $('#nSearch', el); n.focus(); n.setSelectionRange(pos, pos); };
+  }
+
+  /* ---------------- SONG ---------------- */
+  function song() {
+    const SG = S.song, ks = Object.keys(SG.items).sort().reverse(), host = $('#nBody', el);
+    if (!ks.length) { host.innerHTML = '<section class="box"><p class="mut">No song yet. Start one in the SONG stage and its notes will collect here as a dated history.</p></section>'; return; }
     if (!S.noteSong || !SG.items[S.noteSong]) S.noteSong = SG.cur && SG.items[SG.cur] ? SG.cur : ks[0];
     const p = SG.items[S.noteSong]; if (!Array.isArray(p.log)) p.log = [];
     const dn = []; p.days.forEach((d, i) => { if (d.note && d.note.trim()) dn.push({ i: i, t: songDayTitle(p, i), x: d.note }); });
-    const fmt = t => new Date(t).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-    host.innerHTML = '<div class="ns-top"><select id="nsSel" aria-label="Song">' + ks.map(k => { const it = SG.items[k]; return '<option value="' + k + '"' + (k === S.noteSong ? ' selected' : '') + '>' + esc(k + ' \u00B7 ' + (it.title || 'untitled') + (it.raga ? ' \u00B7 ' + it.raga : '')) + '</option>'; }).join('') + '</select><button class="btn sm" id="nsOpen" data-noic>OPEN IN SONG</button></div>' +
-      '<div class="qn"><input id="nsTx" type="text" placeholder="Add a note for this song (what improved, what to fix, teacher said...)" maxlength="400"><button class="btn hot" id="nsAdd" data-noic>' + ic('plus') + '<span class="lb">ADD</span></button></div>' +
-      '<div class="ns-list">' + (p.log.length ? p.log.slice().sort((a, b) => b.t - a.t).map(x => '<div class="past nq">' + ic('notes') + '<div><b>' + esc(fmt(x.t)) + '</b> ' + esc(x.x) + '</div><button class="btn sm" data-nsd="' + x.id + '" aria-label="delete" data-noic>' + ic('x') + '</button></div>').join('') : '<p class="mut">No history notes yet for this song.</p>') + '</div>' +
-      (dn.length ? '<h4>FROM THE PRACTICE PLAN</h4><div class="ns-list">' + dn.map(d => '<div class="past nq">' + ic('notes') + '<div><b>DAY ' + (d.i + 1) + ' \u00B7 ' + esc(d.t) + '</b> ' + esc(d.x) + '</div></div>').join('') + '</div>' : '');
-    $('#nsSel', el).onchange = e => { S.noteSong = e.target.value; save(); nsDraw(); };
+    const fmt = t => new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    host.innerHTML = '<section class="box"><div class="ns-top"><select id="nsSel" aria-label="Song">' + ks.map(k => { const it = SG.items[k]; return '<option value="' + k + '"' + (k === S.noteSong ? ' selected' : '') + '>' + esc((it.title || 'untitled') + (it.raga ? ' · ' + it.raga : '') + ' (' + k + ')') + '</option>'; }).join('') + '</select><button class="btn sm" id="nsOpen" data-noic>OPEN SONG</button></div>' +
+      '<div class="qn"><input id="nsTx" type="text" placeholder="Note on this song: what improved, what to fix, teacher said" maxlength="400"><button class="btn hot" id="nsAdd" data-noic>' + ic('plus') + '<span class="lb">ADD</span></button></div>' +
+      '<div class="ns-list">' + (p.log.length ? p.log.slice().sort((a, b) => b.t - a.t).map(x => '<div class="past nq">' + ic('notes') + '<div><b>' + esc(fmt(x.t)) + '</b> ' + esc(x.x) + '</div><button class="btn sm" data-nsd="' + x.id + '" aria-label="Delete note" data-noic>' + ic('x') + '</button></div>').join('') : '<p class="mut">No notes for this song yet.</p>') + '</div></section>' +
+      (dn.length ? '<section class="box"><h3>FROM THE PRACTICE PLAN</h3><div class="ns-list">' + dn.map(d => '<div class="past nq">' + ic('notes') + '<div><b>Day ' + (d.i + 1) + ' · ' + esc(d.t) + '</b> ' + esc(d.x) + '</div></div>').join('') + '</div></section>' : '');
+    $('#nsSel', el).onchange = e => { S.noteSong = e.target.value; save(); song(); };
     $('#nsOpen', el).onclick = () => { SG.cur = S.noteSong; save(); setTab('song'); };
-    const add = () => { const v = $('#nsTx', el).value.trim(); if (!v) return; p.log.push({ id: 'n' + Date.now().toString(36), t: Date.now(), x: v }); save(); nsDraw(); toast('Song note save ho gaya'); };
+    const add = () => { const v = $('#nsTx', el).value.trim(); if (!v) return; p.log.push({ id: 'n' + Date.now().toString(36), t: Date.now(), x: v }); save(); song(); toast('Saved'); };
     $('#nsAdd', el).onclick = add; $('#nsTx', el).onkeydown = e => { if (e.key === 'Enter') add(); };
-    host.onclick = e => { const b = e.target.closest('[data-nsd]'); if (!b) return; p.log = p.log.filter(x => x.id !== b.dataset.nsd); save(); nsDraw(); };
-  };
-  nsDraw();
-  const chips = [['all', 'ALL']].concat(STAGES.map(s => [s.id, s.short])).concat([['quick', 'QUICK']]);
-  const drawChips = () => { $('#nFlt', el).innerHTML = chips.map(c => '<button class="chip' + (flt === c[0] ? ' on' : '') + '" data-f="' + c[0] + '" data-noic>' + (c[0] !== 'all' && c[0] !== 'quick' ? ic(c[0]) : '') + '<span class="lb">' + esc(c[1]) + '</span></button>').join(''); };
-  drawChips(); draw();
-  $('#nFlt', el).onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; flt = b.dataset.f; drawChips(); draw(); };
-  $('#nSearch', el).oninput = e => { q = e.target.value.trim().toLowerCase(); draw(); };
-  const add = () => {
-    const tx = $('#qnTx', el).value.trim(); if (!tx) return;
-    (S.quick = S.quick || []).unshift({ id: 'q' + Date.now().toString(36), t: Date.now(), stage: $('#qnSt', el).value, text: tx });
-    save(); $('#qnTx', el).value = ''; $('#nFocus', el).innerHTML = focus(); draw(); toast('Note save ho gaya');
-  };
-  $('#qnAdd', el).onclick = add; $('#qnTx', el).onkeydown = e => { if (e.key === 'Enter') add(); };
-  $('#nList', el).onclick = e => { const b = e.target.closest('[data-qd]'); if (!b) return; S.quick = S.quick.filter(x => x.id !== b.dataset.qd); save(); draw(); };
+    host.onclick = e => { const b = e.target.closest('[data-nsd]'); if (!b) return; p.log = p.log.filter(x => x.id !== b.dataset.nsd); save(); song(); };
+  }
+
+  /* ---------------- MY NOTES ---------------- */
+  function mine() {
+    const L = quickList().filter(x => !q || JSON.stringify(x).toLowerCase().includes(q));
+    const byDay = {}; L.forEach(x => { const k = new Date(x.t).toISOString().slice(0, 10); (byDay[k] = byDay[k] || []).push(x); });
+    $('#nBody', el).innerHTML = '<section class="box"><h3>NEW NOTE</h3><div class="nfilters" id="qnCat">' + CATS.map(c => '<button class="chip' + (cat === c[0] ? ' on' : '') + '" data-c="' + c[0] + '" data-noic><span class="lb">' + c[1] + '</span></button>').join('') + '</div>' +
+      '<textarea id="qnTx" rows="3" maxlength="400" placeholder="Write anything: ' + (cat === 'teacher' ? 'what your teacher said' : cat === 'idea' ? 'an idea to try' : cat === 'todo' ? 'something to remember' : 'what you noticed') + '"></textarea>' +
+      '<div class="qn"><select id="qnSt" aria-label="Link to a stage"><option value="quick">No stage</option>' + STAGES.map(s => '<option value="' + s.id + '">' + esc(s.short) + '</option>').join('') + '</select><button class="btn hot" id="qnAdd" data-noic>' + ic('plus') + '<span class="lb">ADD NOTE</span></button></div></section>' +
+      '<section class="box"><input id="nSearch" type="search" placeholder="Search my notes" value="' + esc(q) + '">' +
+      (L.length ? Object.keys(byDay).sort().reverse().map(k => '<div class="logday"><h4>' + fmtD(k) + '</h4>' + byDay[k].map(x => '<div class="past nq">' + ic('notes') + '<div><b>' + esc((CATS.find(c => c[0] === x.cat) || CATS[0])[1]) + (stg(x.stage) ? ' · ' + esc(stg(x.stage).short) : '') + '</b> ' + esc(x.text) + '</div><button class="btn sm" data-qd="' + x.id + '" aria-label="Delete note" data-noic>' + ic('x') + '</button></div>').join('') + '</div>').join('') : '<p class="mut">' + ((S.quick || []).length ? 'Nothing matches.' : 'No notes yet.') + '</p>') + '</section>';
+    const add = () => { const tx = $('#qnTx', el).value.trim(); if (!tx) return; (S.quick = S.quick || []).unshift({ id: 'q' + Date.now().toString(36), t: Date.now(), stage: $('#qnSt', el).value, cat: cat, text: tx }); save(); toast('Saved'); mine(); };
+    $('#qnAdd', el).onclick = add;
+    $('#qnCat', el).onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; cat = b.dataset.c; const v = $('#qnTx', el).value, st = $('#qnSt', el).value; mine(); $('#qnTx', el).value = v; $('#qnSt', el).value = st; };
+    $('#nSearch', el).oninput = e => { q = e.target.value.trim().toLowerCase(); const pos = e.target.selectionStart; mine(); const n = $('#nSearch', el); n.focus(); n.setSelectionRange(pos, pos); };
+    $('#nBody', el).onclick = e => { const b = e.target.closest('[data-qd]'); if (!b) return; S.quick = S.quick.filter(x => x.id !== b.dataset.qd); save(); mine(); };
+  }
+  function body() { q = ''; ({ riyaz: riyaz, song: song, mine: mine })[tab](); }
+  body();
 };
 
 /* ============ SETTINGS (wraps the data/sync page) ============ */

@@ -60,7 +60,7 @@ document.addEventListener('input', e => { if (e.target && e.target._vb) volSync(
 
 /* hero banner for pages that start with a plain box (same look as TODAY) */
 const HERO_INFO = {
-  notes: ['YOUR PRACTICE LOG', 'Write how it felt, what improved and what to fix next. Earlier entries stay below.'],
+  notes: ['YOUR PRACTICE LOG', 'Three notebooks: RIYAZ (after each stage), SONG (per piece), MY NOTES (free).'],
   look: ['MAKE IT YOURS', 'Pick a style, a colour and fonts. It applies instantly and is remembered on this device.'],
   settings: ['PREFERENCES & DATA', 'Appearance, sync, backups and resets in one place.'],
   tips: ['VOICE CARE', null], data: ['PREFERENCES & DATA', null]
@@ -210,7 +210,7 @@ function buildDock() {
   sel.onchange = () => { S.cfg.sa = +sel.value; save(); if (DR.on) droneStart(); };
   $('#droneBtn').onclick = () => { if (DR.on) droneStop(); else droneStart(); };
   const v = $('#droneVol'); v.value = S.cfg.drone.vol;
-  v.oninput = () => { S.cfg.drone.vol = +v.value; if (DR.gain) DR.gain.gain.value = S.cfg.drone.vol * 0.9; save(); };
+  v.oninput = () => { S.cfg.drone.vol = +v.value; if (DR.gain) DR.gain.gain.setTargetAtTime(volCurve(S.cfg.drone.vol, 0.5) * 0.45, ac().currentTime, 0.03); save(); };
   setTimeout(volSync, 0);
   const tn = $('#droneTune'); tn.value = S.cfg.drone.tune;
   tn.onchange = () => { S.cfg.drone.tune = tn.value; save(); if (DR.on) droneStart(); };
@@ -389,9 +389,9 @@ function drawRunbar() {
 PAGES.today = el => {
   const k = dkey();
   el.innerHTML =
-    '<section class="box hero"><div class="kicker">' + new Date().toLocaleDateString('en-IN', { weekday: 'long' }).toUpperCase() + '</div>' +
+    '<section class="box hero today-hero"><div class="hero-top"><div class="kicker">' + new Date().toLocaleDateString('en-IN', { weekday: 'long' }).toUpperCase() + '</div><button class="hero-link" id="guideLnk" type="button" data-noic>? HOW IT WORKS</button></div>' +
     '<h2>RIYAZ</h2><div class="stats" id="stats"></div>' +
-    '<div class="row"><button class="btn hot big" id="goBtn">START \u25B6</button><span id="goInfo" class="tag"></span></div><div class="sess-list" id="sessToday"></div></section>' +
+    '<div class="row go-row"><button class="btn hot big" id="goBtn">START \u25B6</button><span id="goInfo" class="tag"></span></div><div class="sess-list" id="sessToday"></div></section>' +
     '<details class="box fold" id="planD"><summary><b>PLAN</b> <span id="planSum" class="mut"></span></summary><div id="plan"></div></details>' +
     '<details class="box fold" id="heatD" open><summary><b>CALENDAR</b></summary><div id="heat"></div><div class="day-card" id="dayCard"></div></details>' +
     '<details class="box fold" id="progD"><summary><b>PROGRESS</b> <span id="progSum" class="mut"></span></summary><div id="prog" class="prog"></div></details>';
@@ -495,6 +495,7 @@ PAGES.today = el => {
     else return;
     save(); drawPlan();
   };
+  $('#guideLnk').onclick = () => setTab('guide');
   $('#sessToday').onclick = e => { if (e.target.closest('[data-sess]')) DaySheet.open(k); };
   $('#dayCard').onclick = e => { if (e.target.closest('[data-edit]')) DaySheet.open(sel); };
   $('#goBtn').onclick = runStart;

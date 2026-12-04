@@ -10,7 +10,7 @@ window.Chime = (function () {
   function play(kind) {
     const seq = SEQ[kind]; if (!seq) return;
     try { const m = S.cfg && S.cfg.sfx && S.cfg.sfx.mode; if (m === 'off') return; } catch (e) { /* ignore */ }
-    const vol = (() => { try { const v = S.cfg.sfx && S.cfg.sfx.vol; return v == null ? 1 : Math.max(0, Math.min(1.5, v / 0.55)); } catch (e) { return 1; } })();
+    const vol = (() => { try { const v = S.cfg.sfx && S.cfg.sfx.vol; return v == null ? 1 : Math.max(0, Math.min(1.5, volCurve(v, 0.55))); } catch (e) { return 1; } })();
     const TKP = typeof TK !== 'undefined' && TK.state === 1;   /* a backing track is playing: let the chime cut through */
     if (TKP && typeof tkDuck === 'function') tkDuck(kind === 'tick' || kind === 'half' ? 1100 : 2600);
     Promise.all(seq.map(s => load(s[0]))).then(bufs => {

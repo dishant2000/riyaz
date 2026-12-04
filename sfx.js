@@ -168,7 +168,7 @@ const SFX = (function () {
     const now = performance.now(); if (QUIET[name] && now - last < 28) return; last = now;
     const TKP = typeof TK !== 'undefined' && TK.state === 1 && (name === 'cue' || name === 'stage' || name === 'success' || name === 'ask');   /* a backing track is playing: make timer chimes cut through */
     if (TKP && typeof tkDuck === 'function') tkDuck(name === 'cue' ? 1100 : 2600);
-    let v = (TKP ? 1.7 : 1) * Math.max(0, Math.min(1, +c.vol)) * (c.mode === 'soft' && QUIET[name] ? 0.6 : 1) * 0.9 * (TRIM[name] || 1) * (PACKTRIM[packName()] || 1);
+    let v = (TKP ? 1.7 : 1) * Math.min(1.4, volCurve(Math.max(0, Math.min(1, +c.vol)), 0.7)) * (c.mode === 'soft' && QUIET[name] ? 0.6 : 1) * 0.9 * (TRIM[name] || 1) * (PACKTRIM[packName()] || 1);
     if (QUIET[name] && ((typeof DR !== 'undefined' && DR.on) || (typeof MT !== 'undefined' && MT.on))) v *= 0.55;   // never fight the tanpura / metronome
     try { playOn(CTX, BUS, packName(), name, o, v); } catch (e) { /* ignore */ }
   }

@@ -17,7 +17,8 @@ function tkAPI() {
 }
 const tkT = () => S.tracks;
 /* briefly lower the backing track so a timer chime is heard, then bring it back */
-window.tkDuck = function (ms) { try { if (!TK.p || TK.state !== 1) return; clearTimeout(TK._dk); TK.p.setVolume(Math.round(tkT().vol * 0.3)); TK._dk = setTimeout(() => { try { TK.p.setVolume(tkT().vol); } catch (e) { /* ignore */ } }, ms); } catch (e) { /* ignore */ } };
+window.tkVol = v => Math.min(100, Math.round(80 * volCurve(v / 100, 0.8)));
+window.tkDuck = function (ms) { try { if (!TK.p || TK.state !== 1) return; clearTimeout(TK._dk); TK.p.setVolume(Math.round(tkVol(tkT().vol) * 0.3)); TK._dk = setTimeout(() => { try { TK.p.setVolume(tkVol(tkT().vol)); } catch (e) { /* ignore */ } }, ms); } catch (e) { /* ignore */ } };
 const tkPer = () => Math.max(3, Math.min(50, +(S.cfg.tkPer) || 6));
 function tkRow(x) {
   const T = tkT();
@@ -90,7 +91,7 @@ async function tkPlayIdx(i, user) {
       width: '160', height: '90', videoId: vid,
       playerVars: { playsinline: 1, rel: 0, modestbranding: 1, origin: location.origin },
       events: {
-        onReady: e => { e.target.setVolume(T.vol); try { e.target.setPlaybackRate(T.rate); } catch (x) { /* ignore */ } if (user) e.target.playVideo(); },
+        onReady: e => { e.target.setVolume(tkVol(T.vol)); try { e.target.setPlaybackRate(T.rate); } catch (x) { /* ignore */ } if (user) e.target.playVideo(); },
         onStateChange: tkState,
         onError: e => toast('YouTube error ' + e.data + '. Is video ka embed allowed nahi ho sakta. Koi aur link try karo.')
       }
@@ -231,7 +232,7 @@ function initTracks() {
   $('#trPrev').onclick = () => tkPlayIdx(tkT().cur - 1, true);
   $('#trLoop').onclick = () => { const T = tkT(); T.loop = { off: 'one', one: 'all', all: 'off' }[T.loop] || 'one'; save(); tkRender(); };
   $('#trRate').onchange = e => { const T = tkT(); T.rate = +e.target.value; save(); try { if (TK.p) TK.p.setPlaybackRate(T.rate); } catch (x) { /* ignore */ } };
-  $('#trVol').oninput = e => { const T = tkT(); T.vol = +e.target.value; save(); try { if (TK.p) TK.p.setVolume(T.vol); } catch (x) { /* ignore */ } };
+  $('#trVol').oninput = e => { const T = tkT(); T.vol = +e.target.value; save(); try { if (TK.p) TK.p.setVolume(tkVol(T.vol)); } catch (x) { /* ignore */ } };
   $('#trMan').onclick = () => { TK.man = !TK.man; tkRender(); };
   $('#trAdd').onclick = tkAdd;
   $('#trUrl').onkeydown = e => { if (e.key === 'Enter') tkAdd(); };

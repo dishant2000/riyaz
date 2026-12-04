@@ -285,7 +285,7 @@ function ambStart(key) {
 function droneStart() {
   const a = ac(); droneStop(true);
   DR.gain = a.createGain(); DR.gain.connect(MASTER);
-  if (S.cfg.drone.amb && !S.cfg.drone.useFile) { DR.gain.gain.setValueAtTime(0.0001, a.currentTime); DR.gain.gain.setTargetAtTime(S.cfg.drone.vol * 0.9, a.currentTime, 1.0); } else DR.gain.gain.value = S.cfg.drone.vol * 0.9;
+  if (S.cfg.drone.amb && !S.cfg.drone.useFile) { DR.gain.gain.setValueAtTime(0.0001, a.currentTime); DR.gain.gain.setTargetAtTime(volCurve(S.cfg.drone.vol, 0.5) * 0.45, a.currentTime, 1.0); } else DR.gain.gain.value = volCurve(S.cfg.drone.vol, 0.5) * 0.45;
   if (S.cfg.drone.useFile && TP.buf) {
     const s = a.createBufferSource(); s.buffer = TP.buf; s.loop = true; s.connect(DR.gain); s.start(); DR.src = s; DR.on = true; syncDock(); return;
   }
@@ -316,7 +316,7 @@ const MT = { on: false, timer: null, next: 0, n: 0 };
 function metTick() {
   const a = AC; const sub = parseFloat(S.cfg.metro.sub) || 1; const bar = S.cfg.metro.bar || 4;
   const taal = S.cfg.metro.taal && S.cfg.metro.taal !== 'click' && typeof TAALS !== 'undefined' ? TAALS[S.cfg.metro.taal] : null;
-  const mv = Math.max(0, (S.cfg.metro.vol == null ? 0.7 : S.cfg.metro.vol)) / 0.7; /* 70% = the old loudness */
+  const mv = volCurve(S.cfg.metro.vol == null ? 0.7 : S.cfg.metro.vol, 0.7); /* 70% = the old loudness */
   while (MT.next < a.currentTime + 0.12) {
     if (taal) {
       const n = taal.cells.length, m = MT.n % n, cell = taal.cells[m], beat = 60 / S.cfg.metro.bpm, ahead = Math.max(0, (MT.next - a.currentTime) * 1000);

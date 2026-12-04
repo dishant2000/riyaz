@@ -1,5 +1,5 @@
 'use strict';
-const APP_VER = 'v101 · 4 Dec 2026';
+const APP_VER = 'v102 · 4 Dec 2026';
 /* ============ helpers ============ */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -263,6 +263,8 @@ function load() {
   });
   return s;
 }
+/* perceptual volume: below the 'normal' setting the gain falls ~2.2 power so the first half of every slider is audible (a linear gain feels dead until ~50%) */
+window.volCurve = (v, ref) => { const r = Math.max(0, v / (ref || 0.7)); return r >= 1 ? r : Math.pow(r, 2.2); };
 let S = load();
 if (S.cfg && S.cfg.lang == null) S.cfg.lang = 'en'; /* English by default (Hinglish stays one tap away in Settings) */
 if (S.cfg && (!S.cfg.tour || typeof S.cfg.tour !== 'object')) S.cfg.tour = { lang: S.cfg.lang === 'en' ? 1 : 0, seen: false };
