@@ -306,7 +306,7 @@ function runStage(i) {
   Run.planned = it.min * 60; Run.end = Date.now() + Run.planned * 1000; Run.paused = false; Run.ask = false; Run.left = Run.planned * 1000;
   Run.half = false; Run.tk = 99;
   Chime.play('start');
-  drawRunbar(); setTab(it.id);
+  drawRunbar(); if (!(window.Zen && Zen.open)) setTab(it.id);
 }
 function runTick() {
   if (!Run.on) return;
@@ -347,7 +347,7 @@ function runEnd(finished) {
   drawRunbar();
   if (finished) { Chime.play('done'); toast('RIYAZ COMPLETE. Shabaash! Ab notes likh lo.'); } else toast('Riyaz roka gaya');
   if (TAB === 'today' || TAB === 'settings') setTab(TAB, false);
-  setTimeout(() => { if (typeof NoteSheet !== 'undefined' && NoteSheet.end) NoteSheet.end(); }, finished ? 1800 : 400);
+  if (!(window.Zen && Zen.open)) setTimeout(() => { if (typeof NoteSheet !== 'undefined' && NoteSheet.end) NoteSheet.end(); }, finished ? 1800 : 400);
 }
 function zenLine() {
   let z = document.getElementById('zenLine');
@@ -394,7 +394,7 @@ PAGES.today = el => {
   el.innerHTML =
     '<section class="box hero today-hero"><div class="hero-top"><div class="kicker">' + new Date().toLocaleDateString('en-IN', { weekday: 'long' }).toUpperCase() + '</div><button class="hero-link" id="guideLnk" type="button" data-noic>? HOW IT WORKS</button></div>' +
     '<h2>RIYAZ</h2><div class="stats" id="stats"></div>' +
-    '<div class="row go-row"><button class="btn hot big" id="goBtn">START \u25B6</button><span id="goInfo" class="tag"></span></div><div class="sess-list" id="sessToday"></div></section>' +
+    '<div class="row go-row"><button class="btn hot big" id="goBtn">START \u25B6</button><button class="btn" id="zenBtn" type="button">ZEN MODE</button><span id="goInfo" class="tag"></span></div><div class="sess-list" id="sessToday"></div></section>' +
     '<details class="box fold" id="planD"><summary><b>PLAN</b> <span id="planSum" class="mut"></span></summary><div id="plan"></div></details>' +
     '<details class="box fold" id="heatD" open><summary><b>CALENDAR</b></summary><div id="heat"></div><div class="day-card" id="dayCard"></div></details>' +
     '<details class="box fold" id="progD"><summary><b>PROGRESS</b> <span id="progSum" class="mut"></span></summary><div id="prog" class="prog"></div></details>';

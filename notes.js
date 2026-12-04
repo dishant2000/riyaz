@@ -216,7 +216,9 @@ PAGES.notes = el => {
       '<label class="chkl"><input type="checkbox" id="stMin"> Minimize the top bar (keeps only Tanpura / Metro / Tracks icons)</label>' +
       '<label class="fld">VOICE <select id="stVoice" class="vcSel"></select></label>' +
       '<label class="chkl"><input type="checkbox" id="stTip"> Show tips while a timer runs (KEEP IN MIND points slide in)</label>' +
-      '<label class="chkl">Tip every <select id="stTipEvery"><option value="15">15 s</option><option value="25">25 s</option><option value="40">40 s</option><option value="60">60 s</option></select></label></section>' +
+      '<label class="chkl">Tip every <select id="stTipEvery"><option value="15">15 s</option><option value="25">25 s</option><option value="40">40 s</option><option value="60">60 s</option></select></label>' +
+      '<label class="chkl"><input type="checkbox" id="stZenHome"> Open the app in zen mode (only the riyaz steps)</label>' +
+      '<label class="chkl"><input type="checkbox" id="stZenDr"> Zen mode: start the tanpura with START</label></section>' +
       '<section class="box"><h3>RESTORE &amp; RESET CONTENT</h3><p class="mut">Safe actions. Things you added yourself are kept unless the button says reset.</p>' +
       row('stRestEx', 'Restore removed exercises', 'Brings back every default exercise you deleted, in all stages.') +
       row('stRestFc', 'Restore removed \u201Ckeep in mind\u201D points', 'Brings back deleted default points in all stages.') +
@@ -241,6 +243,7 @@ PAGES.notes = el => {
     const tpo = $('#stTip', el), tpe = $('#stTipEvery', el); tpo.checked = tf().on !== false; tpe.value = String(tf().every);
     tpo.onchange = () => { tf().on = tpo.checked; save(); }; tpe.onchange = () => { tf().every = +tpe.value; save(); };
     VoiceClips.bind($('#stVoice', el));
+    { const zh = $('#stZenHome', el), zd = $('#stZenDr', el); zh.checked = !!S.cfg.zenHome; zh.onchange = () => { S.cfg.zenHome = zh.checked; save(); }; zd.checked = S.cfg.zenDrone !== false; zd.onchange = () => { S.cfg.zenDrone = zd.checked; save(); }; }
     const mn = $('#stMin', el); mn.checked = !!S.cfg.dockMin;
     mn.onchange = () => { S.cfg.dockMin = mn.checked; save(); $('#dock').classList.toggle('min', mn.checked); };
     const act = (id, ask, fn, msg) => { $('#' + id, el).onclick = async () => { if (ask && !(await uiAsk(ask, { ok: 'YES, DO IT', danger: 1 }))) return; fn(); save(); toast(msg); }; };
