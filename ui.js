@@ -374,19 +374,18 @@ function drawRunbar() {
 PAGES.today = el => {
   const k = dkey();
   el.innerHTML =
-    '<section class="box hero"><div class="kicker">' + k + ' · ' + new Date().toLocaleDateString('en-IN', { weekday: 'long' }).toUpperCase() + '</div>' +
-    '<h2>TODAY\u2019S RIYAZ</h2><p class="hint">First time? Read the <a href="#guide">GUIDE</a> (2 min). Daily routine: press START, follow the timer, sing, write notes.</p><div class="stats" id="stats"></div>' +
-    '<div class="row"><button class="btn hot big" id="goBtn">START RIYAZ ▶</button><span id="goInfo" class="tag"></span></div></section>' +
-    '<section class="box"><h3>ROUTINE PLANNER</h3><p class="mut">Only stages that are ON run in the timer. You can change the order and minutes.</p><div id="plan"></div></section>' +
-    '<div class="grid2"><section class="box"><h3>TODAY\u2019S STATUS</h3><div id="status"></div></section>' +
-    '<section class="box"><h3>PICHLE 5 HAFTE</h3><div id="heat"></div></section></div>';
+    '<section class="box hero"><div class="kicker">' + new Date().toLocaleDateString('en-IN', { weekday: 'long' }).toUpperCase() + '</div>' +
+    '<h2>RIYAZ</h2><div class="stats" id="stats"></div>' +
+    '<div class="row"><button class="btn hot big" id="goBtn">START \u25B6</button><span id="goInfo" class="tag"></span></div></section>' +
+    '<details class="box fold" id="planD"><summary><b>PLAN</b> <span id="planSum" class="mut"></span></summary><div id="plan"></div></details>' +
+    '<details class="box fold" id="heatD"><summary><b>PROGRESS</b></summary><div id="status"></div><div id="heat"></div></details>';
 
   function drawStats() {
     let wk = 0; const d = new Date();
     for (let i = 0; i < 7; i++) { wk += daySecs(dkey(d)); d.setDate(d.getDate() - 1); }
-    $('#stats').innerHTML = '<div><b>' + streak() + '</b><span>DAY STREAK</span></div><div><b>' + Math.round(daySecs(k) / 60) + '</b><span>MIN AAJ</span></div><div><b>' + Math.round(wk / 60) + '</b><span>MIN IS HAFTE</span></div>';
+    $('#stats').innerHTML = '<div><b>' + streak() + '</b><span>STREAK</span></div><div><b>' + Math.round(daySecs(k) / 60) + '</b><span>MIN TODAY</span></div>';
     const tot = S.cfg.routine.filter(r => r.on).reduce((a, r) => a + (+r.min || 0), 0);
-    $('#goInfo').textContent = tot + ' MIN · ' + S.cfg.routine.filter(r => r.on && r.min > 0).length + ' STAGES';
+    $('#goInfo').textContent = tot + ' MIN'; const ps = $('#planSum'); if (ps) ps.textContent = '\u00B7 ' + tot + ' min \u00B7 ' + S.cfg.routine.filter(r => r.on && r.min > 0).length + ' stages';
   }
   function fit(T) {
     const it = S.cfg.routine.filter(r => r.on && r.min > 0); const sum = it.reduce((a, r) => a + r.min, 0); if (!sum) return;
