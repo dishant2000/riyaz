@@ -1,183 +1,82 @@
-/* Hallownest scenery: area-wise layered silhouettes, lights and particles behind the app, with gentle parallax for depth.
-   Only active while the HALLOWNEST style is selected. Pure SVG/CSS, regenerated on resize, seeded so each area always looks the same. */
+/* Hallownest: area-wise pixel textures (sprite-style tiles), drawn once per area on a tiny canvas and used as CSS backgrounds.
+   No animation, no per-frame work: one small image per area, cached. Only active while the HALLOWNEST style is selected. */
 (function () {
-  const NS = 'http://www.w3.org/2000/svg';
-  let scene = null, curKey = '', rz = 0, sy = 0, px = 0, py = 0, raf = 0;
-  const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cache = {};
   const rng = seed => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   const areaOf = () => { const t = document.documentElement.getAttribute('data-theme') || ''; const a = t.split('~'); return a[0] === 'hollow' ? a[1] : null; };
+  const ctx2 = document.createElement('canvas').getContext('2d');
+  function rgb(c) { ctx2.fillStyle = '#000'; ctx2.fillStyle = c; const x = ctx2.fillStyle; if (x[0] === '#') return [1, 3, 5].map(i => parseInt(x.substr(i, 2), 16)); return (x.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number); }
+  const mix = (a, b, k) => a.map((v, i) => Math.round(v * (1 - k) + b[i] * k));
+  const css = a => 'rgb(' + a.join(',') + ')';
 
-  /* ---------- shape builders (return svg markup) ---------- */
-  const P = d => '<path d="' + d + '"/>';
-  function stalactites(W, H, r, maxLen, step) {
-    let d = 'M0 0', x = 0;
-    while (x < W) { const w = step * (.5 + r()), l = maxLen * (.25 + r() * .75); d += ' L' + (x + w * .5).toFixed(0) + ' ' + l.toFixed(0) + ' L' + (x + w).toFixed(0) + ' ' + (r() * 14).toFixed(0); x += w; }
-    return P(d + ' L' + W + ' 0Z');
-  }
-  function floor(W, H, r, h, bump) {
-    let d = 'M0 ' + H, x = 0;
-    d += ' L0 ' + (H - h).toFixed(0);
-    while (x < W) { const w = 40 + r() * 90; d += ' Q' + (x + w / 2).toFixed(0) + ' ' + (H - h - bump * r()).toFixed(0) + ' ' + (x + w).toFixed(0) + ' ' + (H - h + (r() - .5) * bump * .6).toFixed(0); x += w; }
-    return P(d + ' L' + W + ' ' + H + 'Z');
-  }
-  function spikesUp(W, H, r, maxLen, step) {
-    let d = 'M0 ' + H, x = 0;
-    while (x < W) { const w = step * (.5 + r()), l = maxLen * (.2 + r() * .8); d += ' L' + (x + w * .5).toFixed(0) + ' ' + (H - l).toFixed(0) + ' L' + (x + w).toFixed(0) + ' ' + (H - r() * 10).toFixed(0); x += w; }
-    return P(d + ' L' + W + ' ' + H + 'Z');
-  }
-  function cliffs(W, H, r) {
-    let l = 'M0 0', y = 0;
-    while (y < H) { y += 40 + r() * 80; l += ' L' + (W * (.08 + r() * .14)).toFixed(0) + ' ' + y.toFixed(0); }
-    let rr = 'M' + W + ' 0'; y = 0;
-    while (y < H) { y += 40 + r() * 80; rr += ' L' + (W * (.86 - r() * .14)).toFixed(0) + ' ' + y.toFixed(0); }
-    return P(l + ' L0 ' + H + 'Z') + P(rr + ' L' + W + ' ' + H + 'Z');
-  }
-  function pillars(W, H, r, n, arch) {
-    let s = '';
-    for (let i = 0; i < n; i++) {
-      const x = (i + .3 + r() * .4) * W / n, w = 16 + r() * 26, top = H * (.12 + r() * .35);
-      s += '<rect x="' + (x - w / 2).toFixed(0) + '" y="' + top.toFixed(0) + '" width="' + w.toFixed(0) + '" height="' + (H - top).toFixed(0) + '"/>';
-      if (arch) s += P('M' + (x - w / 2 - 6) + ' ' + top + ' L' + x + ' ' + (top - 30 - r() * 50) + ' L' + (x + w / 2 + 6) + ' ' + top + 'Z');
-      else s += '<rect x="' + (x - w / 2 - 6).toFixed(0) + '" y="' + (top - 8).toFixed(0) + '" width="' + (w + 12).toFixed(0) + '" height="10"/>';
-    }
-    return s;
-  }
-  function spires(W, H, r) {
-    let s = '', x = -20;
-    while (x < W) { const w = 30 + r() * 60, t = H * (.35 + r() * .35); s += P('M' + x.toFixed(0) + ' ' + H + ' L' + x.toFixed(0) + ' ' + t.toFixed(0) + ' L' + (x + w / 2).toFixed(0) + ' ' + (t - 40 - r() * 90).toFixed(0) + ' L' + (x + w).toFixed(0) + ' ' + t.toFixed(0) + ' L' + (x + w).toFixed(0) + ' ' + H + 'Z'); if (r() < .5) s += '<circle cx="' + (x + w / 2).toFixed(0) + '" cy="' + (t + 30).toFixed(0) + '" r="' + (6 + r() * 6).toFixed(0) + '" class="hk-win"/>'; x += w + r() * 30; }
-    return s;
-  }
-  function vines(W, H, r, n, leaf) {
-    let s = '';
-    for (let i = 0; i < n; i++) {
-      const x = r() * W, len = H * (.15 + r() * .45), sw = (r() - .5) * 60;
-      s += '<path class="hk-line" d="M' + x.toFixed(0) + ' -5 C' + (x + sw).toFixed(0) + ' ' + (len * .35).toFixed(0) + ' ' + (x - sw).toFixed(0) + ' ' + (len * .7).toFixed(0) + ' ' + (x + sw * .4).toFixed(0) + ' ' + len.toFixed(0) + '"/>';
-      if (leaf) for (let k = 1; k < 6; k++) { const t = k / 6, lx = x + Math.sin(t * 3) * sw * .5, ly = len * t; s += '<ellipse cx="' + (lx + (k % 2 ? 7 : -7)).toFixed(0) + '" cy="' + ly.toFixed(0) + '" rx="' + (5 + r() * 6).toFixed(0) + '" ry="' + (2.5 + r() * 3).toFixed(0) + '" transform="rotate(' + (k % 2 ? 30 : -30) + ' ' + lx.toFixed(0) + ' ' + ly.toFixed(0) + ')"/>'; }
-    }
-    return s;
-  }
-  function crystals(W, H, r, n, fromTop) {
-    let s = '';
-    for (let i = 0; i < n; i++) {
-      const x = r() * W, base = fromTop ? 0 : H, k = 2 + Math.floor(r() * 4);
-      for (let j = 0; j < k; j++) {
-        const w = 8 + r() * 18, l = 40 + r() * 150, a = (r() - .5) * 50, dir = fromTop ? 1 : -1;
-        s += '<path class="hk-cry" transform="rotate(' + a.toFixed(0) + ' ' + x.toFixed(0) + ' ' + base + ')" d="M' + (x - w / 2).toFixed(0) + ' ' + base + ' L' + x.toFixed(0) + ' ' + (base + dir * l).toFixed(0) + ' L' + (x + w / 2).toFixed(0) + ' ' + base + 'Z"/>';
-      }
-    }
-    return s;
-  }
-  function mushrooms(W, H, r, n, big) {
-    let s = '';
-    for (let i = 0; i < n; i++) {
-      const x = r() * W, h = (big ? 120 : 50) + r() * (big ? 220 : 90), cw = h * (.35 + r() * .3), st = 6 + r() * 10;
-      s += '<rect x="' + (x - st / 2).toFixed(0) + '" y="' + (H - h).toFixed(0) + '" width="' + st.toFixed(0) + '" height="' + h.toFixed(0) + '"/>';
-      s += P('M' + (x - cw).toFixed(0) + ' ' + (H - h + 6).toFixed(0) + ' Q' + x.toFixed(0) + ' ' + (H - h - cw * 1.1).toFixed(0) + ' ' + (x + cw).toFixed(0) + ' ' + (H - h + 6).toFixed(0) + 'Z');
-    }
-    return s;
-  }
-  function hexes(W, H, r) {
-    let s = '';
-    const R = 26, w = R * Math.sqrt(3);
-    for (let y = 0, row = 0; y < H + R; y += R * 1.5, row++) for (let x = (row % 2 ? w / 2 : 0) - w; x < W + w; x += w) {
-      if (r() < .55) continue;
-      let d = '';
-      for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k + Math.PI / 6; d += (k ? 'L' : 'M') + (x + R * .92 * Math.cos(a)).toFixed(0) + ' ' + (y + R * .92 * Math.sin(a)).toFixed(0); }
-      s += '<path class="hk-line" d="' + d + 'Z"/>';
-    }
-    return s;
-  }
-  function webs(W, H, r) {
-    let s = '';
-    [[0, 0], [W, 0], [0, H], [W, H]].forEach(([cx, cy], i) => {
-      if (i > 1 && r() < .4) return;
-      const R = Math.min(W, H) * (.35 + r() * .2), n = 7;
-      for (let k = 0; k < n; k++) { const a = (k / (n - 1)) * Math.PI / 2 + (i === 1 ? Math.PI / 2 : i === 2 ? -Math.PI / 2 : i === 3 ? Math.PI : 0); s += '<path class="hk-line" d="M' + cx + ' ' + cy + ' L' + (cx + R * Math.cos(a)).toFixed(0) + ' ' + (cy + R * Math.sin(a)).toFixed(0) + '"/>'; }
-      for (let ring = 1; ring < 6; ring++) { let d = ''; for (let k = 0; k < n; k++) { const a = (k / (n - 1)) * Math.PI / 2 + (i === 1 ? Math.PI / 2 : i === 2 ? -Math.PI / 2 : i === 3 ? Math.PI : 0), rr = R * ring / 6 * (.9 + r() * .2); d += (k ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(0) + ' ' + (cy + rr * Math.sin(a)).toFixed(0); } s += '<path class="hk-line" d="' + d + '"/>'; }
-    });
-    return s;
-  }
-  function blobs(W, H, r, n) {
-    let s = '';
-    for (let i = 0; i < n; i++) { const x = r() * W, y = H * (.55 + r() * .45), rr = 8 + r() * 36; s += '<circle class="hk-blob" cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="' + rr.toFixed(0) + '"/>'; }
-    return s;
-  }
-  function pipes(W, H, r) {
-    let s = '';
-    for (let i = 0; i < 4; i++) {
-      const y = H * (.15 + i * .22 + r() * .06), t = 14 + r() * 14;
-      s += '<rect x="-10" y="' + y.toFixed(0) + '" width="' + (W + 20) + '" height="' + t.toFixed(0) + '" rx="' + (t / 2).toFixed(0) + '"/>';
-      for (let x = r() * 120; x < W; x += 140 + r() * 120) s += '<rect x="' + x.toFixed(0) + '" y="' + (y - 5).toFixed(0) + '" width="12" height="' + (t + 10).toFixed(0) + '" rx="2"/>';
-    }
-    return s;
-  }
-  function dunes(W, H, r) {
-    let d = 'M0 ' + H + ' L0 ' + (H * .72).toFixed(0), x = 0;
-    while (x < W) { const w = 120 + r() * 200; d += ' Q' + (x + w / 2).toFixed(0) + ' ' + (H * (.58 + r() * .1)).toFixed(0) + ' ' + (x + w).toFixed(0) + ' ' + (H * (.7 + r() * .06)).toFixed(0); x += w; }
-    return P(d + ' L' + W + ' ' + H + 'Z');
-  }
-  function lamps(W, H, r, n) {
-    let s = '';
-    for (let i = 0; i < n; i++) { const x = (i + .5) * W / n + (r() - .5) * 40, y = H * (.25 + r() * .45); s += '<circle class="hk-lamp" cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="' + (3 + r() * 3).toFixed(1) + '"/>'; }
-    return s;
-  }
-
-  /* ---------- per-area recipes: far layer, mid layer, lights, particle kind ---------- */
-  const AREAS = {
-    soul: (W, H, r) => ({ far: cliffs(W, H, r), mid: stalactites(W, H, r, H * .16, 46) + floor(W, H, r, H * .06, 50), lights: lamps(W, H, r, 2), fx: 'wind' }),
-    greenpath: (W, H, r) => ({ far: stalactites(W, H, r, H * .22, 60) + vines(W, H, r, 7, 0), mid: vines(W, H, r, 9, 1) + floor(W, H, r, H * .07, 40), lights: lamps(W, H, r, 3), fx: 'spore' }),
-    city: (W, H, r) => ({ far: spires(W, H, r), mid: pillars(W, H, r, Math.max(3, Math.round(W / 180)), 1), lights: '', fx: 'rain' }),
-    crystal: (W, H, r) => ({ far: crystals(W, H, r, 7, 1) + crystals(W, H, r, 6, 0), mid: crystals(W, H, r, 8, 0) + stalactites(W, H, r, H * .1, 40), lights: '', fx: 'glint' }),
-    fungal: (W, H, r) => ({ far: mushrooms(W, H, r, 7, 1), mid: mushrooms(W, H, r, 10, 0) + floor(W, H, r, H * .05, 30), lights: '', fx: 'spore' }),
-    hive: (W, H, r) => ({ far: hexes(W, H, r), mid: stalactites(W, H, r, H * .14, 30) + floor(W, H, r, H * .05, 26), lights: lamps(W, H, r, 3), fx: 'mote' }),
-    infected: (W, H, r) => ({ far: stalactites(W, H, r, H * .2, 50), mid: blobs(W, H, r, 14) + floor(W, H, r, H * .05, 40), lights: '', fx: 'blob' }),
-    deepnest: (W, H, r) => ({ far: webs(W, H, r), mid: stalactites(W, H, r, H * .2, 26) + spikesUp(W, H, r, H * .12, 26), lights: '', fx: 'mote' }),
-    gardens: (W, H, r) => ({ far: vines(W, H, r, 10, 1), mid: spikesUp(W, H, r, H * .09, 20) + vines(W, H, r, 5, 1), lights: '', fx: 'petal' }),
-    waterways: (W, H, r) => ({ far: pipes(W, H, r), mid: floor(W, H, r, H * .08, 20), lights: '', fx: 'bubble' }),
-    edge: (W, H, r) => ({ far: dunes(W, H, r), mid: spikesUp(W, H, r, H * .3, 70), lights: '', fx: 'ash' }),
-    palace: (W, H, r) => ({ far: pillars(W, H, r, Math.max(3, Math.round(W / 160)), 1), mid: spikesUp(W, H, r, H * .1, 18) + stalactites(W, H, r, H * .08, 18), lights: lamps(W, H, r, 4), fx: 'glint' }),
-    basin: (W, H, r) => ({ far: pillars(W, H, r, Math.max(3, Math.round(W / 200)), 0), mid: floor(W, H, r, H * .06, 24), lights: lamps(W, H, r, 4), fx: 'mote' }),
-    graphite: (W, H, r) => ({ far: stalactites(W, H, r, H * .18, 60), mid: floor(W, H, r, H * .06, 40), lights: '', fx: 'mote' })
+  /* recipe per area: block pattern + decoration */
+  const AREA = {
+    soul: ['brick', 'chip'], greenpath: ['rock', 'moss'], city: ['brick', 'drip'], crystal: ['rock', 'crystal'],
+    fungal: ['rock', 'spot'], hive: ['hex', 'none'], infected: ['brick', 'blob'], deepnest: ['rock', 'web'],
+    gardens: ['brick', 'thorn'], waterways: ['tile', 'drip'], edge: ['sand', 'chip'], palace: ['brick', 'chip'],
+    basin: ['tile', 'chip'], graphite: ['brick', 'chip']
   };
 
-  function svg(cls, inner, W, H) { return '<svg class="' + cls + '" xmlns="' + NS + '" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" preserveAspectRatio="none" aria-hidden="true">' + inner + '</svg>'; }
-  function particles(kind, n) {
-    let s = '';
-    const R = rng(97 + kind.length);
-    for (let i = 0; i < n; i++) s += '<i style="left:' + (R() * 100).toFixed(1) + '%;top:' + (R() * 100).toFixed(1) + '%;animation-delay:-' + (R() * 14).toFixed(1) + 's;animation-duration:' + (8 + R() * 10).toFixed(1) + 's;--s:' + (.5 + R()).toFixed(2) + '"></i>';
-    return '<div class="hk-fx hk-' + kind + '">' + s + '</div>';
+  /* draw a 32x32 tile. base = surface colour, dk = mortar/shadow, hl = highlight, acc = area accent */
+  function tile(kind, deco, base, dk, hl, acc, acc2, seed) {
+    const S = 32, c = document.createElement('canvas'); c.width = c.height = S;
+    const g = c.getContext('2d'), r = rng(seed), px = (x, y, col) => { g.fillStyle = col; g.fillRect(((x % S) + S) % S, ((y % S) + S) % S, 1, 1); };
+    g.fillStyle = css(base); g.fillRect(0, 0, S, S);
+    /* grain: dithered light/dark pixels */
+    for (let i = 0; i < 150; i++) px(r() * S | 0, r() * S | 0, css(mix(base, r() < .5 ? dk : hl, .25 + r() * .2)));
+    if (kind === 'brick' || kind === 'tile') {
+      const bh = kind === 'tile' ? 16 : 8, bw = kind === 'tile' ? 16 : 16;
+      for (let y = 0; y < S; y += bh) {
+        const off = kind === 'brick' && (y / bh) % 2 ? bw / 2 : 0;
+        for (let x = 0; x < S; x++) px(x, y, css(dk));
+        for (let x = 0; x < S; x++) px(x, y + 1, css(mix(base, hl, .35)));
+        for (let x = off; x < S + off; x += bw) for (let yy = 0; yy < bh; yy++) { px(x, y + yy, css(dk)); px(x + 1, y + yy + 1, css(mix(base, hl, .25))); }
+        for (let x = 0; x < S; x++) px(x, y + bh - 1, css(mix(base, dk, .45)));
+      }
+    } else if (kind === 'rock') {
+      /* irregular stones: random cracks */
+      for (let k = 0; k < 7; k++) { let x = r() * S | 0, y = r() * S | 0; const len = 5 + r() * 9 | 0; for (let i = 0; i < len; i++) { px(x, y, css(dk)); px(x, y - 1, css(mix(base, hl, .3))); x += r() < .6 ? 1 : 0; y += r() < .5 ? 1 : (r() < .5 ? -1 : 0); } }
+    } else if (kind === 'hex') {
+      const pts = [[0, 4], [8, 0], [16, 4], [16, 12], [8, 16], [0, 12]];
+      for (let oy = 0; oy < S; oy += 16) for (let ox = (oy / 16) % 2 ? 8 : 0; ox < S + 8; ox += 16) for (let i = 0; i < 6; i++) { const [a, b] = pts[i], [c2, d] = pts[(i + 1) % 6]; const n = Math.max(Math.abs(c2 - a), Math.abs(d - b)); for (let t = 0; t <= n; t++) px(ox + Math.round(a + (c2 - a) * t / n) - 8, oy + Math.round(b + (d - b) * t / n) - 4, css(dk)); }
+      for (let i = 0; i < 6; i++) px(r() * S | 0, r() * S | 0, css(mix(base, acc, .5)));
+    } else if (kind === 'sand') {
+      for (let i = 0; i < 160; i++) px(r() * S | 0, r() * S | 0, css(mix(base, r() < .5 ? hl : dk, .4)));
+      for (let y = 6; y < S; y += 11) for (let x = 0; x < S; x++) if (Math.sin((x + y) * .5) > .6) px(x, y + (x % 3 === 0 ? 1 : 0), css(mix(base, dk, .35)));
+    }
+    /* area decoration */
+    const A = css(acc), A2 = css(acc2), Ad = css(mix(acc, dk, .45));
+    if (deco === 'moss') for (let x = 0; x < S; x++) { const h = r() * 3 | 0; for (let y = 0; y <= h; y++) px(x, (x > 15 ? 8 : 0) + y + 1, y === h ? A : Ad); if (r() < .12) px(x, 18 + (r() * 6 | 0), A); }
+    if (deco === 'crystal') for (let k = 0; k < 2; k++) { const x = 4 + r() * 24 | 0, y = 6 + r() * 20 | 0; for (let i = 0; i < 6; i++) { px(x, y - i, i < 2 ? A2 : A); px(x + 1, y - i + 1, Ad); } px(x - 1, y - 2, A); px(x + 2, y - 3, A2); }
+    if (deco === 'blob') for (let k = 0; k < 3; k++) { const x = r() * S | 0, y = r() * S | 0, rr = 1 + (r() * 2 | 0); for (let dx = -rr; dx <= rr; dx++) for (let dy = -rr; dy <= rr; dy++) if (dx * dx + dy * dy <= rr * rr) px(x + dx, y + dy, (dx + dy < 0) ? A2 : A); }
+    if (deco === 'web') { for (let i = 0; i < S; i += 2) { px(i, i, css(mix(base, hl, .55))); px(S - i, i, css(mix(base, hl, .4))); } }
+    if (deco === 'drip') for (let k = 0; k < 4; k++) { const x = r() * S | 0, y = r() * S | 0, l = 2 + r() * 5 | 0; for (let i = 0; i < l; i++) px(x, y + i, i === l - 1 ? A2 : css(mix(base, acc, .35))); }
+    if (deco === 'spot') for (let k = 0; k < 5; k++) { const x = r() * S | 0, y = r() * S | 0; px(x, y, A); px(x + 1, y, A); px(x, y + 1, Ad); px(x + 1, y + 1, Ad); }
+    if (deco === 'thorn') for (let k = 0; k < 3; k++) { let x = r() * S | 0, y = r() * S | 0; for (let i = 0; i < 7; i++) { px(x, y, css(dk)); if (i % 3 === 1) px(x + 1, y - 1, A); x++; y += r() < .5 ? 1 : 0; } }
+    if (deco === 'chip') for (let k = 0; k < 4; k++) { const x = r() * S | 0, y = r() * S | 0; px(x, y, css(mix(base, hl, .6))); px(x + 1, y, css(mix(base, acc, .3))); }
+    return c.toDataURL('image/png');
   }
 
-  function build() {
-    const area = areaOf();
-    if (!area) { if (scene) { scene.remove(); scene = null; curKey = ''; } return; }
-    const W = Math.round(window.innerWidth * 1.08), H = Math.round(window.innerHeight * 1.12), key = area + W + 'x' + H;
-    if (scene && key === curKey) return;
-    curKey = key;
-    const fn = AREAS[area] || AREAS.graphite, seed = [...area].reduce((a, c) => a + c.charCodeAt(0) * 31, 7);
-    const parts = fn(W, H, rng(seed));
-    if (!scene) { scene = document.createElement('div'); scene.id = 'hkScene'; scene.setAttribute('aria-hidden', 'true'); document.body.prepend(scene); }
-    scene.innerHTML = '<div class="hk-l hk-far">' + svg('', parts.far, W, H) + '</div>' +
-      '<div class="hk-l hk-glow">' + svg('', parts.lights, W, H) + '</div>' +
-      '<div class="hk-l hk-mid">' + svg('', parts.mid, W, H) + '</div>' +
-      (reduce() ? '' : particles(parts.fx, window.innerWidth < 600 ? 22 : 40));
-    scene.dataset.area = area;
-    tick();
+  function apply() {
+    const root = document.documentElement, area = areaOf();
+    if (!area) { ['--tile', '--wall', '--tile-hd'].forEach(k => root.style.removeProperty(k)); return; }
+    const cs = getComputedStyle(root), get = k => rgb(cs.getPropertyValue(k).trim() || '#222');
+    const paper = get('--paper'), bg = get('--bg'), hot = get('--hot'), hot2 = get('--hot2'), ink = get('--ink');
+    const key = area + paper + bg + hot;
+    if (!cache[key]) {
+      const [kind, deco] = AREA[area] || AREA.graphite, seed = [...area].reduce((a, c) => a + c.charCodeAt(0) * 31, 11);
+      const black = [0, 0, 0];
+      cache[key] = {
+        tile: tile(kind, deco, mix(paper, hot, .05), mix(paper, black, .55), mix(paper, ink, .22), mix(hot, paper, .25), hot2, seed),
+        wall: tile(kind, deco, mix(bg, hot, .06), mix(bg, black, .6), mix(bg, ink, .16), mix(hot, bg, .45), mix(hot2, bg, .3), seed + 5),
+        hd: tile(kind, 'none', mix(paper, black, .25), mix(paper, black, .7), mix(paper, ink, .18), hot, hot2, seed + 9)
+      };
+    }
+    root.style.setProperty('--tile', 'url(' + cache[key].tile + ')');
+    root.style.setProperty('--wall', 'url(' + cache[key].wall + ')');
+    root.style.setProperty('--tile-hd', 'url(' + cache[key].hd + ')');
   }
-  function tick() {
-    raf = 0;
-    if (!scene) return;
-    const f = scene.children[0], g = scene.children[1], m = scene.children[2];
-    const h = Math.max(1, document.documentElement.scrollHeight - window.innerHeight), t = Math.min(1, sy / h);
-    if (f) f.style.transform = 'translate3d(' + (px * -6).toFixed(1) + 'px,' + (-t * 2.5 + py * -4).toFixed(1) + '%,0)';
-    if (g) g.style.transform = 'translate3d(' + (px * -9).toFixed(1) + 'px,' + (-t * 4 + py * -6).toFixed(1) + '%,0)';
-    if (m) m.style.transform = 'translate3d(' + (px * -16).toFixed(1) + 'px,' + (-t * 7 + py * -10).toFixed(1) + '%,0)';
-  }
-  const ask = () => { if (!raf && scene && !reduce()) raf = requestAnimationFrame(tick); };
-  window.addEventListener('scroll', () => { sy = window.scrollY || 0; ask(); }, { passive: true });
-  window.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; px = e.clientX / window.innerWidth - .5; py = e.clientY / window.innerHeight - .5; ask(); }, { passive: true });
-  window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(build, 250); });
-  window.addEventListener('themechange', () => setTimeout(build, 0));
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else setTimeout(build, 0);
-  window.hkScene = build;
+  window.addEventListener('themechange', () => setTimeout(apply, 0));
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else setTimeout(apply, 0);
+  window.hkTiles = apply;
 })();
