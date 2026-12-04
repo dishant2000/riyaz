@@ -2156,3 +2156,14 @@ html[data-style="studio"] .ns-chips button.on{background:#e9e9ea;color:#17191b}
 .day-card{margin-top:12px;padding-top:12px;border-top:1px solid var(--line,rgba(128,128,128,.3));display:flex;flex-direction:column;gap:6px}
 .dn{font-size:12px;opacity:.85;line-height:1.35}.dn b{opacity:.8}
 .heat i.sel{outline:2px solid var(--hot);outline-offset:1px}
+/* v93b settings sheet: stack controls; on wide screens it opens inline (no fixed overlay inside transformed panels) */
+.ts-sheet{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;height:auto}
+.ts-sheet[hidden],.ts-back[hidden]{display:none!important}
+.ts-sheet>.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start}
+@media(min-width:900px){
+  .ts-sheet{position:static;left:auto;right:auto;top:auto;bottom:auto;width:auto;max-width:none;max-height:none;transform:none;opacity:1;border-radius:12px;box-shadow:none;margin:0 0 12px;padding:12px 14px;transition:none}
+  .ts-sheet.on{transform:none}
+  .ts-back{display:none!important}
+  .ts-h{position:static;padding:0}
+}
+.ts-sheet{align-items:flex-start!important;text-align:left}.ts-sheet .ts-h{align-self:stretch}
