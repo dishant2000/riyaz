@@ -36,7 +36,7 @@ function setTab(id, push) {
   TAB = id;
   if (push !== false && location.hash.slice(1) !== id) location.hash = id;
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id));
-  { const t = TABS.find(x => x.id === id), pt = $('#pageTitle'); if (pt && t) pt.textContent = t.label.replace(/^\d\s/, ''); }
+  { const t = TABS.find(x => x.id === id), pt = $('#pageTitle'); if (pt && t) pt.textContent = t.label.replace(/^\d\s/, ''); hkBanner(pt.textContent); }
   main.innerHTML = ''; main.classList.remove('stagepg');
   try { cleanup = PAGES[id](main) || null; } catch (e) { console.error(e); main.innerHTML = '<section class="box"><h2>ERROR</h2><pre>' + esc(e.stack || e) + '</pre></section>'; }
   pageHero(id);
@@ -101,10 +101,10 @@ const PALS = [
   ['lavender', 'LAVENDER', 265, '#9a78ee', '#ffe08a', '#6a5bd0'], ['night', 'NIGHT', 35, '#ff7fa1', '#e8c24a', '#8fa2ff', 1],
   ['amber', 'AMBER VU', 38, '#ffb02e', '#ff7a1a', '#7ad1ff', 1], ['teal', 'NEVE TEAL', 175, '#2ee6c8', '#9bf0a8', '#6fb8ff', 1], ['led', 'LED RED', 5, '#ff4b3a', '#ffb02e', '#7ad1ff', 1],
   ['gta', 'VICE CITY', 330, '#ff2e7e', '#ff8a3d', '#7a5cff', 1], ['graphite', 'GRAPHITE', 220, '#8791a8', '#d5d9e3', '#3a4252', 0, 1],
-  ['soul', 'HOWLING CLIFFS', 205, '#a9dcff', '#eaf6ff', '#6aa8e0', 1, 0, 1], ['greenpath', 'GREENPATH', 140, '#7fd18f', '#d3f2c0', '#3f9d62', 1, 0, 1],
-  ['city', 'CITY OF TEARS', 218, '#8fb4e0', '#dfeaf8', '#5b86bd', 1, 0, 1], ['crystal', 'CRYSTAL PEAK', 315, '#e08be0', '#f6d6f6', '#b05ab8', 1, 0, 1],
+  ['soul', 'HOWLING CLIFFS', 205, '#a9dcff', '#eaf6ff', '#6aa8e0', 1, 0, 1], ['greenpath', 'GREENPATH', 150, '#7fd1a0', '#ffb766', '#3f9d62', 1, 0, 1],
+  ['city', 'CITY OF TEARS', 218, '#8fb4e0', '#dfeaf8', '#5b86bd', 1, 0, 1], ['crystal', 'CRYSTAL PEAK', 268, '#b9a6ff', '#e6dfff', '#8470d8', 1, 0, 1],
   ['fungal', 'FUNGAL WASTES', 78, '#b4cf62', '#e6f0b8', '#7e9a35', 1, 0, 1], ['hive', 'THE HIVE', 38, '#f2b134', '#ffe2a0', '#c98a14', 1, 0, 1],
-  ['infected', 'INFECTED CROSSROADS', 22, '#ff8a3d', '#ffd0a0', '#e0662a', 1, 0, 1], ['deepnest', 'DEEPNEST', 268, '#cfc8e6', '#ece7f7', '#8a7ab8', 1, 0, 1],
+  ['infected', 'INFECTED CROSSROADS', 22, '#ff8a3d', '#ffd0a0', '#e0662a', 1, 0, 1], ['deepnest', 'DEEPNEST', 192, '#86c8d4', '#d6eef2', '#4a96a8', 1, 0, 1], ['basin', 'ANCIENT BASIN', 222, '#b4c4dc', '#f0f5fc', '#7a8fb0', 1, 0, 1],
   ['gardens', 'QUEEN\u2019S GARDENS', 335, '#e68fb0', '#c4e8a8', '#9a5d7a', 1, 0, 1], ['waterways', 'ROYAL WATERWAYS', 172, '#7fd1b8', '#d0f2e6', '#4aa58a', 1, 0, 1],
   ['edge', 'KINGDOM\u2019S EDGE', 14, '#d98a5f', '#f3c9a8', '#b2603a', 1, 0, 1], ['palace', 'WHITE PALACE', 45, '#f6efd8', '#fffaf0', '#d6c89a', 1, 0, 1]
 ];
@@ -185,6 +185,16 @@ function readableOnHot(v) {
   const endLight = mix(hot, white, .3), endDark = mix(hot, [0, 0, 0], .15);
   const dk = Math.min(_cr(dark, hot), _cr(dark, endLight)), wh = Math.min(_cr(white, hot), _cr(white, endDark));
   if (dk >= wh) { v['--on-hot'] = 'rgb(20,17,10)'; v['--on-hot-inv'] = '#fff'; v['--hot-end'] = 'rgb(' + endLight.join(',') + ')'; } else { v['--on-hot'] = '#fff'; v['--on-hot-inv'] = 'rgb(20,17,10)'; v['--hot-end'] = 'rgb(' + endDark.join(',') + ')'; }
+}
+/* Hallownest: entering a page shows its name like entering an area */
+let _hkT = 0;
+function hkBanner(name) {
+  if (document.documentElement.getAttribute('data-style') !== 'hollow' || !name) return;
+  let b = document.getElementById('hkBanner');
+  if (!b) { b = document.createElement('div'); b.id = 'hkBanner'; b.setAttribute('aria-hidden', 'true'); document.body.appendChild(b); }
+  b.innerHTML = '<b></b><i></i>'; b.firstChild.textContent = name;
+  b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
+  clearTimeout(_hkT); _hkT = setTimeout(() => b.classList.remove('on'), 3200);
 }
 let _tv = [];
 function applyTheme(t) {

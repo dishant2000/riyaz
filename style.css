@@ -3275,3 +3275,12 @@ html[data-style="hollow"] .hero .stats div b,html[data-style="hollow"] .big,html
 html[data-style="hollow"] #toast,html[data-style="hollow"] #infoPop,html[data-style="hollow"] .tk-sheet{animation:hkRise .35s var(--ease) both}
 html[data-style="hollow"] nav#tabs button{letter-spacing:.1em;font-size:12.5px;white-space:nowrap}
 html[data-style="hollow"] input[type=checkbox],html[data-style="hollow"] input[type=radio]{width:15px!important;height:15px!important;min-width:15px!important;min-height:15px!important;max-width:15px!important;padding:0!important;aspect-ratio:1;flex:none;margin:4px 8px 4px 4px!important}
+
+/* area-name banner (page change) */
+#hkBanner{display:none}
+html[data-style="hollow"] #hkBanner{display:block;position:fixed;right:18px;top:74px;z-index:90;pointer-events:none;text-align:right;opacity:0}
+html[data-style="hollow"] #hkBanner b{display:block;font:600 clamp(18px,5vw,26px)/1.1 var(--head);letter-spacing:.2em;text-transform:uppercase;color:var(--ink);text-shadow:0 0 18px var(--glow),0 2px 8px #000}
+html[data-style="hollow"] #hkBanner i{display:block;height:1px;margin-top:8px;background:linear-gradient(90deg,transparent,var(--hot));box-shadow:0 0 8px var(--glow)}
+html[data-style="hollow"] #hkBanner.on{animation:hkArea 3.2s ease both}
+@keyframes hkArea{0%{opacity:0;transform:translateX(14px)}14%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){html[data-style="hollow"] #hkBanner.on{animation:none;opacity:0}}
