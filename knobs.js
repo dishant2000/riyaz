@@ -20,7 +20,7 @@
     ['pointerdown', 'dblclick'].forEach(t => ib.addEventListener(t, e => e.stopPropagation())); el.appendChild(ib);
     host.appendChild(el);
     const draw = () => { const v = get('masterVol'); el.querySelector('.k3rot').style.transform = 'rotate(' + (-A + 2 * A * v) + 'deg)'; el.querySelector('output').textContent = Math.round(v * 100) + '%'; el.setAttribute('aria-valuenow', Math.round(v * 100)); };
-    const set = v => { S.cfg.masterVol = Math.max(0, Math.min(1, Math.round(v * 100) / 100)); applyVols(); save(); all.forEach(d => d()); if (window.VolHUD) VolHUD.show('MASTER', S.cfg.masterVol, false, el); };
+    const set = v => { S.cfg.masterVol = Math.max(0, Math.min(1, Math.round(v * 100) / 100)); applyVols(); save(); all.forEach(d => d()); };
     let x0 = 0, y0 = 0, v0 = 0, drag = false;
     el.addEventListener('pointerdown', e => { if (e.target.closest('.info-i')) return; drag = true; x0 = e.clientX; y0 = e.clientY; v0 = get('masterVol'); el.setPointerCapture(e.pointerId); el.classList.add('grab'); e.preventDefault(); });
     el.addEventListener('pointermove', e => { if (drag) set(v0 + ((e.clientX - x0) + (y0 - e.clientY)) / 190); });
