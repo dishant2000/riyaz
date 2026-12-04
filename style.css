@@ -3156,3 +3156,15 @@ html[data-style="hollow"] .hero .btn.hot *{background:none}
 html[data-style="hollow"] .tk-sheet,html[data-style="hollow"] .tk-mini,html[data-style="hollow"] #toast,html[data-style="hollow"] #infoPop,html[data-style="hollow"] #midiPill,html[data-style="hollow"] .runbar,html[data-style="hollow"] .dock.open{background:var(--paper);border:1px solid color-mix(in srgb,var(--hot) 50%,var(--line));box-shadow:0 0 28px rgba(0,0,0,.7),0 0 12px color-mix(in srgb,var(--hot) 25%,transparent);color:var(--ink)}
 
 html[data-style="hollow"] h1,html[data-style="hollow"] h2,html[data-style="hollow"] h3,html[data-style="hollow"] .hero,html[data-style="hollow"] .page-title{text-align:left}
+
+/* ===== v143: HALLOWNEST — thorn-vine dividers + soul-meter bars ===== */
+html[data-style="hollow"]{--vine:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='9' viewBox='0 0 48 9'%3E%3Cpath d='M0 4.5Q6 .5 12 4.5T24 4.5T36 4.5T48 4.5' fill='none' stroke='black' stroke-width='1.1'/%3E%3Cpath d='M9 3.6L11 .4 12.6 3.8M33 5.4L35 8.6 36.6 5.2M21 3.7L23 .3 24.6 4M45 5.3L47 8.7' fill='none' stroke='black' stroke-width='1'/%3E%3C/svg%3E")}
+html[data-style="hollow"] h3,html[data-style="hollow"] h4{position:relative;border-bottom:0;padding-bottom:12px}
+html[data-style="hollow"] h3::after,html[data-style="hollow"] h4::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9px;background:color-mix(in srgb,var(--hot) 55%,var(--line));-webkit-mask:var(--vine) repeat-x left center/48px 9px,linear-gradient(90deg,#000 55%,transparent);mask:var(--vine) repeat-x left center/48px 9px;-webkit-mask-composite:source-in;mask-composite:intersect;opacity:.9;pointer-events:none}
+/* soul meter: a dark vessel with a glowing pale fill */
+html[data-style="hollow"] .rb-bar,html[data-style="hollow"] .pbar,html[data-style="hollow"] .tk-prog{background:rgba(0,0,0,.55);border:1px solid color-mix(in srgb,var(--ink) 40%,transparent);border-radius:99px;box-shadow:inset 0 0 6px rgba(0,0,0,.8),0 0 0 2px var(--bg),0 0 0 3px color-mix(in srgb,var(--line) 80%,transparent);overflow:hidden;height:10px}
+html[data-style="hollow"] .tk-prog{height:5px;top:-3px;box-shadow:none}
+html[data-style="hollow"] .rb-bar i,html[data-style="hollow"] .pbar i,html[data-style="hollow"] .tk-prog b{background:linear-gradient(90deg,color-mix(in srgb,var(--hot) 55%,#000),var(--hot) 60%,var(--hot2));border-radius:99px;box-shadow:0 0 10px var(--hot),0 0 3px var(--hot2);position:relative}
+html[data-style="hollow"] .rb-bar i::after,html[data-style="hollow"] .pbar i::after{content:"";position:absolute;right:0;top:0;bottom:0;width:6px;background:radial-gradient(circle,#fff,transparent 70%);opacity:.85}
+html[data-style="hollow"] h4{padding-bottom:6px;border-bottom:1px solid var(--line)}
+html[data-style="hollow"] h4::after{display:none}
