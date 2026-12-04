@@ -3336,3 +3336,42 @@ html[data-style="hollow"] .hero .stats div,html[data-style="hollow"] .mstat{back
 html[data-style="hollow"] .box,html[data-style="hollow"] section.box{-webkit-backdrop-filter:blur(3px) saturate(1.1);backdrop-filter:blur(3px) saturate(1.1);background:var(--grain),linear-gradient(180deg,color-mix(in srgb,var(--paper) 80%,transparent),color-mix(in srgb,var(--paper) 72%,transparent))}
 html[data-style="hollow"] section.box.hero,html[data-style="hollow"] .hero{background:var(--grain),radial-gradient(ellipse at 30% 0,color-mix(in srgb,var(--hot) 15%,color-mix(in srgb,var(--paper) 85%,transparent)),color-mix(in srgb,var(--paper) 74%,transparent) 72%)}
 html[data-style="hollow"] nav#tabs,html[data-style="hollow"] body.sb nav#tabs{background-color:color-mix(in srgb,var(--paper) 78%,transparent);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+
+/* ===== v147: HALLOWNEST — no motion, opaque sprite-style pixel textures (tiles from hollow.js) ===== */
+html[data-style="hollow"] body::before,html[data-style="hollow"] body::after,html[data-style="hollow"] #hkScene,html[data-style="hollow"] #hkBanner{display:none!important;animation:none!important}
+html[data-style="hollow"] main>*,html[data-style="hollow"] .box::after,html[data-style="hollow"] nav#tabs,html[data-style="hollow"] nav#tabs button::before,html[data-style="hollow"] .dock.open,html[data-style="hollow"] .dock-adv,html[data-style="hollow"] #toast,html[data-style="hollow"] #infoPop,html[data-style="hollow"] .tk-sheet,html[data-style="hollow"] .rb-bar i,html[data-style="hollow"] .pbar i,html[data-style="hollow"] .tk-prog b{animation:none!important}
+html[data-style="hollow"] .box,html[data-style="hollow"] section.box,html[data-style="hollow"] nav#tabs,html[data-style="hollow"] body.sb nav#tabs,html[data-style="hollow"] header.dock{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-style="hollow"] .btn,html[data-style="hollow"] nav#tabs button{transition:none}
+html[data-style="hollow"] .btn::before{display:none}
+/* world wall: big chunky pixels */
+html[data-style="hollow"]{background:var(--bg) var(--wall) 0 0/96px 96px repeat;image-rendering:pixelated}
+html[data-style="hollow"] body{background:radial-gradient(ellipse 120% 80% at 50% 40%,transparent 40%,rgba(0,0,0,.6)) fixed!important}
+/* cards: solid stone blocks — tile + dark wash for reading, pixel bevel (light top-left, dark bottom-right) */
+html[data-style="hollow"] .box,html[data-style="hollow"] section.box{background:linear-gradient(color-mix(in srgb,var(--paper) 62%,transparent),color-mix(in srgb,var(--paper) 62%,transparent)),var(--tile) 0 0/64px 64px repeat,var(--paper);image-rendering:pixelated;border:3px solid color-mix(in srgb,var(--bg) 60%,#000);box-shadow:inset 3px 3px 0 color-mix(in srgb,var(--ink) 14%,transparent),inset -3px -3px 0 rgba(0,0,0,.45),0 0 0 1px color-mix(in srgb,var(--hot) 30%,transparent),6px 6px 0 rgba(0,0,0,.55);border-radius:0!important}
+html[data-style="hollow"] section.box.hero,html[data-style="hollow"] .hero{background:linear-gradient(180deg,color-mix(in srgb,var(--hot) 12%,color-mix(in srgb,var(--paper) 55%,transparent)),color-mix(in srgb,var(--paper) 62%,transparent)),var(--tile) 0 0/64px 64px repeat,var(--paper)}
+html[data-style="hollow"] .box::after{border-radius:0;box-shadow:none;background:var(--hot);border:2px solid color-mix(in srgb,var(--bg) 60%,#000);width:10px;height:10px;margin-left:-5px;top:-6px;transform:rotate(45deg)}
+/* top bar + menu: darker carved stone */
+html[data-style="hollow"] header.dock{background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),var(--tile-hd) 0 0/64px 64px repeat,var(--bg)!important;border-bottom:3px solid color-mix(in srgb,var(--bg) 50%,#000);box-shadow:0 3px 0 color-mix(in srgb,var(--hot) 35%,transparent),0 8px 0 rgba(0,0,0,.4)}
+html[data-style="hollow"] header.dock::after{display:none}
+html[data-style="hollow"] nav#tabs,html[data-style="hollow"] body.sb nav#tabs{background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),var(--tile-hd) 0 0/64px 64px repeat,var(--bg)!important;border-right:3px solid color-mix(in srgb,var(--bg) 50%,#000);box-shadow:3px 0 0 color-mix(in srgb,var(--hot) 30%,transparent)}
+html[data-style="hollow"] nav#tabs button.on{background:color-mix(in srgb,var(--hot) 18%,rgba(0,0,0,.4));box-shadow:inset 3px 0 0 var(--hot)}
+html[data-style="hollow"] nav#tabs button:hover{padding-left:26px}
+/* inner wells (stats, inputs, pacer): recessed, solid */
+html[data-style="hollow"] .hero .stats div,html[data-style="hollow"] .mstat,html[data-style="hollow"] .pacer,html[data-style="hollow"] input,html[data-style="hollow"] select,html[data-style="hollow"] textarea{background-color:color-mix(in srgb,var(--bg) 80%,#000)!important;background-image:none;box-shadow:inset 3px 3px 0 rgba(0,0,0,.55),inset -2px -2px 0 color-mix(in srgb,var(--ink) 10%,transparent)!important;border:2px solid color-mix(in srgb,var(--bg) 50%,#000)!important;border-radius:0!important}
+html[data-style="hollow"] select{background-image:linear-gradient(45deg,transparent 50%,var(--hot) 50%),linear-gradient(135deg,var(--hot) 50%,transparent 50%)!important}
+/* buttons: chunky sprite buttons */
+html[data-style="hollow"] .btn{background:color-mix(in srgb,var(--paper) 80%,#000);background-image:none;border:2px solid color-mix(in srgb,var(--bg) 40%,#000);box-shadow:inset 2px 2px 0 color-mix(in srgb,var(--ink) 16%,transparent),inset -2px -2px 0 rgba(0,0,0,.5),0 3px 0 rgba(0,0,0,.6);border-radius:0!important}
+html[data-style="hollow"] .btn:hover{background:color-mix(in srgb,var(--hot) 14%,color-mix(in srgb,var(--paper) 80%,#000));box-shadow:inset 2px 2px 0 color-mix(in srgb,var(--hot) 35%,transparent),inset -2px -2px 0 rgba(0,0,0,.5),0 3px 0 rgba(0,0,0,.6)}
+html[data-style="hollow"] .btn:active{transform:translateY(2px);box-shadow:inset 2px 2px 0 rgba(0,0,0,.5),0 1px 0 rgba(0,0,0,.6)}
+html[data-style="hollow"] .btn.hot{background:color-mix(in srgb,var(--hot) 22%,color-mix(in srgb,var(--paper) 70%,#000));color:var(--hot);border-color:color-mix(in srgb,var(--hot) 60%,#000);box-shadow:inset 2px 2px 0 color-mix(in srgb,var(--hot) 40%,transparent),inset -2px -2px 0 rgba(0,0,0,.5),0 3px 0 rgba(0,0,0,.6)}
+html[data-style="hollow"] .btn.on{background:var(--hot);color:var(--on-hot);border-color:color-mix(in srgb,var(--hot) 50%,#000);box-shadow:inset 2px 2px 0 rgba(255,255,255,.35),inset -2px -2px 0 rgba(0,0,0,.35),0 3px 0 rgba(0,0,0,.6)}
+html[data-style="hollow"] .hero .btn.hot,html[data-style="hollow"] .hero .btn.hot *{background:color-mix(in srgb,var(--hot) 22%,color-mix(in srgb,var(--paper) 70%,#000));color:var(--hot)}
+html[data-style="hollow"] .hero .btn.hot *{background:none}
+/* soul meter: solid pixel vessel */
+html[data-style="hollow"] .rb-bar,html[data-style="hollow"] .pbar,html[data-style="hollow"] .tk-prog{border-radius:0;border:2px solid color-mix(in srgb,var(--bg) 40%,#000);box-shadow:inset 2px 2px 0 rgba(0,0,0,.6)}
+html[data-style="hollow"] .rb-bar i,html[data-style="hollow"] .pbar i,html[data-style="hollow"] .tk-prog b{border-radius:0;background:repeating-linear-gradient(90deg,var(--hot) 0 6px,color-mix(in srgb,var(--hot) 70%,#000) 6px 8px);box-shadow:inset 0 2px 0 color-mix(in srgb,var(--hot2) 70%,transparent)}
+html[data-style="hollow"] .rb-bar i::after,html[data-style="hollow"] .pbar i::after{display:none}
+html[data-style="hollow"] .tag,html[data-style="hollow"] .kicker{background:rgba(0,0,0,.45)!important;border:1px solid color-mix(in srgb,var(--bg) 40%,#000);border-radius:0!important}
+html[data-style="hollow"] #toast,html[data-style="hollow"] #infoPop,html[data-style="hollow"] .tk-sheet,html[data-style="hollow"] .tk-mini,html[data-style="hollow"] .runbar,html[data-style="hollow"] .dock.open{background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),var(--tile) 0 0/64px 64px repeat,var(--paper)!important;border:3px solid color-mix(in srgb,var(--bg) 50%,#000);box-shadow:0 0 0 1px color-mix(in srgb,var(--hot) 35%,transparent),6px 6px 0 rgba(0,0,0,.6);border-radius:0!important}
+html[data-style="hollow"] *{text-shadow:none}
+html[data-style="hollow"] h1,html[data-style="hollow"] h2,html[data-style="hollow"] .page-title{text-shadow:2px 2px 0 rgba(0,0,0,.7)}

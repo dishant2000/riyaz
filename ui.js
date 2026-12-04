@@ -189,6 +189,7 @@ function readableOnHot(v) {
 /* Hallownest: entering a page shows its name like entering an area */
 let _hkT = 0;
 function hkBanner(name) {
+  return; // motion removed in v147 (kept for later)
   if (document.documentElement.getAttribute('data-style') !== 'hollow' || !name) return;
   let b = document.getElementById('hkBanner');
   if (!b) { b = document.createElement('div'); b.id = 'hkBanner'; b.setAttribute('aria-hidden', 'true'); document.body.appendChild(b); }
