@@ -2312,3 +2312,12 @@ label.tempo input[type=range]{width:100%!important;max-width:none;height:34px;ma
 #dayCard .sr-h b{line-height:1.2}
 .cal-s{margin-top:12px}
 #dayCard.day-card{max-width:460px;margin-inline:auto}
+/* v116 themes: GTA 6 top-bar title stays compact; Bento sidebar handles are clean mirrored tabs inside the gutter */
+html[data-style="vice"] .dock-row .page-title{font-size:18px!important;padding:0!important;border:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis;line-height:1.1;position:static}
+html[data-style="vice"] .dock-row .page-title::before{content:none!important;display:none!important}
+@media(min-width:721px){
+  html[data-style="soft"] body.sb .sbh{width:14px;height:44px;font-size:13px;border:0;background:color-mix(in srgb,var(--ink) 14%,var(--paper));color:var(--ink);box-shadow:none;opacity:.8}
+  html[data-style="soft"] body.sb #sbHL{border-radius:0 10px 10px 0}
+  html[data-style="soft"] body.sb #sbHR{border-radius:10px 0 0 10px}
+  html[data-style="soft"] body.sb .sbh:hover{opacity:1;background:var(--hot)}
+}
