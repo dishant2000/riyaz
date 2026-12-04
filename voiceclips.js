@@ -4,7 +4,7 @@
    Played through the same master chain as every other sound, so the master knob controls them. If a clip is missing the caller falls back to the browser voice. */
 window.VoiceClips = (function () {
   const NAMES = ['d1', 'd2b', 'd2', 'd3b', 'd3', 'd4', 'd4s', 'd5', 'd6b', 'd6', 'd7b', 'd7'];
-  const SETS = { michael: 'Michael', heart: 'Heart' };
+  const SETS = { michael: 'Male', heart: 'Female' };
   const cache = {}; let cur = null;
   const setId = () => (S.cfg && S.cfg.voiceSet === 'heart' ? 'heart' : 'michael');
   function load(key) {
@@ -25,5 +25,10 @@ window.VoiceClips = (function () {
   }
   function stop() { try { if (cur) { cur.onended = null; cur.stop(); } } catch (e) { /* ignore */ } cur = null; }
   function preload() { NAMES.concat(['in', 'hold', 'out']).forEach(k => load(k)); }
-  return { play: play, stop: stop, preload: preload, names: NAMES, sets: SETS, setId: setId };
+  /* one shared chooser (Male / Female) used everywhere; every voice-bearing screen reads the same S.cfg.voiceSet */
+  function bind(sel) {
+    if (!sel) return; sel.innerHTML = Object.keys(SETS).map(k => '<option value="' + k + '"' + (setId() === k ? ' selected' : '') + '>' + SETS[k] + '</option>').join('');
+    sel.onchange = () => { S.cfg.voiceSet = sel.value; save(); document.querySelectorAll('select.vcSel').forEach(x => { if (x !== sel) x.value = sel.value; }); play('d3'); };
+  }
+  return { bind: bind, play: play, stop: stop, preload: preload, names: NAMES, sets: SETS, setId: setId };
 })();

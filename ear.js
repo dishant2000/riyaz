@@ -229,7 +229,7 @@ TOOLS.ear = box => {
       u.onend = u.onerror = end; try { ss.cancel(); } catch (e) { /* ignore */ } ss.speak(u);
     } catch (x) { done(); }
   };
-  const pkSay = (s, done) => { if (window.VoiceClips) VoiceClips.play(VoiceClips.names[s]).then(ok => { if (ok) done(); else pkSayTTS(s, done); }); else pkSayTTS(s, done); };
+  const pkSay = (s, done) => { VoiceClips.play(VoiceClips.names[s]).then(ok => { if (!ok) toast('Voice clips could not load'); done(); }); };
   function pkStop() {
     if (!pk) return; pk.run = false; pk.timers.forEach(clearTimeout);
     try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* ignore */ }
@@ -242,11 +242,7 @@ TOOLS.ear = box => {
     body.innerHTML = '<div class="pkx"><div class="row"><label>WAIT BEFORE VOICE <select id="p-gap">' + [3, 5, 8, 12].map(g => '<option value="' + g + '"' + (E.pocket.gap === g ? ' selected' : '') + '>' + g + ' s</option>').join('') + '</select></label><label>VOICE <select id="p-voice"></select></label></div>' +
       '<button class="btn hot big" id="p-go">▶ START POCKET</button><div class="pk-st" id="p-st">Ready</div></div>';
     $('#p-gap', body).onchange = e => { E.pocket.gap = +e.target.value; save(); };
-    const fillVoices = () => {
-      const sel = $('#p-voice', body); if (!sel) return;
-      sel.innerHTML = Object.keys(VoiceClips.sets).map(k => '<option value="' + k + '"' + (VoiceClips.setId() === k ? ' selected' : '') + '>' + VoiceClips.sets[k] + '</option>').join('');
-      sel.onchange = () => { S.cfg.voiceSet = sel.value; save(); VoiceClips.play('d3'); };
-    };
+    const fillVoices = () => { const sel = $('#p-voice', body); if (sel) { sel.classList.add('vcSel'); VoiceClips.bind(sel); } };
     fillVoices();
     $('#p-go', body).onclick = () => {
       if (pk) { pkStop(); return; }

@@ -130,7 +130,7 @@ TOOLS.breath = box => {
     '<h4>BREATH PACER</h4><div class="pacer"><div class="pfill" id="pf"></div><div class="pphase" id="pp">READY</div></div>' +
     '<div class="row">' + Object.keys(P).map(k => '<button class="btn sm" data-p="' + esc(k) + '">' + esc(k) + '</button>').join('') + '</div>' +
     '<div class="row"><label>IN <input id="bi" type="number" step="0.5" min="0" value="4"></label><label>HOLD <input id="bh" type="number" step="0.5" min="0" value="0"></label><label>OUT <input id="bo" type="number" step="0.5" min="0" value="8"></label><label>HOLD <input id="bh2" type="number" step="0.5" min="0" value="0"></label>' +
-    '<label><input type="checkbox" id="bc" checked> CUE BEEP</label><label><input type="checkbox" id="bv" ' + (S.cfg.breathVoice === false ? '' : 'checked') + '> SOFT VOICE</label></div>' +
+    '<label><input type="checkbox" id="bc" checked> CUE BEEP</label><label><input type="checkbox" id="bv" ' + (S.cfg.breathVoice === false ? '' : 'checked') + '> VOICE</label><select class="vcSel" id="bvs" aria-label="Voice"></select></div>' +
     '<div class="row"><button class="btn hot" id="bs">START ▶</button><span class="tag" id="bcnt">CYCLES 0</span></div><hr>' +
     '<h4>ONE-BREATH CHALLENGE</h4><p class="mut">Whole cycle, one breath.</p>' +
     '<div class="bigtime" id="sw">0.0s</div><div class="row"><button class="btn hot" id="ss">START ▶</button><span class="tag" id="sbest">BEST ' + (S.best.breath || 0).toFixed(1) + 's</span><span class="tag" id="slast">LAST --</span></div>';
@@ -138,8 +138,7 @@ TOOLS.breath = box => {
   let run = null, swT = 0, swIv = 0;
   /* soft spoken cue for every phase, so you can read the tips while breathing */
   const bSay = nm => {
-    if (window.VoiceClips) { VoiceClips.play({ INHALE: 'in', HOLD: 'hold', EXHALE: 'out' }[nm] || 'hold').then(ok => { if (!ok) bSayTTS(nm); }); return; }
-    bSayTTS(nm);
+    VoiceClips.play({ INHALE: 'in', HOLD: 'hold', EXHALE: 'out' }[nm] || 'hold').then(ok => { if (!ok && !bSay.warned) { bSay.warned = 1; toast('Voice clips could not load'); } });
   };
   const bSayTTS = nm => {
     try {
@@ -151,6 +150,7 @@ TOOLS.breath = box => {
       u.rate = 0.8; u.volume = 0.7; u.pitch = 0.95; ss.cancel(); ss.speak(u);
     } catch (e) { /* ignore */ }
   };
+  VoiceClips.bind($('#bvs', box));
   $('#bv', box).onchange = e => { S.cfg.breathVoice = e.target.checked; save(); if (!e.target.checked) { try { speechSynthesis.cancel(); } catch (x) { /* ignore */ } } };
   function stopP() { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* ignore */ } if (run) cancelAnimationFrame(run.raf); run = null; $('#bs', box).textContent = 'START ▶'; $('#pf', box).style.width = '0'; $('#pp', box).textContent = 'READY'; }
   function startP() {
