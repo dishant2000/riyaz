@@ -64,3 +64,12 @@
   window.uiForm = (title, fields, o) => { o = o || {}; return dlg({ html: '<h3>' + esc(title) + '</h3>' + fields.map(x => '<label class="fld">' + esc(x.label) + '<input type="text" data-k="' + x.k + '" value="' + esc(x.value || '') + '" placeholder="' + esc(x.ph || '') + '" maxlength="200"' + (x.mode ? ' inputmode="' + x.mode + '"' : '') + '></label>').join(''), ok: o.ok || 'SAVE', cancelVal: null, collect: bk => { const r = {}; bk.querySelectorAll('input[data-k]').forEach(i => { r[i.dataset.k] = i.value; }); return r; } }); };
   window.uiPrompt = (msg, def, o) => { o = o || {}; return dlg({ html: '<h3>' + esc(msg) + '</h3><label class="fld"><input type="text" value="' + esc(def || '') + '" maxlength="120"></label>', ok: o.ok || 'SAVE', cancelVal: null }); };
 })();
+/* primary buttons only animate while their action is running (STOP / PAUSE state) */
+(function () {
+  const SEL = '.btn.big,.hero .btn.hot,#goBtn,#a-play,#toolBox .row>.btn.hot:first-child', RUN = /STOP|PAUSE|\u25A0|\u275A/i;
+  let q = 0;
+  const scan = () => { q = 0; document.querySelectorAll(SEL).forEach(b => { const on = RUN.test(b.textContent || ''); if (on !== b.hasAttribute('data-run')) b.toggleAttribute('data-run', on); }); };
+  const kick = () => { if (!q) q = requestAnimationFrame(scan); };
+  new MutationObserver(kick).observe(document.body || document.documentElement, { subtree: true, childList: true, characterData: true });
+  kick();
+})();
