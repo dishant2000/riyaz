@@ -4,7 +4,7 @@
   const base = PAGES.settings;
   const GROUPS = [['look', 'LOOK'], ['audio', 'AUDIO'], ['tracks', 'TRACKS'], ['data', 'DATA'], ['reset', 'RESET'], ['about', 'ABOUT']];
   const GIC = { look: 'eye', audio: 'mic', tracks: 'tracks', data: 'data', reset: 'wipe', about: 'help' };
-  const groupOf = t => /^APPEARANCE/.test(t) ? 'look' : /^(MIDI KEYBOARD|MIC INPUT|SPEAKER|OUTPUT)/.test(t) ? 'audio' : /^BACKING TRACKS/.test(t) ? 'tracks' : /^(RESTORE|CLEAR YOUR DATA)/.test(t) ? 'reset' : /^(CREDITS|APP VERSION)/.test(t) ? 'about' : 'data';
+  const groupOf = t => /^APPEARANCE/.test(t) ? 'look' : /^(MIDI KEYBOARD|MIC INPUT|SPEAKER|OUTPUT)/.test(t) ? 'audio' : /^BACKING TRACKS/.test(t) ? 'tracks' : /^(RESTORE|RESET|CLEAR YOUR DATA)/.test(t) ? 'reset' : /^(CREDITS|APP VERSION)/.test(t) ? 'about' : 'data';
   const NS = [['0', 'OFF (raw mic)'], ['1', 'LIGHT (browser noise reduction + rumble filter)'], ['2', 'STRONG (light + noise gate for pitch)']];
 
   PAGES.settings = el => {
