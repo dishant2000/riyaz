@@ -64,8 +64,8 @@ PAGES.notes = el => {
   function editSheet(e) {
     const n = e.n, back = document.createElement('div'); back.className = 'ts-back'; const node = document.createElement('div'); node.className = 'ts-sheet nb-ed'; node.setAttribute('role', 'dialog'); node.setAttribute('aria-modal', 'true');
     document.body.appendChild(back); document.body.appendChild(node); if (window.ToolSheet) ToolSheet.live.push(node, back);
-    const FEELS = ['calm', 'steady', 'bright', 'free', 'sharp', 'flat', 'tense', 'tired'];
-    const has = w => (n.feel || '').toLowerCase().split(',').map(z => z.trim()).includes(w);
+    const FEELS = ['Easy', 'Okay', 'Struggled', 'Voice tired', 'Best day'];
+    const has = w => (n.feel || '').toLowerCase().split(',').map(z => z.trim()).includes(w.toLowerCase());
     const draw = () => {
       node.innerHTML = '<div class="nb-eh2"><span class="nb-ico">' + ic(e.id) + '</span><div><b>' + esc(stg(e.id).short) + '</b><small>' + fmtD(e.k) + (e.sn ? ' · ' + esc(e.sn) : '') + '</small></div><span class="nb-saved" id="nSaved" aria-live="polite">Saved</span><button type="button" class="btn sm hot" data-noic data-x="done">DONE</button></div>' +
         '<div class="nb-rate" role="group" aria-label="Rating">' + [1, 2, 3, 4, 5].map(i => '<button type="button" data-noic data-x="rate" data-v="' + i + '" class="' + (n.rating >= i ? 'on' : '') + '" aria-label="' + i + ' stars">★</button>').join('') + '<small>' + ['Tap to rate this sitting', 'Rough', 'Okay', 'Good', 'Really good', 'Perfect'][n.rating || 0] + '</small></div>' +
@@ -81,7 +81,7 @@ PAGES.notes = el => {
       const b = ev.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x;
       if (x === 'done') { close(); return; }
       if (x === 'rate') { n.rating = n.rating === +b.dataset.v ? 0 : +b.dataset.v; sv(); draw(); return; }
-      if (x === 'feel') { const w = b.dataset.w, a = (n.feel || '').split(',').map(z => z.trim()).filter(Boolean), i = a.findIndex(z => z.toLowerCase() === w); if (i >= 0) a.splice(i, 1); else a.push(w); n.feel = a.join(', '); sv(); draw(); return; }
+      if (x === 'feel') { const w = b.dataset.w, a = (n.feel || '').split(',').map(z => z.trim()).filter(Boolean), i = a.findIndex(z => z.toLowerCase() === w.toLowerCase()); if (i >= 0) a.splice(i, 1); else a.push(w); n.feel = a.join(', '); sv(); draw(); return; }
       if (x === 'del') uiAsk('Delete this note?', { ok: 'DELETE', danger: 1 }).then(y => { if (y) { delete e.se.notes[e.id]; sv(); close(); } });
     });
     const esc2 = ev => { if (ev.key === 'Escape') { document.removeEventListener('keydown', esc2); close(); } }; document.addEventListener('keydown', esc2); back.onclick = () => { document.removeEventListener('keydown', esc2); close(); };

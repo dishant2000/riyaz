@@ -229,8 +229,8 @@ TOOLS.sovt = box => {
       (e.ref != null ? '<button class="btn sm" data-rf="' + e.ref + '" data-sec="' + Math.min(8, e.sec || 5) + '">♪ REF Sa</button>' : '') +
       (e.glide ? '<button class="btn sm" data-gl="' + e.glide + '">~ GLIDE REF</button>' : '') + '</div></details>').join('') + '</div>' +
     '<h4 class="sv-mh">LIVE PITCH METER (retest: Sa hold)</h4><div id="mt"></div>' +
-    '<hr><h4>BEFORE → AFTER</h4><table class="plan"><tr><td></td><td><b>BEFORE</b></td><td><b>AFTER</b></td><td><b>Δ</b></td></tr>' +
-    MET.map(m => '<tr><td>' + m[1] + '</td><td><select data-ba="b.' + m[0] + '">' + opt(d.sovt.b[m[0]]) + '</select></td><td><select data-ba="a.' + m[0] + '">' + opt(d.sovt.a[m[0]]) + '</select></td><td id="dl-' + m[0] + '">-</td></tr>').join('') + '</table>';
+    '<hr><h4>BEFORE → AFTER</h4><table class="plan ba"><tr class="ba-h"><td></td><td><b>BEFORE</b></td><td><b>AFTER</b></td><td><b>Δ</b></td></tr>' +
+    MET.map(m => '<tr><td>' + m[1] + '</td><td data-c="BEFORE"><select data-ba="b.' + m[0] + '" aria-label="' + esc(m[1]) + ' before">' + opt(d.sovt.b[m[0]]) + '</select></td><td data-c="AFTER"><select data-ba="a.' + m[0] + '" aria-label="' + esc(m[1]) + ' after">' + opt(d.sovt.a[m[0]]) + '</select></td><td data-c="CHANGE" class="ba-d" id="dl-' + m[0] + '">-</td></tr>').join('') + '</table>';
   let shM = null; { const st = $('#svSet', box); if (st) shM = ToolSheet.mount(box, st, { title: 'SOVT EXERCISES', chips: [{ t: () => 'Exercises ' + (pick.size || list.length) + ' of ' + list.length, fn: () => openEx() }, { t: () => 'Glide ' + $('#gs').value + 's', f: 'gs' }, { t: () => 'Ref Sa ' + $('#rl').value + 's', f: 'rl' }] }); }
   /* timer row first, text below: the timer is the first thing you see on a small screen */
   box.querySelectorAll('details.gcard').forEach(c => { const r = c.querySelector('.row'), p = c.querySelector('p'); if (r && p) c.insertBefore(r, p); });
