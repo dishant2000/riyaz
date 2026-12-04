@@ -22,16 +22,16 @@ window.DaySheet = (function () {
       bk.innerHTML = '<div class="box dlg ds" role="dialog" aria-modal="true"><div class="ds-h"><h3>' + esc(nm) + '</h3><span class="tag">' + tot + ' MIN</span><button class="ds-x" data-ds="close" data-noic aria-label="Close">✕</button></div>' +
         (L.length ? L.map((se, i) => {
           const ids = STAGES.filter(st => (se.secs && se.secs[st.id] > 0) || hasNote(se.notes && se.notes[st.id])), rest = STAGES.filter(st => !ids.includes(st));
-          return '<details class="sesc" data-s="' + se.id + '"' + (keep === se.id || L.length === 1 ? ' open' : '') + '><summary><b>' + esc(se.name || ('Session ' + (i + 1))) + '</b><span class="mut">' + hhmm(se.t) + ' · ' + mins(se) + ' min</span></summary>' +
-            '<div class="ds-row"><input data-f="name" type="text" maxlength="40" placeholder="Name (Morning, Evening...)" value="' + esc(se.name || '') + '"><input data-f="time" type="time" value="' + hhmm(se.t) + '" aria-label="Start time"></div>' +
-            ids.map(st => { const n = (se.notes && se.notes[st.id]) || {};
-              return '<div class="ds-st" data-st="' + st.id + '"><div class="ds-sth"><b>' + esc(st.short) + '</b><span class="stp"><button class="btn sm" data-ds="m-" data-noic>−</button><input data-f="min" type="number" min="0" max="300" value="' + Math.round(((se.secs && se.secs[st.id]) || 0) / 60) + '"><button class="btn sm" data-ds="m+" data-noic>+</button><i>MIN</i></span></div>' +
-                '<details class="ds-nt"' + (hasNote(n) ? ' open' : '') + '><summary>NOTES' + (n.rating ? ' · ' + n.rating + '/5' : '') + '</summary>' +
-                '<textarea data-n="feel" rows="2" placeholder="How did it feel?">' + esc(n.feel || '') + '</textarea><textarea data-n="improve" rows="2" placeholder="What improved?">' + esc(n.improve || '') + '</textarea><textarea data-n="next" rows="2" placeholder="For tomorrow">' + esc(n.next || '') + '</textarea>' +
-                '<div class="row">' + [1, 2, 3, 4, 5].map(r => '<button class="btn sm ' + (n.rating === r ? 'on' : '') + '" data-ds="rate" data-r="' + r + '" data-noic>' + r + '</button>').join('') + '</div></details></div>'; }).join('') +
-            (rest.length ? '<select data-ds="addst" aria-label="Add stage"><option value="">+ STAGE</option>' + rest.map(st => '<option value="' + st.id + '">' + esc(st.short) + '</option>').join('') + '</select>' : '') +
-            '<button class="btn sm danger" data-ds="del" data-noic>DELETE SESSION</button></details>'; }).join('') : '<p class="mut">No session this day.</p>') +
-        '<div class="row"><button class="btn hot" data-ds="add" data-noic>+ ADD SESSION</button></div></div>';
+          return '<section class="sesc" data-s="' + se.id + '">' +
+            '<div class="ds-top"><input class="ds-name" data-f="name" type="text" maxlength="40" placeholder="Session ' + (i + 1) + '" value="' + esc(se.name || '') + '" aria-label="Session name"><input class="ds-time" data-f="time" type="time" value="' + hhmm(se.t) + '" aria-label="Start time"></div>' +
+            (ids.length ? '<div class="ds-list">' + ids.map(st => { const n = (se.notes && se.notes[st.id]) || {};
+              return '<div class="ds-st" data-st="' + st.id + '"><div class="ds-sth"><b>' + esc(st.short) + '</b><span class="ds-nb' + (hasNote(n) ? ' has' : '') + '"><button class="btn sm" data-ds="nt" data-noic aria-label="Notes for ' + esc(st.short) + '">\u270E' + (n.rating ? ' ' + n.rating + '/5' : '') + '</button></span><span class="stp"><button class="btn sm" data-ds="m-" data-noic aria-label="Minus one minute">\u2212</button><input data-f="min" type="number" min="0" max="300" value="' + Math.round(((se.secs && se.secs[st.id]) || 0) / 60) + '" aria-label="Minutes"><button class="btn sm" data-ds="m+" data-noic aria-label="Plus one minute">+</button></span></div>' +
+                '<div class="ds-nt" hidden>' +
+                '<label>HOW DID IT FEEL?<textarea data-n="feel" rows="2">' + esc(n.feel || '') + '</textarea></label><label>WHAT IMPROVED?<textarea data-n="improve" rows="2">' + esc(n.improve || '') + '</textarea></label><label>FIX NEXT TIME<textarea data-n="next" rows="2">' + esc(n.next || '') + '</textarea></label>' +
+                '<div class="ds-rate">' + [1, 2, 3, 4, 5].map(r => '<button class="btn sm ' + (n.rating === r ? 'on' : '') + '" data-ds="rate" data-r="' + r + '" data-noic>' + r + '</button>').join('') + '</div></div></div>'; }).join('') + '</div>' : '<p class="mut ds-empty">Nothing logged yet. Add a stage below.</p>') +
+            (rest.length ? '<div class="ds-add" role="group" aria-label="Add a stage">' + rest.map(st => '<button class="chip" data-ds="addst" data-id="' + st.id + '" data-noic>+ ' + esc(st.short) + '</button>').join('') + '</div>' : '') +
+            '<div class="ds-foot"><span class="mut">' + mins(se) + ' min</span><button class="ds-del" data-ds="del" data-noic>Delete</button></div></section>'; }).join('') : '<p class="mut ds-empty">No session this day.</p>') +
+        '<button class="btn big ds-addbtn" data-ds="add" data-noic>+ ADD SESSION</button></div>';
     };
     const ctx = t => { const c = t.closest('.sesc'); if (!c) return null; const d = S.days[key]; return d ? { c: c, d: d, se: sessList(d).find(x => x.id === c.dataset.s) } : null; };
     const close = () => { document.removeEventListener('keydown', kd); bk.classList.add('out'); setTimeout(() => bk.remove(), 170); if (onClose) onClose(); else if (typeof setTab === 'function') { const y = window.scrollY; setTab('today', false); window.scrollTo(0, y); } };
@@ -43,12 +43,13 @@ window.DaySheet = (function () {
       if (a === 'add') { const d = D(key); sessList(d); const se = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), t: key === dkey() ? Date.now() : atTime(key, '07:00'), name: '', secs: {}, notes: {} }; d.sessions.push(se); if (key === dkey()) d.cur = se.id; save(); draw(se.id); return; }
       const x = ctx(b); if (!x || !x.se) return;
       if (a === 'del') { if (!(await uiAsk('Delete this session with its minutes and notes?', { ok: 'DELETE', danger: 1 }))) return; x.d.sessions = x.d.sessions.filter(s => s !== x.se); if (x.d.cur === x.se.id) x.d.cur = (x.d.sessions[x.d.sessions.length - 1] || {}).id; STAGES.forEach(st => { delete x.d.done[st.id]; }); finalize(key); draw(); return; }
+      if (a === 'nt') { const nt = b.closest('[data-st]').querySelector('.ds-nt'); nt.hidden = !nt.hidden; b.setAttribute('aria-expanded', !nt.hidden); return; }
+      if (a === 'addst') { x.se.secs[b.dataset.id] = 300; finalize(key); draw(x.se.id); return; }
       if (a === 'm-' || a === 'm+') { const id = b.closest('[data-st]').dataset.st, v = Math.max(0, Math.round((x.se.secs[id] || 0) / 60) + (a === 'm+' ? 1 : -1)); if (v) x.se.secs[id] = v * 60; else delete x.se.secs[id]; finalize(key); draw(x.se.id); return; }
-      if (a === 'rate') { const id = b.closest('[data-st]').dataset.st, n = x.se.notes[id] = x.se.notes[id] || { feel: '', improve: '', next: '', rating: 0 }; n.rating = n.rating === +b.dataset.r ? 0 : +b.dataset.r; finalize(key); draw(x.se.id); }
+      if (a === 'rate') { const st = b.closest('[data-st]'), id = st.dataset.st, n = x.se.notes[id] = x.se.notes[id] || { feel: '', improve: '', next: '', rating: 0 }; n.rating = n.rating === +b.dataset.r ? 0 : +b.dataset.r; finalize(key); st.querySelectorAll('.ds-rate .btn').forEach(q => q.classList.toggle('on', +q.dataset.r === n.rating)); const nb = st.querySelector('[data-ds="nt"]'); nb.textContent = '\u270E' + (n.rating ? ' ' + n.rating + '/5' : ''); st.querySelector('.ds-nb').classList.toggle('has', hasNote(n)); }
     });
     bk.addEventListener('change', e => {
       const t = e.target, x = ctx(t); if (!x || !x.se) return;
-      if (t.dataset.ds === 'addst' && t.value) { x.se.secs[t.value] = 300; finalize(key); draw(x.se.id); return; }
       if (t.dataset.f === 'min') { const id = t.closest('[data-st]').dataset.st, v = Math.max(0, Math.round(+t.value || 0)); if (v) x.se.secs[id] = v * 60; else delete x.se.secs[id]; finalize(key); draw(x.se.id); }
       if (t.dataset.f === 'time' && t.value) { x.se.t = atTime(key, t.value); save(); }
     });

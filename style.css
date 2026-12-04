@@ -2090,18 +2090,6 @@ html[data-style="studio"] .ns-chips button.on{background:#e9e9ea;color:#17191b}
 .cal-h .btn{min-width:44px;min-height:40px}
 .cal-s{display:flex;gap:16px;margin-top:10px;font-size:13px;opacity:.75}
 .heat i[data-n]::after{content:attr(data-n);position:absolute;top:1px;right:3px;font-size:9px;font-weight:800;opacity:.85}
-.ds{max-height:88vh;overflow:auto;padding-bottom:16px}
-.ds-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}.ds-h h3{flex:1;margin:0}
-.ds-x{background:none;border:0;color:inherit;font-size:20px;min-width:44px;min-height:44px;cursor:pointer}
-.ds .sesc{border-top:1px solid var(--line);padding:8px 0}
-.ds .sesc>summary{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.ds .sesc>summary .mut{margin-left:auto}
-.ds-row{display:flex;gap:8px;margin:6px 0}.ds-row input[type=text]{flex:1;min-width:0}
-.ds-st{margin:10px 0;padding-left:10px;border-left:3px solid var(--line)}
-.ds-sth{display:flex;align-items:center;gap:8px}.ds-sth b{flex:1}
-.ds-sth .stp input{width:56px;text-align:center}
-.ds-nt>summary{font-size:12px;opacity:.7;cursor:pointer;min-height:36px;display:flex;align-items:center}
-.ds-nt textarea{width:100%;margin:4px 0}
-.ds select{margin:8px 8px 8px 0}
 .es-g{margin:10px 0}.es-g>b{display:block;font-size:12px;letter-spacing:.08em;opacity:.7;margin-bottom:4px}
 .es-r{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}.es-r input{width:24px;height:24px;flex:none}
 .es-n{width:100%;margin:12px 0}
@@ -2180,3 +2168,34 @@ html[data-style="studio"] .ns-chips button.on{background:#e9e9ea;color:#17191b}
 .pg-line .a{fill:var(--hot);opacity:.14}
 .pg-line circle{fill:var(--paper);stroke:var(--hot);stroke-width:1.6}.pg-line circle.hit{fill:var(--hot)}
 .pg-line text{font-size:8px;fill:currentColor;opacity:.55;letter-spacing:.06em}
+
+/* v98 day sheet: calm cards, one rhythm of spacing (8 / 12 / 20) */
+.ds{max-height:88vh;overflow:auto;padding:16px 16px 20px;display:flex;flex-direction:column;gap:12px}
+.ds-h{display:flex;align-items:center;gap:10px;margin:0}.ds-h h3{flex:1;margin:0;font-size:15px;letter-spacing:.06em}
+.ds-x{background:none;border:0;color:inherit;font-size:20px;width:44px;height:44px;margin:-8px -8px -8px 0;cursor:pointer}
+.ds .sesc{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:14px;background:rgba(128,128,128,.1);border:1px solid var(--line,rgba(128,128,128,.25))}
+.ds-top{display:flex;gap:10px;align-items:center}
+.ds-name{flex:1;min-width:0;height:44px;box-sizing:border-box;font-size:16px;font-weight:600}
+.ds-time{flex:none;width:112px;height:44px;box-sizing:border-box}
+.ds-list{display:flex;flex-direction:column}
+.ds-st{padding:8px 0;border-top:1px solid var(--line,rgba(128,128,128,.2))}.ds-st:first-child{border-top:0;padding-top:0}
+.ds-sth{display:flex;align-items:center;gap:8px;min-height:44px}
+.ds-sth>b{flex:1;min-width:0;font-size:13px;letter-spacing:.06em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds-nb .btn{min-width:44px;min-height:36px;opacity:.75}.ds-nb.has .btn{opacity:1}
+.ds .stp{display:flex;align-items:center;gap:6px;flex:none}
+.ds .stp input{width:52px;height:40px;box-sizing:border-box;text-align:center}
+.ds .stp .btn{width:40px;height:40px;padding:0}
+.ds-nt{display:flex;flex-direction:column;gap:10px;padding:8px 0 4px}
+.ds-nt[hidden]{display:none}
+.ds-nt label{display:flex;flex-direction:column;gap:4px;font-size:10.5px;letter-spacing:.1em;opacity:.9}
+.ds-nt textarea{width:100%;box-sizing:border-box;margin:0}
+.ds-rate{display:flex;gap:6px}.ds-rate .btn{flex:1;min-height:40px}
+.ds-add{display:flex;flex-wrap:wrap;gap:8px}.ds-add .chip{min-height:36px}
+.ds-foot{display:flex;align-items:center;justify-content:space-between;font-size:12px}
+.ds-del{background:none;border:0;color:inherit;opacity:.6;text-decoration:underline;min-height:36px;padding:0 4px;cursor:pointer;font:inherit}
+.ds-del:hover{opacity:1;color:#e66}
+.ds-empty{margin:0;font-size:13px}
+.ds-addbtn{width:100%;min-height:48px}
+.ds-sth>b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;font-size:12px}
+.ds .stp .btn{width:36px;height:40px}.ds .stp input{width:46px}.ds-nb .btn{min-width:40px;padding:0 8px}
+.ds .stp input{width:54px;padding:0 4px}
