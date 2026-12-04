@@ -2721,7 +2721,8 @@ body.zen-on .tipPop,body.zen-on #zenLine,body.zen-on #runbar{display:none!import
 .zn-pill.big{width:100%;max-width:340px;min-height:58px;font-size:15px}
 .zn-more{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 #zen .zn-end .zn-mid{gap:18px}
-#zen button:focus-visible,#zen select:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+#zen button:focus-visible,#zen select:focus-visible{outline:none}
+#zen.zn-kb button:focus-visible,#zen.zn-kb select:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
 @keyframes znOrb{0%,100%{transform:scale(.9);opacity:.55}50%{transform:scale(1.05);opacity:1}}
 @keyframes znIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(max-height:620px){.zn-orb{--o:min(50vw,34dvh,220px)}.zn-ex{min-height:4em}.zn-bot{min-height:80px}}
@@ -2736,3 +2737,61 @@ body.zen-on .tipPop,body.zen-on #zenLine,body.zen-on #runbar{display:none!import
 #zen .zn-rb,#zen .zn-orb.zn-start{background-color:transparent!important;clip-path:none!important}
 #zen .zn-rb.main .ic{background:var(--hot)!important}
 #zen .zn-pill.hot{background:var(--hot)!important;color:var(--on-hot,#111)!important}
+
+/* ===== v128 zen: each stage's own tool, trimmed down inside the quiet page ===== */
+#zen.zn-hastool .zn-mid{justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain;gap:10px;padding:4px 0 8px;scrollbar-width:none}
+#zen.zn-hastool .zn-mid::-webkit-scrollbar{display:none}
+#zen.zn-hastool .zn-orb{--o:min(38vw,19dvh,150px)}
+#zen.zn-hastool .zn-orb b{font-size:calc(var(--o)*.27)}
+#zen.zn-hastool .zn-name{font-size:clamp(18px,5.4vw,24px)}
+#zen.zn-hastool .zn-ex{min-height:0;max-width:34ch}
+#zen.zn-hastool .zn-ex b{font-size:14px}
+#zen.zn-hastool .zn-ex span{font-size:12px;-webkit-line-clamp:2}
+#zen.zn-hastool .zn-next{display:none}
+#zen.zn-hastool .zn-bot{min-height:0;padding-top:6px}
+#zen.zn-hastool .zn-rb .ic{width:46px;height:46px;padding:13px}
+#zen.zn-hastool .zn-rb.main .ic{width:62px;height:62px;padding:18px}
+.zn-tool-slot,.zn-panel{width:100%;max-width:440px;margin:0 auto}
+.zn-panel{display:flex;flex-direction:column;align-items:center;gap:12px;padding:2px 0}
+.zn-how{margin:0;font-size:13px;line-height:1.55;color:var(--ink);text-align:center;text-transform:none;letter-spacing:.01em;max-width:38ch}
+.zn-how em{font-style:normal;color:var(--hot);letter-spacing:.14em;font-size:10px;margin-right:6px;text-transform:uppercase}
+.zn-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+a.zn-chip{text-decoration:none}
+.zn-piece{display:flex;flex-direction:column;gap:3px;text-align:center}
+.zn-piece b{font-size:16px;letter-spacing:.06em}
+.zn-piece small{color:var(--mut);font-size:11px;letter-spacing:.12em}
+.zn-lyr{width:100%;text-align:center}
+.zn-lyr summary{cursor:pointer;color:var(--mut);font-size:11px;letter-spacing:.2em;list-style:none;padding:6px}
+.zn-lyr summary::-webkit-details-marker{display:none}
+.zn-lyr pre{white-space:pre-wrap;font:inherit;font-size:13px;line-height:1.7;margin:6px 0 0;max-height:26dvh;overflow-y:auto;text-align:center;color:var(--ink)}
+/* the real tools, quiet */
+.zn-tool{width:100%;text-align:center;font-size:13px;color:var(--ink)}
+.zn-tool h4,.zn-tool hr,.zn-tool .mut,.zn-tool details.al-more,.zn-tool .tag:not(#bcnt){display:none!important}
+.zn-tool .row,.zn-tool .chips,.zn-tool .al-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:8px 0}
+.zn-tool .btn,.zn-tool .chip,.zn-tool button.sm{min-height:38px;padding:0 15px;border-radius:999px!important;border:1px solid color-mix(in srgb,var(--ink) 26%,transparent)!important;background:none!important;color:var(--ink)!important;font-size:11px;letter-spacing:.12em;box-shadow:none!important;text-shadow:none;clip-path:none!important;transform:none!important;text-transform:uppercase;cursor:pointer;font-family:inherit;width:auto;margin:0}
+.zn-tool .btn.hot,.zn-tool .btn.big,.zn-tool .chip.on,.zn-tool .chip.sel{background:var(--hot)!important;border-color:var(--hot)!important;color:var(--on-hot,#111)!important}
+.zn-tool .btn .ic{width:14px;height:14px;margin:0 6px 0 0}
+.zn-tool .fb,.zn-tool .info,.zn-tool .e-help{font-size:12px;line-height:1.5;text-align:center;color:var(--ink);letter-spacing:.06em;margin:6px 0;background:none!important;border:0!important;padding:0!important;box-shadow:none!important;min-height:1.5em}
+.zn-tool .chipgrp{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:6px 0!important}
+.zn-tool .chipgrp>span{flex-basis:100%;font-size:9px;letter-spacing:.24em;color:var(--mut)}
+.zn-tool select,.zn-tool input[type=number],.zn-tool input[type=text]{background:none!important;border:1px solid color-mix(in srgb,var(--ink) 24%,transparent)!important;color:var(--ink)!important;border-radius:999px!important;min-height:36px;padding:0 12px;font-family:inherit}
+/* ear: only the question and the answers */
+.zn-t-ear #e-modes,.zn-t-ear #e-help,.zn-t-ear #e-det,.zn-t-ear details.e-stats,.zn-t-ear details.e-opts{display:none!important}
+.zn-t-ear .row:first-child{margin-top:0}
+/* breath: pacer + presets + start only */
+.zn-t-breath .num4,.zn-t-breath .num4+.row,.zn-t-breath hr~*{display:none!important}
+.zn-t-breath .pacer{margin:0 auto 8px;max-width:340px}
+/* stable: reference tones + live meter */
+.zn-t-stable details{display:none!important}
+/* alankar: notation + play / surprise */
+.zn-t-alankar .al-sec,.zn-t-alankar .al-saved,.zn-t-alankar .al-groups,.zn-t-alankar .al-tap,.zn-t-alankar .al-more{display:none!important}
+.zn-t-alankar .notation{margin:8px 0;max-height:20dvh;overflow-y:auto}
+#zen .zn-mid>*{flex:none}
+#zen.zn-hastool .zn-orb{--o:min(26vw,12dvh,98px)}
+#zen.zn-hastool .zn-orb small{display:none}
+.zn-tool .ts-bar{display:none!important}
+.zn-tool .chipgrp>span{background:none!important;color:var(--mut)!important;border:0!important;padding:0!important;box-shadow:none!important;min-height:0;text-align:center}
+.zn-tool .notation{font-size:12px}
+.zn-t-breath .pacer{height:64px!important;min-height:0!important}
+.zn-t-breath .pphase{font-size:26px}
+.zn-t-breath .row{margin:6px 0}
