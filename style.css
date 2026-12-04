@@ -2199,3 +2199,22 @@ html[data-style="studio"] .ns-chips button.on{background:#e9e9ea;color:#17191b}
 .ds-sth>b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;font-size:12px}
 .ds .stp .btn{width:36px;height:40px}.ds .stp input{width:46px}.ds-nb .btn{min-width:40px;padding:0 8px}
 .ds .stp input{width:54px;padding:0 4px}
+/* v99 tool settings in the right sidebar on desktop */
+.ts-side{display:flex;flex-direction:column;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line,rgba(128,128,128,.3))}
+.ts-side>h4{margin:0;font-size:11px;letter-spacing:.14em;opacity:.8}
+.ts-in{display:flex!important;flex-direction:column;gap:12px}
+.ts-in .ts-h{display:none}
+body.sb.sbr .ts-deskbar{display:none}
+.tkt-add{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:8px 0 12px}
+.tkt-add input{min-width:0;min-height:42px;box-sizing:border-box}
+@media(max-width:620px){.tkt-add{grid-template-columns:1fr}}
+.ts-in,.ts-in fieldset,.ts-in details{min-width:0;max-width:100%;box-sizing:border-box}
+.ts-in fieldset{margin:0;padding:10px}
+.ts-in input,.ts-in select{max-width:100%;min-width:0;box-sizing:border-box}
+.ts-in .ctl{display:flex;flex-direction:column;gap:10px}
+body.sb #dockAdv .ts-in label.chkl{flex-direction:row;flex-wrap:nowrap;align-items:flex-start;gap:8px}
+body.sb #dockAdv .ts-in label.chkl>input{order:0;flex:none;width:auto;min-height:0}
+body.sb #dockAdv .ts-in label.chkl small{display:block;opacity:.6;font-size:10px}
+body.sb #dockAdv .ts-in input[type=text]{flex:1 1 auto;width:100%}
+.ts-in .ctl{align-items:stretch}.ts-in .ctl>label,.ts-in>label,.ts-in fieldset label{margin:0!important;width:100%;box-sizing:border-box;justify-content:flex-start}
+.ts-in label>select,.ts-in label>input:not([type=checkbox]){margin:0!important;width:100%}

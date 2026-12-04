@@ -32,6 +32,7 @@ function setTab(id, push) {
   if (id === 'data') id = 'settings';
   if (!PAGES[id]) id = 'today';
   if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
+  if (window.ToolSheet) ToolSheet.clear();
   TAB = id;
   if (push !== false && location.hash.slice(1) !== id) location.hash = id;
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id));

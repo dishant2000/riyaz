@@ -230,7 +230,7 @@ TOOLS.sovt = box => {
     '<h4 class="sv-mh">LIVE PITCH METER (retest: Sa hold)</h4><div id="mt"></div>' +
     '<hr><h4>BEFORE → AFTER</h4><table class="plan"><tr><td></td><td><b>BEFORE</b></td><td><b>AFTER</b></td><td><b>Δ</b></td></tr>' +
     MET.map(m => '<tr><td>' + m[1] + '</td><td><select data-ba="b.' + m[0] + '">' + opt(d.sovt.b[m[0]]) + '</select></td><td><select data-ba="a.' + m[0] + '">' + opt(d.sovt.a[m[0]]) + '</select></td><td id="dl-' + m[0] + '">-</td></tr>').join('') + '</table>';
-  { const rw = $('#gs', box) && $('#gs', box).closest('.row'); if (rw) ToolSheet.mount(box, rw, { title: 'SOVT SETTINGS', label: 'SETTINGS', sum: () => 'Glide ' + $('#gs', box).value + 's \u00b7 Sa ' + $('#rl', box).value + 's' }); }
+  { const rw = $('#gs', box) && $('#gs', box).closest('.row'); if (rw) ToolSheet.mount(box, rw, { title: 'SOVT SETTINGS', label: 'SETTINGS', sum: () => 'Glide ' + $('#gs').value + 's \u00b7 Sa ' + $('#rl').value + 's' }); }
   /* timer row first, text below: the timer is the first thing you see on a small screen */
   box.querySelectorAll('details.gcard').forEach(c => { const r = c.querySelector('.row'), p = c.querySelector('p'); if (r && p) c.insertBefore(r, p); });
   const track = $('#svT', box), view = () => (S.cfg.sovtView === 'list' ? 'list' : 'one');
@@ -261,8 +261,8 @@ TOOLS.sovt = box => {
       box.querySelectorAll('details.gcard').forEach((c, i) => { const id = list[i].id, on = pick.has(id); c.classList.toggle('pick', on); const sm = c.querySelector('summary'); const tg = sm.querySelector('.tag.today'); if (on && !tg) sm.querySelector('b').insertAdjacentHTML('afterend', ' <span class="tag today">★ AAJ</span>'); else if (!on && tg) tg.remove(); const pb = c.querySelector('.pkb'); pb.textContent = on ? '★ TODAY' : '☆ ADD TO TODAY'; pb.setAttribute('aria-pressed', on); }); applyView();
       return;
     }
-    if (b.dataset.rf != null) { refTone(+b.dataset.rf, +($('#rl', box).value) || 5); return; }
-    if (b.dataset.gl) { const sec = +$('#gs', box).value; killVoices(); glidePath([{ semi: 0 }, { semi: GL[b.dataset.gl], sec: sec }, { semi: 0, sec: sec }]); return; }
+    if (b.dataset.rf != null) { refTone(+b.dataset.rf, +($('#rl').value) || 5); return; }
+    if (b.dataset.gl) { const sec = +$('#gs').value; killVoices(); glidePath([{ semi: 0 }, { semi: GL[b.dataset.gl], sec: sec }, { semi: 0, sec: sec }]); return; }
     if (b.dataset.ps) { const q = tm[b.dataset.ps]; if (!q) return; if (q.pa) { q.end = Date.now() + q.pa; q.pa = 0; b.textContent = '❚❚ PAUSE'; } else { q.pa = Math.max(0, q.end - Date.now()); b.textContent = '▶ RESUME'; } if (TipFlow.sub && TipFlow.sub.id === b.dataset.ps) TipFlow.sub.paused = !!q.pa; return; }
     const id = b.dataset.tm; if (!id) return;
     if (tm[id]) { stopT(id); return; }

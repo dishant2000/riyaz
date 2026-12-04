@@ -23,6 +23,7 @@
       '<div class="row"><button class="btn" id="auSpk" data-noic>▶ TEST SOUND</button></div></section>';
     const tks = '<section class="box" id="tkSetBox"><h3>BACKING TRACKS</h3>' +
       '<p class="mut">Your saved YouTube tracks. Search, sort, edit the name or the link, play or remove.</p>' +
+      '<div class="tkt-add"><input type="text" id="tkSUrl" placeholder="Paste a YouTube link" inputmode="url" autocomplete="off" aria-label="YouTube link"><input type="text" id="tkSName" placeholder="Name (optional, filled from the link)" autocomplete="off" aria-label="Track name"><button class="btn hot" id="tkSAdd" data-noic>+ ADD TRACK</button></div>' +
       '<div class="tkt-bar"><input type="search" id="tkQ" placeholder="Search tracks..." autocomplete="off"><select id="tkFilt" aria-label="Filter"><option value="all">All tracks</option><option value="new">Added last 7 days</option><option value="cur">Now playing</option></select><select id="tkSort" aria-label="Sort"><option value="added">Order added</option><option value="az">Name A-Z</option><option value="za">Name Z-A</option><option value="new">Newest first</option></select></div>' +
       '<div class="tkt-wrap"><table class="tk-tbl"><thead><tr><th class="n">#</th><th>TRACK</th><th class="a">ACTIONS</th></tr></thead><tbody id="tkTb"></tbody></table></div>' +
       '<div class="tk-pager" id="tkTPg"></div>' +
@@ -58,6 +59,16 @@
         TB.innerHTML = rows.length ? rows.slice(page * per, page * per + per).map(x => '<tr class="' + (x.i === T.cur ? 'cur' : '') + '"><td class="n">' + (x.i + 1) + '</td><td class="t"><b>' + e2(x.t.title) + '</b><a class="u" href="https://youtu.be/' + e2(x.t.vid) + '" target="_blank" rel="noopener">youtu.be/' + e2(x.t.vid) + '</a></td><td class="a"><button class="btn sm" data-noic data-i="' + x.i + '" title="Play" aria-label="Play">\u25B6</button><button class="btn sm" data-noic data-ren="' + x.i + '" title="Edit name / link" aria-label="Edit">\u270E</button><button class="btn sm danger" data-noic data-del="' + x.i + '" title="Remove" aria-label="Remove">\u2715</button></td></tr>').join('') : '<tr><td colspan="3" class="mut">' + (T.list.length ? 'No tracks match.' : 'No saved tracks yet. Open TRACKS and press + ADD.') + '</td></tr>';
         PG.innerHTML = '<button class="btn sm" data-p="-1" data-noic ' + (page ? '' : 'disabled') + '>\u2039 PREV</button><span>' + (rows.length ? (page * per + 1) + '\u2013' + Math.min(rows.length, page * per + per) + ' of ' + rows.length : '0 tracks') + '</span><button class="btn sm" data-p="1" data-noic ' + (page < pages - 1 ? '' : 'disabled') + '>NEXT \u203A</button>';
       }
+      { const U = el.querySelector('#tkSUrl'), N = el.querySelector('#tkSName'), B = el.querySelector('#tkSAdd');
+        const add = async () => {
+          const vid = typeof ytId === 'function' ? ytId(U.value) : null;
+          if (!vid) { toast('That does not look like a YouTube link. Paste a youtu.be, watch?v= or shorts link.'); return; }
+          const T = tkT(); if (T.list.some(t => t.vid === vid)) { toast('Already saved.'); return; }
+          B.disabled = true; let title = N.value.trim(); if (!title && typeof tkTitle === 'function') { try { title = await tkTitle(vid); } catch (x) { title = ''; } }
+          T.list.push({ vid: vid, title: title || 'Track ' + (T.list.length + 1), t: Date.now() }); if (T.list.length === 1) T.cur = 0;
+          U.value = ''; N.value = ''; B.disabled = false; save(); if (window.tkRender) tkRender(); page = 0; draw(); toast('Track added.');
+        };
+        B.onclick = add; [U, N].forEach(x => { x.onkeydown = e => { if (e.key === 'Enter') add(); }; }); }
       PG.onclick = e => { const b = e.target.closest('[data-p]'); if (b && !b.disabled) { page += +b.dataset.p; draw(); } };
       TB.onclick = tkListClick; window.tkSettingsRefresh = draw; draw(); }
 

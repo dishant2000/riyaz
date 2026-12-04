@@ -109,8 +109,8 @@ TOOLS.alankar = box => {
     '<label class="chkl"><input type="checkbox" id="a-hold" ' + (A.hold ? 'checked' : '') + '><span>END ON HELD NOTE<small>Finish with a long Sa to rest on.</small></span></label></div></fieldset></details></div>' +
     '' +
     '';
-  const q = id => $('#' + id, box);
-  { const g = box.querySelector('.al-groups'); const m = q('a-more'); if (m) m.open = true;
+  const q = id => document.getElementById(id);
+  { const g = box.querySelector('.al-groups'); const m = box.querySelector('#a-more'); if (m) m.open = true;
     if (g) ToolSheet.mount(box, g, { title: 'ALANKAR SETTINGS', label: 'SETTINGS', sum: () => (THAATS[A.thaat] ? THAATS[A.thaat][0] : '') + ' \u00b7 ' + A.pat + ' \u00b7 ' + A.bpm + ' BPM' }); }
   function fillRange() {
     q('a-lo').innerHTML = rangeOpts(A.lo, -7, 13); q('a-hi').innerHTML = rangeOpts(A.hi, -6, 14);
