@@ -3486,3 +3486,4 @@ html[data-style="studio"] nav#tabs button[data-t="notes"]::after,html[data-style
 html[data-style="vice"] nav#tabs button[data-t="notes"]::after,html[data-style="vice"] nav#tabs button[data-t="look"]::after{border-top:2px solid var(--hot);left:4px;right:4px}
 html[data-style="brutal"] body.sb nav#tabs button:not(.on),html[data-style="brutal"] nav#tabs button:not(.on){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 html[data-style="terminal"] .hero #goInfo{color:var(--bg);border-color:var(--bg);background:transparent}
+#infoPop{z-index:2147483000!important}
