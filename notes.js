@@ -88,7 +88,6 @@ PAGES.notes = el => {
       '<label class="fld">VOICE <select id="stVoice" class="vcSel"></select></label>' +
       '<label class="chkl"><input type="checkbox" id="stTip"> Show tips while a timer runs (KEEP IN MIND points slide in)</label>' +
       '<label class="chkl">Tip every <select id="stTipEvery"><option value="15">15 s</option><option value="25">25 s</option><option value="40">40 s</option><option value="60">60 s</option></select></label></section>' +
-      '<section class="box"><h3>EDIT EXERCISES</h3><p class="mut">Rename, change the time, rewrite the instructions, add or remove.</p>' + STAGES.filter(st => (S.ex[st.id] || []).length).map(st => row('stEd_' + st.id, st.short, (S.ex[st.id] || []).length + ' exercises', 'edit')).join('') + '</section>' +
       '<section class="box"><h3>RESTORE &amp; RESET CONTENT</h3><p class="mut">Safe actions. Things you added yourself are kept unless the button says reset.</p>' +
       row('stRestEx', 'Restore removed exercises', 'Brings back every default exercise you deleted, in all stages.') +
       row('stRestFc', 'Restore removed \u201Ckeep in mind\u201D points', 'Brings back deleted default points in all stages.') +
@@ -112,7 +111,6 @@ PAGES.notes = el => {
     const mn = $('#stMin', el); mn.checked = !!S.cfg.dockMin;
     mn.onchange = () => { S.cfg.dockMin = mn.checked; save(); $('#dock').classList.toggle('min', mn.checked); };
     const act = (id, ask, fn, msg) => { $('#' + id, el).onclick = async () => { if (ask && !(await uiAsk(ask, { ok: 'YES, DO IT', danger: 1 }))) return; fn(); save(); toast(msg); }; };
-    STAGES.forEach(st => { const b = $('#stEd_' + st.id, el); if (b) b.onclick = () => ExEdit.open(st.id); });
     act('stRestEx', null, () => STAGES.forEach(st => st.ex.filter(d => !S.ex[st.id].some(e => e.name === d.name)).forEach(d => S.ex[st.id].push(Object.assign({ id: uid() }, d)))), 'Removed exercises restored.');
     act('stRestFc', null, () => STAGES.forEach(st => st.focus.forEach(t => { if (!S.focus[st.id].includes(t)) S.focus[st.id].push(t); })), 'Removed points restored.');
     act('stRestTips', null, () => Object.keys(S.tips).forEach(k => (TIPS[k] || []).forEach(t => { if (!S.tips[k].includes(t)) S.tips[k].push(t); })), 'Removed tips restored.');
