@@ -8,7 +8,7 @@ function makeMeter(box, opts) {
   box.innerHTML =
     '<div class="meter"><div class="row"><button class="btn hot" id="mBtn">🎤 START MIC</button>' +
     (opts.noTarget ? '' : '<label><b>TARGET</b> <select id="mT">' + tOpts + '</select></label>') +
-    '</div><p><span class="warn">🎧 Headphones on</span></p>' +
+    '</div><p class="hp-hint" id="mHp" hidden><span class="warn">🎧 Tanpura is playing: use headphones so it does not leak into the mic</span></p>' +
     '<div class="mread"><div id="mN" class="mnote">--</div><div><div id="mHz" class="big">-- HZ</div><div id="mC" class="big">-- ¢</div></div></div>' +
     '<div class="mlev" title="Mic input level"><i id="mLev"></i></div>' +
     '<div class="mbar"><i class="band"></i><i class="mid"></i><b id="mNeedle"></b></div>' +
@@ -16,6 +16,7 @@ function makeMeter(box, opts) {
     '<div class="row"><span class="tag" id="mS1">ON TARGET --%</span><span class="tag" id="mS2">WOBBLE -- ¢</span><span class="tag" id="mS3">BEST HOLD 0.0s</span></div></div>';
   const sel = $('#mT', box), btn = $('#mBtn', box), cv = $('#mCv', box), g = cv.getContext('2d');
   if (sel) sel.value = opts.target != null ? String(opts.target) : '0';
+  { const hp = $('#mHp', box), upd = () => { if (!hp.isConnected) { clearInterval(hi); return; } const need = !!(Mic.on && typeof DR !== 'undefined' && DR.on); if (hp.hidden === need) hp.hidden = !need; }, hi = setInterval(upd, 500); upd(); }
   const hist = []; let hs = 0, lastV = 0, best = 0, autoT = null, quietSince = 0;
   const WIN = 8000;
   function draw(now) {
