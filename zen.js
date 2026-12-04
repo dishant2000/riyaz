@@ -227,5 +227,5 @@
 
   /* entry points: the ZEN button on Today, and "Start in zen mode" in Settings > LOOK */
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#zenBtn'); if (b) { e.preventDefault(); Z.show(); } });
-  window.addEventListener('load', () => { setTimeout(() => { try { if (S.cfg.zenHome && !Z.open) Z.show(); } catch (e) { /* ignore */ } }, 400); });
+  window.addEventListener('load', () => { setTimeout(() => { try { if (false && S.cfg.zenHome && !Z.open) Z.show(); /* zen disabled for now */ } catch (e) { /* ignore */ } }, 400); });
 })();

@@ -2876,3 +2876,18 @@ details.gcard>summary{min-height:40px}
 .st-b textarea{width:100%;box-sizing:border-box}
 .st-add{display:flex;gap:8px;align-items:center;margin:6px 0 10px}
 .st-add input{flex:1;min-width:0}
+
+/* ===== v132: less round — bento (soft) + glass ===== */
+#zenBtn{display:none!important}
+html[data-style="soft"] .box,html[data-style="soft"] section.box,html[data-style="glass"] .box,html[data-style="glass"] section.box{border-radius:14px}
+html[data-style="soft"] .sgx-card,html[data-style="soft"] .nb-entry,html[data-style="soft"] .nb-card,html[data-style="soft"] .sb-spine,html[data-style="soft"] .sb-day,html[data-style="glass"] .nb-entry,html[data-style="glass"] .nb-card,html[data-style="glass"] .sb-spine,html[data-style="glass"] .sb-day,html[data-style="glass"] .mnote,html[data-style="glass"] .notation,html[data-style="glass"] .tgt{border-radius:12px}
+html[data-style="soft"] .tcard,html[data-style="soft"] .sgd,html[data-style="soft"] .take,html[data-style="glass"] .take,html[data-style="soft"] .hero .stats div,html[data-style="glass"] .hero .stats div,html[data-style="glass"] .stats div,html[data-style="glass"] .fb,html[data-style="glass"] canvas.trace,html[data-style="glass"] fieldset,html[data-style="soft"] fieldset,html[data-style="soft"] .nb-date,html[data-style="glass"] .heat i{border-radius:10px}
+html[data-style="soft"] .btn,html[data-style="soft"] .chip,html[data-style="soft"] .x,html[data-style="soft"] nav#tabs button,html[data-style="glass"] .btn,html[data-style="glass"] .chip,html[data-style="glass"] .x,html[data-style="glass"] nav#tabs button,html[data-style="soft"] body.sb nav#tabs button{border-radius:9px}
+html[data-style="soft"] .tag,html[data-style="glass"] .tag,html[data-style="soft"] .hero .kicker,html[data-style="soft"] .hero .tag,html[data-style="glass"] .hero .kicker,html[data-style="glass"] .hero .tag,html[data-style="glass"] .inv,html[data-style="glass"] .tag.inv{border-radius:7px}
+html[data-style="glass"] input:not([type=checkbox]),html[data-style="glass"] select,html[data-style="glass"] textarea,html[data-style="soft"] input:not([type=checkbox]),html[data-style="soft"] select,html[data-style="soft"] textarea,html[data-style="soft"] .nb-ed input,html[data-style="soft"] .nb-ed textarea,html[data-style="soft"] .nb-book input,html[data-style="soft"] .nb-book textarea,html[data-style="soft"] .nb-book select{border-radius:8px}
+html[data-style="soft"] #midiPill,html[data-style="soft"] #toast,html[data-style="soft"] #infoPop,html[data-style="glass"] #toast,html[data-style="glass"] #infoPop,html[data-style="glass"] #midiPill{border-radius:12px}
+html[data-style="soft"] .pacer,html[data-style="glass"] .pacer{border-radius:12px}
+html[data-style="soft"] .nb-ed{border-radius:16px 16px 0 0}
+html[data-style="soft"] body.sb #dockAdv{border-radius:14px 0 0 14px}
+@media(max-width:720px){html[data-style="glass"] nav#tabs button,html[data-style="soft"] nav#tabs button{border-radius:9px}html[data-style="glass"] .box,html[data-style="glass"] section.box,html[data-style="soft"] .box,html[data-style="soft"] section.box{border-radius:14px}}
+@media(min-width:721px){html[data-style="glass"] nav#tabs{border-radius:0 14px 14px 0}}
