@@ -186,7 +186,7 @@ TOOLS.stable = box => {
   box.innerHTML =
     '<h4>REFERENCE</h4><div class="row"><button class="btn" data-t="0">PLAY Sa 5s</button><button class="btn" data-t="7">PLAY Pa 5s</button><button class="btn" data-t="12">PLAY Sa\' 5s</button><button class="btn sm" data-t="stop">SILENCE</button></div>' +
     '<p class="mut">Tanpura on, hold Sa, mic on.</p>' +
-    '<h4>LIVE PITCH METER</h4><div id="mt"></div><h4>SELF-CHECK</h4><div id="cl"></div>';
+    '<h4>LIVE PITCH METER</h4><div id="mt"></div><details class="al-more"><summary>SELF-CHECK</summary><div id="cl"></div></details>';
   box.querySelector('.row').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; if (b.dataset.t === 'stop') killVoices(); else refTone(+b.dataset.t, 5); };
   const mc = makeMeter($('#mt', box), { target: 0 });
   chkList($('#cl', box), 'stable', ['Is the pitch stable?', 'Is the tone consistent?', 'Is the jaw relaxed?', 'Can I repeat the same sound?']);

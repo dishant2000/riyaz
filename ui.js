@@ -20,6 +20,14 @@ function buildTabs() {
 }
 function navOpen() { document.body.classList.add('nav-open'); $('#navScrim').hidden = false; $('#menuBtn').setAttribute('aria-expanded', 'true'); }
 function navClose() { document.body.classList.remove('nav-open'); $('#navScrim').hidden = true; $('#menuBtn').setAttribute('aria-expanded', 'false'); }
+/* long reading pages: every box becomes a closed fold (one heading per line), the person opens only what they need */
+function foldBoxes(root) {
+  root.querySelectorAll(':scope>section.box:not(.hero)').forEach((b, i) => {
+    let h = b.querySelector(':scope>h2,:scope>h3'), nested = false; if (!h) { h = b.querySelector('h3,h2'); nested = true; } if (!h) return;
+    const d = document.createElement('details'); d.className = 'box fold'; const sm = document.createElement('summary'); sm.innerHTML = '<b>' + h.innerHTML + '</b>';
+    if (nested) h.classList.add('fold-nh'); else h.remove(); const w = document.createElement('div'); while (b.firstChild) w.appendChild(b.firstChild); d.appendChild(sm); d.appendChild(w); b.replaceWith(d);
+  });
+}
 function setTab(id, push) {
   if (id === 'data') id = 'settings';
   if (!PAGES[id]) id = 'today';
@@ -30,7 +38,9 @@ function setTab(id, push) {
   { const t = TABS.find(x => x.id === id), pt = $('#pageTitle'); if (pt && t) pt.textContent = t.label.replace(/^\d\s/, ''); }
   main.innerHTML = ''; main.classList.remove('stagepg');
   try { cleanup = PAGES[id](main) || null; } catch (e) { console.error(e); main.innerHTML = '<section class="box"><h2>ERROR</h2><pre>' + esc(e.stack || e) + '</pre></section>'; }
-  pageHero(id); if (window.sfxNav) sfxNav();
+  pageHero(id);
+  if (id === 'tips' || id === 'guide') foldBoxes(main);
+  if (window.sfxNav) sfxNav();
   if (window.fxCount) fxCount(main);
   window.scrollTo(0, 0);
   main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter'); clearTimeout(window._enT); window._enT = setTimeout(() => main.classList.remove('enter'), 650);
@@ -522,9 +532,9 @@ function stagePage(el, st) {
   const d = D(); const r = S.cfg.routine.find(x => x.id === st.id);
   let wk = 0; { const t0 = new Date(); for (let i = 0; i < 7; i++) { const x = new Date(t0); x.setDate(t0.getDate() - i); const dd = S.days[dkey(x)]; if (dd && dd.secs) wk += (dd.secs[st.id] || 0); } wk = Math.round(wk / 60); }
   el.innerHTML =
-    '<section class="box hero head"><div class="kicker">STEP ' + st.n + ' / ' + STAGES.length + '</div><h2>' + esc(st.name) + '</h2>' +
+    '<section class="box hero head"><div class="kicker">STEP ' + st.n + ' / ' + STAGES.length + '</div><h2>' + esc(st.short) + '</h2>' +
     '<div class="stats"><div><b>' + (r && r.on ? r.min : 0) + '</b><span>PLAN MIN</span></div><div><b id="hdLog">' + fmt(d.secs[st.id] || 0) + '</b><span>TODAY</span></div></div>' +
-    '<div class="row"><button class="btn hot big" id="doneBtn"></button></div></section>' +
+    '<div class="row"><button class="btn hot" id="doneBtn"></button></div></section>' +
     '<section class="box" id="toolBox"></section>';
   const db = $('#doneBtn');
   const paint = () => { const x = !!D().done[st.id]; db.textContent = x ? '✔ AAJ HO GAYA' : '○ MARK DONE'; db.classList.toggle('on', x); };
