@@ -306,8 +306,8 @@ function sessSync(d) {
   d = d || D(); const nn = {};
   sessList(d).forEach(se => Object.keys(se.notes || {}).forEach(k => { if (hasNote(se.notes[k])) nn[k] = Object.assign({ feel: '', improve: '', next: '', rating: 0 }, se.notes[k]); }));
   d.notes = nn;
-  const ss = {}; d.sessions.forEach(se => Object.keys(se.secs || {}).forEach(k => { ss[k] = (ss[k] || 0) + se.secs[k]; }));
-  Object.keys(ss).forEach(k => { d.secs[k] = Math.max(ss[k], 0); });
+  const ss = {}; d.sessions.forEach(se => Object.keys(se.secs || {}).forEach(k => { if (se.secs[k] > 0) ss[k] = (ss[k] || 0) + se.secs[k]; }));
+  d.secs = ss;
 }
 function sessNote(id, d) { const se = sessCur(d); return se.notes[id] || (se.notes[id] = { feel: '', improve: '', next: '', rating: 0 }); }
 const sessLabel = (se, i) => se.name || ('Session ' + (i + 1));

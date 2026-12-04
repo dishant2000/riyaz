@@ -376,9 +376,9 @@ PAGES.today = el => {
   el.innerHTML =
     '<section class="box hero"><div class="kicker">' + new Date().toLocaleDateString('en-IN', { weekday: 'long' }).toUpperCase() + '</div>' +
     '<h2>RIYAZ</h2><div class="stats" id="stats"></div>' +
-    '<div class="row"><button class="btn hot big" id="goBtn">START \u25B6</button><span id="goInfo" class="tag"></span></div></section>' +
+    '<div class="row"><button class="btn hot big" id="goBtn">START \u25B6</button><span id="goInfo" class="tag"></span></div><div class="sess-strip" id="sessToday"></div></section>' +
     '<details class="box fold" id="planD"><summary><b>PLAN</b> <span id="planSum" class="mut"></span></summary><div id="plan"></div></details>' +
-    '<details class="box fold" id="heatD"><summary><b>PROGRESS</b></summary><div id="status"></div><div id="heat"></div></details>';
+    '<details class="box fold" id="heatD"><summary><b>CALENDAR</b></summary><div id="heat"></div></details>';
 
   function drawStats() {
     let wk = 0; const d = new Date();
@@ -406,58 +406,30 @@ PAGES.today = el => {
     drawStats();
   }
   function drawStatus() {
-    const d = D();
-    $('#status').innerHTML = '<ul class="status">' + S.cfg.routine.filter(r => r.on).map(r => {
-      const st = stageById(r.id), done = d.done[r.id], n = d.notes[r.id];
-      return '<li class="' + (done ? 'done' : '') + '"><button class="btn sm ' + (done ? 'on' : '') + '" data-done="' + r.id + '">' + (done ? '✔' : '○') + '</button> <a href="#' + r.id + '"><b>' + st.n + ' ' + esc(st.short) + '</b></a> <span class="tag">' + fmt(d.secs[r.id] || 0) + '</span>' +
-        (n && n.feel ? '<div class="snip">“' + esc(n.feel.slice(0, 90)) + '”</div>' : '') + '</li>';
-    }).join('') + '</ul>';
+    const x = S.days[k], L = x ? sessList(x).filter(se => Object.keys(se.secs || {}).length) : [], h = $('#sessToday');
+    const tm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+    h.innerHTML = L.map((se, i) => '<button class="chip" data-sess="1" data-noic>' + esc(se.name || 'Session ' + (i + 1)) + ' \u00B7 ' + tm(se.t) + ' \u00B7 ' + Math.round(Object.values(se.secs).reduce((a, b) => a + b, 0) / 60) + 'm</button>').join('') + '<button class="chip add" data-sess="1" data-noic aria-label="Add or edit sessions">' + (L.length ? '\u270E' : '+ LOG A SESSION') + '</button>';
   }
+  let hm = 0; /* months back from the current one */
   function drawHeat() {
-    /* 5 week rows, Mon-Sun columns, colour intensity grows smoothly with minutes (30+ min = full colour) */
     const today = new Date(); today.setHours(0, 0, 0, 0);
-    const mondayOff = (today.getDay() + 6) % 7, d = new Date(today); d.setDate(d.getDate() - mondayOff - 28);
-    const cells = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => '<b class="hd">' + x + '</b>');
-    for (let i = 0; i < 35; i++) {
-      const key = dkey(d), m = Math.round(daySecs(key) / 60), on = dayActive(key), fut = d > today;
-      const dd = S.days[key] || {}, nst = S.cfg.routine.filter(r => r.on).length || 1, nd = Object.keys(dd.done || {}).filter(z => dd.done[z] && z !== 'manual').length;
-      const sc = Math.max(m / 30, nd / nst), lv = !on ? 0 : sc >= 0.85 ? 4 : sc >= 0.55 ? 3 : sc >= 0.25 ? 2 : 1, a = [0, .3, .5, .75, 1][lv];
-      cells.push('<i ' + (fut ? '' : 'role="button" tabindex="0" data-k="' + key + '" ') + 'class="' + (fut ? 'fut ' : 'tap ') + (on ? 'act ' : '') + 'l' + lv + ' ' + (lv > 2 ? 'hi ' : '') + (key === k ? 'now' : '') + '"' + (d.getDate() === 1 ? ' data-mon="' + d.toLocaleString('en', { month: 'short' }).toUpperCase() + '"' : '') + ' style="--a:' + a.toFixed(2) + '" title="' + key + ' · ' + (on ? m + ' min' + (nd ? ' \u00B7 ' + nd + '/' + nst + ' stages' : '') : 'no riyaz') + (fut ? '' : ' · tap to edit') + '">' + d.getDate() + '</i>');
-      d.setDate(d.getDate() + 1);
+    const first = new Date(today.getFullYear(), today.getMonth() - hm, 1), last = new Date(first.getFullYear(), first.getMonth() + 1, 0);
+    const cells = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => '<b class="hd">' + x + '</b>'), lead = (first.getDay() + 6) % 7;
+    for (let i = 0; i < lead; i++) cells.push('<b class="hd"></b>');
+    let tm = 0, days = 0;
+    for (let dn = 1; dn <= last.getDate(); dn++) {
+      const d = new Date(first.getFullYear(), first.getMonth(), dn), key = dkey(d), fut = d > today, x = S.days[key];
+      const m = Math.round(daySecs(key) / 60), on = dayActive(key), ns = x && x.sessions ? x.sessions.filter(se => Object.keys(se.secs || {}).length).length : 0;
+      if (on) days++; tm += m;
+      const lv = !on ? 0 : m >= 25 ? 4 : m >= 15 ? 3 : m >= 5 ? 2 : 1, a = [0, .3, .5, .75, 1][lv];
+      cells.push('<i ' + (fut ? '' : 'role="button" tabindex="0" data-k="' + key + '" ') + 'class="' + (fut ? 'fut ' : 'tap ') + (on ? 'act ' : '') + 'l' + lv + ' ' + (lv > 2 ? 'hi ' : '') + (key === k ? 'now' : '') + '"' + (ns > 1 ? ' data-n="' + ns + '"' : '') + ' style="--a:' + a.toFixed(2) + '" title="' + key + ' \u00B7 ' + (on ? m + ' min' : 'no riyaz') + '">' + dn + '</i>');
     }
-    $('#heat').innerHTML = '<div class="heat">' + cells.join('') + '</div><div class="heat-leg"><span>0</span><i class="heat-bar"></i><span>30+ min or all stages</span></div><p class="mut">Tap a day to edit.</p>';
-    const hh = $('#heat'); hh.onclick = e => { const c = e.target.closest('[data-k]'); if (c) dayEdit(c.dataset.k); };
+    $('#heat').innerHTML = '<div class="cal-h"><button class="btn sm" data-mo="1" data-noic aria-label="Previous month">\u2039</button><b>' + first.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }).toUpperCase() + '</b><button class="btn sm" data-mo="-1" data-noic aria-label="Next month"' + (hm === 0 ? ' disabled' : '') + '>\u203A</button></div>' +
+      '<div class="heat">' + cells.join('') + '</div><div class="cal-s"><span>' + days + ' days</span><span>' + tm + ' min</span></div>';
+    const hh = $('#heat'); hh.onclick = e => { const mo = e.target.closest('[data-mo]'); if (mo && !mo.disabled) { hm = Math.max(0, hm + +mo.dataset.mo); drawHeat(); return; } const c = e.target.closest('[data-k]'); if (c) dayEdit(c.dataset.k); };
     hh.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { const c = e.target.closest('[data-k]'); if (c) { e.preventDefault(); dayEdit(c.dataset.k); } } };
   }
-  function dayEdit(key) {
-    const x = S.days[key] || { done: {}, secs: {}, notes: {} };
-    const others = Math.ceil(Object.keys(x.secs || {}).filter(z => z !== 'manual').reduce((a, z) => a + x.secs[z], 0) / 60), mins = Math.round(daySecs(key) / 60);
-    const nm = new Date(key + 'T12:00:00').toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' });
-    const bk = document.createElement('div'); bk.className = 'dlg-back'; bk.id = 'dayDlg';
-    bk.innerHTML = '<div class="box dlg" role="dialog" aria-modal="true"><h3>EDIT DAY \u00B7 ' + esc(nm) + '</h3><p class="mut">Forgot to log this day? Set how many minutes you practised.</p>' +
-      '<label class="fld">MINUTES PRACTISED<input type="number" id="deMin" min="' + others + '" max="300" step="1" value="' + mins + '"></label>' +
-      (others ? '<p class="mut">Stage timers already logged ' + others + ' min that day, so you can only go up from there. CLEAR DAY resets it.</p>' : '') +
-      '<div class="de-st"><div class="mut">STAGES YOU DID (sets the heatmap colour)</div><div class="de-chips">' + STAGES.map(st => '<label class="de-chip"><input type="checkbox" data-st="' + st.id + '"' + (x.done && x.done[st.id] ? ' checked' : '') + '><span>' + st.n + ' ' + esc(st.short) + '</span></label>').join('') + '</div></div>' +
-      '<label class="chkl"><input type="checkbox" id="deDone"' + (dayActive(key) ? ' checked' : '') + '><span>Count this as a riyaz day<small>Keeps your streak going even with 0 minutes.</small></span></label>' +
-      '<div class="row"><button class="btn hot" id="deSave" data-noic>SAVE</button><button class="btn danger" id="deClr" data-noic>CLEAR DAY</button><button class="btn" id="deCan" data-noic>CANCEL</button></div></div>';
-    document.body.appendChild(bk);
-    const close = () => { document.removeEventListener('keydown', esc2); bk.classList.add('out'); setTimeout(() => bk.remove(), 170); }, esc2 = e => { if (e.key === 'Escape') close(); };
-    document.addEventListener('keydown', esc2);
-    const done = () => { close(); const y = window.scrollY; setTab('today', false); window.scrollTo(0, y); };
-    bk.onclick = e => { if (e.target === bk) close(); };
-    $('#deCan', bk).onclick = close;
-    $('#deSave', bk).onclick = () => {
-      const v = Math.max(others, Math.min(300, Math.round(+$('#deMin', bk).value || 0))), dd = D(key);
-      dd.secs = dd.secs || {}; dd.done = dd.done || {};
-      const man = v * 60 - others * 60; if (man > 0) dd.secs.manual = man; else delete dd.secs.manual;
-      bk.querySelectorAll('[data-st]').forEach(c => { if (c.checked) dd.done[c.dataset.st] = true; else delete dd.done[c.dataset.st]; });
-      if ($('#deDone', bk).checked || bk.querySelector('[data-st]:checked')) dd.done.manual = true;
-      else delete dd.done.manual;
-      save(); toast('Saved ' + key + ' \u00B7 ' + v + ' min'); done();
-    };
-    $('#deClr', bk).onclick = async () => { if (!(await uiAsk('Clear minutes and done-marks for this day? Notes are kept.', { ok: 'CLEAR DAY', danger: 1 }))) return; const dd = D(key); dd.secs = {}; dd.done = {}; dd.ex = {}; save(); toast('Day cleared'); done(); };
-    $('#deMin', bk).focus(); $('#deMin', bk).select();
-  }
+  function dayEdit(key) { DaySheet.open(key); }
   const plan = $('#plan');
   plan.onclick = e => {
     const R = S.cfg.routine; let b;
@@ -475,7 +447,7 @@ PAGES.today = el => {
     else return;
     save(); drawPlan();
   };
-  $('#status').onclick = e => { const b = e.target.closest('[data-done]'); if (!b) return; const d = D(); d.done[b.dataset.done] = !d.done[b.dataset.done]; const on = d.done[b.dataset.done]; save(); drawStatus(); drawStats(); drawHeat(); if (on && window.fxCelebrate) fxCelebrate($('#status [data-done="' + b.dataset.done + '"]') || b); };
+  $('#sessToday').onclick = e => { if (e.target.closest('[data-sess]')) DaySheet.open(k); };
   $('#goBtn').onclick = runStart;
   drawStats(); drawPlan(); drawStatus(); drawHeat();
 };
