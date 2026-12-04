@@ -473,7 +473,7 @@ PAGES.today = el => {
       cells.push('<i ' + (fut ? '' : 'role="button" tabindex="0" data-k="' + key + '" ') + 'class="' + (fut ? 'fut ' : 'tap ') + (on ? 'act ' : '') + 'l' + lv + ' ' + (lv > 2 ? 'hi ' : '') + (key === k ? 'now ' : '') + (key === sel ? 'sel' : '') + '"' + (ns > 1 ? ' data-n="' + ns + '"' : '') + ' style="--a:' + a.toFixed(2) + '" title="' + key + ' \u00B7 ' + (on ? m + ' min' : 'no riyaz') + '">' + dn + '</i>');
     }
     $('#heat').innerHTML = '<div class="cal-h"><button class="btn sm" data-mo="1" data-noic aria-label="Previous month">\u2039</button><b>' + first.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }).toUpperCase() + '</b><button class="btn sm" data-mo="-1" data-noic aria-label="Next month"' + (hm === 0 ? ' disabled' : '') + '>\u203A</button></div>' +
-      '<div class="heat">' + cells.join('') + '</div><div class="cal-s"><span>' + days + ' days</span><span>' + tm + ' min</span></div>';
+      '<div class="heat">' + cells.join('') + '</div><div class="cal-s"><span>' + days + (days === 1 ? ' day' : ' days') + '</span><span>' + tm + ' min</span></div>';
     const hh = $('#heat'); hh.onclick = e => { const mo = e.target.closest('[data-mo]'); if (mo && !mo.disabled) { hm = Math.max(0, hm + +mo.dataset.mo); drawHeat(); return; } const c = e.target.closest('[data-k]'); if (c) { sel = c.dataset.k; hh.querySelectorAll('.sel').forEach(n => n.classList.remove('sel')); c.classList.add('sel'); drawDay(); } };
     hh.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { const c = e.target.closest('[data-k]'); if (c) { e.preventDefault(); c.click(); } } };
   }
