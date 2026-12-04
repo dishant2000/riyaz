@@ -537,13 +537,12 @@ function stagePage(el, st) {
     '<section class="box hero head"><div class="kicker">STEP ' + st.n + ' / ' + STAGES.length + '</div><h2>' + esc(st.name) + '</h2><p class="hint">GOAL \u2192 ' + esc(st.goal) + '</p>' +
     '<div class="stats"><div><b>' + (r && r.on ? r.min : 0) + '</b><span>PLAN MIN</span></div><div><b id="hdLog">' + fmt(d.secs[st.id] || 0) + '</b><span>LOGGED TODAY</span></div><div><b>' + wk + '</b><span>MIN THIS WEEK</span></div></div>' +
     '<div class="row"><button class="btn hot big" id="doneBtn"></button></div></section>' +
-    '<div class="grid2"><section class="box" id="exBox"></section><section class="box" id="focusBox"></section></div>' +
-    '<section class="box" id="toolBox"></section><section class="box" id="noteBox"></section>';
+    '<section class="box" id="toolBox"></section><section class="box" id="exBox"></section>';
   const db = $('#doneBtn');
   const paint = () => { const x = !!D().done[st.id]; db.textContent = x ? '✔ AAJ HO GAYA' : '○ MARK DONE'; db.classList.toggle('on', x); };
   db.onclick = () => { const dd = D(); dd.done[st.id] = !dd.done[st.id]; save(); paint(); if (dd.done[st.id] && window.fxCelebrate) { fxCelebrate(db); toast('Shabash! ' + st.short + ' done \u2714'); } };
   paint();
-  exBlock($('#exBox'), st); focusBlock($('#focusBox'), st); noteBlock($('#noteBox'), st);
+  exBlock($('#exBox'), st);
   const tb = $('#toolBox'); tb.innerHTML = '<h3>TOOL</h3><div id="toolIn"></div>';
   el.classList.add('stagepg');
   const fn = TOOLS[st.id];
