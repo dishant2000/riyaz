@@ -3042,3 +3042,46 @@ html[data-style="brutal"] .meter .mbar{border:3px solid var(--ink)!important;bor
 #toolBox #e-stats .row{display:flex!important;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 4px}
 #toolBox #e-stats .row .tag{flex:none;width:auto;margin:0}
 #toolBox #e-stats .row #e-reset{flex:1 1 100%;width:100%;min-height:44px;margin-top:4px;white-space:normal}
+
+/* ===== v140: notes — simpler, aligned, readable on a phone ===== */
+.nb-stats>div span{white-space:nowrap;font-size:10.5px;letter-spacing:.1em}
+.nb-cover .nb-hero p{font-size:13px;opacity:.8;margin:2px 0 0}
+#nBody .nfilters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:2px -2px 12px;padding:2px}
+#nBody .nfilters::-webkit-scrollbar{display:none}
+#nBody .nfilters .chip{flex:none;white-space:nowrap}
+.nb-search{align-items:stretch;gap:8px;margin-bottom:12px}
+.nb-search input{min-height:44px;font-size:15px}
+.nb-search .btn{min-height:44px;flex:none}
+@media(max-width:520px){.nb-search .btn .lb{display:none}.nb-search .btn{width:48px;padding:0;justify-content:center}}
+.nb-eh{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px!important;flex-wrap:nowrap}
+.nb-eh .stars{margin:0!important}
+.nb-en{display:grid;gap:1px;min-width:0}
+.nb-en b{font-size:14px;letter-spacing:.04em}
+.nb-en .mut{font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb-ib{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;flex:none}
+.nb-entry{padding:12px!important}
+.nb-entry .nb-q{margin:8px 0 0!important;font-size:14px;line-height:1.45;font-style:normal!important}
+.nb-entry .nb-q em{display:block;font-style:normal;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.65;margin-bottom:2px}
+.nb-pill{display:inline-block;padding:4px 12px;border-radius:99px;font-size:12.5px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.nb-dh{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+.nb-dm small{font-size:12px;opacity:.7}
+.nb-prompts{flex-wrap:wrap!important;overflow:visible!important}
+.nb-prompts button:nth-child(n+3){display:none}
+.nb-prompts button{white-space:normal;text-align:left;line-height:1.3}
+.nb-empty p{font-size:14px;line-height:1.5;text-align:center;margin:12px 0 0}
+.nb-sample{position:relative}
+.nb-sample em{position:absolute;top:6px;right:10px;font-size:10px;letter-spacing:.14em;opacity:.6;font-style:normal;z-index:1}
+.nb-sample .nb-entry{opacity:.7;margin:0}
+
+/* ===== v140: guide on a phone ===== */
+#view .hero .gsteps,.hero .gsteps{gap:10px}
+.hero .row:has(#tourGo){display:grid!important;grid-template-columns:1fr;gap:8px;margin:12px 0 6px}
+#tourGo{width:100%;min-height:52px;white-space:normal;letter-spacing:.06em;line-height:1.25;justify-content:center}
+#tourLang{width:100%;min-height:44px;white-space:normal;justify-content:center}
+.hero .gstep p{font-size:14px;line-height:1.5}
+.hero>p.mut{font-size:12.5px;line-height:1.45;margin:6px 0 0}
+details>summary>svg:first-child,details>summary .ic:first-child{display:none}
+details>summary{gap:12px}
+.focus li{padding:10px 12px}
+.focus li span{font-size:14px;line-height:1.5}
+#goTodayBox,.box:has(>#gdToday){padding:12px}
