@@ -2795,3 +2795,56 @@ a.zn-chip{text-decoration:none}
 .zn-t-breath .pacer{height:64px!important;min-height:0!important}
 .zn-t-breath .pphase{font-size:26px}
 .zn-t-breath .row{margin:6px 0}
+
+/* ===== v129 zen: ONE fixed look, whatever theme the app uses; and fewer things on screen ===== */
+#zen{--paper:#16171a;--ink:#ece8df;--hot:#f4b400;--on-hot:#16171a;--on:#16171a;--mut:#9d988d;--line:rgba(236,232,223,.18);--glowc:#f4b400;--bg:#16171a;color-scheme:dark;color:var(--ink);background:#16171a;background-image:radial-gradient(120% 70% at 50% 38%,rgba(244,180,0,.12),transparent 70%)}
+#zen,#zen *{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif!important;font-style:normal!important;text-shadow:none!important;-webkit-text-stroke:0!important}
+#zen h2::before,#zen h2::after,#zen b::before,#zen b::after{content:none!important}
+#zen .zn-name{font-weight:600!important;letter-spacing:.14em!important;text-transform:uppercase!important;filter:none!important;animation:none!important;transform:none!important}
+.zn-step{font-size:15px;font-weight:600;letter-spacing:.08em;text-align:center;max-width:30ch;line-height:1.35;animation:znIn .7s ease both}
+#zen .zn-ctl{gap:clamp(34px,14vw,64px)}
+/* ear: question + answers only */
+.zn-t-ear #f-sa,.zn-t-ear .fb small,.zn-t-ear .chipgrp>span{display:none!important}
+.zn-t-ear #f-ans{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.zn-t-ear .chipgrp{display:contents!important}
+.zn-t-ear .fb{min-height:2.6em;font-size:14px}
+/* breath: just the pacer, it starts by itself */
+.zn-t-breath>*:not(.pacer){display:none!important}
+/* stable: one reference button; meter on demand */
+.zn-t-stable .row [data-t]:not([data-t="0"]),.zn-t-stable [data-t="stop"]{display:none!important}
+.zn-t-stable #mt{display:none}
+#zen.zn-showmt .zn-t-stable #mt{display:block}
+/* alankar: notation + two buttons */
+.zn-t-alankar .info,.zn-t-alankar #a-info{display:none!important}
+#zen .zn-orb b,#zen .zn-orb small{color:var(--ink)}
+#zen .zn-orb small{color:var(--mut)}
+.zn-t-breath .pphase{color:#fff!important;font-size:24px;letter-spacing:.1em}
+.zn-t-breath .pfill{background:rgba(244,180,0,.5)!important}
+
+/* ===== v130 audit fixes ===== */
+/* touch targets: 44px in zen, a larger invisible hit area for the (i) buttons */
+#zen .zn-chip,.zn-tool .btn,.zn-tool .chip,.zn-tool button.sm{min-height:44px!important}
+.zn-tool .chip{min-width:48px}
+#zen .zn-sa select{min-height:42px}
+#zen .zn-rb small,#zen .zn-orb small,#zen .zn-kick,#zen .zn-next{font-size:11px}
+.zn-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.info-i{position:relative}
+.info-i::after{content:"";position:absolute;inset:-9px}
+details.gcard>summary{min-height:40px}
+/* text that was 9px */
+.stats span,.prog .lbl{font-size:10.5px!important}
+.nb-tab,.nb-tab.on{font-size:11px!important}
+@media(max-width:720px){
+ .setnav .chip,html[data-style] .setnav .chip,#e-modes .btn,html[data-style] #e-modes .btn{font-size:10.5px!important}
+ .setnav .chip .lb,#e-modes .btn .lb{font-size:10.5px}
+}
+/* zen in landscape: clock and name on the left, the exercise on the right */
+@media(max-height:480px) and (orientation:landscape){
+ #zen .zn-in{max-width:880px}
+ #zen .zn-mid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr);grid-auto-rows:min-content;align-content:center;column-gap:28px;row-gap:6px;overflow-y:auto}
+ #zen .zn-mid>.zn-name,#zen .zn-mid>.zn-step,#zen .zn-mid>.zn-orb{grid-column:1;justify-self:center}
+ #zen .zn-mid>.zn-tool-slot,#zen .zn-mid>.zn-panel,#zen .zn-mid>.zn-acts{grid-column:2;grid-row:1/span 4;align-self:center}
+ #zen .zn-mid>.zn-acts{grid-row:5}
+ #zen .zn-bot{min-height:0}
+}
+.pg-k span,.nb-stats span,.nb-date span{font-size:10.5px!important;opacity:.75!important}
