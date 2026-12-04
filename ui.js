@@ -398,7 +398,7 @@ PAGES.today = el => {
   function drawStats() {
     let wk = 0; const d = new Date();
     for (let i = 0; i < 7; i++) { wk += daySecs(dkey(d)); d.setDate(d.getDate() - 1); }
-    $('#stats').innerHTML = '<div><b>' + streak() + '</b><span>STREAK</span></div><div><b>' + Math.round(daySecs(k) / 60) + '</b><span>MIN TODAY</span></div><div><b>' + Math.round(wk / 60) + '</b><span>MIN / 7 DAYS</span></div>';
+    $('#stats').innerHTML = '<div><b>' + streak() + '</b><span>STREAK</span></div><div><b>' + Math.round(daySecs(k) / 60) + '</b><span>MIN TODAY</span></div><div><b>' + Math.round(wk / 60) + '</b><span>THIS WEEK</span></div>';
     const tot = S.cfg.routine.filter(r => r.on).reduce((a, r) => a + (+r.min || 0), 0);
     $('#goInfo').textContent = tot + ' MIN'; const ps = $('#planSum'); if (ps) ps.textContent = '\u00B7 ' + tot + ' min \u00B7 ' + S.cfg.routine.filter(r => r.on && r.min > 0).length + ' stages';
   }
