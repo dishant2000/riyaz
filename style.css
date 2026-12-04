@@ -2780,7 +2780,6 @@ a.zn-chip{text-decoration:none}
 .zn-t-ear .row:first-child{margin-top:0}
 /* breath: pacer + presets + start only */
 .zn-t-breath .num4,.zn-t-breath .num4+.row,.zn-t-breath hr~*{display:none!important}
-.zn-t-breath .pacer{margin:0 auto 8px;max-width:340px}
 /* stable: reference tones + live meter */
 .zn-t-stable details{display:none!important}
 /* alankar: notation + play / surprise */
@@ -2792,8 +2791,6 @@ a.zn-chip{text-decoration:none}
 .zn-tool .ts-bar{display:none!important}
 .zn-tool .chipgrp>span{background:none!important;color:var(--mut)!important;border:0!important;padding:0!important;box-shadow:none!important;min-height:0;text-align:center}
 .zn-tool .notation{font-size:12px}
-.zn-t-breath .pacer{height:64px!important;min-height:0!important}
-.zn-t-breath .pphase{font-size:26px}
 .zn-t-breath .row{margin:6px 0}
 
 /* ===== v129 zen: ONE fixed look, whatever theme the app uses; and fewer things on screen ===== */
@@ -2818,8 +2815,6 @@ a.zn-chip{text-decoration:none}
 .zn-t-alankar .info,.zn-t-alankar #a-info{display:none!important}
 #zen .zn-orb b,#zen .zn-orb small{color:var(--ink)}
 #zen .zn-orb small{color:var(--mut)}
-.zn-t-breath .pphase{color:#fff!important;font-size:24px;letter-spacing:.1em}
-.zn-t-breath .pfill{background:rgba(244,180,0,.5)!important}
 
 /* ===== v130 audit fixes ===== */
 /* touch targets: 44px in zen, a larger invisible hit area for the (i) buttons */
@@ -2848,3 +2843,51 @@ details.gcard>summary{min-height:40px}
  #zen .zn-bot{min-height:0}
 }
 .pg-k span,.nb-stats span,.nb-date span{font-size:10.5px!important;opacity:.75!important}
+
+/* ===== v131 breath pacer: one clean orb that grows on the in-breath and shrinks on the out-breath ===== */
+#pcr.pacer,html[data-style] #pcr.pacer{height:auto!important;border:0!important;background:none!important;border-radius:0!important;box-shadow:none!important;display:grid;justify-items:center;margin:8px 0;padding:4px 0;overflow:visible}
+.porb{--lvl:0;position:relative;width:min(58vw,210px);aspect-ratio:1;display:grid;place-items:center}
+#pcr{--lvl:0}
+.pring{position:absolute;inset:0;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--ink) 24%,transparent)}
+.pcore{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--hot) 70%,transparent),color-mix(in srgb,var(--hot) 24%,transparent) 72%,color-mix(in srgb,var(--hot) 8%,transparent));transform:scale(calc(.34 + var(--lvl)*.66));will-change:transform}
+.ptxt{position:relative;display:grid;gap:2px;place-items:center;text-align:center;pointer-events:none}
+#pcr .pphase{font-size:12px!important;letter-spacing:.24em;text-transform:uppercase;background:none!important;border:0!important;padding:0!important;margin:0!important;color:var(--ink)!important;font-family:inherit!important;text-shadow:none!important;mix-blend-mode:normal}
+#pcr .pnum{font-size:44px;line-height:1;font-weight:300;font-variant-numeric:tabular-nums;color:var(--ink);min-height:1em;font-family:inherit}
+.zn-t-breath .pacer{margin:4px auto}
+#zen.zn-hastool .zn-t-breath .porb{width:min(46vw,34dvh,220px)}
+.pring,.pcore{border-radius:50%!important}
+.rb-done{align-self:center;min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:11px;font-weight:700;letter-spacing:.1em;cursor:pointer;white-space:nowrap}
+.rb-done:hover{background:var(--hot);color:#111;border-color:var(--hot)}
+.rb-hint{flex-basis:100%;font-size:10.5px;opacity:.75;line-height:1.5;text-transform:none;letter-spacing:.01em;margin-top:4px}
+
+/* ===== v131 song steps: a plain checklist ===== */
+.st-list{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}
+.st-i{border:1px solid var(--line,rgba(128,128,128,.35));border-radius:12px;padding:6px 8px 6px 10px}
+.st-r{display:flex;align-items:center;gap:8px}
+.st-ck{flex:none;position:relative;width:30px;height:30px;padding:0;border-radius:50%!important;border:1.5px solid var(--ink)!important;background:transparent!important;color:var(--on-hot,#111)!important;font-size:16px;cursor:pointer;display:grid;place-items:center;box-shadow:none!important}
+.st-ck::after{content:"";position:absolute;inset:-7px}
+.st-i.done .st-ck{background:var(--hot)!important;border-color:var(--hot)!important}
+.st-t{flex:1;min-width:0;background:none!important;border:0!important;border-bottom:1px dashed transparent!important;color:inherit;font:inherit;font-size:15px;padding:8px 2px;box-shadow:none!important;border-radius:0!important}
+.st-t:focus{border-bottom-color:var(--hot)!important;outline:none}
+.st-i.done .st-t{opacity:.55;text-decoration:line-through}
+.st-n{flex:none;width:40px;height:40px;padding:0;border:0!important;background:none!important;color:var(--mut,inherit);font-size:17px;cursor:pointer;box-shadow:none!important;opacity:.7}
+.st-n.has,.st-i.open .st-n{color:var(--hot);opacity:1}
+.st-b{margin:6px 0 4px;display:grid;gap:6px}
+.st-b textarea{width:100%;box-sizing:border-box}
+.st-add{display:flex;gap:8px;align-items:center;margin:6px 0 10px}
+.st-add input{flex:1;min-width:0}
+
+/* ===== v132: less round — bento (soft) + glass ===== */
+#zenBtn{display:none!important}
+html[data-style="soft"] .box,html[data-style="soft"] section.box,html[data-style="glass"] .box,html[data-style="glass"] section.box{border-radius:14px}
+html[data-style="soft"] .sgx-card,html[data-style="soft"] .nb-entry,html[data-style="soft"] .nb-card,html[data-style="soft"] .sb-spine,html[data-style="soft"] .sb-day,html[data-style="glass"] .nb-entry,html[data-style="glass"] .nb-card,html[data-style="glass"] .sb-spine,html[data-style="glass"] .sb-day,html[data-style="glass"] .mnote,html[data-style="glass"] .notation,html[data-style="glass"] .tgt{border-radius:12px}
+html[data-style="soft"] .tcard,html[data-style="soft"] .sgd,html[data-style="soft"] .take,html[data-style="glass"] .take,html[data-style="soft"] .hero .stats div,html[data-style="glass"] .hero .stats div,html[data-style="glass"] .stats div,html[data-style="glass"] .fb,html[data-style="glass"] canvas.trace,html[data-style="glass"] fieldset,html[data-style="soft"] fieldset,html[data-style="soft"] .nb-date,html[data-style="glass"] .heat i{border-radius:10px}
+html[data-style="soft"] .btn,html[data-style="soft"] .chip,html[data-style="soft"] .x,html[data-style="soft"] nav#tabs button,html[data-style="glass"] .btn,html[data-style="glass"] .chip,html[data-style="glass"] .x,html[data-style="glass"] nav#tabs button,html[data-style="soft"] body.sb nav#tabs button{border-radius:9px}
+html[data-style="soft"] .tag,html[data-style="glass"] .tag,html[data-style="soft"] .hero .kicker,html[data-style="soft"] .hero .tag,html[data-style="glass"] .hero .kicker,html[data-style="glass"] .hero .tag,html[data-style="glass"] .inv,html[data-style="glass"] .tag.inv{border-radius:7px}
+html[data-style="glass"] input:not([type=checkbox]),html[data-style="glass"] select,html[data-style="glass"] textarea,html[data-style="soft"] input:not([type=checkbox]),html[data-style="soft"] select,html[data-style="soft"] textarea,html[data-style="soft"] .nb-ed input,html[data-style="soft"] .nb-ed textarea,html[data-style="soft"] .nb-book input,html[data-style="soft"] .nb-book textarea,html[data-style="soft"] .nb-book select{border-radius:8px}
+html[data-style="soft"] #midiPill,html[data-style="soft"] #toast,html[data-style="soft"] #infoPop,html[data-style="glass"] #toast,html[data-style="glass"] #infoPop,html[data-style="glass"] #midiPill{border-radius:12px}
+html[data-style="soft"] .pacer,html[data-style="glass"] .pacer{border-radius:12px}
+html[data-style="soft"] .nb-ed{border-radius:16px 16px 0 0}
+html[data-style="soft"] body.sb #dockAdv{border-radius:14px 0 0 14px}
+@media(max-width:720px){html[data-style="glass"] nav#tabs button,html[data-style="soft"] nav#tabs button{border-radius:9px}html[data-style="glass"] .box,html[data-style="glass"] section.box,html[data-style="soft"] .box,html[data-style="soft"] section.box{border-radius:14px}}
+@media(min-width:721px){html[data-style="glass"] nav#tabs{border-radius:0 14px 14px 0}}

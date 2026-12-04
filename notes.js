@@ -156,14 +156,14 @@ PAGES.notes = el => {
     const shelf = ks.map(k => { const it = SG.items[k], nn = (it.days || []).length, d2 = (it.days || []).filter(d => d.done).length, s2 = stat(it), lt = lastT(it);
       return '<button type="button" class="sb-spine' + (k === S.noteSong ? ' on' : '') + '" data-sp="' + k + '" data-noic><span class="sb-tag ' + s2[1] + '">' + s2[0] + '</span><b>' + esc(it.title || 'Untitled') + '</b><small>' + esc(it.raga || it.type || '') + '</small><span class="sb-bar"><i style="width:' + (nn ? d2 / nn * 100 : 0) + '%"></i></span><em>' + d2 + '/' + nn + ' days' + (lt ? ' · ' + fmtD(isoDay(lt)) : '') + '</em></button>'; }).join('');
     const log = p.log.slice().filter(x => !q || x.x.toLowerCase().includes(q)).sort((a, b) => b.t - a.t), byDay = {}; log.forEach(x => (byDay[isoDay(x.t)] = byDay[isoDay(x.t)] || []).push(x));
-    const planRows = p.days.map((d, i) => '<div class="sb-day' + (d.done ? ' done' : '') + (i === idx ? ' today' : '') + '"><span class="sb-dn">' + (d.done ? '✓' : i + 1) + '</span><div><b>' + esc(songDayTitle(p, i)) + (i === idx ? ' <u>TODAY</u>' : '') + '</b>' + (d.note && d.note.trim() ? '<p class="nb-q f">' + esc(d.note) + '</p>' : '<small class="mut">No note yet</small>') + '</div></div>').join('');
+    const planRows = p.days.map((d, i) => '<div class="sb-day' + (d.done ? ' done' : '') + '"><span class="sb-dn">' + (d.done ? '✓' : i + 1) + '</span><div><b>' + esc(songDayTitle(p, i))  + '</b>' + (d.note && d.note.trim() ? '<p class="nb-q f">' + esc(d.note) + '</p>' : '<small class="mut">No note yet</small>') + '</div></div>').join('');
     host.innerHTML =
       '<section class="box nb-book"><h3>YOUR PIECES <span class="nb-cnt">' + ks.length + '</span></h3><div class="sb-shelf">' + shelf + '</div></section>' +
       '<section class="box nb-book sb-page"><div class="sb-head"><div><span class="sb-tag ' + st[1] + '">' + st[0] + '</span><h3 class="nb-songt">' + esc(p.title || 'Untitled') + '</h3><div class="sb-meta">' + [p.type, p.raga, p.by].filter(Boolean).map(x => '<span>' + esc(x) + '</span>').join('') + '</div></div>' +
-      '<div class="sb-ring" style="--p:' + (n ? Math.round(dn / n * 100) : 0) + '"><b>' + dn + '/' + n + '</b><small>DAYS</small></div></div>' +
+      '<div class="sb-ring" style="--p:' + (n ? Math.round(dn / n * 100) : 0) + '"><b>' + dn + '/' + n + '</b><small>STEPS</small></div></div>' +
       '<div class="sb-acts"><button class="btn hot sm" id="nsOpen" data-noic>' + ic('song') + '<span class="lb">PRACTISE THIS</span></button>' + (p.link && /^https?:\/\//i.test(p.link) ? '<a class="btn sm" href="' + esc(p.link) + '" target="_blank" rel="noopener" data-noic>OPEN LINK</a>' : '') + '<button class="btn sm" id="nExp" data-noic>' + ic('download') + '<span class="lb">EXPORT</span></button></div>' +
       '<h4 class="nb-month">SWARA / LYRICS</h4><textarea id="sbTx" class="sb-sw" rows="5" placeholder="Write swaras or lyrics here: Sa Re Ga | Ma Pa …">' + esc(p.text || '') + '</textarea><div class="sb-sv"><span id="sbSt" class="mut">Saves as you type</span></div>' +
-      '<h4 class="nb-month">DAY-BY-DAY PLAN</h4><div class="sb-plan">' + planRows + '</div></section>' +
+      '<h4 class="nb-month">STEPS</h4><div class="sb-plan">' + planRows + '</div></section>' +
       '<section class="box nb-book"><h3>JOURNAL FOR THIS PIECE</h3><div class="nb-compose"><textarea id="nsTx" rows="3" maxlength="400" placeholder="What improved, what to fix, what your teacher said about this piece"></textarea><button class="btn hot" id="nsAdd" data-noic>' + ic('plus') + '<span class="lb">SAVE TO JOURNAL</span></button></div>' +
       (p.log.length > 3 ? searchBox('Search this piece') : '') +
       (log.length ? '<div class="nb-paper">' + Object.keys(byDay).sort().reverse().map(k => '<article class="nb-day"><header class="nb-dh"><div class="nb-date"><b>' + DAYN(k) + '</b><span>' + MON(k) + '</span></div><div class="nb-dm"><strong>' + WKD(k) + '</strong><small>' + byDay[k].length + (byDay[k].length === 1 ? ' note' : ' notes') + '</small></div></header><div class="nb-lines">' + byDay[k].map(x => '<div class="nb-entry"><div class="nb-eh">' + ic('song') + '<span class="mut">' + fmtT(x.t) + '</span><button class="nb-ib" data-nsd="' + x.id + '" data-noic aria-label="Delete note">' + ic('x') + '</button></div><p class="nb-q f">' + esc(x.x) + '</p></div>').join('') + '</div></article>').join('') + '</div>' : '<p class="mut nb-none">' + (p.log.length ? 'Nothing matches.' : 'No journal notes for this piece yet. Write the first one above.') + '</p>') + '</section>';
@@ -217,8 +217,7 @@ PAGES.notes = el => {
       '<label class="fld">VOICE <select id="stVoice" class="vcSel"></select></label>' +
       '<label class="chkl"><input type="checkbox" id="stTip"> Show tips while a timer runs (KEEP IN MIND points slide in)</label>' +
       '<label class="chkl">Tip every <select id="stTipEvery"><option value="15">15 s</option><option value="25">25 s</option><option value="40">40 s</option><option value="60">60 s</option></select></label>' +
-      '<label class="chkl"><input type="checkbox" id="stZenHome"> Open the app in zen mode (only the riyaz steps)</label>' +
-      '<label class="chkl"><input type="checkbox" id="stZenDr"> Zen mode: start the tanpura with START</label></section>' +
+      '</section>' +
       '<section class="box"><h3>RESTORE &amp; RESET CONTENT</h3><p class="mut">Safe actions. Things you added yourself are kept unless the button says reset.</p>' +
       row('stRestEx', 'Restore removed exercises', 'Brings back every default exercise you deleted, in all stages.') +
       row('stRestFc', 'Restore removed \u201Ckeep in mind\u201D points', 'Brings back deleted default points in all stages.') +
@@ -243,7 +242,6 @@ PAGES.notes = el => {
     const tpo = $('#stTip', el), tpe = $('#stTipEvery', el); tpo.checked = tf().on !== false; tpe.value = String(tf().every);
     tpo.onchange = () => { tf().on = tpo.checked; save(); }; tpe.onchange = () => { tf().every = +tpe.value; save(); };
     VoiceClips.bind($('#stVoice', el));
-    { const zh = $('#stZenHome', el), zd = $('#stZenDr', el); zh.checked = !!S.cfg.zenHome; zh.onchange = () => { S.cfg.zenHome = zh.checked; save(); }; zd.checked = S.cfg.zenDrone !== false; zd.onchange = () => { S.cfg.zenDrone = zd.checked; save(); }; }
     const mn = $('#stMin', el); mn.checked = !!S.cfg.dockMin;
     mn.onchange = () => { S.cfg.dockMin = mn.checked; save(); $('#dock').classList.toggle('min', mn.checked); };
     const act = (id, ask, fn, msg) => { $('#' + id, el).onclick = async () => { if (ask && !(await uiAsk(ask, { ok: 'YES, DO IT', danger: 1 }))) return; fn(); save(); toast(msg); }; };

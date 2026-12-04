@@ -77,14 +77,14 @@
         (e.ref != null ? '<button class="zn-chip" data-z="ref" data-v="' + e.ref + '" data-sec="' + sec + '">' + ic('play') + '<span>PLAY Sa</span></button>' : '') +
         (e.glide ? '<button class="zn-chip" data-z="glide" data-v="' + e.glide + '">' + ic('glide') + '<span>GLIDE GUIDE</span></button>' : '') + '</div>' : '') + '</div>';
   }
-  const dayI = p => Math.max(0, Math.min(p.days.length - 1, Math.floor((new Date(dkey() + 'T00:00:00') - new Date(p.id + 'T00:00:00')) / 864e5)));
   function songPanel() {
     const SG = S.song, p = SG && SG.items && SG.items[SG.cur];
     if (!p) return '<div class="zn-panel"><p class="zn-how">No piece yet. Add one in SONG and it will show up here.</p></div>';
-    const idx = dayI(p), day = p.days[idx] || { t: '', done: false };
+    let i = p.days.findIndex(d => !d.done); const all = i < 0; if (all) i = p.days.length - 1;
+    const d = p.days[i] || { t: '', done: true };
     return '<div class="zn-panel"><div class="zn-step">' + esc(p.title || 'Untitled') + '</div>' +
-      '<p class="zn-how">' + esc(day.t || '') + '</p><div class="zn-acts">' +
-      '<button class="zn-chip' + (day.done ? ' on' : '') + '" data-z="songdone" aria-pressed="' + !!day.done + '">' + ic('check') + '<span>' + (day.done ? 'DONE TODAY' : 'MARK DAY DONE') + '</span></button></div></div>';
+      '<p class="zn-how">' + (all ? 'All steps done ✓' : esc(d.t || 'Step ' + (i + 1))) + '</p>' + (all ? '' : '<div class="zn-acts">' +
+      '<button class="zn-chip" data-z="songdone" data-i="' + i + '">' + ic('check') + '<span>STEP DONE</span></button></div>') + '</div>';
   }
   function unmountTool() {
     if (Z.toolClean) { try { Z.toolClean(); } catch (e) { /* ignore */ } }
@@ -179,14 +179,14 @@
       if (!DR.on && S.cfg.zenDrone !== false) { try { droneStart(); Z.byZen = true; } catch (x) { /* ignore */ } }
       runStart(true); draw(true);
     } else if (a === 'pause') runPause();
-    else if (a === 'skip') { Run.ask = false; runFinish(false); }
+    else if (a === 'skip') { Run.ask = false; runFinish(true); }
     else if (a === 'next') runFinish(true);
     else if (a === 'ext1') runExtend(1); else if (a === 'ext2') runExtend(2); else if (a === 'ext5') runExtend(5);
     else if (a === 'stop') { const y = await uiAsk('End riyaz now? Your time so far is saved.', { ok: 'END' }); if (y) runStop(); }
     else if (a === 'ref') { killVoices(); refTone(+b.dataset.v, +b.dataset.sec || 5); }
     else if (a === 'glide') { killVoices(); const g = GL[b.dataset.v] || 7; glidePath([{ semi: 0 }, { semi: g, sec: 5 }, { semi: 0, sec: 5 }]); }
     else if (a === 'sil') killVoices();
-    else if (a === 'songdone') { const SG = S.song, p = SG.items[SG.cur]; if (p) { const i = dayI(p); p.days[i].done = !p.days[i].done; save(); draw(true); } }
+    else if (a === 'songdone') { const SG = S.song, p = SG.items[SG.cur]; if (p) { const i = +b.dataset.i; if (p.days[i]) { p.days[i].done = true; save(); draw(true); } } }
     else if (a === 'notes') { if (window.NoteSheet && NoteSheet.end) NoteSheet.end(); }
     draw(false);
   }
@@ -227,5 +227,5 @@
 
   /* entry points: the ZEN button on Today, and "Start in zen mode" in Settings > LOOK */
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#zenBtn'); if (b) { e.preventDefault(); Z.show(); } });
-  window.addEventListener('load', () => { setTimeout(() => { try { if (S.cfg.zenHome && !Z.open) Z.show(); } catch (e) { /* ignore */ } }, 400); });
+  window.addEventListener('load', () => { setTimeout(() => { try { if (false && S.cfg.zenHome && !Z.open) Z.show(); /* zen disabled for now */ } catch (e) { /* ignore */ } }, 400); });
 })();
