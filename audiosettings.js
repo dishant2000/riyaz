@@ -2,7 +2,8 @@
 /* ============ SETTINGS: sub-menu (tabs) + AUDIO section (mic, output, MIDI, noise clean-up) ============ */
 (function () {
   const base = PAGES.settings;
-  const GROUPS = [['look', 'LOOK'], ['audio', 'AUDIO'], ['tracks', 'TRACKS'], ['data', 'DATA & SYNC'], ['reset', 'RESET'], ['about', 'ABOUT']];
+  const GROUPS = [['look', 'LOOK'], ['audio', 'AUDIO'], ['tracks', 'TRACKS'], ['data', 'DATA'], ['reset', 'RESET'], ['about', 'ABOUT']];
+  const GIC = { look: 'eye', audio: 'mic', tracks: 'tracks', data: 'data', reset: 'wipe', about: 'help' };
   const groupOf = t => /^APPEARANCE/.test(t) ? 'look' : /^(MIDI KEYBOARD|MIC INPUT|SPEAKER|OUTPUT)/.test(t) ? 'audio' : /^BACKING TRACKS/.test(t) ? 'tracks' : /^(RESTORE|CLEAR YOUR DATA)/.test(t) ? 'reset' : /^(CREDITS|APP VERSION)/.test(t) ? 'about' : 'data';
   const NS = [['0', 'OFF (raw mic)'], ['1', 'LIGHT (browser noise reduction + rumble filter)'], ['2', 'STRONG (light + noise gate for pitch)']];
 
@@ -34,7 +35,7 @@
     const boxes = [...el.children].filter(c => c.classList.contains('box') && c !== hero);
     boxes.forEach(b => { const hs = [...b.querySelectorAll('h2,h3')].map(h => h.textContent.trim().toUpperCase()); b.dataset.grp = b.id === 'tkSetBox' ? 'tracks' : b.id === 'auBox' || b.id === 'auOutBox' ? 'audio' : (hs.map(groupOf).find(g => g !== 'data') || 'data'); });
     const nav = document.createElement('div'); nav.className = 'setnav'; nav.id = 'setNav';
-    nav.innerHTML = GROUPS.map(g => '<button class="chip" data-g="' + g[0] + '" data-noic>' + g[1] + '</button>').join('');
+    nav.innerHTML = GROUPS.map(g => '<button class="chip" data-g="' + g[0] + '" data-noic aria-label="' + g[1] + '">' + ic(GIC[g[0]]) + '<span class="lb">' + g[1] + '</span></button>').join('');
     if (hero) hero.insertAdjacentElement('afterend', nav); else el.insertAdjacentElement('afterbegin', nav);
     let cur = S.cfg.setTab && GROUPS.some(g => g[0] === S.cfg.setTab) ? S.cfg.setTab : 'look';
     const show = g => { cur = g; S.cfg.setTab = g; save(); nav.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.g === g)); boxes.forEach(b => { b.hidden = b.dataset.grp !== g; }); };
