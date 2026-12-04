@@ -221,7 +221,7 @@ function tanpuraRealStart(gen) {
   const a = ac(), list = TPR.bufs[S.cfg.drone.tune] || TPR.bufs.Pa, sa = S.cfg.sa;
   let best = list[0]; for (const x of list) if (Math.abs(x.m - sa) < Math.abs(best.m - sa)) best = x;
   const s = a.createBufferSource(); s.buffer = best.buf; s.loop = true; s.playbackRate.value = Math.pow(2, (sa - best.m) / 12);
-  const pg = a.createGain(); pg.gain.value = (S.cfg.drone.tune === 'Ma' ? 0.5 : 1.4); s.connect(pg); pg.connect(DR.gain); s.start(); DR.src = s; DR.rootSa = sa; DR.on = true; syncDock();
+  const pg = a.createGain(); pg.gain.value = (S.cfg.drone.tune === 'Ma' ? 0.5 : 1.4); const hs = a.createBiquadFilter(); hs.type = 'highshelf'; hs.frequency.value = 3000; hs.gain.value = -4; s.connect(pg); pg.connect(hs); hs.connect(DR.gain); s.start(); DR.src = s; DR.rootSa = sa; DR.on = true; syncDock();
 }
 /* ---- ambient drone: warm synthesized pads (no loops, so no pulsing) as a Sa-Pa-Sa chord with slow movement + soft reverb ---- */
 const AMB = { warm: 'WARM PAD', choir: 'AAH CHOIR', strings: 'STRING PAD', organ: 'ORGAN DRONE', halo: 'HALO PAD', reedorgan: 'SHRUTI BOX' };
