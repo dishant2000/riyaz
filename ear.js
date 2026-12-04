@@ -253,14 +253,16 @@ TOOLS.ear = box => {
       ac(); if (window.VoiceClips) VoiceClips.preload(); pk = { run: true, timers: [], last: -1, lock: null }; const go = $('#p-go', body); go.textContent = '■ STOP'; go.classList.add('on');
       try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (pk) pk.lock = l; else l.release(); }).catch(() => {}); } catch (e) { /* ignore */ }
       const say = t => { const s = $('#p-st', body); if (s) s.textContent = t; };
-      const step = () => {
+      const at = (fn, ms) => { if (pk) pk.timers.push(setTimeout(() => { if (pk && pk.run) fn(); }, ms)); };
+      const step = first => {
         if (!pk || !pk.run) return; const set = E.set; let s, g = 0;
-        do { s = rnd(set); } while (set.length > 1 && s === pk.last && g++ < 30); pk.last = s;
+        /* the first round always starts on Sa (1st degree), so the ear is anchored */
+        if (first) s = set.includes(0) ? 0 : set[0]; else do { s = rnd(set); } while (set.length > 1 && s === pk.last && g++ < 30);
+        pk.last = s;
         say('♪ Kaunsa sur?'); refTone(s, 2.2);
-        const at = (fn, ms) => { if (pk) pk.timers.push(setTimeout(() => { if (pk && pk.run) fn(); }, ms)); };
         at(() => { say(SW[s].n); pkSay(s, () => at(step, 2200)); }, (E.pocket.gap || 5) * 1000);
       };
-      step();
+      say('Starting in 1 s'); at(() => step(true), 1000);
     };
     drawStats();
   }
