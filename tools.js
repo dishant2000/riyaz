@@ -138,6 +138,10 @@ TOOLS.breath = box => {
   let run = null, swT = 0, swIv = 0;
   /* soft spoken cue for every phase, so you can read the tips while breathing */
   const bSay = nm => {
+    if (window.VoiceClips) { VoiceClips.play({ INHALE: 'in', HOLD: 'hold', EXHALE: 'out' }[nm] || 'hold').then(ok => { if (!ok) bSayTTS(nm); }); return; }
+    bSayTTS(nm);
+  };
+  const bSayTTS = nm => {
     try {
       const ss = window.speechSynthesis; if (!ss) return;
       const vs = ss.getVoices() || [], lg = v => (v.lang || '').replace('_', '-'), want = (S.ear && S.ear.pocket && S.ear.pocket.voice) || '';

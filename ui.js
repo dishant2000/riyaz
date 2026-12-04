@@ -298,7 +298,7 @@ function runStage(i) {
   Run.i = i; const it = Run.list[i];
   Run.planned = it.min * 60; Run.end = Date.now() + Run.planned * 1000; Run.paused = false; Run.ask = false; Run.left = Run.planned * 1000;
   Run.half = false; Run.tk = 99;
-  SFX.play('stage'); setTimeout(() => { if (Run.on && Run.i === i) softSay(stageById(it.id).short.toLowerCase() + ', ' + it.min + ' minutes'); }, 1100);
+  SFX.play('stage');
   drawRunbar(); setTab(it.id);
 }
 function runTick() {
@@ -375,7 +375,7 @@ function drawRunbar() {
     r.innerHTML = '<div class="rb-main"><button class="rb-pp" data-r="pause" data-noic aria-label="' + (Run.paused ? 'Resume' : 'Pause') + '">' + (Run.paused ? '\u25B6' : '\u275A\u275A') + '</button>' +
       '<div class="rb-c"><b class="rb-name">' + esc(st.short) + '</b><small>' + (Run.i + 1) + '/' + Run.list.length + (nx ? ' \u00B7 ' + esc(nxs) + ' next' : '') + '</small></div>' +
       '<span id="runT" class="rb-time">' + fmt(Math.max(0, Math.ceil(runLeft() / 1000))) + '</span><button class="rb-more" data-r="more" data-noic aria-label="More">\u22EF</button></div>' +
-      (open ? '<div class="rb-chips"><button class="btn sm" data-r="plus">+1 MIN</button><button class="btn sm" data-r="skip">SKIP</button><button class="btn sm" data-r="voice">VOICE ' + (S.cfg.runVoice === false ? 'OFF' : 'ON') + '</button><button class="btn sm" data-r="stop">END</button></div>' : '') +
+      (open ? '<div class="rb-chips"><button class="btn sm" data-r="plus">+1 MIN</button><button class="btn sm" data-r="skip">SKIP</button><button class="btn sm" data-r="stop">END</button></div>' : '') +
       '<div class="rb-bar"><i id="runBar"></i></div>';
   }
   runTick();

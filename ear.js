@@ -208,7 +208,7 @@ TOOLS.ear = box => {
 
   /* ---- POCKET: a note plays, a while later a voice says which note it was ---- */
   let pk = null;
-  const pkSay = (s, done) => {
+  const pkSayTTS = (s, done) => {
     const w = SW[s];
     try {
       const ss = window.speechSynthesis; if (!ss) { done(); return; }
@@ -229,9 +229,11 @@ TOOLS.ear = box => {
       u.onend = u.onerror = end; try { ss.cancel(); } catch (e) { /* ignore */ } ss.speak(u);
     } catch (x) { done(); }
   };
+  const pkSay = (s, done) => { if (window.VoiceClips) VoiceClips.play(VoiceClips.names[s]).then(ok => { if (ok) done(); else pkSayTTS(s, done); }); else pkSayTTS(s, done); };
   function pkStop() {
     if (!pk) return; pk.run = false; pk.timers.forEach(clearTimeout);
     try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+    if (window.VoiceClips) VoiceClips.stop();
     try { pk.lock && pk.lock.release(); } catch (e) { /* ignore */ }
     pk = null; const go = $('#p-go', box); if (go) { go.textContent = '▶ START POCKET'; go.classList.remove('on'); const s = $('#p-st', box); if (s) s.textContent = 'Stopped'; }
   }
@@ -242,16 +244,13 @@ TOOLS.ear = box => {
     $('#p-gap', body).onchange = e => { E.pocket.gap = +e.target.value; save(); };
     const fillVoices = () => {
       const sel = $('#p-voice', body); if (!sel) return;
-      let vs = []; try { vs = (window.speechSynthesis && speechSynthesis.getVoices()) || []; } catch (e) { /* ignore */ }
-      const rank = v => (/^hi/i.test(v.lang) ? 0 : /^en-IN/i.test(v.lang.replace('_', '-')) ? 1 : /^en/i.test(v.lang) ? 2 : 3);
-      vs = vs.slice().sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
-      sel.innerHTML = '<option value="">Auto (soft)</option>' + vs.map(v => '<option value="' + esc(v.name) + '"' + (E.pocket.voice === v.name ? ' selected' : '') + '>' + esc(v.name + ' (' + v.lang + ')') + '</option>').join('');
-      sel.onchange = () => { E.pocket.voice = sel.value; save(); try { const u = new SpeechSynthesisUtterance('Saa'); const v = vs.find(x => x.name === sel.value); if (v) { u.voice = v; u.lang = v.lang; } u.rate = 0.75; u.volume = 0.8; u.pitch = 0.95; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { /* ignore */ } };
+      sel.innerHTML = Object.keys(VoiceClips.sets).map(k => '<option value="' + k + '"' + (VoiceClips.setId() === k ? ' selected' : '') + '>' + VoiceClips.sets[k] + '</option>').join('');
+      sel.onchange = () => { S.cfg.voiceSet = sel.value; save(); VoiceClips.play('d3'); };
     };
-    fillVoices(); try { if (window.speechSynthesis) speechSynthesis.onvoiceschanged = fillVoices; } catch (e) { /* ignore */ }
+    fillVoices();
     $('#p-go', body).onclick = () => {
       if (pk) { pkStop(); return; }
-      ac(); pk = { run: true, timers: [], last: -1, lock: null }; const go = $('#p-go', body); go.textContent = '■ STOP'; go.classList.add('on');
+      ac(); if (window.VoiceClips) VoiceClips.preload(); pk = { run: true, timers: [], last: -1, lock: null }; const go = $('#p-go', body); go.textContent = '■ STOP'; go.classList.add('on');
       try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (pk) pk.lock = l; else l.release(); }).catch(() => {}); } catch (e) { /* ignore */ }
       const say = t => { const s = $('#p-st', body); if (s) s.textContent = t; };
       const step = () => {
