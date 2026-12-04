@@ -507,13 +507,14 @@ function exBlock(box, st) {
   const list = S.ex[st.id], d = D();
   const tot = list.reduce((a, e) => a + (+e.min || 0), 0);
   const missEx = st.ex.filter(d0 => !list.some(e => e.name === d0.name));
-  box.innerHTML = '<h3>EXERCISES <span class="tag">' + tot + ' MIN</span></h3><ul class="chk">' + list.map(e =>
+  box.innerHTML = '<div class="fc-hd"><h3>EXERCISES <span class="tag">' + tot + ' MIN</span></h3><button class="btn sm" id="exEd" data-noic>\u270E EDIT</button></div><ul class="chk">' + list.map(e =>
     '<li><label><input type="checkbox" data-ex="' + e.id + '" ' + (d.ex[e.id] ? 'checked' : '') + '><span><b>' + esc(e.name) + '</b> ' + (e.min ? '<em>' + e.min + ' MIN</em>' : '') + '<br><small>' + esc(e.desc || '') + '</small></span></label><button class="x" data-del="' + e.id + '" title="delete">✕</button></li>').join('') +
     '</ul><details><summary class="btn sm">+ ADD EXERCISE</summary><div class="form"><input id="exN" placeholder="NAME"><input id="exM" type="number" min="0" placeholder="MIN"><input id="exD" placeholder="HOW TO DO IT"><button class="btn hot" id="exAdd">ADD</button></div></details>' +
     (missEx.length ? '<details class="restore"><summary class="btn sm">↺ RESTORE REMOVED (' + missEx.length + ')</summary><ul class="chk">' + missEx.map((e, i) => '<li><span><b>' + esc(e.name) + '</b> ' + (e.min ? '<em>' + e.min + ' MIN</em>' : '') + '<br><small>' + esc(e.desc || '') + '</small></span><button class="btn sm" data-rs="' + i + '">+ RESTORE</button></li>').join('') + '</ul><button class="btn sm" id="exRestAll">RESTORE ALL</button></details>' : '') +
     '<button class="link" id="exReset">reset everything to defaults (items you added will be removed)</button>';
   box.onchange = e => { const c = e.target.closest('[data-ex]'); if (c) { D().ex[c.dataset.ex] = c.checked; save(); } };
   box.onclick = e => {
+    if (e.target.closest('#exEd')) { ExEdit.open(st.id, () => exBlock(box, st)); return; }
     const del = e.target.closest('[data-del]');
     if (del) { uiAsk('Remove this exercise?', { ok: 'REMOVE', danger: 1 }).then(y => { if (y) { S.ex[st.id] = S.ex[st.id].filter(x => x.id !== del.dataset.del); save(); exBlock(box, st); } }); return; }
     const rs = e.target.closest('[data-rs]');

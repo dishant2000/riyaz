@@ -2211,12 +2211,12 @@ html[data-style="studio"] .ns-chips button.on{background:#e9e9ea;color:#17191b}
   .ts-back{backdrop-filter:blur(3px)}
 }
 /* v102 volume HUD */
-#volHud{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);z-index:320;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(14,14,16,.9);color:#fff;font-size:11px;letter-spacing:.1em;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;box-shadow:0 8px 24px rgba(0,0,0,.4)}
-#volHud.on{opacity:1;transform:translate(-50%,0)}
-#volHud .vh-bar{position:relative;width:120px;height:6px;border-radius:3px;background:rgba(255,255,255,.2)}
-#volHud .vh-bar i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--hot,#f5b301)}
-#volHud .vh-bar u{position:absolute;left:70%;top:-3px;bottom:-3px;width:1px;background:rgba(255,255,255,.55)}
-#volHud output{min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+#volHud{position:fixed;left:50%;top:50%;z-index:320;min-width:54px;box-sizing:border-box;padding:6px 10px 5px;border-radius:14px;background:rgba(14,14,16,.94);color:#fff;text-align:center;line-height:1.1;opacity:0;pointer-events:none;transform:translate(-50%,-100%) scale(.85);transform-origin:50% 100%;transition:opacity .12s,transform .12s;box-shadow:0 8px 22px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.14)}
+#volHud.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
+#volHud output{display:block;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--hot,#f5b301)}
+#volHud b{display:block;font-size:9px;letter-spacing:.14em;opacity:.7;font-weight:600}
+#volHud .vh-tip{position:absolute;left:calc(50% + var(--tip,0px));bottom:-6px;width:10px;height:10px;background:inherit;border:inherit;border-top:0;border-left:0;transform:translateX(-50%) rotate(45deg)}
+#volHud.mid output{color:#7be28f}
 #volHud.lo output{color:#e66}
 /* v102 snappier note pills: instant light-up, short fade, no lift */
 .nt{transition:background .06s linear,color .06s linear}
@@ -2258,3 +2258,24 @@ html[data-style="studio"] .ns-chips button.on{background:#e9e9ea;color:#17191b}
 .pk-it span{display:flex;justify-content:space-between;align-items:center;gap:8px;flex:1;min-width:0}
 .pk-it b{font-size:14px;font-weight:600}.pk-it small{opacity:.6;font-size:12px}
 .pk-it:has(input:checked){border-color:var(--hot);background:rgba(255,184,0,.08)}
+/* v105 exercise editor */
+.exe-list{display:flex;flex-direction:column;gap:8px;width:100%}
+.exe-it{border:1px solid var(--line,rgba(128,128,128,.35));border-radius:12px;overflow:hidden}
+.exe-it.on{border-color:var(--hot)}
+.exe-hd{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:8px 12px;background:transparent;border:0;color:inherit;text-align:left;cursor:pointer}
+.exe-hd b{flex:1;min-width:0;font-size:14px;font-weight:600}.exe-hd small{opacity:.6}.exe-hd span{opacity:.7;width:18px;text-align:center}
+.exe-f{display:flex;flex-direction:column;gap:10px;padding:4px 12px 12px}
+.exe-f label{display:flex;flex-direction:column;gap:4px;font-size:11px;letter-spacing:.1em;opacity:.9}
+.exe-f input,.exe-f textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;letter-spacing:0}
+.exe-a{display:flex;justify-content:flex-end}
+.ts-sheet.exe>.btn{align-self:stretch}
+/* v106 sovt split */
+.sv-bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sv-sil{margin-left:auto}
+.exe-top{display:flex;align-items:center}
+.exe-ck{display:flex;align-items:center;justify-content:center;width:46px;min-height:46px;cursor:pointer}
+.exe-ck input{width:20px;height:20px;accent-color:var(--hot)}
+.exe-top .exe-hd{flex:1;padding-left:0}
+.exe-sub{margin:0 0 8px}
+.exe-list,.exe-it,.ts-sheet.exe>.btn{flex:none}
+.exe-f{align-items:stretch}.exe-f label{width:100%;align-items:stretch}
