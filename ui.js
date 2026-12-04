@@ -298,20 +298,20 @@ function runStage(i) {
   Run.i = i; const it = Run.list[i];
   Run.planned = it.min * 60; Run.end = Date.now() + Run.planned * 1000; Run.paused = false; Run.ask = false; Run.left = Run.planned * 1000;
   Run.half = false; Run.tk = 99;
-  SFX.play('stage');
+  Chime.play('start');
   drawRunbar(); setTab(it.id);
 }
 function runTick() {
   if (!Run.on) return;
   const left = runLeft();
   if (left <= 0 && !Run.paused) {
-    if (!Run.ask) { Run.ask = true; Run.askAt = Date.now(); SFX.play('stageend'); drawRunbar(); }
-    else if (Date.now() - Run.askAt > 20000) { Run.askAt = Date.now(); SFX.play('cue', 740); }   // gentle reminder every 20s
+    if (!Run.ask) { Run.ask = true; Run.askAt = Date.now(); Chime.play('end'); drawRunbar(); }
+    else if (Date.now() - Run.askAt > 20000) { Run.askAt = Date.now(); Chime.play('half'); }   // gentle reminder every 20s
     return;
   }
   if (!Run.paused) {
-    if (!Run.half && Run.planned >= 120 && left <= Run.planned * 500) { Run.half = true; SFX.play('cue', 520); }
-    const ls = Math.ceil(left / 1000); if (ls <= 3 && ls >= 1 && ls < Run.tk) { Run.tk = ls; SFX.play('cue', 660); }
+    if (!Run.half && Run.planned >= 120 && left <= Run.planned * 500) { Run.half = true; Chime.play('half'); }
+    const ls = Math.ceil(left / 1000); if (ls <= 3 && ls >= 1 && ls < Run.tk) { Run.tk = ls; Chime.play('tick'); }
   }
   const t = $('#runT'); if (t) t.textContent = fmt(Math.ceil(left / 1000));
   const b = $('#runBar'); const pc = clamp(100 - left / (Run.planned * 10), 0, 100); if (b) b.style.width = pc + '%';
@@ -338,7 +338,7 @@ function runEnd(finished) {
   Run.on = false; clearInterval(Run.iv);
   try { if (Run.wl) Run.wl.release(); } catch (e) { /* ignore */ } Run.wl = null;
   drawRunbar();
-  if (finished) { fanfare(); toast('RIYAZ COMPLETE. Shabaash! Ab notes likh lo.'); } else toast('Riyaz roka gaya');
+  if (finished) { Chime.play('done'); toast('RIYAZ COMPLETE. Shabaash! Ab notes likh lo.'); } else toast('Riyaz roka gaya');
   if (TAB === 'today' || TAB === 'settings') setTab(TAB, false);
   setTimeout(() => { if (typeof NoteSheet !== 'undefined' && NoteSheet.end) NoteSheet.end(); }, finished ? 1800 : 400);
 }

@@ -263,7 +263,7 @@ TOOLS.sovt = box => {
       const left = Math.max(0, Math.ceil((q.end - Date.now()) / 1000));
       const v = box.querySelector('[data-tv="' + id + '"]'); if (v) v.textContent = fmt(left);
       if (left <= 0) {
-        stopT(id); if (typeof SFX !== 'undefined') SFX.play('subend'); else beep(880, 0.15, 0.1);
+        stopT(id); if (typeof Chime !== 'undefined') Chime.play('sub'); else if (typeof SFX !== 'undefined') SFX.play('subend'); else beep(880, 0.15, 0.1);
         D().ex[id] = true; save();
         const c = document.querySelector('[data-ex="' + id + '"]'); if (c) c.checked = true;
         if (view() === 'one') { const v = vis(), k = v.findIndex(x => x.querySelector('[data-tm]').dataset.tm === id); if (k >= 0 && k < v.length - 1) setTimeout(() => goto(k + 1), 900); }
