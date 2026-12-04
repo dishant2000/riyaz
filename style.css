@@ -3130,7 +3130,7 @@ html[data-style="hollow"] body::before{content:"";position:fixed;inset:0;z-index
 @media(prefers-reduced-motion:reduce){html[data-style="hollow"] body::before{animation:none}}
 html[data-style="hollow"] *{border-radius:2px}
 html[data-style="hollow"] h1,html[data-style="hollow"] h2,html[data-style="hollow"] .page-title,html[data-style="hollow"] .logo{font-family:var(--head);font-weight:600;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 0 18px color-mix(in srgb,var(--hot) 35%,transparent)}
-html[data-style="hollow"] .page-title{border:0;padding-bottom:12px;background:linear-gradient(90deg,transparent,var(--hot),transparent) bottom/100% 1px no-repeat;text-align:center}
+html[data-style="hollow"] .page-title{border:0;padding-bottom:12px;background:linear-gradient(90deg,var(--hot),transparent 70%) bottom/100% 1px no-repeat;text-align:left}
 html[data-style="hollow"] h3,html[data-style="hollow"] h4{font-family:var(--head);font-weight:600;letter-spacing:.12em;color:var(--hot);border-bottom:1px solid var(--line);text-shadow:none}
 html[data-style="hollow"] .box,html[data-style="hollow"] section.box{background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 3%,var(--paper)),var(--paper));border:1px solid var(--line);box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 4px color-mix(in srgb,var(--line) 70%,transparent),0 10px 30px rgba(0,0,0,.55);position:relative;color:var(--ink)}
 html[data-style="hollow"] .box::after{content:"";position:absolute;left:50%;top:-1px;width:7px;height:7px;margin-left:-4px;transform:rotate(45deg);background:var(--bg);border:1px solid var(--hot);box-shadow:0 0 8px var(--hot);pointer-events:none;border-radius:0}
@@ -3148,9 +3148,11 @@ html[data-style="hollow"] body.sb nav#tabs button{border-bottom:0;border-left:2p
 html[data-style="hollow"] body.sb nav#tabs button.on{border-left-color:var(--hot);background:linear-gradient(90deg,color-mix(in srgb,var(--hot) 14%,transparent),transparent)}
 html[data-style="hollow"] section.box.hero,html[data-style="hollow"] .hero{background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--hot) 14%,var(--paper)),var(--paper) 72%);color:var(--ink)}
 html[data-style="hollow"] .hero *{color:var(--ink);text-shadow:none}
-html[data-style="hollow"] .hero h2{text-shadow:0 0 22px color-mix(in srgb,var(--hot) 55%,transparent);text-align:center}
+html[data-style="hollow"] .hero h2{text-shadow:0 0 22px color-mix(in srgb,var(--hot) 55%,transparent);text-align:left}
 html[data-style="hollow"] .hero .stats div{background:rgba(0,0,0,.3);border:1px solid var(--line);box-shadow:none}
 html[data-style="hollow"] .hero .stats div b,html[data-style="hollow"] .hero .stats div .n{color:var(--hot);text-shadow:0 0 14px color-mix(in srgb,var(--hot) 50%,transparent)}
 html[data-style="hollow"] .hero .btn.hot,html[data-style="hollow"] .hero .btn.hot *{color:var(--on-hot);background:var(--hot)}
 html[data-style="hollow"] .hero .btn.hot *{background:none}
 html[data-style="hollow"] .tk-sheet,html[data-style="hollow"] .tk-mini,html[data-style="hollow"] #toast,html[data-style="hollow"] #infoPop,html[data-style="hollow"] #midiPill,html[data-style="hollow"] .runbar,html[data-style="hollow"] .dock.open{background:var(--paper);border:1px solid color-mix(in srgb,var(--hot) 50%,var(--line));box-shadow:0 0 28px rgba(0,0,0,.7),0 0 12px color-mix(in srgb,var(--hot) 25%,transparent);color:var(--ink)}
+
+html[data-style="hollow"] h1,html[data-style="hollow"] h2,html[data-style="hollow"] h3,html[data-style="hollow"] .hero,html[data-style="hollow"] .page-title{text-align:left}
