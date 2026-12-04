@@ -79,7 +79,7 @@ function pageHero(id) {
 }
 
 /* ---------- themes ---------- */
-const STYLES = [
+const STYLES_ALL = [
   { id: 'brutal', name: 'BRUTALISM', desc: 'Thick borders, hard shadows, loud colour.', dark: 'both' },
   { id: 'glass', name: 'LIQUID GLASS', desc: 'Frosted glass over slowly drifting colour (Apple-style).', dark: 'dark' },
   { id: 'soft', name: 'SOFT · BENTO', desc: 'Clean, rounded cards with soft shadows (modern app look).', dark: 'both' },
@@ -87,8 +87,10 @@ const STYLES = [
   { id: 'paper', name: 'PAPER', desc: 'Warm serif notebook feel.', dark: 'light' },
   { id: 'studio', name: 'STUDIO \u00B7 RACK', desc: 'Classic recording-studio hardware: faceplates, screws, LED meters, lit push-buttons (compressor / limiter look).', dark: 'dark' },
   { id: 'vice', name: 'GTA 6 \u00B7 VICE', desc: 'Night-city dark with a violet-pink-orange gradient, pill buttons, heavy tight headings (PortWatch VI look).', dark: 'dark' },
-  { id: 'hollow', name: 'HALLOWNEST', desc: 'Quiet, ink-black caverns with pale bone text, soul-glow edges, falling ash and a carved serif (inspired by Hollow Knight\u2019s mood).', dark: 'dark' }
+  /* HALLOWNEST is switched off for now (v150); its code stays in place */
+  { id: 'hollow', off: 1, name: 'HALLOWNEST', desc: 'Quiet, ink-black caverns with pale bone text, soul-glow edges, falling ash and a carved serif (inspired by Hollow Knight\u2019s mood).', dark: 'dark' }
 ];
+const STYLES = STYLES_ALL.filter(s => !s.off);
 /* shared colour palettes: id, name, hue, accent, accent2, blue, dark-by-default */
 const PALS = [
   ['cream', 'CREAM', 45, '#ff5f93', '#ffe08a', '#4757e0'], ['sakura', 'SAKURA', 340, '#ff6397', '#ffd1e3', '#9a4fd0'],
@@ -200,6 +202,7 @@ function hkBanner(name) {
 let _tv = [];
 function applyTheme(t) {
   if (t === 'gta') { t = 'vice~gta~dark'; S.cfg.theme = t; }
+  if (/^hollow~/.test(t || '')) { t = 'studio~gold~dark'; S.cfg.theme = t; }
   if (!validTheme(t)) t = 'cream';
   const r = document.documentElement, q = parseTheme(t);
   _tv.forEach(k => r.style.removeProperty(k)); _tv = [];
