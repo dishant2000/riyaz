@@ -28,12 +28,16 @@ PAGES.notes = el => {
   /* ---- cover: a small summary so the journal feels alive ---- */
   function cover() {
     const all = riyazEntries(), qk = S.quick || [], sn = songNotes();
-    const pages = new Set(all.map(e => e.k)); qk.forEach(x => pages.add(isoDay(x.t)));
+    const cnt = {}; all.forEach(e => cnt[e.k] = (cnt[e.k] || 0) + 1); qk.forEach(x => { const k = isoDay(x.t); cnt[k] = (cnt[k] || 0) + 1; }); sn.forEach(o => { const k = isoDay(o.x.t); cnt[k] = (cnt[k] || 0) + 1; });
     const rated = all.filter(e => e.n.rating).slice(0, 10), avg = rated.length ? (rated.reduce((a, e) => a + e.n.rating, 0) / rated.length).toFixed(1) : '–';
-    const wk = Date.now() - 7 * 864e5, thisWk = all.filter(e => dOf(e.k).getTime() >= wk).length + qk.filter(x => x.t >= wk).length;
-    const st = [[pages.size, 'PAGES'], [all.length + qk.length + sn.length, 'NOTES'], [avg, 'AVG ★'], [thisWk, 'THIS WEEK']];
-    return '<section class="box nb-cover"><div class="nb-stats">' + st.map(a => '<div><b>' + a[0] + '</b><span>' + a[1] + '</span></div>').join('') + '</div>' +
-      '<div class="nb-tabs" id="nSeg" role="tablist">' + [['riyaz', 'RIYAZ JOURNAL'], ['song', 'SONGBOOK'], ['mine', 'MY NOTES']].map(t => '<button class="nb-tab' + (tab === t[0] ? ' on' : '') + '" role="tab" data-t="' + t[0] + '" data-noic>' + t[1] + '</button>').join('') + '</div></section>';
+    const day = i => isoDay(Date.now() - i * 864e5);
+    let streak = 0, i0 = cnt[day(0)] ? 0 : 1; while (cnt[day(i0 + streak)]) streak++;
+    const dots = []; for (let i = 27; i >= 0; i--) { const c = cnt[day(i)] || 0; dots.push('<i class="l' + Math.min(c, 3) + (i === 0 ? ' now' : '') + '" title="' + fmtD(day(i)) + (c ? ' · ' + c + ' notes' : '') + '"></i>'); }
+    const st = [[Object.keys(cnt).length, 'PAGES'], [all.length + qk.length + sn.length, 'NOTES'], [avg, 'AVG ★'], [streak, streak === 1 ? 'DAY STREAK' : 'DAY STREAK']];
+    const hello = cnt[day(0)] ? 'Today’s page has ' + cnt[day(0)] + (cnt[day(0)] === 1 ? ' note.' : ' notes.') : 'Today’s page is still blank.';
+    return '<section class="box nb-cover"><div class="nb-hero"><div><h2>Practice journal</h2><p>' + hello + '</p></div><div class="nb-dots" aria-label="Last 28 days">' + dots.join('') + '</div></div>' +
+      '<div class="nb-stats">' + st.map(a => '<div><b>' + a[0] + '</b><span>' + a[1] + '</span></div>').join('') + '</div>' +
+      '<div class="nb-tabs" id="nSeg" role="tablist">' + [['riyaz', 'RIYAZ'], ['song', 'SONGBOOK'], ['mine', 'MY NOTES']].map(t => '<button class="nb-tab' + (tab === t[0] ? ' on' : '') + '" role="tab" data-t="' + t[0] + '" data-noic>' + t[1] + '</button>').join('') + '</div></section>';
   }
   el.innerHTML = '<div id="nCover"></div><div id="nBody"></div>';
   const drawCover = () => { $('#nCover', el).innerHTML = cover(); $('#nSeg', el).onclick = e => { const b = e.target.closest('[data-t]'); if (b) setT(b.dataset.t); }; };
@@ -60,21 +64,24 @@ PAGES.notes = el => {
   function editSheet(e) {
     const n = e.n, back = document.createElement('div'); back.className = 'ts-back'; const node = document.createElement('div'); node.className = 'ts-sheet nb-ed'; node.setAttribute('role', 'dialog'); node.setAttribute('aria-modal', 'true');
     document.body.appendChild(back); document.body.appendChild(node); if (window.ToolSheet) ToolSheet.live.push(node, back);
+    const FEELS = ['calm', 'steady', 'bright', 'free', 'sharp', 'flat', 'tense', 'tired'];
+    const has = w => (n.feel || '').toLowerCase().split(',').map(z => z.trim()).includes(w);
     const draw = () => {
-      node.innerHTML = '<div class="ts-h"><b>' + esc(stg(e.id).short) + ' · ' + fmtD(e.k) + '</b><button type="button" class="btn sm hot" data-noic data-x="done">DONE</button></div>' +
-        '<div class="ns-rate" role="group" aria-label="Rating">' + [1, 2, 3, 4, 5].map(i => '<button type="button" data-noic data-x="rate" data-v="' + i + '" class="' + (n.rating === i ? 'on' : '') + '" aria-label="' + i + ' stars">★</button>').join('') + '</div>' +
-        '<label class="ns-q"><span>HOW DID IT FEEL?</span><textarea data-f="feel" rows="2">' + esc(n.feel || '') + '</textarea></label>' +
-        '<label class="ns-q"><span>WHAT IMPROVED?</span><textarea data-f="improve" rows="2">' + esc(n.improve || '') + '</textarea></label>' +
-        '<label class="ns-q"><span>FIX NEXT TIME</span><input data-f="next" type="text" maxlength="140" value="' + esc(n.next || '') + '"></label>' +
-        '<button type="button" class="btn sm" data-noic data-x="del">DELETE THIS NOTE</button>';
+      node.innerHTML = '<div class="nb-eh2"><span class="nb-ico">' + ic(e.id) + '</span><div><b>' + esc(stg(e.id).short) + '</b><small>' + fmtD(e.k) + (e.sn ? ' · ' + esc(e.sn) : '') + '</small></div><span class="nb-saved" id="nSaved" aria-live="polite">Saved</span><button type="button" class="btn sm hot" data-noic data-x="done">DONE</button></div>' +
+        '<div class="nb-rate" role="group" aria-label="Rating">' + [1, 2, 3, 4, 5].map(i => '<button type="button" data-noic data-x="rate" data-v="' + i + '" class="' + (n.rating >= i ? 'on' : '') + '" aria-label="' + i + ' stars">★</button>').join('') + '<small>' + ['Tap to rate this sitting', 'Rough', 'Okay', 'Good', 'Really good', 'Perfect'][n.rating || 0] + '</small></div>' +
+        '<div class="nb-f"><span>HOW DID IT FEEL?</span><div class="nb-fc">' + FEELS.map(w => '<button type="button" data-noic data-x="feel" data-w="' + w + '" class="' + (has(w) ? 'on' : '') + '">' + w + '</button>').join('') + '</div><textarea data-f="feel" rows="2" placeholder="In your own words…">' + esc(n.feel || '') + '</textarea></label>' +
+        '<label class="nb-f"><span>WHAT IMPROVED?</span><textarea data-f="improve" rows="2" placeholder="Even something small counts">' + esc(n.improve || '') + '</textarea></label>' +
+        '<label class="nb-f"><span>FIX NEXT TIME</span><input data-f="next" type="text" maxlength="140" placeholder="One thing to remember" value="' + esc(n.next || '') + '"></label>' +
+        '<button type="button" class="nb-del" data-noic data-x="del">Delete this note</button>';
     };
     const sv = () => { sessSync(S.days[e.k]); save(); };
     const close = () => { node.classList.remove('on'); back.classList.remove('on'); setTimeout(() => { node.remove(); back.remove(); refresh(); }, 220); };
-    node.addEventListener('input', ev => { const f = ev.target.dataset && ev.target.dataset.f; if (!f) return; n[f] = ev.target.value; if (f === 'next') n.fixed = false; sv(); });
+    node.addEventListener('input', ev => { const f = ev.target.dataset && ev.target.dataset.f; if (!f) return; n[f] = ev.target.value; if (f === 'next') n.fixed = false; sv(); const sd = $('#nSaved', node); if (sd) { sd.classList.add('on'); clearTimeout(sd._t); sd._t = setTimeout(() => sd.classList.remove('on'), 1200); } if (f === 'feel') node.querySelectorAll('[data-x=feel]').forEach(c => c.classList.toggle('on', has(c.dataset.w))); });
     node.addEventListener('click', ev => {
       const b = ev.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x;
       if (x === 'done') { close(); return; }
       if (x === 'rate') { n.rating = n.rating === +b.dataset.v ? 0 : +b.dataset.v; sv(); draw(); return; }
+      if (x === 'feel') { const w = b.dataset.w, a = (n.feel || '').split(',').map(z => z.trim()).filter(Boolean), i = a.findIndex(z => z.toLowerCase() === w); if (i >= 0) a.splice(i, 1); else a.push(w); n.feel = a.join(', '); sv(); draw(); return; }
       if (x === 'del') uiAsk('Delete this note?', { ok: 'DELETE', danger: 1 }).then(y => { if (y) { delete e.se.notes[e.id]; sv(); close(); } });
     });
     back.onclick = close; node.addEventListener('keydown', ev => { if (ev.key === 'Escape') close(); });
@@ -82,6 +89,7 @@ PAGES.notes = el => {
   }
 
   /* unsent text is kept as a draft, so leaving the page never loses a thought */
+  const PROMPTS = ['What felt easier than last week?', 'Which note was hardest to hold?', 'What would my teacher fix first?', 'One thing I am proud of today'];
   const dr = () => (S.cfg.nbDraft = S.cfg.nbDraft || {});
   let dT = 0; const draft = (id, key) => { const t = $(id, el); if (!t) return; if (dr()[key]) t.value = dr()[key]; t.addEventListener('input', () => { dr()[key] = t.value; clearTimeout(dT); dT = setTimeout(save, 400); }); };
   const clearDraft = key => { delete dr()[key]; };
@@ -156,7 +164,7 @@ PAGES.notes = el => {
     const card = x => '<div class="nb-card c-' + catOf(x.cat)[2] + (x.pin ? ' pin' : '') + '" data-q="' + x.id + '"><div class="nb-ch"><span class="nb-tag">' + esc(catOf(x.cat)[1]) + '</span>' + (stg(x.stage) ? '<span class="nb-tag s">' + esc(stg(x.stage).short) + '</span>' : '') + '<span class="mut">' + fmtD(isoDay(x.t)) + ' · ' + fmtT(x.t) + '</span><span class="nb-cb"><button class="nb-ib' + (x.pin ? ' on' : '') + '" data-pin="' + x.id + '" data-noic aria-label="' + (x.pin ? 'Unpin' : 'Pin') + '" aria-pressed="' + !!x.pin + '">' + ic('star') + '</button><button class="nb-ib" data-qe="' + x.id + '" data-noic aria-label="Edit note">' + ic('edit') + '</button><button class="nb-ib" data-qd="' + x.id + '" data-noic aria-label="Delete note">' + ic('x') + '</button></span></div><p class="nb-body">' + esc(x.text) + '</p></div>';
     const pins = L.filter(x => x.pin), rest = L.filter(x => !x.pin);
     host.innerHTML = '<section class="box nb-book"><h3>NEW NOTE</h3><div class="nfilters" id="qnCat">' + CATS.map(c => '<button class="chip' + (cat === c[0] ? ' on' : '') + '" data-c="' + c[0] + '" data-noic><span class="lb">' + c[1] + '</span></button>').join('') + '</div>' +
-      '<div class="nb-compose"><textarea id="qnTx" rows="3" maxlength="600" placeholder="' + (cat === 'teacher' ? 'What did your teacher say?' : cat === 'idea' ? 'An idea to try…' : cat === 'todo' ? 'Something to remember…' : 'What did you notice today?') + '"></textarea>' +
+      '<div class="nb-prompts" id="qnPr">' + PROMPTS.map(p => '<button type="button" data-noic data-pr="' + esc(p) + '">' + esc(p) + '</button>').join('') + '</div><div class="nb-compose"><textarea id="qnTx" rows="3" maxlength="600" placeholder="' + (cat === 'teacher' ? 'What did your teacher say?' : cat === 'idea' ? 'An idea to try…' : cat === 'todo' ? 'Something to remember…' : 'What did you notice today?') + '"></textarea>' +
       '<div class="qn"><select id="qnSt" aria-label="Link to a stage"><option value="quick">No stage</option>' + STAGES.map(s => '<option value="' + s.id + '">' + esc(s.short) + '</option>').join('') + '</select><button class="btn hot" id="qnAdd" data-noic>' + ic('plus') + '<span class="lb">ADD NOTE</span></button></div></div></section>' +
       '<section class="box nb-book">' + searchBox('Search my notes') + '<div class="nfilters">' + [['all', 'ALL']].concat(CATS.map(c => [c[0], c[1]])).map(c => '<button class="chip' + (flt === c[0] ? ' on' : '') + '" data-f="' + c[0] + '" data-noic><span class="lb">' + esc(c[1]) + '</span></button>').join('') + '</div>' +
       (L.length ? (pins.length ? '<h4 class="nb-month">PINNED</h4><div class="nb-cards">' + pins.map(card).join('') + '</div>' : '') + (rest.length ? (pins.length ? '<h4 class="nb-month">ALL NOTES</h4>' : '') + '<div class="nb-cards">' + rest.map(card).join('') + '</div>' : '') : ((S.quick || []).length ? '<p class="mut nb-none">Nothing matches.</p>' : empty('Anything that is not tied to a sitting: what your teacher said, an idea, something to remember. Pin the important ones with the star.', '<div class="nb-card c-tch"><div class="nb-ch"><span class="nb-tag">Teacher said</span><span class="mut">Today</span></div><p class="nb-body">Keep the jaw loose on the upper Sa. Slower alankars first.</p></div>'))) + '</section>';
@@ -165,6 +173,7 @@ PAGES.notes = el => {
     $('#nSearch', el).oninput = keepSearch(mine);
     host.onclick = e => {
       if (e.target.closest('#nExp')) { exportText(); return; }
+      const pr = e.target.closest('[data-pr]'); if (pr) { const t = $('#qnTx', el); t.value = (t.value ? t.value + '\n' : '') + pr.dataset.pr + ' '; t.focus(); dr().mine = t.value; save(); return; }
       const c = e.target.closest('#qnCat [data-c]'); if (c) { cat = c.dataset.c; const v = $('#qnTx', el).value, st = $('#qnSt', el).value; dr().mine = v; mine(); $('#qnTx', el).value = v; $('#qnSt', el).value = st; return; }
       const f = e.target.closest('[data-f]'); if (f) { flt = f.dataset.f; mine(); return; }
       const pn = e.target.closest('[data-pin]'); if (pn) { const x = S.quick.find(z => z.id === pn.dataset.pin); if (x) { x.pin = !x.pin; save(); mine(); } return; }
