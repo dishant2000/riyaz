@@ -183,7 +183,7 @@ TOOLS.ear = box => {
   /* ---- SING THE SUR ---- */
   function bodySing() {
     body.innerHTML = '<div class="row"><button class="btn hot" id="s-new">⚡ NEW TARGET</button><button class="btn" id="s-chk">✔ CHECK MY VOICE</button><button class="btn" id="s-rev">🔊 REVEAL / PLAY TARGET</button><button class="btn" id="s-sa">PLAY Sa</button></div>' +
-      '<div class="tgt" id="s-tgt">?</div><div id="s-fb" class="fb q">NEW TARGET → BINA SUNEY GAO → (MIC ON) → CHECK → REVEAL.</div><div id="s-m"></div>';
+      '<div class="tgt" id="s-tgt">?</div><div id="s-fb" class="fb q">NEW TARGET → BINA SUNEY GAO → (MIC ON) → CHECK → REVEAL.</div><div id="s-cnt" class="sing-cnt">STREAK ' + (E.sing.s || 0) + ' \u00B7 BEST ' + (E.sing.best || 0) + ' \u00B7 ' + E.sing.c + '/' + E.sing.t + '</div><div id="s-m"></div>';
     meterClean = makeMeter($('#s-m', body), { noTarget: true });
     body.onclick = e => {
       const id = e.target.id;
@@ -198,6 +198,10 @@ TOOLS.ear = box => {
         if (med == null) { fb.className = 'fb q'; fb.innerHTML = 'KUCH SUNAI NAHI DIYA<small>Mic START karo, target gao aur 1-2 sec hold karo, phir CHECK.</small>'; return; }
         let d = (((med - st.tgt) % 12) + 12) % 12; if (d > 6) d -= 12;
         E.sing.t++; const ok = Math.abs(d) <= 0.3; if (ok) E.sing.c++; E.singBy = E.singBy || {}; const sb = E.singBy[st.tgt] = E.singBy[st.tgt] || { c: 0, t: 0, d: 0 }; sb.t++; if (ok) sb.c++; sb.d += Math.abs(d * 100); save(); drawStats(); const sdt = box.querySelector('details.e-stats'); if (sdt) sdt.open = true;
+        E.sing.s = ok ? (E.sing.s || 0) + 1 : 0; if (E.sing.s > (E.sing.best || 0)) E.sing.best = E.sing.s; save(); drawStats();
+        const tg = $('#s-tgt', body); tg.classList.remove('hit', 'miss'); void tg.offsetWidth; tg.classList.add(ok ? 'hit' : 'miss');
+        if (ok) { try { SFX.play('success'); } catch (x) { /* ignore */ } if (navigator.vibrate) try { navigator.vibrate(30); } catch (x) { /* ignore */ } }
+        const cd = $('#s-cnt', body); if (cd) cd.textContent = (ok ? '\u2605 ' : '') + 'STREAK ' + E.sing.s + ' \u00B7 BEST ' + (E.sing.best || 0) + ' \u00B7 ' + E.sing.c + '/' + E.sing.t;
         fb.className = 'fb ' + (ok ? 'ok' : 'bad');
         fb.innerHTML = ok ? '✔ SAHI ' + SW[st.tgt].n + '<small>Sirf ' + Math.abs(d * 100).toFixed(0) + ' cents door.</small>' : '✘ TUM ' + swName(Math.round(med)) + ' KE PAAS GAYE<small>Target ' + SW[st.tgt].n + ' tha. ' + Math.abs(d).toFixed(2) + ' semitone ' + (d > 0 ? 'UPAR' : 'NEECHE') + '. REVEAL se suno aur dobara try karo.</small>';
       }

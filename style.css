@@ -2210,3 +2210,44 @@ html[data-style="studio"] .ns-chips button.on{background:#e9e9ea;color:#17191b}
   .ts-sheet.on{transform:translate(-50%,-50%)!important}
   .ts-back{backdrop-filter:blur(3px)}
 }
+/* v102 volume HUD */
+#volHud{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);z-index:320;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(14,14,16,.9);color:#fff;font-size:11px;letter-spacing:.1em;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#volHud.on{opacity:1;transform:translate(-50%,0)}
+#volHud .vh-bar{position:relative;width:120px;height:6px;border-radius:3px;background:rgba(255,255,255,.2)}
+#volHud .vh-bar i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--hot,#f5b301)}
+#volHud .vh-bar u{position:absolute;left:70%;top:-3px;bottom:-3px;width:1px;background:rgba(255,255,255,.55)}
+#volHud output{min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+#volHud.lo output{color:#e66}
+/* v102 snappier note pills: instant light-up, short fade, no lift */
+.nt{transition:background .06s linear,color .06s linear}
+.nt.on{transform:none!important;box-shadow:none!important}
+.nt:active{background:var(--hot);color:#000}
+/* v102 Today hero: one rhythm of spacing */
+.today-hero{display:flex;flex-direction:column;gap:14px;padding-bottom:18px}
+.today-hero>h2{margin:0}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hero-link{background:none;border:0;color:inherit;opacity:.7;font:inherit;font-size:11px;letter-spacing:.1em;cursor:pointer;min-height:36px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+.hero-link:hover{opacity:1}
+.today-hero .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+.today-hero .stats div{min-width:0;padding:8px 10px}
+.today-hero .stats b{font-size:34px}.today-hero .stats span{font-size:10px;letter-spacing:.08em}
+.today-hero .go-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0}
+.today-hero .sess-list{margin-top:4px}
+/* v102 notes: segmented notebooks */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.segb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;min-height:52px;border-radius:12px;border:1px solid var(--line,rgba(128,128,128,.4));background:transparent;color:inherit;cursor:pointer}
+.segb b{font-size:13px;letter-spacing:.08em}.segb small{font-size:10px;opacity:.6}
+.segb.on{background:var(--hot);color:#000;border-color:transparent}.segb.on small{opacity:.75}
+.nbody{min-width:0;flex:1}.nh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.nq3{font-size:13px;line-height:1.4;margin-top:4px}.nq3 em{display:block;font-style:normal;font-size:10px;letter-spacing:.1em;text-transform:uppercase;opacity:.6}
+#nBody>.box{margin-top:12px}
+#nBody textarea,#nBody input[type=search]{width:100%;box-sizing:border-box;margin:8px 0}
+#nBody .nfilters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#nBody .qn{display:flex;gap:8px;align-items:center}#nBody .qn input,#nBody .qn select{flex:1;min-width:0}
+#nBody .logday{margin-top:14px}#nBody .logday h4{margin:0 0 6px;font-size:11px;letter-spacing:.12em;opacity:.7}
+/* v102 ear sing reward */
+.sing-cnt{text-align:center;font-size:12px;letter-spacing:.1em;opacity:.8;margin:8px 0}
+#s-tgt.hit{animation:tgHit .7s ease}#s-tgt.miss{animation:tgMiss .35s ease}
+@keyframes tgHit{0%{transform:scale(1)}35%{transform:scale(1.18);text-shadow:0 0 24px var(--ok)}100%{transform:scale(1)}}
+@keyframes tgMiss{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){#s-tgt.hit,#s-tgt.miss{animation:none}}

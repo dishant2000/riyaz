@@ -216,7 +216,7 @@ TOOLS.alankar = box => {
     const t = e.target.closest('.nt'); if (!t || !res || res.err || playing) return;
     const ev = res.events[+t.dataset.i]; if (!ev) return;
     ac(); killVoices(); tone(semiFreq(ev.semi), AC.currentTime + 0.01, 1.4, 0.26);
-    $$('.nt.on', box).forEach(n => n.classList.remove('on')); t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 450);
+    $$('.nt.on', box).forEach(n => n.classList.remove('on')); t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 200);
   };
   q('a-play').onclick = () => { if (playing) { stop(); return; } ac(); play(); };
   q('a-sur').onclick = () => { ac(); randomize(); play(); };
