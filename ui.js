@@ -36,7 +36,7 @@ function setTab(id, push) {
   TAB = id;
   if (push !== false && location.hash.slice(1) !== id) location.hash = id;
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id));
-  { const t = TABS.find(x => x.id === id), pt = $('#pageTitle'); if (pt && t) pt.textContent = t.label.replace(/^\d\s/, ''); }
+  { const t = TABS.find(x => x.id === id), pt = $('#pageTitle'); if (pt && t) pt.textContent = t.label.replace(/^\d\s/, ''); hkBanner(pt.textContent); }
   main.innerHTML = ''; main.classList.remove('stagepg');
   try { cleanup = PAGES[id](main) || null; } catch (e) { console.error(e); main.innerHTML = '<section class="box"><h2>ERROR</h2><pre>' + esc(e.stack || e) + '</pre></section>'; }
   pageHero(id);
@@ -101,7 +101,12 @@ const PALS = [
   ['lavender', 'LAVENDER', 265, '#9a78ee', '#ffe08a', '#6a5bd0'], ['night', 'NIGHT', 35, '#ff7fa1', '#e8c24a', '#8fa2ff', 1],
   ['amber', 'AMBER VU', 38, '#ffb02e', '#ff7a1a', '#7ad1ff', 1], ['teal', 'NEVE TEAL', 175, '#2ee6c8', '#9bf0a8', '#6fb8ff', 1], ['led', 'LED RED', 5, '#ff4b3a', '#ffb02e', '#7ad1ff', 1],
   ['gta', 'VICE CITY', 330, '#ff2e7e', '#ff8a3d', '#7a5cff', 1], ['graphite', 'GRAPHITE', 220, '#8791a8', '#d5d9e3', '#3a4252', 0, 1],
-  ['soul', 'SOUL', 205, '#a9dcff', '#eaf6ff', '#6aa8e0', 1], ['infected', 'INFECTION', 24, '#ff9a3c', '#ffd2a0', '#e07a2a', 1], ['greenpath', 'GREENPATH', 140, '#8fe3a8', '#d8f6cc', '#4fae78', 1], ['deepnest', 'DEEPNEST', 270, '#c9bde8', '#ece7f7', '#8a7ab8', 1]
+  ['soul', 'HOWLING CLIFFS', 205, '#a9dcff', '#eaf6ff', '#6aa8e0', 1, 0, 1], ['greenpath', 'GREENPATH', 150, '#7fd1a0', '#ffb766', '#3f9d62', 1, 0, 1],
+  ['city', 'CITY OF TEARS', 218, '#8fb4e0', '#dfeaf8', '#5b86bd', 1, 0, 1], ['crystal', 'CRYSTAL PEAK', 268, '#b9a6ff', '#e6dfff', '#8470d8', 1, 0, 1],
+  ['fungal', 'FUNGAL WASTES', 78, '#b4cf62', '#e6f0b8', '#7e9a35', 1, 0, 1], ['hive', 'THE HIVE', 38, '#f2b134', '#ffe2a0', '#c98a14', 1, 0, 1],
+  ['infected', 'INFECTED CROSSROADS', 22, '#ff8a3d', '#ffd0a0', '#e0662a', 1, 0, 1], ['deepnest', 'DEEPNEST', 192, '#86c8d4', '#d6eef2', '#4a96a8', 1, 0, 1], ['basin', 'ANCIENT BASIN', 222, '#b4c4dc', '#f0f5fc', '#7a8fb0', 1, 0, 1],
+  ['gardens', 'QUEEN\u2019S GARDENS', 335, '#e68fb0', '#c4e8a8', '#9a5d7a', 1, 0, 1], ['waterways', 'ROYAL WATERWAYS', 172, '#7fd1b8', '#d0f2e6', '#4aa58a', 1, 0, 1],
+  ['edge', 'KINGDOM\u2019S EDGE', 14, '#d98a5f', '#f3c9a8', '#b2603a', 1, 0, 1], ['palace', 'WHITE PALACE', 45, '#f6efd8', '#fffaf0', '#d6c89a', 1, 0, 1]
 ];
 /* hand-tuned originals, kept where they exist: LEG[style][palette] = css theme id */
 const LEG = {
@@ -151,7 +156,7 @@ function themeVars(style, pal, mode) {
     Object.assign(v, { '--bg': gta ? '#0b0c12' : hsl(h, 28, 6.5), '--paper': gta ? '#12131c' : hsl(h, 24, 10), '--ink': gta ? '#eceef3' : hsl(h, 20, 93), '--on': gta ? '#0b0c12' : hsl(h, 28, 6.5), '--on-hot': '#fff', '--mut': gta ? '#9297a7' : hsl(h, 10, 62), '--line': gta ? '#262838' : hsl(h, 20, 20), '--soft': gta ? '#161722' : hsl(h, 22, 12), '--grid': 'rgba(255,255,255,.03)', '--grad': 'linear-gradient(90deg,' + blue + ' 0%,' + hot + ' 55%,' + hot2 + ' 100%)' });
     if (mono) { v['--hot'] = '#e8ecf5'; v['--on-hot'] = '#111'; v['--blue'] = '#9aa3b8'; v['--hot2'] = '#cfd6e6'; v['--grad'] = 'linear-gradient(90deg,#9aa3b8,#e8ecf5)'; }
   } else if (style === 'hollow') {
-    Object.assign(v, { '--bg': hsl(h, mono ? 5 : 24, 4.5), '--paper': hsl(h, mono ? 5 : 18, 8.5), '--ink': hsl(h, mono ? 6 : 16, 88), '--on': hsl(h, 24, 5), '--mut': hsl(h, mono ? 6 : 10, 66), '--line': hsl(h, mono ? 6 : 14, 24), '--soft': hsl(h, mono ? 5 : 20, 6), '--grid': 'rgba(0,0,0,0)' });
+    Object.assign(v, { '--bg': hsl(h, mono ? 5 : 30, 4.5), '--paper': hsl(h, mono ? 5 : 22, 8.5), '--ink': hsl(h, mono ? 6 : 16, 88), '--on': hsl(h, 24, 5), '--mut': hsl(h, mono ? 6 : 10, 66), '--line': hsl(h, mono ? 6 : 14, 24), '--soft': hsl(h, mono ? 5 : 20, 6), '--grid': 'rgba(0,0,0,0)' });
     v['--heat'] = v['--hot'];
   } else if (style === 'soft') {
     if (dk) Object.assign(v, { '--bg': hsl(h, mono ? 5 : 22, 7), '--paper': hsl(h, mono ? 5 : 20, 12), '--ink': hsl(h, mono ? 5 : 40, 93), '--on': hsl(h, 22, 7), '--on-hot': hsl(h, 22, 7), '--hot2': hsl(h, 30, 22), '--blue': hot, '--mut': hsl(h, 12, 66), '--soft': 'rgba(0,0,0,.35)', '--line': 'rgba(255,255,255,.14)', '--grid': 'rgba(255,255,255,.03)' });
@@ -167,7 +172,8 @@ function themeVars(style, pal, mode) {
   return v;
 }
 const themeOptions = () => STYLES.map(s => '<option value="' + s.id + '">' + s.name + '</option>').join('');
-const palOptions = () => PALS.map(p => '<option value="' + p[0] + '">' + p[1] + '</option>').join('');
+const palsFor = style => PALS.filter(p => style === 'hollow' ? (p[8] || p[0] === 'graphite') : !p[8]);
+const palOptions = style => palsFor(style).map(p => '<option value="' + p[0] + '">' + p[1] + '</option>').join('');
 /* text that sits on the accent colour (START button, hero) is always readable: pick dark or white ink by contrast and tint the hero gradient end to match */
 const _cv = document.createElement('canvas').getContext('2d');
 function _rgb(c) { try { _cv.fillStyle = '#000'; _cv.fillStyle = c; const x = _cv.fillStyle; if (x[0] === '#') return [1, 3, 5].map(i => parseInt(x.substr(i, 2), 16)); const m = x.match(/[\d.]+/g); return m.slice(0, 3).map(Number); } catch (e) { return [128, 128, 128]; } }
@@ -180,6 +186,16 @@ function readableOnHot(v) {
   const dk = Math.min(_cr(dark, hot), _cr(dark, endLight)), wh = Math.min(_cr(white, hot), _cr(white, endDark));
   if (dk >= wh) { v['--on-hot'] = 'rgb(20,17,10)'; v['--on-hot-inv'] = '#fff'; v['--hot-end'] = 'rgb(' + endLight.join(',') + ')'; } else { v['--on-hot'] = '#fff'; v['--on-hot-inv'] = 'rgb(20,17,10)'; v['--hot-end'] = 'rgb(' + endDark.join(',') + ')'; }
 }
+/* Hallownest: entering a page shows its name like entering an area */
+let _hkT = 0;
+function hkBanner(name) {
+  if (document.documentElement.getAttribute('data-style') !== 'hollow' || !name) return;
+  let b = document.getElementById('hkBanner');
+  if (!b) { b = document.createElement('div'); b.id = 'hkBanner'; b.setAttribute('aria-hidden', 'true'); document.body.appendChild(b); }
+  b.innerHTML = '<b></b><i></i>'; b.firstChild.textContent = name;
+  b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
+  clearTimeout(_hkT); _hkT = setTimeout(() => b.classList.remove('on'), 3200);
+}
 let _tv = [];
 function applyTheme(t) {
   if (t === 'gta') { t = 'vice~gta~dark'; S.cfg.theme = t; }
@@ -190,7 +206,7 @@ function applyTheme(t) {
   r.setAttribute('data-theme', t); r.setAttribute('data-style', q.style);
   if (t.indexOf('~') < 0) { const hv = getComputedStyle(r).getPropertyValue('--hot').trim(); if (hv) { const v = { '--hot': hv }; readableOnHot(v); delete v['--hot']; for (const k in v) { r.style.setProperty(k, v[k]); _tv.push(k); } } }
   if (q.style === 'studio' && !document.getElementById('studio-font')) { const l = document.createElement('link'); l.id = 'studio-font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Share+Tech+Mono&display=swap'; document.head.appendChild(l); }
-  if (q.style === 'hollow' && !document.getElementById('hollow-font')) { const l = document.createElement('link'); l.id = 'hollow-font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&display=swap'; document.head.appendChild(l); }
+  if (q.style === 'hollow' && !document.getElementById('hollow-font')) { const l = document.createElement('link'); l.id = 'hollow-font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&display=swap'; document.head.appendChild(l); }
   if (q.style === 'vice' && !document.getElementById('vice-font')) { const l = document.createElement('link'); l.id = 'vice-font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;0,900;1,800;1,900&family=Inter+Tight:wght@600;800;900&family=Inter:wght@400;500;600;700&display=swap'; document.head.appendChild(l); }
   const cs = getComputedStyle(r), bg = cs.getPropertyValue('--bg').trim();
   const m = document.querySelector('meta[name="theme-color"]'); if (m && bg) m.setAttribute('content', bg);
@@ -201,6 +217,7 @@ function applyTheme(t) {
 /* two-level theme choice: STYLE, COLOUR, LIGHT/DARK. Used by dock, settings and the themes page. */
 function setTheme(style, pal, mode) {
   const c = S.cfg; style = style || parseTheme(c.theme).style; pal = pal || parseTheme(c.theme).pal;
+  if (!palsFor(style).some(p => p[0] === pal)) pal = style === 'hollow' ? 'soul' : 'cream';
   if (!(mode === 'light' || mode === 'dark')) mode = 'auto';
   c.mode = mode; const id = resolveTheme(style, pal, mode);
   c.theme = id; applyTheme(id); save(); themeSync();
@@ -208,7 +225,7 @@ function setTheme(style, pal, mode) {
 function themeSync() {
   const q = parseTheme(S.cfg.theme), st = styleOf(q.style);
   document.querySelectorAll('.thStyle').forEach(s => { s.value = q.style; });
-  document.querySelectorAll('.thPal').forEach(s => { s.value = q.pal; });
+  document.querySelectorAll('.thPal').forEach(s => { if (s.dataset.sty !== q.style) { s.innerHTML = palOptions(q.style); s.dataset.sty = q.style; } s.value = q.pal; });
   document.querySelectorAll('.thMode').forEach(s => { s.value = st.dark === 'both' ? q.mode : st.dark; s.disabled = st.dark !== 'both'; });
   document.querySelectorAll('.tcard[data-pal]').forEach(b => b.classList.toggle('on', b.dataset.pal === q.pal));
   document.querySelectorAll('.stychip').forEach(b => b.classList.toggle('on', b.dataset.sty === q.style));
@@ -218,7 +235,7 @@ function themeBind(root) {
   const cur = () => [sS ? sS.value : parseTheme(S.cfg.theme).style, sP ? sP.value : parseTheme(S.cfg.theme).pal];
   if (sM) sM.innerHTML = '<option value="light">LIGHT</option><option value="dark">DARK</option>';
   if (sS) { sS.innerHTML = themeOptions(); sS.onchange = () => setTheme(sS.value, cur()[1], sM ? sM.value : S.cfg.mode); }
-  if (sP) { sP.innerHTML = palOptions(); sP.onchange = () => setTheme(cur()[0], sP.value, 'auto'); }
+  if (sP) { sP.innerHTML = palOptions(parseTheme(S.cfg.theme).style); sP.dataset.sty = parseTheme(S.cfg.theme).style; sP.onchange = () => setTheme(cur()[0], sP.value, 'auto'); }
   if (sM) sM.onchange = () => setTheme(cur()[0], cur()[1], sM.value);
 }
 
