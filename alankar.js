@@ -110,6 +110,8 @@ TOOLS.alankar = box => {
     '' +
     '';
   const q = id => $('#' + id, box);
+  { const g = box.querySelector('.al-groups'); const m = q('a-more'); if (m) m.open = true;
+    if (g) ToolSheet.mount(box, g, { title: 'ALANKAR SETTINGS', label: 'SETTINGS', sum: () => (THAATS[A.thaat] ? THAATS[A.thaat][0] : '') + ' \u00b7 ' + A.pat + ' \u00b7 ' + A.bpm + ' BPM' }); }
   function fillRange() {
     q('a-lo').innerHTML = rangeOpts(A.lo, -7, 13); q('a-hi').innerHTML = rangeOpts(A.hi, -6, 14);
   }

@@ -294,7 +294,8 @@ function runStart() {
   Object.assign(Run, { on: true, ask: false, paused: false, list: list, i: 0 });
   Run.iv = setInterval(() => runTick(), 250);
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { Run.wl = w; }).catch(() => { }); } catch (e) { /* ignore */ }
-  runStage(0);
+  Run.i = 0; Run.paused = true; Run.left = 0; drawRunbar();
+  CountIn(() => { Run.paused = false; runStage(0); });
 }
 function runStage(i) {
   Run.i = i; const it = Run.list[i];
@@ -389,14 +390,15 @@ PAGES.today = el => {
   el.innerHTML =
     '<section class="box hero"><div class="kicker">' + new Date().toLocaleDateString('en-IN', { weekday: 'long' }).toUpperCase() + '</div>' +
     '<h2>RIYAZ</h2><div class="stats" id="stats"></div>' +
-    '<div class="row"><button class="btn hot big" id="goBtn">START \u25B6</button><span id="goInfo" class="tag"></span></div><div class="sess-strip" id="sessToday"></div></section>' +
+    '<div class="row"><button class="btn hot big" id="goBtn">START \u25B6</button><span id="goInfo" class="tag"></span></div><div class="sess-list" id="sessToday"></div></section>' +
+    '<section class="box prog" id="prog"></section>' +
     '<details class="box fold" id="planD"><summary><b>PLAN</b> <span id="planSum" class="mut"></span></summary><div id="plan"></div></details>' +
-    '<details class="box fold" id="heatD"><summary><b>CALENDAR</b></summary><div id="heat"></div></details>';
+    '<details class="box fold" id="heatD" open><summary><b>CALENDAR</b></summary><div id="heat"></div><div class="day-card" id="dayCard"></div></details>';
 
   function drawStats() {
     let wk = 0; const d = new Date();
     for (let i = 0; i < 7; i++) { wk += daySecs(dkey(d)); d.setDate(d.getDate() - 1); }
-    $('#stats').innerHTML = '<div><b>' + streak() + '</b><span>STREAK</span></div><div><b>' + Math.round(daySecs(k) / 60) + '</b><span>MIN TODAY</span></div>';
+    $('#stats').innerHTML = '<div><b>' + streak() + '</b><span>STREAK</span></div><div><b>' + Math.round(daySecs(k) / 60) + '</b><span>MIN TODAY</span></div><div><b>' + Math.round(wk / 60) + '</b><span>MIN / 7 DAYS</span></div>';
     const tot = S.cfg.routine.filter(r => r.on).reduce((a, r) => a + (+r.min || 0), 0);
     $('#goInfo').textContent = tot + ' MIN'; const ps = $('#planSum'); if (ps) ps.textContent = '\u00B7 ' + tot + ' min \u00B7 ' + S.cfg.routine.filter(r => r.on && r.min > 0).length + ' stages';
   }
@@ -418,10 +420,38 @@ PAGES.today = el => {
     }).join('') + '</table><div class="row"><span class="tag big">TOTAL ' + total + ' MIN</span><button class="btn" data-fit="30">FIT TO 30</button><button class="btn" data-fit="20">FIT TO 20</button><button class="btn" data-fit="10">LIGHT DAY (10)</button><button class="btn sm" data-reset="1">RESET DEFAULT</button></div>';
     drawStats();
   }
+  const hm2 = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  const seMin = se => Math.round(Object.values(se.secs || {}).reduce((a, b) => a + b, 0) / 60);
+  function sessRows(key, edit) {
+    const x = S.days[key], L = x ? sessList(x).filter(se => Object.keys(se.secs || {}).length) : [];
+    return L.map((se, i) => '<div class="sr"><span class="sr-t">' + hm2(se.t) + '</span><b>' + esc(se.name || 'Session ' + (i + 1)) + '</b><span class="sr-m">' + seMin(se) + ' min</span>' +
+      '<span class="sr-s">' + Object.keys(se.secs).filter(id => se.secs[id] > 0 && stageById(id)).map(id => esc(stageById(id).short)).join(' \u00B7 ') + '</span></div>').join('') || '<div class="sr none">No riyaz logged</div>';
+  }
   function drawStatus() {
-    const x = S.days[k], L = x ? sessList(x).filter(se => Object.keys(se.secs || {}).length) : [], h = $('#sessToday');
-    const tm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
-    h.innerHTML = L.map((se, i) => '<button class="chip" data-sess="1" data-noic>' + esc(se.name || 'Session ' + (i + 1)) + ' \u00B7 ' + tm(se.t) + ' \u00B7 ' + Math.round(Object.values(se.secs).reduce((a, b) => a + b, 0) / 60) + 'm</button>').join('') + '<button class="chip add" data-sess="1" data-noic aria-label="Add or edit sessions">' + (L.length ? '\u270E' : '+ LOG A SESSION') + '</button>';
+    const h = $('#sessToday');
+    h.innerHTML = '<div class="sr-h"><b>TODAY\u2019S SESSIONS</b><button class="btn sm" data-sess="1" data-noic>' + (S.days[k] && sessList(S.days[k]).some(se => Object.keys(se.secs || {}).length) ? '\u270E EDIT' : '+ ADD ONE') + '</button></div>' + sessRows(k);
+  }
+  /* PROGRESS: last 7 days vs goal, week-over-week, stage balance, mood */
+  function drawProg() {
+    const goal = Math.max(5, S.cfg.routine.filter(r => r.on).reduce((a, r) => a + (+r.min || 0), 0)), td = new Date(); td.setHours(0, 0, 0, 0);
+    const day = n => { const d = new Date(td); d.setDate(d.getDate() - n); return d; };
+    const wk = [], per = {}; let thisW = 0, lastW = 0, act = 0, rs = 0, rn = 0;
+    for (let i = 6; i >= 0; i--) { const d = day(i), key = dkey(d), m = Math.round(daySecs(key) / 60); wk.push({ d: d, key: key, m: m }); thisW += m; if (dayActive(key)) act++; }
+    for (let i = 7; i < 14; i++) lastW += Math.round(daySecs(dkey(day(i))) / 60);
+    for (let i = 0; i < 14; i++) { const x = S.days[dkey(day(i))]; if (!x) continue; sessList(x).forEach(se => { Object.keys(se.secs || {}).forEach(id => { if (i < 7) per[id] = (per[id] || 0) + se.secs[id]; }); Object.values(se.notes || {}).forEach(n => { if (n && n.rating) { rs += n.rating; rn++; } }); }); }
+    let best = 0, run = 0; Object.keys(S.days).sort().forEach(key => { if (dayActive(key)) { run++; best = Math.max(best, run); } else run = 0; });
+    const mx = Math.max(goal, ...wk.map(w => w.m)), dl = lastW ? Math.round((thisW - lastW) * 100 / lastW) : null;
+    const pm = Math.max(1, ...Object.values(per));
+    $('#prog').innerHTML = '<div class="pg-h"><b>THIS WEEK</b><span class="mut">goal ' + goal + ' min/day</span></div>' +
+      '<div class="pg-bars">' + wk.map(w => '<button class="pg-b' + (w.key === k ? ' now' : '') + (w.m >= goal ? ' hit' : '') + '" data-day="' + w.key + '" data-noic aria-label="' + w.key + ': ' + w.m + ' min"><i style="height:' + Math.max(3, Math.round(w.m / mx * 88)) + 'px"></i><em>' + w.m + '</em><span>' + 'SMTWTFS'[w.d.getDay()] + '</span></button>').join('') + '<u class="pg-goal" style="bottom:calc(' + (goal / mx * 100) + '% * .72 + 26px)"></u></div>' +
+      '<div class="pg-k"><div><b>' + thisW + '</b><span>MIN</span></div><div><b>' + act + '/7</b><span>DAYS</span></div><div><b>' + (dl == null ? '\u2014' : (dl > 0 ? '+' : '') + dl + '%') + '</b><span>VS LAST WEEK</span></div><div><b>' + best + '</b><span>BEST STREAK</span></div><div><b>' + (rn ? (rs / rn).toFixed(1) : '\u2014') + '</b><span>AVG FEEL</span></div></div>' +
+      (Object.keys(per).length ? '<div class="pg-st">' + Object.keys(per).filter(id => stageById(id)).sort((a, b) => per[b] - per[a]).map(id => '<div><span>' + esc(stageById(id).short) + '</span><i style="width:' + (per[id] / pm * 100) + '%"></i><em>' + Math.round(per[id] / 60) + 'm</em></div>').join('') + '</div>' : '');
+  }
+  let sel = k;
+  function drawDay() {
+    const x = S.days[sel], c = $('#dayCard'); if (!c) return;
+    const nts = []; if (x) sessList(x).forEach(se => Object.keys(se.notes || {}).forEach(id => { const n = se.notes[id]; if (hasNote(n) && stageById(id)) nts.push('<div class="dn"><b>' + esc(stageById(id).short) + (n.rating ? ' \u00B7 ' + '\u2605'.repeat(n.rating) : '') + '</b> ' + esc([n.feel, n.improve, n.next].filter(Boolean).join(' \u2014 ')) + '</div>'); }));
+    c.innerHTML = '<div class="sr-h"><b>' + new Date(sel + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase() + (sel === k ? ' \u00B7 TODAY' : '') + '</b><button class="btn sm hot" data-edit="1" data-noic>\u270E EDIT / ADD</button></div>' + sessRows(sel) + nts.join('');
   }
   let hm = 0; /* months back from the current one */
   function drawHeat() {
@@ -435,12 +465,12 @@ PAGES.today = el => {
       const m = Math.round(daySecs(key) / 60), on = dayActive(key), ns = x && x.sessions ? x.sessions.filter(se => Object.keys(se.secs || {}).length).length : 0;
       if (on) days++; tm += m;
       const lv = !on ? 0 : m >= 25 ? 4 : m >= 15 ? 3 : m >= 5 ? 2 : 1, a = [0, .3, .5, .75, 1][lv];
-      cells.push('<i ' + (fut ? '' : 'role="button" tabindex="0" data-k="' + key + '" ') + 'class="' + (fut ? 'fut ' : 'tap ') + (on ? 'act ' : '') + 'l' + lv + ' ' + (lv > 2 ? 'hi ' : '') + (key === k ? 'now' : '') + '"' + (ns > 1 ? ' data-n="' + ns + '"' : '') + ' style="--a:' + a.toFixed(2) + '" title="' + key + ' \u00B7 ' + (on ? m + ' min' : 'no riyaz') + '">' + dn + '</i>');
+      cells.push('<i ' + (fut ? '' : 'role="button" tabindex="0" data-k="' + key + '" ') + 'class="' + (fut ? 'fut ' : 'tap ') + (on ? 'act ' : '') + 'l' + lv + ' ' + (lv > 2 ? 'hi ' : '') + (key === k ? 'now ' : '') + (key === sel ? 'sel' : '') + '"' + (ns > 1 ? ' data-n="' + ns + '"' : '') + ' style="--a:' + a.toFixed(2) + '" title="' + key + ' \u00B7 ' + (on ? m + ' min' : 'no riyaz') + '">' + dn + '</i>');
     }
     $('#heat').innerHTML = '<div class="cal-h"><button class="btn sm" data-mo="1" data-noic aria-label="Previous month">\u2039</button><b>' + first.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }).toUpperCase() + '</b><button class="btn sm" data-mo="-1" data-noic aria-label="Next month"' + (hm === 0 ? ' disabled' : '') + '>\u203A</button></div>' +
       '<div class="heat">' + cells.join('') + '</div><div class="cal-s"><span>' + days + ' days</span><span>' + tm + ' min</span></div>';
-    const hh = $('#heat'); hh.onclick = e => { const mo = e.target.closest('[data-mo]'); if (mo && !mo.disabled) { hm = Math.max(0, hm + +mo.dataset.mo); drawHeat(); return; } const c = e.target.closest('[data-k]'); if (c) dayEdit(c.dataset.k); };
-    hh.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { const c = e.target.closest('[data-k]'); if (c) { e.preventDefault(); dayEdit(c.dataset.k); } } };
+    const hh = $('#heat'); hh.onclick = e => { const mo = e.target.closest('[data-mo]'); if (mo && !mo.disabled) { hm = Math.max(0, hm + +mo.dataset.mo); drawHeat(); return; } const c = e.target.closest('[data-k]'); if (c) { sel = c.dataset.k; hh.querySelectorAll('.sel').forEach(n => n.classList.remove('sel')); c.classList.add('sel'); drawDay(); } };
+    hh.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { const c = e.target.closest('[data-k]'); if (c) { e.preventDefault(); c.click(); } } };
   }
   function dayEdit(key) { DaySheet.open(key); }
   const plan = $('#plan');
@@ -461,8 +491,10 @@ PAGES.today = el => {
     save(); drawPlan();
   };
   $('#sessToday').onclick = e => { if (e.target.closest('[data-sess]')) DaySheet.open(k); };
+  $('#dayCard').onclick = e => { if (e.target.closest('[data-edit]')) DaySheet.open(sel); };
+  $('#prog').onclick = e => { const b = e.target.closest('[data-day]'); if (b) { sel = b.dataset.day; const h = $('#heatD'); h.open = true; hm = 0; drawHeat(); drawDay(); h.scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
   $('#goBtn').onclick = runStart;
-  drawStats(); drawPlan(); drawStatus(); drawHeat();
+  drawStats(); drawPlan(); drawStatus(); drawProg(); drawHeat(); drawDay();
 };
 
 /* ---------- generic stage page ---------- */

@@ -136,6 +136,7 @@ TOOLS.breath = box => {
     '<div class="bigtime" id="sw">0.0s</div><div class="row"><button class="btn hot" id="ss">START ▶</button><span class="tag" id="sbest">BEST ' + (S.best.breath || 0).toFixed(1) + 's</span><span class="tag" id="slast">LAST --</span></div>';
   box.querySelector('.row').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; const v = P[b.dataset.p]; $('#bi', box).value = v[0]; $('#bh', box).value = v[1]; $('#bo', box).value = v[2]; $('#bh2', box).value = v[3]; if (run) { stopP(); startP(); } };
   let run = null, swT = 0, swIv = 0;
+  const LEAD = { INHALE: 0.85, HOLD: 0.65, EXHALE: 0.9 };
   /* soft spoken cue for every phase, so you can read the tips while breathing */
   const bSay = nm => {
     VoiceClips.play({ INHALE: 'in', HOLD: 'hold', EXHALE: 'out' }[nm] || 'hold').then(ok => { if (!ok && !bSay.warned) { bSay.warned = 1; toast('Voice clips could not load'); } });
@@ -157,17 +158,26 @@ TOOLS.breath = box => {
     const seq = [['INHALE', +$('#bi', box).value], ['HOLD', +$('#bh', box).value], ['EXHALE', +$('#bo', box).value], ['HOLD', +$('#bh2', box).value]].filter(x => x[1] > 0);
     if (!seq.length) { toast('Timings daalo'); return; }
     ac(); const cyc = seq.reduce((a, x) => a + x[1], 0);
-    run = { t0: performance.now(), seq: seq, cyc: cyc, last: -1, raf: 0 }; $('#bs', box).textContent = 'STOP ■';
+    /* the spoken cue takes a moment to be heard, so it is spoken just BEFORE each phase starts: you hear "breathe in" and the breath (and its timer) begins as the word ends */
+    const voiceOn = () => $('#bv', box).checked, lead0 = voiceOn() && seq[0][1] >= 1.5 ? LEAD[seq[0][0]] : 0.6;
+    run = { t0: performance.now() + lead0 * 1000, seq: seq, cyc: cyc, last: -1, raf: 0, cued: -1 }; $('#bs', box).textContent = 'STOP ■';
+    if (voiceOn() && seq[0][1] >= 1.5) bSay(seq[0][0]); else if ($('#bc', box).checked) beep(520, 0.08, 0.06);
+    run.cued = 0;
     const frame = now => {
       if (!run) return;
-      const t = (now - run.t0) / 1000; let r = t % run.cyc, i = 0;
+      const t = (now - run.t0) / 1000;
+      if (t < 0) { $('#pp', box).textContent = 'GET READY'; $('#pf', box).style.width = '0'; run.raf = requestAnimationFrame(frame); return; }
+      let r = t % run.cyc, i = 0;
       while (i < run.seq.length - 1 && r >= run.seq[i][1]) { r -= run.seq[i][1]; i++; }
       const nm = run.seq[i][0], len = run.seq[i][1], p = clamp(r / len, 0, 1);
       let lvl; if (nm === 'INHALE') lvl = p; else if (nm === 'EXHALE') lvl = 1 - p; else lvl = (i > 0 && run.seq[i - 1][0] === 'INHALE') ? 1 : 0;
       $('#pf', box).style.width = (lvl * 100) + '%';
       $('#pp', box).textContent = nm + ' ' + Math.ceil(len - r);
       $('#bcnt', box).textContent = 'CYCLES ' + Math.floor(t / run.cyc);
-      if (i !== run.last) { run.last = i; if ($('#bc', box).checked) beep(nm === 'INHALE' ? 520 : nm === 'EXHALE' ? 330 : 420, 0.08, 0.06); if ($('#bv', box).checked && len >= 1.5) bSay(nm); }
+      const key = Math.floor(t / run.cyc) * run.seq.length + i;
+      if (key !== run.last) { run.last = key; if ($('#bc', box).checked) beep(nm === 'INHALE' ? 520 : nm === 'EXHALE' ? 330 : 420, 0.08, 0.06); }
+      { const nx = run.seq[(i + 1) % run.seq.length], nlead = LEAD[nx[0]] || 0.8, toNext = len - r; /* pre-cue the NEXT phase so it lands on time */
+        if (voiceOn() && nx[1] >= 1.5 && toNext <= nlead && run.cued < key + 1 && len > nlead + 0.2) { run.cued = key + 1; bSay(nx[0]); } }
       run.raf = requestAnimationFrame(frame);
     };
     run.raf = requestAnimationFrame(frame);
@@ -219,6 +229,7 @@ TOOLS.sovt = box => {
     '<h4 class="sv-mh">LIVE PITCH METER (retest: Sa hold)</h4><div id="mt"></div>' +
     '<hr><h4>BEFORE → AFTER</h4><table class="plan"><tr><td></td><td><b>BEFORE</b></td><td><b>AFTER</b></td><td><b>Δ</b></td></tr>' +
     MET.map(m => '<tr><td>' + m[1] + '</td><td><select data-ba="b.' + m[0] + '">' + opt(d.sovt.b[m[0]]) + '</select></td><td><select data-ba="a.' + m[0] + '">' + opt(d.sovt.a[m[0]]) + '</select></td><td id="dl-' + m[0] + '">-</td></tr>').join('') + '</table>';
+  { const rw = $('#gs', box) && $('#gs', box).closest('.row'); if (rw) ToolSheet.mount(box, rw, { title: 'SOVT SETTINGS', label: 'SETTINGS', sum: () => 'Glide ' + $('#gs', box).value + 's \u00b7 Sa ' + $('#rl', box).value + 's' }); }
   /* timer row first, text below: the timer is the first thing you see on a small screen */
   box.querySelectorAll('details.gcard').forEach(c => { const r = c.querySelector('.row'), p = c.querySelector('p'); if (r && p) c.insertBefore(r, p); });
   const track = $('#svT', box), view = () => (S.cfg.sovtView === 'list' ? 'list' : 'one');
