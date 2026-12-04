@@ -85,7 +85,7 @@
         const want = kind === 'audioinput' ? U.inDev : U.outDev; s.value = ds.some(d => d.deviceId === want) ? want : '';
       };
       mk('audioinput', '#auIn', 'System default'); mk('audiooutput', '#auOut', 'System default');
-      const nameless = devs.length && devs.every(d => !d.label); $$('#auNames').hidden = !nameless;
+      const nameless = devs.length && devs.every(d => !d.label); const an = $$('#auNames'); if (an) an.hidden = !nameless;
     };
     $$('#auNames').onclick = async () => { try { const s = await md.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); } catch (e) { msg('Mic permission needed to show names.'); } lists(); };
     if (md && md.addEventListener) { const dc = () => lists(); md.addEventListener('devicechange', dc); const obs = new MutationObserver(() => { if (!document.body.contains(el)) { md.removeEventListener('devicechange', dc); obs.disconnect(); stopTest(); } }); obs.observe(document.body, { childList: true, subtree: true }); }

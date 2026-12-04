@@ -162,14 +162,27 @@ function themeVars(style, pal, mode) {
 }
 const themeOptions = () => STYLES.map(s => '<option value="' + s.id + '">' + s.name + '</option>').join('');
 const palOptions = () => PALS.map(p => '<option value="' + p[0] + '">' + p[1] + '</option>').join('');
+/* text that sits on the accent colour (START button, hero) is always readable: pick dark or white ink by contrast and tint the hero gradient end to match */
+const _cv = document.createElement('canvas').getContext('2d');
+function _rgb(c) { try { _cv.fillStyle = '#000'; _cv.fillStyle = c; const x = _cv.fillStyle; if (x[0] === '#') return [1, 3, 5].map(i => parseInt(x.substr(i, 2), 16)); const m = x.match(/[\d.]+/g); return m.slice(0, 3).map(Number); } catch (e) { return [128, 128, 128]; } }
+const _lum = a => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(a[0]) + .7152 * f(a[1]) + .0722 * f(a[2]); };
+const _cr = (a, b) => { const x = _lum(a), y = _lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+function readableOnHot(v) {
+  const hot = _rgb(v['--hot']), dark = [20, 17, 10], white = [255, 255, 255];
+  const mix = (a, b, k) => a.map((x, i) => Math.round(x * (1 - k) + b[i] * k));
+  const endLight = mix(hot, white, .3), endDark = mix(hot, [0, 0, 0], .15);
+  const dk = Math.min(_cr(dark, hot), _cr(dark, endLight)), wh = Math.min(_cr(white, hot), _cr(white, endDark));
+  if (dk >= wh) { v['--on-hot'] = 'rgb(20,17,10)'; v['--on-hot-inv'] = '#fff'; v['--hot-end'] = 'rgb(' + endLight.join(',') + ')'; } else { v['--on-hot'] = '#fff'; v['--on-hot-inv'] = 'rgb(20,17,10)'; v['--hot-end'] = 'rgb(' + endDark.join(',') + ')'; }
+}
 let _tv = [];
 function applyTheme(t) {
   if (t === 'gta') { t = 'vice~gta~dark'; S.cfg.theme = t; }
   if (!validTheme(t)) t = 'cream';
   const r = document.documentElement, q = parseTheme(t);
   _tv.forEach(k => r.style.removeProperty(k)); _tv = [];
-  if (t.indexOf('~') > 0) { const v = themeVars(q.style, q.pal, q.mode); for (const k in v) { r.style.setProperty(k, v[k]); _tv.push(k); } }
+  if (t.indexOf('~') > 0) { const v = themeVars(q.style, q.pal, q.mode); readableOnHot(v); for (const k in v) { r.style.setProperty(k, v[k]); _tv.push(k); } }
   r.setAttribute('data-theme', t); r.setAttribute('data-style', q.style);
+  if (t.indexOf('~') < 0) { const hv = getComputedStyle(r).getPropertyValue('--hot').trim(); if (hv) { const v = { '--hot': hv }; readableOnHot(v); delete v['--hot']; for (const k in v) { r.style.setProperty(k, v[k]); _tv.push(k); } } }
   if (q.style === 'studio' && !document.getElementById('studio-font')) { const l = document.createElement('link'); l.id = 'studio-font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Share+Tech+Mono&display=swap'; document.head.appendChild(l); }
   if (q.style === 'vice' && !document.getElementById('vice-font')) { const l = document.createElement('link'); l.id = 'vice-font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;0,900;1,800;1,900&family=Inter+Tight:wght@600;800;900&family=Inter:wght@400;500;600;700&display=swap'; document.head.appendChild(l); }
   const cs = getComputedStyle(r), bg = cs.getPropertyValue('--bg').trim();
@@ -268,6 +281,8 @@ function buildDock() {
   $('#dockMin').onclick = () => { S.cfg.dockMin = !S.cfg.dockMin; save(); applyMin(); };
   applyMin();
   $('#dockTog').onclick = () => { const o = $('#dock').classList.toggle('open'); $('#dockTog').setAttribute('aria-expanded', o ? 'true' : 'false'); };
+  /* tapping the dimmed page behind the open sound panel closes it */
+  document.addEventListener('click', e => { const d = $('#dock'); if (d && d.classList.contains('open') && !e.target.closest('#dock') && !e.target.closest('.ts-sheet,.ts-back,#infoPop,#toast')) { d.classList.remove('open'); $('#dockTog').setAttribute('aria-expanded', 'false'); e.preventDefault(); e.stopPropagation(); } }, true);
   syncDock();
 }
 function syncDock() {

@@ -8,8 +8,8 @@ PAGES.guide = el => {
     '<ol class="gsteps">' +
     step(1, 'Open the TODAY tab → press START RIYAZ', 'Put on headphones. The tanpura does not start by itself: press the TANPURA button in the top bar. That is all.') +
     step(2, 'Follow the timer and sing', 'Each stage has its own timer and a beep when the stage changes. Just do the exercise shown on screen. Do not overthink it.') +
-    step(3, 'Note how it felt', 'When a stage ends, a small sheet asks how it felt. One tap or one line is enough. Past sittings live in the calendar on TODAY.') +
-    '</ol><div class="row"><button class="btn hot big" id="tourGo" data-noic>\u25B6 START WALKTHROUGH (1 min)</button><button class="btn" id="tourLang" data-noic></button></div>' +
+    step(3, 'Note how it felt', 'When a stage ends, a small sheet asks how it felt. One tap is enough. Past sittings live in the NOTES tab and the calendar on TODAY.') +
+    '</ol><div class="row"><button class="btn hot big" id="tourGo" data-noic>\u25B6 START TOUR (1 min)</button><button class="btn" id="tourLang" data-noic></button></div>' +
     '<p class="mut">A short guided tour of the app. Default language is Hinglish.</p></section>' +
 
     '<section class="box"><h3>5 SIMPLE RULES TO BUILD THE HABIT</h3>' + list([
@@ -27,7 +27,7 @@ PAGES.guide = el => {
       ['3 SOVT', '10 straw / trill / hum exercises. 4 are suggested each day (★ TODAY).'],
       ['4 ALANKAR', 'Random alankars with rhythm and dynamics. Press SURPRISE ME and sing.'],
       ['5 EAR TRAINING', 'Icebreaker: name the swara, fast phrases, resolve drill. It is OFF by default in the 30-minute routine; tick it in the TODAY planner or practise it separately here.'],
-      ['6 SONG', 'One song or swaramalika per week, a 7-day plan and recordings.'],
+      ['6 SONG', 'One song or swaramalika at a time. Your own steps, swaras and recordings.'],
       ['NOTES', 'Every note from every stage in one place, with search, filters and a quick-note box.'],
       ['GUIDE / TIPS', 'This page, plus voice-care tips (you can edit, add and restore tips).'],
       ['SETTINGS', 'Backup, resetting exercises / points / tips, and optional Google Drive sync (same data on phone and laptop).']

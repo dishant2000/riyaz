@@ -29,26 +29,38 @@ TOOLS.ear = box => {
     $('#e-sum', box).textContent = sorted().map(s => SW[s].n).join(' ');
     $('#e-set', box).innerHTML = SW.map(w => '<button class="chip ' + (E.set.indexOf(w.s) >= 0 ? 'sel' : 'off') + '" data-s="' + w.s + '">' + w.n + '</button>').join('');
   }
+  /* every mode keeps its own stats: FIND = per-swara recognition, PHRASE = per-swara listening in order, RESOLVE = blind rounds, SING = voice accuracy; POCKET has none */
+  const MODE_NAME = { find: 'FIND', phrase: 'PHRASE', resolve: 'RESOLVE', sing: 'SING' };
   function drawStats() {
-    E.singBy = E.singBy || {};
+    E.singBy = E.singBy || {}; E.pstats = E.pstats || {}; E.phr = E.phr || { n: 0, p: 0 }; E.res = E.res || { n: 0, by: {} }; E.findBest = E.findBest || 0;
     const bar = (n, x, extra) => { const p = x.t ? Math.round(x.c / x.t * 100) : 0; return '<div class="sbar"><b>' + n + '</b><div class="tr"><i style="width:' + p + '%"></i></div><span>' + x.c + '/' + x.t + ' · ' + (x.t ? p + '%' : '--') + (extra || '') + '</span></div>'; };
-    let rows;
+    const tg = t => '<span class="tag">' + t + '</span>', rst = '<button class="btn sm" id="e-reset">RESET ' + (MODE_NAME[E.mode] || '') + ' STATS</button>';
+    const sdo = box.querySelector('details.e-stats'); if (sdo) sdo.hidden = E.mode === 'pocket';
+    let rows = '';
     if (E.mode === 'sing') {
       rows = sorted().map(s => { const x = E.singBy[s] || { c: 0, t: 0, d: 0 }; return bar(SW[s].n, x, x.t ? ' · avg ' + Math.round(x.d / x.t) + '¢' : ''); }).join('');
       const tot = E.sing.t ? Math.round(E.sing.c / E.sing.t * 100) : 0, ad = Object.keys(E.singBy).reduce((a, k) => a + (E.singBy[k].d || 0), 0), at = Object.keys(E.singBy).reduce((a, k) => a + (E.singBy[k].t || 0), 0);
-      rows += '<div class="row"><span class="tag">SING ACCURACY ' + E.sing.c + '/' + E.sing.t + (E.sing.t ? ' · ' + tot + '%' : '') + '</span>' + (at ? '<span class="tag">AVG OFF ' + Math.round(ad / at) + '¢</span>' : '') + '<button class="btn sm" id="e-reset">RESET STATS</button></div>';
+      rows += '<div class="row">' + tg('SUNG ' + E.sing.c + '/' + E.sing.t + (E.sing.t ? ' · ' + tot + '%' : '')) + (at ? tg('AVG OFF ' + Math.round(ad / at) + '¢') : '') + tg('BEST STREAK ' + (E.sing.best || 0)) + rst + '</div>';
+    } else if (E.mode === 'phrase') {
+      rows = sorted().map(s => bar(SW[s].n, E.pstats[s] || { c: 0, t: 0 })).join('');
+      rows += '<div class="row">' + tg('PHRASES ' + E.phr.n) + tg('PERFECT ' + E.phr.p + (E.phr.n ? ' · ' + Math.round(E.phr.p / E.phr.n * 100) + '%' : '')) + tg('SPEED ' + E.ms + ' ms') + rst + '</div>';
+    } else if (E.mode === 'resolve') {
+      rows = Object.keys(TEND).map(k => '<div class="sbar"><b>' + SW[k].n + '</b><div class="tr"><i style="width:' + Math.min(100, (E.res.by[k] || 0) * 10) + '%"></i></div><span>' + (E.res.by[k] || 0) + ' round' + ((E.res.by[k] || 0) === 1 ? '' : 's') + '</span></div>').join('');
+      rows += '<div class="row">' + tg('BLIND ROUNDS ' + E.res.n) + rst + '</div>';
     } else {
-      rows = sorted().map(s => bar(SW[s].n, E.stats[s] || { c: 0, t: 0 })).join('') + '<div class="row"><span class="tag">STREAK ' + st.streak + '</span><span class="tag">SING THE SUR ' + E.sing.c + '/' + E.sing.t + '</span><button class="btn sm" id="e-reset">RESET STATS</button></div>';
+      const t = Object.keys(E.stats).reduce((a, k) => ({ c: a.c + E.stats[k].c, t: a.t + E.stats[k].t }), { c: 0, t: 0 });
+      rows = sorted().map(s => bar(SW[s].n, E.stats[s] || { c: 0, t: 0 })).join('');
+      rows += '<div class="row">' + tg('CORRECT ' + t.c + '/' + t.t + (t.t ? ' · ' + Math.round(t.c / t.t * 100) + '%' : '')) + tg('STREAK ' + st.streak) + tg('BEST ' + E.findBest) + rst + '</div>';
     }
     $('#e-stats', box).innerHTML = rows;
-    const sd = box.querySelector('details.e-stats > summary'); if (sd) sd.firstChild.nodeValue = E.mode === 'sing' ? 'SING ACCURACY & STATS' : 'ACCURACY & STATS';
+    const sd = box.querySelector('details.e-stats > summary'); if (sd) sd.firstChild.nodeValue = { sing: 'SING ACCURACY & STATS', phrase: 'LISTENING STATS', resolve: 'RESOLVE PRACTICE', find: 'FIND ACCURACY & STATS' }[E.mode] || 'STATS';
   }
   function setMode(m) {
     E.mode = m; save(); plStop(); pkStop();
     if (meterClean) { meterClean(); meterClean = null; }
     st.cur = null; st.locked = false; st.phrase = []; st.ans = []; st.done = false;
     drawTop(); const nd = $('#e-det', box); if (nd) { nd.open = m === 'pocket' ? true : nd.open && false; const sm = nd.querySelector('summary span'); if (sm) sm.textContent = m === 'pocket' ? 'NOTES TO PLAY' : 'NOTES'; }
-    ({ find: bodyFind, phrase: bodyPhrase, resolve: bodyResolve, sing: bodySing, pocket: bodyPocket }[m])();
+    ({ find: bodyFind, phrase: bodyPhrase, resolve: bodyResolve, sing: bodySing, pocket: bodyPocket }[m])(); drawStats();
     const sdo = box.querySelector('details.e-stats'); if (sdo && m === 'sing') sdo.open = true;
   }
   $('#e-modes', box).onclick = e => { const b = e.target.closest('[data-mode]'); if (b) setMode(b.dataset.mode); };
@@ -58,7 +70,9 @@ TOOLS.ear = box => {
     if (i >= 0) { if (E.set.length <= 1) { toast('Kam se kam ek swara chahiye'); return; } E.set.splice(i, 1); } else E.set.push(s);
     save(); drawTop(); drawStats(); if (E.mode === 'find' || E.mode === 'phrase') { const keep = E.mode; setMode(keep); } else if (E.mode === 'pocket') { const go = $('#p-go', box); if (go && !pk) { /* idle: nothing to do */ } }
   };
-  $('#e-stats', box).onclick = e => { if (e.target.id === 'e-reset') uiAsk('Reset all ear-training stats?', { ok: 'RESET', danger: 1 }).then(y => { if (y) { E.stats = {}; E.singBy = {}; E.sing = { c: 0, t: 0 }; E.hist = []; st.streak = 0; save(); drawStats(); } }); };
+  $('#e-stats', box).onclick = e => { if (e.target.id !== 'e-reset') return; const m = E.mode; uiAsk('Reset ' + (MODE_NAME[m] || '') + ' stats?', { ok: 'RESET', danger: 1 }).then(y => { if (!y) return;
+    if (m === 'find') { E.stats = {}; E.findBest = 0; st.streak = 0; } else if (m === 'phrase') { E.pstats = {}; E.phr = { n: 0, p: 0 }; E.hist = []; } else if (m === 'resolve') E.res = { n: 0, by: {} }; else if (m === 'sing') { E.singBy = {}; E.sing = { c: 0, t: 0 }; }
+    save(); drawStats(); }); };
 
   /* ---- FIND THE SUR ---- */
   function bodyFind() {
@@ -82,7 +96,7 @@ TOOLS.ear = box => {
   function answer(a) {
     if (st.cur == null || st.locked) return; st.locked = true;
     const ok = a === st.cur, sw = SW[st.cur], x = stat(st.cur), fb = $('#f-fb', body); x.t++; if (ok) x.c++;
-    if (ok) { st.streak++; fb.className = 'fb ok'; fb.innerHTML = '✔ ' + sw.n + '<small>' + esc(sw.feel) + '</small>'; if (E.auto) later(newNote, 1400); }
+    if (ok) { st.streak++; if (st.streak > (E.findBest || 0)) E.findBest = st.streak; fb.className = 'fb ok'; fb.innerHTML = '✔ ' + sw.n + '<small>' + esc(sw.feel) + '</small>'; if (E.auto) later(newNote, 1400); }
     else {
       st.streak = 0; fb.className = 'fb bad';
       fb.innerHTML = '✘ ' + SW[a].n + ' nahi, ' + sw.n + ' tha<small>' + esc(sw.feel) + (TEND[st.cur] ? ' · ' + TEND[st.cur].txt : '') + '<br>Pehle sahi note, phir tumhara jawab sunao...</small>';
@@ -141,7 +155,7 @@ TOOLS.ear = box => {
   }
   function evalPhrase() {
     st.done = true; const n = st.phrase.length; let ok = 0;
-    st.phrase.forEach((s, i) => { const x = stat(s); x.t++; if (st.ans[i] === s) { x.c++; ok++; } });
+    E.pstats = E.pstats || {}; E.phr = E.phr || { n: 0, p: 0 }; st.phrase.forEach((s, i) => { const x = E.pstats[s] || (E.pstats[s] = { c: 0, t: 0 }); x.t++; if (st.ans[i] === s) { x.c++; ok++; } }); E.phr.n++; if (ok === n) E.phr.p++;
     const frac = ok / n; E.hist.push(frac); if (E.hist.length > 5) E.hist.shift();
     let msg = '';
     if (E.adapt && E.hist.length >= 5) {
@@ -173,6 +187,7 @@ TOOLS.ear = box => {
         $('#r-fb', body).className = 'fb q'; $('#r-fb', body).innerHTML = 'GAO: ye kahan resolve hoga?';
       } else if (e.target.id === 'r-rev') {
         if (st.rs == null) { toast('Pehle random pull note chalao'); return; }
+        E.res = E.res || { n: 0, by: {} }; E.res.n++; E.res.by[st.rs] = (E.res.by[st.rs] || 0) + 1; save(); drawStats();
         plPlay([{ semi: st.rs, beat: 0, dur: 1.4, amp: 0.2 }, { semi: TEND[st.rs].to, beat: 1.6, dur: 2.6, amp: 0.22 }], 60);
         $('#r-fb', body).className = 'fb ok'; $('#r-fb', body).innerHTML = TEND[st.rs].txt + '<small>Sahi resolution suno aur apni gayi hui awaaz se compare karo.</small>';
       }

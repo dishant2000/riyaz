@@ -11,9 +11,9 @@ function makeMeter(box, opts) {
     '</div><p class="hp-hint" id="mHp" hidden><span class="warn">🎧 Tanpura is playing: use headphones so it does not leak into the mic</span></p>' +
     '<div class="mread"><div id="mN" class="mnote">--</div><div><div id="mHz" class="big">-- HZ</div><div id="mC" class="big">-- ¢</div></div></div>' +
     '<div class="mlev" title="Mic input level"><i id="mLev"></i></div>' +
-    '<div class="mbar"><i class="band"></i><i class="mid"></i><b id="mNeedle"></b></div>' +
+    '<div class="mbar"><i class="band"></i><i class="mid"></i><b id="mNeedle"></b></div><div class="mscale" aria-hidden="true"><span>\u2212100\u00A2 flat</span><span>0</span><span>sharp +100\u00A2</span></div>' +
     '<canvas class="trace" id="mCv" width="900" height="180"></canvas>' +
-    '<div class="row"><span class="tag" id="mS1">ON TARGET --%</span><span class="tag" id="mS2">WOBBLE -- ¢</span><span class="tag" id="mS3">BEST HOLD 0.0s</span></div></div>';
+    '<div class="row mstats"><div class="mstat"><small>ON TARGET</small><b id="mS1">--%</b></div><div class="mstat"><small>WOBBLE</small><b id="mS2">--</b></div><div class="mstat"><small>BEST HOLD</small><b id="mS3">0.0s</b></div></div></div>';
   const sel = $('#mT', box), btn = $('#mBtn', box), cv = $('#mCv', box), g = cv.getContext('2d');
   if (sel) sel.value = opts.target != null ? String(opts.target) : '0';
   { const hp = $('#mHp', box), upd = () => { if (!hp.isConnected) { clearInterval(hi); return; } const need = !!(Mic.on && typeof DR !== 'undefined' && DR.on); if (hp.hidden === need) hp.hidden = !need; }, hi = setInterval(upd, 500); upd(); }
@@ -56,10 +56,10 @@ function makeMeter(box, opts) {
       const on = v.filter(h => Math.abs(h.dev) <= 25).length / v.length * 100;
       const mean = v.reduce((a, h) => a + h.dev, 0) / v.length;
       const sd = Math.sqrt(v.reduce((a, h) => a + (h.dev - mean) * (h.dev - mean), 0) / v.length);
-      $('#mS1', box).textContent = 'ON TARGET ' + on.toFixed(0) + '%';
-      $('#mS2', box).textContent = 'WOBBLE ±' + sd.toFixed(0) + ' ¢';
+      $('#mS1', box).textContent = on.toFixed(0) + '%';
+      $('#mS2', box).textContent = '\u00B1' + sd.toFixed(0) + ' \u00A2';
     }
-    $('#mS3', box).textContent = 'BEST HOLD ' + best.toFixed(1) + 's';
+    $('#mS3', box).textContent = best.toFixed(1) + 's';
     draw(now);
   }
   const redraw = () => draw(performance.now());

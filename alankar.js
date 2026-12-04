@@ -16,6 +16,13 @@ const DIRS = { asc: 'ASCENDING', rev: 'REVERSE (each group backwards: 3 2 1 | 4 
 const RESTS = { '0': 'NONE', '0.5': '½ BEAT', '1': '1 BEAT', '2': '2 BEATS' };
 const PAT_LIB = ['1 2 3', '1 2 3 4', '1 3 2', '1 3 2 4', '1 2 3 2', '1 3 5', '1 2 1 3', '1 2 3 1', '1 4 3 2', '1 2 3 4 3 2', '1 1 2 3'];
 
+/* which notes of a thaat are komal / tivra / shuddh (small hint under the scale picker) */
+function thaatNote(id) {
+  const sc = (THAATS[id] || THAATS.bilawal)[1], nm = ['Sa', 'Re', 'Ga', 'Ma', 'Pa', 'Dha', 'Ni'], kom = [], tiv = [];
+  sc.forEach((v, i) => { if (i === 1 && v === 1) kom.push('Re'); else if (i === 2 && v === 3) kom.push('Ga'); else if (i === 3 && v === 6) tiv.push('Ma'); else if (i === 5 && v === 8) kom.push('Dha'); else if (i === 6 && v === 10) kom.push('Ni'); });
+  const shu = nm.filter(n => !kom.includes(n) && !tiv.includes(n));
+  return (kom.length ? 'Komal: ' + kom.join(' ') + ' \u00B7 ' : '') + (tiv.length ? 'Tivra: ' + tiv.join(' ') + ' \u00B7 ' : '') + (shu.length === 7 ? 'All shuddh' : 'Shuddh: ' + shu.join(' '));
+}
 function parsePat(txt) {
   const n = (String(txt).match(/-?\d+/g) || []).map(Number).filter(x => x !== 0).map(x => x > 0 ? x - 1 : x);
   return n.length >= 2 ? n : null;
@@ -88,10 +95,10 @@ TOOLS.alankar = box => {
     '<div class="al-actions"><button class="btn hot big" id="a-play">▶ PLAY</button><button class="btn hot" id="a-sur" title="New random alankar, then play">⚡ SURPRISE ME</button>' +
     '<span class="al-sec"><button class="btn sm" id="a-rp" title="Random pattern numbers">🎲 RANDOM PATTERN</button><button class="btn sm" id="a-gen" title="Build the notation without playing">SHOW NOTATION</button><button class="btn sm" id="a-save">☆ SAVE THIS</button><button class="btn sm" id="a-mine" data-noic>★ MY SAVED <b id="a-cnt">0</b></button></span></div>' +
     '<details class="al-saved" id="a-sv"><summary>★ MY SAVED ALANKARS <span class="tag" id="a-cnt2">0</span></summary><div class="saved" id="a-saved"></div></details>' +
-    '<div class="info" id="a-info"></div><p class="al-tap">\u261D Tap a note to hear it.</p><div class="notation" id="a-not"></div>' +
+    '<div class="al-thp" id="a-thp"></div><div class="info" id="a-info"></div><p class="al-tap">\u261D Tap a note to hear it.</p><div class="notation" id="a-not"></div>' +
     '<div class="al-groups">' +
     '<fieldset><legend>1 · PATTERN</legend><div class="ctl">' +
-    '<label>THAAT / SCALE<select id="a-thaat">' + optObj(THAATS, A.thaat, v => v[0]) + '</select></label>' +
+    '<label>THAAT / SCALE<select id="a-thaat">' + optObj(THAATS, A.thaat, v => v[0]) + '</select><small class="al-thn" id="a-thn"></small></label>' +
     '<label>FROM<select id="a-lo"></select></label><label>TO<select id="a-hi"></select></label>' +
     '<label>PATTERN<input type="text" id="a-pat" placeholder="1 2 3  (1 = start note)" value="' + esc(A.pat) + '" inputmode="text" autocomplete="off"></label>' +
     '<div class="al-phint" id="a-phint" aria-live="polite"></div>' +
@@ -132,6 +139,7 @@ TOOLS.alankar = box => {
   }
   function setBtns() { q('a-play').textContent = playing ? '■ STOP' : '▶ PLAY'; beatNote(); }
   function info() {
+    { const tn = thaatNote(A.thaat), nm = (THAATS[A.thaat] || THAATS.bilawal)[0].split(' ')[0]; const a = q('a-thn'), b = q('a-thp'); if (a) a.textContent = tn; if (b) b.innerHTML = '<b>' + esc(nm) + '</b> \u00B7 ' + esc(tn); }
     if (!res) { q('a-info').textContent = ''; return; }
     if (res.err) { q('a-info').textContent = '⚠ ' + res.err; return; }
     const sec = res.total * 60 / A.bpm;
