@@ -3440,3 +3440,49 @@ html[data-style="hollow"] main .box:not(.box .box)::before,html[data-style="holl
 html[data-style="hollow"] main .box:not(.box .box){border:12px solid transparent!important;border-image:var(--hk-plat) 56 26 42 26 / 56px 26px 42px 26px / 44px 14px 30px 14px round!important;margin-top:50px}
 html[data-style="hollow"] main>:first-child{margin-top:46px}
 html[data-style="hollow"] nav#tabs button{letter-spacing:.1em!important;font-size:12.5px!important;padding-left:44px!important}
+
+/* ===== v149: Today plan-time plaque + calmer, themed side menu for every style ===== */
+/* plan time: same height as START, hourglass + bigger figure */
+.go-row{align-items:stretch}
+#goInfo{display:inline-flex;align-items:center;gap:8px;padding:0 14px;font-family:var(--head);font-size:17px;font-weight:800;letter-spacing:.06em;white-space:nowrap;line-height:1;min-height:44px}
+#goInfo::before{content:"";width:11px;height:17px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18'%3E%3Cpath d='M0 0h12v2h-1c0 4-3 5-3 7s3 3 3 7h1v2H0v-2h1c0-4 3-5 3-7S1 6 1 2H0zM3 2c0 3 3 4 3 5 0-1 3-2 3-5zM3 16h6c0-2-3-3-3-4 0 1-3 2-3 4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18'%3E%3Cpath d='M0 0h12v2h-1c0 4-3 5-3 7s3 3 3 7h1v2H0v-2h1c0-4 3-5 3-7S1 6 1 2H0zM3 2c0 3 3 4 3 5 0-1 3-2 3-5zM3 16h6c0-2-3-3-3-4 0 1-3 2-3 4z'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.85}
+html[data-style="brutal"] #goInfo{background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+html[data-style="soft"] #goInfo{background:color-mix(in srgb,var(--paper) 22%,transparent);color:var(--on-hot,inherit);border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:6px}
+html[data-style="glass"] #goInfo{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:6px;color:var(--ink)}
+html[data-style="terminal"] #goInfo{background:transparent;color:var(--hot);border:1px dashed var(--hot)}
+html[data-style="paper"] #goInfo{background:transparent;color:var(--ink);border:1px solid var(--ink);border-radius:2px;font-style:italic}
+html[data-style="studio"] #goInfo{font-family:var(--mono);color:var(--hot);background:#0b0a08;border:1px solid #000;box-shadow:inset 0 2px 6px rgba(0,0,0,.8);text-shadow:0 0 8px var(--hot)}
+html[data-style="vice"] #goInfo{font-size:18px}
+
+/* side menu: flat rows, quiet names, one clearly lit item, groups separated (practice · journal & help · look & settings) */
+html:not([data-style="hollow"]):not([data-style="studio"]) nav#tabs button{background:transparent;border-color:transparent;box-shadow:none;color:color-mix(in srgb,var(--ink) 68%,transparent);position:relative}
+html:not([data-style="hollow"]):not([data-style="studio"]) nav#tabs button:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+html:not([data-style="hollow"]) nav#tabs button[data-t="notes"],html:not([data-style="hollow"]) nav#tabs button[data-t="look"]{margin-top:18px}
+html:not([data-style="hollow"]) nav#tabs button[data-t="notes"]::after,html:not([data-style="hollow"]) nav#tabs button[data-t="look"]::after{content:"";position:absolute;left:10px;right:10px;top:-10px;height:0;border-top:1px solid color-mix(in srgb,var(--ink) 18%,transparent);pointer-events:none}
+/* brutal: active = loud block with hard shadow */
+html[data-style="brutal"] nav#tabs button{border:3px solid transparent}
+html[data-style="brutal"] nav#tabs button.on{background:var(--hot);color:var(--on-hot,#000);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+html[data-style="brutal"] nav#tabs button[data-t="notes"]::after,html[data-style="brutal"] nav#tabs button[data-t="look"]::after{border-top:3px solid var(--ink)}
+/* glass: frosted pill + glowing edge */
+html[data-style="glass"] nav#tabs button.on{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);box-shadow:inset 3px 0 0 var(--hot),0 0 18px color-mix(in srgb,var(--hot) 25%,transparent)}
+/* soft / bento: soft filled pill */
+html[data-style="soft"] nav#tabs button.on{background:var(--hot);color:var(--on-hot);box-shadow:0 6px 16px color-mix(in srgb,var(--hot) 35%,transparent)}
+html[data-style="soft"] nav#tabs button.on *{color:var(--on-hot)}
+/* terminal: prompt marker, inverted line */
+html[data-style="terminal"] nav#tabs button{border:0}
+html[data-style="terminal"] nav#tabs button::before{content:" ";display:inline-block;width:1.2ch;font-family:var(--mono)}
+html[data-style="terminal"] nav#tabs button.on{background:var(--hot);color:var(--bg)}
+html[data-style="terminal"] nav#tabs button.on *{color:var(--bg)}
+html[data-style="terminal"] nav#tabs button.on::before{content:">"}
+html[data-style="terminal"] nav#tabs button[data-t="notes"]::after,html[data-style="terminal"] nav#tabs button[data-t="look"]::after{border-top:1px dashed var(--hot)}
+/* paper: ink underline + bullet, like a hand-kept index */
+html[data-style="paper"] nav#tabs button{border:0;font-style:italic}
+html[data-style="paper"] nav#tabs button.on{background:transparent;color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--hot)}
+html[data-style="paper"] nav#tabs button.on::before{content:"";position:absolute;left:2px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--hot)}
+html[data-style="paper"] nav#tabs button[data-t="notes"]::after,html[data-style="paper"] nav#tabs button[data-t="look"]::after{border-top:1px dotted var(--ink)}
+/* studio keeps its rack buttons; separators become rack rails */
+html[data-style="studio"] nav#tabs button[data-t="notes"]::after,html[data-style="studio"] nav#tabs button[data-t="look"]::after{border-top:2px solid #000;box-shadow:0 1px 0 rgba(255,255,255,.08)}
+/* vice: separators in the accent */
+html[data-style="vice"] nav#tabs button[data-t="notes"]::after,html[data-style="vice"] nav#tabs button[data-t="look"]::after{border-top:2px solid var(--hot);left:4px;right:4px}
+html[data-style="brutal"] body.sb nav#tabs button:not(.on),html[data-style="brutal"] nav#tabs button:not(.on){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+html[data-style="terminal"] .hero #goInfo{color:var(--bg);border-color:var(--bg);background:transparent}
