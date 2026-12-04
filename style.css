@@ -3168,3 +3168,34 @@ html[data-style="hollow"] .rb-bar i,html[data-style="hollow"] .pbar i,html[data-
 html[data-style="hollow"] .rb-bar i::after,html[data-style="hollow"] .pbar i::after{content:"";position:absolute;right:0;top:0;bottom:0;width:6px;background:radial-gradient(circle,#fff,transparent 70%);opacity:.85}
 html[data-style="hollow"] h4{padding-bottom:6px;border-bottom:1px solid var(--line)}
 html[data-style="hollow"] h4::after{display:none}
+
+/* ===== v143: HALLOWNEST consistency pass — one serif family, left aligned, 2px corners, quiet buttons ===== */
+html[data-style="hollow"]{--body:"Crimson Pro","Cormorant Garamond",Georgia,"Noto Serif Devanagari",serif;--mono:"Crimson Pro",Georgia,serif}
+html[data-style="hollow"] body{font-size:17px;line-height:1.4;letter-spacing:.01em}
+html[data-style="hollow"] button,html[data-style="hollow"] summary,html[data-style="hollow"] .tag,html[data-style="hollow"] .chip,html[data-style="hollow"] nav#tabs button,html[data-style="hollow"] .kicker,html[data-style="hollow"] .tk-head b,html[data-style="hollow"] .mread,html[data-style="hollow"] .pnum,html[data-style="hollow"] .big,html[data-style="hollow"] .bigtime,html[data-style="hollow"] .rb-time{font-family:var(--head)}
+html[data-style="hollow"] summary,html[data-style="hollow"] summary b{font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:14px}
+html[data-style="hollow"] .tag,html[data-style="hollow"] .kicker,html[data-style="hollow"] .chip{font-size:11px;letter-spacing:.12em}
+html[data-style="hollow"] small,html[data-style="hollow"] .mut,html[data-style="hollow"] label{font-family:var(--body)}
+html[data-style="hollow"] input,html[data-style="hollow"] select,html[data-style="hollow"] textarea{font-family:var(--body);font-size:16px}
+html[data-style="hollow"] .page-title,html[data-style="hollow"] header .logo{font-size:clamp(15px,4.4vw,22px);letter-spacing:.1em}
+/* everything reads from the left */
+html[data-style="hollow"] main,html[data-style="hollow"] main :where(div,p,span,section,details,h1,h2,h3,h4,li,small,b,label,table,td,th,canvas){text-align:left}
+html[data-style="hollow"] main .btn,html[data-style="hollow"] main button{text-align:center}
+html[data-style="hollow"] #e-body,html[data-style="hollow"] .fb,html[data-style="hollow"] .take,html[data-style="hollow"] .nb-empty,html[data-style="hollow"] .empty,html[data-style="hollow"] .mnote{text-align:left;justify-content:flex-start;align-items:flex-start}
+/* one corner radius (meters stay pill-shaped) */
+html[data-style="hollow"] #e-body,html[data-style="hollow"] .pacer,html[data-style="hollow"] .fb,html[data-style="hollow"] .take,html[data-style="hollow"] .tcard,html[data-style="hollow"] .toast,html[data-style="hollow"] #toast,html[data-style="hollow"] #infoPop,html[data-style="hollow"] .tk-sheet,html[data-style="hollow"] .dock,html[data-style="hollow"] .nb-entry,html[data-style="hollow"] .nb-card,html[data-style="hollow"] .mstat,html[data-style="hollow"] fieldset{border-radius:2px!important}
+html[data-style="hollow"] #e-body,html[data-style="hollow"] .pacer{background:rgba(0,0,0,.28);border:1px solid var(--line)}
+html[data-style="hollow"] .tk-tip,html[data-style="hollow"] #tipBtn{border-radius:2px}
+/* buttons: quiet carved outline; primary = glowing outline, selected = lit */
+html[data-style="hollow"] .btn.hot{background:color-mix(in srgb,var(--hot) 12%,transparent);color:var(--hot);border-color:var(--hot);box-shadow:0 0 14px color-mix(in srgb,var(--hot) 28%,transparent),inset 0 0 12px color-mix(in srgb,var(--hot) 10%,transparent)}
+html[data-style="hollow"] .btn.hot *{color:var(--hot)}
+html[data-style="hollow"] .btn.hot:hover{background:color-mix(in srgb,var(--hot) 22%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--hot) 45%,transparent)}
+html[data-style="hollow"] .btn.on{background:var(--hot);color:var(--on-hot);box-shadow:0 0 16px color-mix(in srgb,var(--hot) 45%,transparent)}
+html[data-style="hollow"] .btn.on *{color:var(--on-hot)}
+html[data-style="hollow"] .hero .btn.hot,html[data-style="hollow"] .hero .btn.hot *{background:color-mix(in srgb,var(--hot) 14%,transparent);color:var(--hot)}
+html[data-style="hollow"] .hero .btn.hot *{background:none}
+html[data-style="hollow"] .tag.inv,html[data-style="hollow"] .tag{background:transparent;color:var(--mut);border:1px solid var(--line)}
+html[data-style="hollow"] .fb,html[data-style="hollow"] #f-fb{text-align:left!important;justify-content:flex-start!important;text-transform:none;font-weight:500;font-style:italic;font-size:18px;letter-spacing:.01em}
+html[data-style="hollow"] #pageTitle,html[data-style="hollow"] .page-title{font-size:clamp(14px,4vw,20px);letter-spacing:.07em;white-space:nowrap}
+html[data-style="hollow"] #e-body{border:0;background:none;padding-left:0;padding-right:0}
+html[data-style="hollow"] #pageTitle{font-size:clamp(12px,3.4vw,18px);letter-spacing:.05em;max-width:62vw}
