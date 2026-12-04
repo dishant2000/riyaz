@@ -186,6 +186,17 @@ function droneTick() {
   }
 }
 const TPR = { bufs: null, loading: null };
+/* Pa tuning: one real recording, re-pitched per key (formant + pluck speed preserved) every 3 semitones. Only the key nearest the chosen Sa is loaded. */
+const PA_KEYS = [40, 43, 46, 49, 52, 55, 58, 61, 64, 67, 70, 73];
+const paKey = sa => PA_KEYS.reduce((b, k) => (Math.abs(k - sa) < Math.abs(b - sa) ? k : b), PA_KEYS[0]);
+const paHave = m => !!(TPR.bufs && TPR.bufs.Pa && TPR.bufs.Pa.some(x => x.m === m));
+function loadPaKey(m) {
+  TPR.pk = TPR.pk || {}; if (TPR.pk[m]) return TPR.pk[m]; const a = ac();
+  return (TPR.pk[m] = fetch('samples/tanpura/Pa' + m + '.mp3').then(r => { if (!r.ok) throw new Error('x'); return r.arrayBuffer(); })
+    .then(ab => new Promise((res, rej) => { try { a.decodeAudioData(ab, res, rej); } catch (e) { rej(e); } }))
+    .then(buf => { if (!TPR.bufs) return false; (TPR.bufs.Pa = TPR.bufs.Pa || []).push({ m: m, buf: buf }); TPR.bufs.Pa.sort((x, y) => x.m - y.m); return true; })
+    .catch(() => { delete TPR.pk[m]; return false; }));
+}
 /* the tanpura loop has a 4-string pluck cycle, so its level swells and dips every few seconds; flatten that (circularly, so the loop stays seamless) */
 function flattenLoop(buf, amt) {
   const sr = buf.sampleRate, n = buf.length, W = Math.floor(sr * 0.5), step = 512, m = Math.ceil(n / step);
@@ -206,9 +217,10 @@ function loadTanpuraReal() {
   const go = () => {
     const D = window.TANPURA; if (!D) return Promise.resolve(false);
     const jobs = []; TPR.bufs = {};
-    ['Pa', 'Ma'].forEach(k => Object.keys(D[k]).forEach(m => jobs.push(b64bufA(D[k][m]).then(ab => new Promise(r => {
+    ['Ma'].forEach(k => Object.keys(D[k] || {}).forEach(m => jobs.push(b64bufA(D[k][m]).then(ab => new Promise(r => {
       try { a.decodeAudioData(ab, b => { if (k === 'Ma') { try { flattenLoop(b, 1.5); b = declickLoop(a, b, 24); } catch (e) { /* keep raw */ } } /* Pa = real recording, already seamless: keep its natural swell */ (TPR.bufs[k] = TPR.bufs[k] || []).push({ m: +m, buf: b }); r(); }, () => r()); } catch (e) { r(); }
     })).catch(() => {}))));
+    jobs.push(loadPaKey(paKey(S.cfg.sa)));
     return Promise.all(jobs).then(() => { ['Pa', 'Ma'].forEach(k => TPR.bufs[k] && TPR.bufs[k].sort((x, y) => x.m - y.m)); const ok = !!(TPR.bufs.Pa && TPR.bufs.Pa.length); if (!ok) TPR.bufs = null; return ok; });
   };
   TPR.loading = aBusy(new Promise(res => {
@@ -291,9 +303,10 @@ function droneStart() {
   }
   if (S.cfg.drone.amb && AMB[S.cfg.drone.amb]) { if (ambPlay(S.cfg.drone.amb)) return; ambStart(S.cfg.drone.amb); return; }
   if (S.cfg.drone.real) {
-    if (TPR.bufs) { tanpuraRealStart(); return; }
+    const need = S.cfg.drone.tune === 'Pa' ? paKey(S.cfg.sa) : null;
+    if (TPR.bufs && (need == null || paHave(need))) { tanpuraRealStart(); return; }
     DR.on = true; syncDock();
-    loadTanpuraReal().then(ok => { if (!DR.on || DR.src || DR.timer) return; if (ok && S.cfg.drone.real) tanpuraRealStart(); else { DR.next = a.currentTime + 0.05; DR.i = 0; DR.timer = setInterval(droneTick, 120); droneTick(); } });
+    (TPR.bufs ? loadPaKey(need) : loadTanpuraReal()).then(ok => { if (!DR.on || DR.src || DR.timer) return; if (ok && S.cfg.drone.real) tanpuraRealStart(); else { DR.next = a.currentTime + 0.05; DR.i = 0; DR.timer = setInterval(droneTick, 120); droneTick(); } });
     return;
   }
   DR.on = true; DR.next = a.currentTime + 0.05; DR.i = 0;
