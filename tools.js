@@ -160,8 +160,8 @@ TOOLS.breath = box => {
     if (!raw.length) { toast('Timings daalo'); return; }
     ac();
     /* every IN / OUT starts with a 2 s spoken cue (the voice needs a moment to be heard), THEN the counter runs: counts UP while breathing in, DOWN while breathing out */
-    const voice = () => $('#bv', box).checked, LEAD_S = 1.5;
-    const seq = raw.map(x => ({ nm: x[0], len: x[1], lead: voice() && x[0] !== 'HOLD' && x[1] >= 1.5 ? LEAD_S : 0 }));
+    const voice = () => $('#bv', box).checked, LEAD_S = 1;
+    const seq = raw.map(x => ({ nm: x[0], len: x[1], lead: voice() && x[0] !== 'HOLD' && x[1] >= 1 ? LEAD_S : 0 }));
     const cyc = seq.reduce((a, x) => a + x.lead + x.len, 0);
     run = { t0: performance.now(), seq: seq, cyc: cyc, last: -1, raf: 0 }; $('#bs', box).textContent = 'STOP ■';
     const frame = now => {
