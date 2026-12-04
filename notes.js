@@ -53,8 +53,8 @@ PAGES.notes = el => {
       byDay[k].forEach(e => { L.push('[' + stg(e.id).short + (e.sn ? ' / ' + e.sn : '') + (e.n.rating ? '  ' + e.n.rating + '/5' : '') + ']'); if (e.n.feel) L.push('  Felt: ' + e.n.feel); if (e.n.improve) L.push('  Improved: ' + e.n.improve); if (e.n.next) L.push('  Fix next: ' + e.n.next + (e.n.fixed ? ' (done)' : '')); });
       L.push('');
     });
-    const sg = Object.keys(S.song.items || {}).map(k => S.song.items[k]).filter(p => (p.log || []).length);
-    if (sg.length) { L.push('== SONGBOOK =='); sg.forEach(p => { L.push('[' + (p.title || 'untitled') + (p.raga ? ' / ' + p.raga : '') + ']'); p.log.slice().sort((a, b) => a.t - b.t).forEach(x => L.push('  ' + new Date(x.t).toLocaleDateString('en-IN') + ': ' + x.x)); L.push(''); }); }
+    const sg = Object.keys(S.song.items || {}).map(k => S.song.items[k]);
+    if (sg.length) { L.push('== SONGBOOK =='); sg.forEach(p => { L.push('[' + (p.title || 'untitled') + (p.raga ? ' / ' + p.raga : '') + ']'); if (p.text) L.push('  Swaras / lyrics: ' + p.text.replace(/\n/g, ' / ')); (p.days || []).forEach((d, i) => { if (d.note && d.note.trim()) L.push('  Day ' + (i + 1) + ' (' + songDayTitle(p, i) + '): ' + d.note); }); p.log.slice().sort((a, b) => a.t - b.t).forEach(x => L.push('  ' + new Date(x.t).toLocaleDateString('en-IN') + ': ' + x.x)); L.push(''); }); }
     if ((S.quick || []).length) { L.push('== MY NOTES =='); quickList().forEach(x => L.push('  ' + new Date(x.t).toLocaleDateString('en-IN') + ' [' + catOf(x.cat)[1] + (stg(x.stage) ? ' / ' + stg(x.stage).short : '') + (x.pin ? ' / pinned' : '') + ']: ' + x.text)); }
     const blob = new Blob([L.join('\n')], { type: 'text/plain' }), a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'riyaz-journal.txt'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast('Journal exported');
@@ -75,7 +75,7 @@ PAGES.notes = el => {
         '<button type="button" class="nb-del" data-noic data-x="del">Delete this note</button>';
     };
     const sv = () => { sessSync(S.days[e.k]); save(); };
-    const close = () => { node.classList.remove('on'); back.classList.remove('on'); setTimeout(() => { node.remove(); back.remove(); refresh(); }, 220); };
+    const close = () => { if (node._c) return; node._c = 1; node.classList.remove('on'); back.classList.remove('on'); setTimeout(() => { node.remove(); back.remove(); refresh(); }, 220); };
     node.addEventListener('input', ev => { const f = ev.target.dataset && ev.target.dataset.f; if (!f) return; n[f] = ev.target.value; if (f === 'next') n.fixed = false; sv(); const sd = $('#nSaved', node); if (sd) { sd.classList.add('on'); clearTimeout(sd._t); sd._t = setTimeout(() => sd.classList.remove('on'), 1200); } if (f === 'feel') node.querySelectorAll('[data-x=feel]').forEach(c => c.classList.toggle('on', has(c.dataset.w))); });
     node.addEventListener('click', ev => {
       const b = ev.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x;
@@ -84,12 +84,13 @@ PAGES.notes = el => {
       if (x === 'feel') { const w = b.dataset.w, a = (n.feel || '').split(',').map(z => z.trim()).filter(Boolean), i = a.findIndex(z => z.toLowerCase() === w); if (i >= 0) a.splice(i, 1); else a.push(w); n.feel = a.join(', '); sv(); draw(); return; }
       if (x === 'del') uiAsk('Delete this note?', { ok: 'DELETE', danger: 1 }).then(y => { if (y) { delete e.se.notes[e.id]; sv(); close(); } });
     });
-    back.onclick = close; node.addEventListener('keydown', ev => { if (ev.key === 'Escape') close(); });
+    const esc2 = ev => { if (ev.key === 'Escape') { document.removeEventListener('keydown', esc2); close(); } }; document.addEventListener('keydown', esc2); back.onclick = () => { document.removeEventListener('keydown', esc2); close(); };
     draw(); void node.offsetWidth; node.classList.add('on'); back.classList.add('on');
   }
 
   /* unsent text is kept as a draft, so leaving the page never loses a thought */
   const PROMPTS = ['What felt easier than last week?', 'Which note was hardest to hold?', 'What would my teacher fix first?', 'One thing I am proud of today'];
+  let fixOpen = S.cfg.nbFix !== false;
   const dr = () => (S.cfg.nbDraft = S.cfg.nbDraft || {});
   let dT = 0; const draft = (id, key) => { const t = $(id, el); if (!t) return; if (dr()[key]) t.value = dr()[key]; t.addEventListener('input', () => { dr()[key] = t.value; clearTimeout(dT); dT = setTimeout(save, 400); }); };
   const clearDraft = key => { delete dr()[key]; };
@@ -122,12 +123,15 @@ PAGES.notes = el => {
       (all.length ? '<section class="box nb-ins"><h3>AT A GLANCE</h3><div class="nb-insg">' +
         '<div><small>MOST LOGGED FEELINGS</small>' + (top.length ? '<div class="nb-tags">' + top.map(w => '<span>' + esc(w) + ' <b>' + words[w] + '</b></span>').join('') + '</div>' : '<i class="mut">Tap a feeling after a stage and it shows here.</i>') + '</div>' +
         '<div><small>BEST STAGE</small>' + (best ? '<div class="nb-best">' + ic(best) + '<b>' + esc(stg(best).short) + '</b> ' + (bySt[best].s / bySt[best].c).toFixed(1) + ' ★</div>' : '<i class="mut">Rate a stage twice or more.</i>') + '</div></div></section>' : '') +
-      '<section class="box nb-board"><h3>FIX NEXT TIME' + (fixedCnt ? ' <span class="nb-done">' + fixedCnt + ' done</span>' : '') + '</h3>' +
-        (fix.length ? '<div class="nb-stickies">' + fix.map((f, i) => '<div class="nb-sticky t' + (i % 3) + '"><div class="nb-sh">' + ic(f.s.id) + '<b>' + esc(f.s.short) + '</b><u>' + fmtD(f.e.k) + '</u></div><p>' + esc(f.e.n.next) + '</p><div class="nb-sa"><button class="btn sm" data-fx="' + f.e.k + '|' + f.e.se.id + '|' + f.e.id + '" data-noic>' + ic('check') + '<span class="lb">DONE</span></button><a class="btn sm" href="#' + f.s.id + '" data-noic>PRACTISE</a></div></div>').join('') + '</div>' : '<p class="mut">' + (all.length ? 'All caught up. Nothing waiting to be fixed.' : 'The last "fix next time" of each stage will wait here as a sticky note until you tick it off.') + '</p>') + '</section>' +
+      '<section class="box nb-board' + (fixOpen ? '' : ' shut') + '"><h3 class="nb-fold" id="nFold" role="button" tabindex="0" aria-expanded="' + fixOpen + '">FIX NEXT TIME <span class="nb-cnt">' + fix.length + '</span>' + (fixedCnt ? ' <span class="nb-done">' + fixedCnt + ' done</span>' : '') + '<i class="nb-chev" aria-hidden="true"></i></h3><div class="nb-fbody">' +
+        (fix.length ? '<div class="nb-stickies">' + fix.map((f, i) => '<div class="nb-sticky t' + (i % 3) + '"><div class="nb-sh">' + ic(f.s.id) + '<b>' + esc(f.s.short) + '</b><u>' + fmtD(f.e.k) + '</u></div><p>' + esc(f.e.n.next) + '</p><div class="nb-sa"><button class="btn sm" data-fx="' + f.e.k + '|' + f.e.se.id + '|' + f.e.id + '" data-noic>' + ic('check') + '<span class="lb">DONE</span></button><a class="btn sm" href="#' + f.s.id + '" data-noic>PRACTISE</a></div></div>').join('') + '</div>' : '<p class="mut">' + (all.length ? 'All caught up. Nothing waiting to be fixed.' : 'The last "fix next time" of each stage will wait here as a sticky note until you tick it off.') + '</p>') + '</div></section>' +
       '<section class="box nb-book">' + searchBox('Search your journal') +
       '<div class="nfilters">' + chips.map(c => '<button class="chip' + (flt === c[0] ? ' on' : '') + '" data-f="' + c[0] + '" data-noic><span class="lb">' + esc(c[1]) + '</span></button>').join('') + '</div>' +
       (list.length ? '<div class="nb-paper">' + pages + '</div>' : (all.length ? '<p class="mut nb-none">Nothing matches.</p>' : empty('When a stage timer ends you answer three short questions and rate the sitting. Each answer becomes a line in this journal, on that day’s page.', '<div class="nb-entry"><div class="nb-eh">' + ic('breath') + '<b>Breath</b><span class="mut">Morning · 06:40 · 5 min</span>' + stars(4) + '</div><p class="nb-q f"><em>Felt</em>calm, steady</p><p class="nb-q i"><em>Improved</em>longer exhale</p><p class="nb-q n"><em>Fix next</em>relax the shoulders</p></div>'))) + '</section>';
+    const fold = () => { fixOpen = !fixOpen; S.cfg.nbFix = fixOpen; save(); const b = $('.nb-board', host); b.classList.toggle('shut', !fixOpen); $('#nFold', host).setAttribute('aria-expanded', fixOpen); };
+    $('#nFold', host).onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); fold(); } };
     host.onclick = ev => {
+      if (ev.target.closest('#nFold')) { fold(); return; }
       const f = ev.target.closest('[data-f]'); if (f) { flt = f.dataset.f; riyaz(); return; }
       const fx = ev.target.closest('[data-fx]'); if (fx) { const p = fx.dataset.fx.split('|'), se = sessList(S.days[p[0]]).find(z => z.id === p[1]); if (se && se.notes[p[2]]) { se.notes[p[2]].fixed = true; sessSync(S.days[p[0]]); save(); toast('Marked done'); refresh(); } return; }
       const ed = ev.target.closest('[data-ed]'); if (ed) { const en = ed.closest('[data-e]').dataset.e.split('|'), e = all.find(z => z.k === en[0] && z.se.id === en[1] && z.id === en[2]); if (e) editSheet(e); return; }
@@ -136,25 +140,40 @@ PAGES.notes = el => {
     $('#nSearch', el).oninput = keepSearch(riyaz);
   }
 
-  /* ---------------- SONGBOOK ---------------- */
+  /* ---------------- SONGBOOK ----------------
+     A shelf of every piece (status, progress, last note) and, below it, the full page of the selected piece:
+     details, swara / lyrics (editable), the day-by-day plan with its notes, and a dated journal. */
   function song() {
     const SG = S.song, ks = Object.keys(SG.items).sort().reverse(), host = $('#nBody', el);
-    if (!ks.length) { host.innerHTML = '<section class="box nb-book">' + empty('Start a piece in the SONG stage. Everything you note about it collects here as a dated history, like a songbook.', '<div class="nb-entry"><div class="nb-eh">' + ic('song') + '<b>Yaman · Ae ri aali</b><span class="mut">4 Dec</span></div><p class="nb-q f"><em>Note</em>Sam lands better when I breathe before it.</p></div>') + '</section>'; return; }
+    if (!ks.length) { host.innerHTML = '<section class="box nb-book">' + empty('Start a piece in the SONG stage. Its details, swaras, plan notes and journal all collect here, like a songbook page.', '<div class="nb-entry"><div class="nb-eh">' + ic('song') + '<b>Yaman · Ae ri aali</b><span class="mut">Day 3 of 7</span></div><p class="nb-q f"><em>Note</em>Sam lands better when I breathe before it.</p></div>') + '</section>'; return; }
     if (!S.noteSong || !SG.items[S.noteSong]) S.noteSong = SG.cur && SG.items[SG.cur] ? SG.cur : ks[0];
-    const p = SG.items[S.noteSong]; if (!Array.isArray(p.log)) p.log = [];
-    const dn = []; p.days.forEach((d, i) => { if (d.note && d.note.trim()) dn.push({ i: i, t: songDayTitle(p, i), x: d.note }); });
+    const idxOf = p => Math.floor((new Date(dkeyNow() + 'T00:00:00') - new Date(p.id + 'T00:00:00')) / 864e5);
+    const dkeyNow = () => isoDay(Date.now());
+    const stat = p => { const n = (p.days || []).length, dn = (p.days || []).filter(d => d.done).length; return dn >= n && n ? ['MASTERED PLAN', 'ok'] : dn ? ['LEARNING', 'mid'] : ['NEW', 'new']; };
+    const lastT = p => Math.max.apply(null, [0].concat((p.log || []).map(x => x.t)));
+    const p = SG.items[S.noteSong]; if (!Array.isArray(p.log)) p.log = []; if (!Array.isArray(p.days)) p.days = [];
+    const n = p.days.length, dn = p.days.filter(d => d.done).length, st = stat(p), idx = idxOf(p);
+    const shelf = ks.map(k => { const it = SG.items[k], nn = (it.days || []).length, d2 = (it.days || []).filter(d => d.done).length, s2 = stat(it), lt = lastT(it);
+      return '<button type="button" class="sb-spine' + (k === S.noteSong ? ' on' : '') + '" data-sp="' + k + '" data-noic><span class="sb-tag ' + s2[1] + '">' + s2[0] + '</span><b>' + esc(it.title || 'Untitled') + '</b><small>' + esc(it.raga || it.type || '') + '</small><span class="sb-bar"><i style="width:' + (nn ? d2 / nn * 100 : 0) + '%"></i></span><em>' + d2 + '/' + nn + ' days' + (lt ? ' · ' + fmtD(isoDay(lt)) : '') + '</em></button>'; }).join('');
     const log = p.log.slice().filter(x => !q || x.x.toLowerCase().includes(q)).sort((a, b) => b.t - a.t), byDay = {}; log.forEach(x => (byDay[isoDay(x.t)] = byDay[isoDay(x.t)] || []).push(x));
-    host.innerHTML = '<section class="box nb-book"><div class="nb-songhd"><select id="nsSel" aria-label="Song">' + ks.map(k => { const it = SG.items[k]; return '<option value="' + k + '"' + (k === S.noteSong ? ' selected' : '') + '>' + esc((it.title || 'untitled') + (it.raga ? ' · ' + it.raga : '')) + '</option>'; }).join('') + '</select><button class="btn sm" id="nsOpen" data-noic>OPEN SONG</button></div>' +
-      '<h3 class="nb-songt">' + esc(p.title || 'Untitled') + (p.raga ? '<small>' + esc(p.raga) + '</small>' : '') + '</h3>' +
-      '<div class="nb-compose"><textarea id="nsTx" rows="2" maxlength="400" placeholder="Write about this piece: what improved, what to fix, what your teacher said"></textarea><button class="btn hot" id="nsAdd" data-noic>' + ic('plus') + '<span class="lb">ADD NOTE</span></button></div>' +
-      searchBox('Search this song') +
-      (log.length ? '<div class="nb-paper">' + Object.keys(byDay).sort().reverse().map(k => '<article class="nb-day"><header class="nb-dh"><div class="nb-date"><b>' + DAYN(k) + '</b><span>' + MON(k) + '</span></div><div class="nb-dm"><strong>' + WKD(k) + '</strong><small>' + byDay[k].length + (byDay[k].length === 1 ? ' note' : ' notes') + '</small></div></header><div class="nb-lines">' + byDay[k].map(x => '<div class="nb-entry"><div class="nb-eh">' + ic('song') + '<span class="mut">' + fmtT(x.t) + '</span><button class="nb-ib" data-nsd="' + x.id + '" data-noic aria-label="Delete note">' + ic('x') + '</button></div><p class="nb-q f">' + esc(x.x) + '</p></div>').join('') + '</div></article>').join('') + '</div>' : '<p class="mut nb-none">' + (p.log.length ? 'Nothing matches.' : 'No notes for this song yet.') + '</p>') + '</section>' +
-      (dn.length ? '<section class="box nb-book"><h3>FROM THE PRACTICE PLAN</h3><div class="nb-paper"><div class="nb-lines">' + dn.map(d => '<div class="nb-entry"><div class="nb-eh">' + ic('song') + '<b>Day ' + (d.i + 1) + '</b><span class="mut">' + esc(d.t) + '</span></div><p class="nb-q f">' + esc(d.x) + '</p></div>').join('') + '</div></div></section>' : '');
-    $('#nsSel', el).onchange = e => { S.noteSong = e.target.value; q = ''; save(); song(); };
+    const planRows = p.days.map((d, i) => '<div class="sb-day' + (d.done ? ' done' : '') + (i === idx ? ' today' : '') + '"><span class="sb-dn">' + (d.done ? '✓' : i + 1) + '</span><div><b>' + esc(songDayTitle(p, i)) + (i === idx ? ' <u>TODAY</u>' : '') + '</b>' + (d.note && d.note.trim() ? '<p class="nb-q f">' + esc(d.note) + '</p>' : '<small class="mut">No note yet</small>') + '</div></div>').join('');
+    host.innerHTML =
+      '<section class="box nb-book"><h3>YOUR PIECES <span class="nb-cnt">' + ks.length + '</span></h3><div class="sb-shelf">' + shelf + '</div></section>' +
+      '<section class="box nb-book sb-page"><div class="sb-head"><div><span class="sb-tag ' + st[1] + '">' + st[0] + '</span><h3 class="nb-songt">' + esc(p.title || 'Untitled') + '</h3><div class="sb-meta">' + [p.type, p.raga, p.by].filter(Boolean).map(x => '<span>' + esc(x) + '</span>').join('') + '</div></div>' +
+      '<div class="sb-ring" style="--p:' + (n ? Math.round(dn / n * 100) : 0) + '"><b>' + dn + '/' + n + '</b><small>DAYS</small></div></div>' +
+      '<div class="sb-acts"><button class="btn hot sm" id="nsOpen" data-noic>' + ic('song') + '<span class="lb">PRACTISE THIS</span></button>' + (p.link && /^https?:\/\//i.test(p.link) ? '<a class="btn sm" href="' + esc(p.link) + '" target="_blank" rel="noopener" data-noic>OPEN LINK</a>' : '') + '<button class="btn sm" id="nExp" data-noic>' + ic('download') + '<span class="lb">EXPORT</span></button></div>' +
+      '<h4 class="nb-month">SWARA / LYRICS</h4><textarea id="sbTx" class="sb-sw" rows="5" placeholder="Write swaras or lyrics here: Sa Re Ga | Ma Pa …">' + esc(p.text || '') + '</textarea><div class="sb-sv"><span id="sbSt" class="mut">Saves as you type</span></div>' +
+      '<h4 class="nb-month">DAY-BY-DAY PLAN</h4><div class="sb-plan">' + planRows + '</div></section>' +
+      '<section class="box nb-book"><h3>JOURNAL FOR THIS PIECE</h3><div class="nb-compose"><textarea id="nsTx" rows="3" maxlength="400" placeholder="What improved, what to fix, what your teacher said about this piece"></textarea><button class="btn hot" id="nsAdd" data-noic>' + ic('plus') + '<span class="lb">SAVE TO JOURNAL</span></button></div>' +
+      (p.log.length > 3 ? searchBox('Search this piece') : '') +
+      (log.length ? '<div class="nb-paper">' + Object.keys(byDay).sort().reverse().map(k => '<article class="nb-day"><header class="nb-dh"><div class="nb-date"><b>' + DAYN(k) + '</b><span>' + MON(k) + '</span></div><div class="nb-dm"><strong>' + WKD(k) + '</strong><small>' + byDay[k].length + (byDay[k].length === 1 ? ' note' : ' notes') + '</small></div></header><div class="nb-lines">' + byDay[k].map(x => '<div class="nb-entry"><div class="nb-eh">' + ic('song') + '<span class="mut">' + fmtT(x.t) + '</span><button class="nb-ib" data-nsd="' + x.id + '" data-noic aria-label="Delete note">' + ic('x') + '</button></div><p class="nb-q f">' + esc(x.x) + '</p></div>').join('') + '</div></article>').join('') + '</div>' : '<p class="mut nb-none">' + (p.log.length ? 'Nothing matches.' : 'No journal notes for this piece yet. Write the first one above.') + '</p>') + '</section>';
+    host.querySelector('.sb-shelf').onclick = e => { const b = e.target.closest('[data-sp]'); if (b) { S.noteSong = b.dataset.sp; q = ''; save(); song(); } };
     $('#nsOpen', el).onclick = () => { SG.cur = S.noteSong; save(); setTab('song'); };
-    const add = () => { const v = $('#nsTx', el).value.trim(); if (!v) return; p.log.push({ id: 'n' + Date.now().toString(36), t: Date.now(), x: v }); clearDraft('s' + S.noteSong); save(); toast('Saved'); refresh(); };
+    const sbSt = $('#sbSt', el); let sT = 0;
+    $('#sbTx', el).addEventListener('input', e => { p.text = e.target.value; save(); sbSt.textContent = 'Saving…'; clearTimeout(sT); sT = setTimeout(() => { sbSt.textContent = '✓ Saved ' + fmtT(Date.now()); sbSt.classList.add('okc'); }, 450); });
+    const add = () => { const v = $('#nsTx', el).value.trim(); if (!v) { toast('Write something first'); return; } p.log.push({ id: 'n' + Date.now().toString(36), t: Date.now(), x: v }); clearDraft('s' + S.noteSong); save(); toast('Saved to journal'); refresh(); };
     draft('#nsTx', 's' + S.noteSong); $('#nsAdd', el).onclick = add;
-    $('#nSearch', el).oninput = keepSearch(song);
+    const sr = $('#nSearch', el); if (sr) sr.oninput = keepSearch(song);
     host.onclick = e => { if (e.target.closest('#nExp')) { exportText(); return; } const b = e.target.closest('[data-nsd]'); if (!b) return; uiAsk('Delete this note?', { ok: 'DELETE', danger: 1 }).then(y => { if (y) { p.log = p.log.filter(x => x.id !== b.dataset.nsd); save(); refresh(); } }); };
   }
 
