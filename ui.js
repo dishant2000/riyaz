@@ -292,8 +292,8 @@ const runLeft = () => (Run.paused ? Run.left : Run.end - Date.now());
 /* last sitting of today that has something in it (so it can be continued instead of starting a new one) */
 function sessLast() {
   const d = S.days[dkey()]; if (!d) return null;
-  const l = sessList(d).filter(x => Object.keys(x.secs || {}).length || Object.keys(x.notes || {}).some(k => hasNote(x.notes[k])));
-  return l.length ? l[l.length - 1] : null;
+  const l = sessList(d).filter(x => (Object.keys(x.secs || {}).length || Object.keys(x.notes || {}).some(k => hasNote(x.notes[k]))));
+  const lastOne = l.length ? l[l.length - 1] : null; return lastOne && !lastOne.complete ? lastOne : null;
 }
 function sessTag(se) {
   const m = Math.round(Object.keys(se.secs || {}).reduce((a, k) => a + (se.secs[k] || 0), 0) / 60);
@@ -359,6 +359,7 @@ function runEnd(finished) {
   const lastSt = Run.list[Run.i] ? stageById(Run.list[Run.i].id).short : '';
   Run.fin = { done: !!finished, at: Date.now(), stage: lastSt, n: Run.i + (finished ? 1 : 0) };
   Run.on = false; clearInterval(Run.iv); stopRunTools();
+  if (finished) { try { const d = D(), l = sessList(d), c = l.find(x => x.id === d.cur) || l[l.length - 1]; if (c) { c.complete = true; save(); } } catch (e) { /* ignore */ } }
   try { if (Run.wl) Run.wl.release(); } catch (e) { /* ignore */ } Run.wl = null;
   drawRunbar();
   if (finished) { Chime.play('done'); toast('RIYAZ COMPLETE. Shabaash! Ab notes likh lo.'); } else toast('Riyaz roka gaya');
@@ -593,9 +594,13 @@ function stagePage(el, st) {
     '<section class="box hero head"><div class="kicker">STEP ' + st.n + ' / ' + STAGES.length + '</div><h2>' + esc(st.short) + '</h2>' +
     '<div class="stats"><div><b>' + (r && r.on ? r.min : 0) + '</b><span>PLAN MIN</span></div><div><b id="hdLog">' + fmt(d.secs[st.id] || 0) + '</b><span>TODAY</span></div></div>' +
     '<div class="row"><button class="btn hot" id="doneBtn"></button></div></section>' +
-    (st.id === 'sovt' || st.id === 'song' ? '' : '<section class="box" id="exBox"></section>') +
-    '<section class="box" id="toolBox"></section>';
-  { const eb = $('#exBox', el); if (eb) exBlock(eb, st); }   // your exercises for this stage: tick them, edit them, add your own
+    '<section class="box" id="toolBox"></section>' +
+    (st.id === 'sovt' || st.id === 'song' ? '' : '<section class="ex-fold" id="exBox"><button class="ex-open" id="exOpen" aria-expanded="false" data-noic></button><div class="box" id="exIn" hidden></div></section>');
+  { const eb = $('#exBox', el); if (eb) {   // your exercises for this stage: hidden until you open them
+    const ob = $('#exOpen', eb), inn = $('#exIn', eb), n = (S.ex[st.id] || []).length;
+    const lbl = () => { ob.textContent = 'Exercises \u00B7 ' + (S.ex[st.id] || []).length + (inn.hidden ? '  \u25B8' : '  \u25BE'); ob.setAttribute('aria-expanded', inn.hidden ? 'false' : 'true'); };
+    ob.onclick = () => { inn.hidden = !inn.hidden; if (!inn.hidden) exBlock(inn, st); lbl(); }; lbl(); void n;
+  } }
   const db = $('#doneBtn');
   const paint = () => { const x = !!D().done[st.id]; db.textContent = x ? '✔ AAJ HO GAYA' : '○ MARK DONE'; db.classList.toggle('on', x); };
   db.onclick = () => { const dd = D(); dd.done[st.id] = !dd.done[st.id]; save(); paint(); if (dd.done[st.id] && window.fxCelebrate) { fxCelebrate(db); toast('Shabash! ' + st.short + ' done \u2714'); } };
