@@ -1,3 +1,5 @@
-tanpura.js (Pa tuning): "Tanpura 10" by sankalp, Freesound #153262, CC0 (public domain).
+tanpura.js (Ma tuning) and samples/tanpura/Pa*.mp3 (Pa tuning):
+  Pa tuning is from "Tanpura 10" by sankalp, Freesound #153262, CC0 (public domain).
   https://freesound.org/people/sankalp/sounds/153262/
-  Cleaned: a voice-free ~31 s section, seamless loop, resampled to 3 keys.
+  Cleaned: a voice-free ~31 s section, seamless loop, re-pitched to 12 keys (every 3 semitones)
+  with formants and pluck speed preserved, so only a small shift is needed at runtime.
