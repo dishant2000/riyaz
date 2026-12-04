@@ -289,12 +289,22 @@ function softSay(text) {
 }
 const Run = { on: false, ask: false, askAt: 0, paused: false, list: [], i: 0, end: 0, left: 0, planned: 0, iv: null, wl: null };
 const runLeft = () => (Run.paused ? Run.left : Run.end - Date.now());
-function runStart() {
+/* last sitting of today that has something in it (so it can be continued instead of starting a new one) */
+function sessLast() {
+  const d = S.days[dkey()]; if (!d) return null;
+  const l = sessList(d).filter(x => Object.keys(x.secs || {}).length || Object.keys(x.notes || {}).some(k => hasNote(x.notes[k])));
+  return l.length ? l[l.length - 1] : null;
+}
+function sessTag(se) {
+  const m = Math.round(Object.keys(se.secs || {}).reduce((a, k) => a + (se.secs[k] || 0), 0) / 60);
+  return (se.name || new Date(se.t).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }).toUpperCase()) + (m ? ' \u00B7 ' + m + ' MIN' : '');
+}
+function runStart(cont) {
   if (Run.on) { toast('Riyaz already chal raha hai'); return; }
   const list = S.cfg.routine.filter(r => r.on && r.min > 0).map(r => ({ id: r.id, min: r.min }));
   if (!list.length) { toast('Routine me kuch ON karo aur minutes daalo'); return; }
   ac();
-  { const d = D(), l = sessList(d), c = l.find(x => x.id === d.cur) || l[l.length - 1]; const empty = c && !Object.keys(c.secs).length && !Object.keys(c.notes).some(k => hasNote(c.notes[k])); if (empty) d.cur = c.id; else sessNew(d); }
+  { const d = D(), l = sessList(d), c = l.find(x => x.id === d.cur) || l[l.length - 1]; const lastS = cont === true ? sessLast() : null; const empty = c && !Object.keys(c.secs).length && !Object.keys(c.notes).some(k => hasNote(c.notes[k])); if (lastS) d.cur = lastS.id; else if (empty) d.cur = c.id; else sessNew(d); }
   Object.assign(Run, { on: true, ask: false, paused: false, list: list, i: 0 });
   Run.iv = setInterval(() => runTick(), 250);
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { Run.wl = w; }).catch(() => { }); } catch (e) { /* ignore */ }
@@ -394,7 +404,7 @@ PAGES.today = el => {
   el.innerHTML =
     '<section class="box hero today-hero"><div class="hero-top"><div class="kicker">' + new Date().toLocaleDateString('en-IN', { weekday: 'long' }).toUpperCase() + '</div><button class="hero-link" id="guideLnk" type="button" data-noic>? HOW IT WORKS</button></div>' +
     '<h2>RIYAZ</h2><div class="stats" id="stats"></div>' +
-    '<div class="row go-row"><button class="btn hot big" id="goBtn">START \u25B6</button><button class="btn" id="zenBtn" type="button">ZEN MODE</button><span id="goInfo" class="tag"></span></div><div class="sess-list" id="sessToday"></div></section>' +
+    '<div class="row go-row"><button class="btn hot big" id="goBtn">START \u25B6</button><button class="btn" id="zenBtn" type="button">ZEN MODE</button><button class="btn" id="contBtn" type="button" hidden></button><span id="goInfo" class="tag"></span></div><div class="sess-list" id="sessToday"></div></section>' +
     '<details class="box fold" id="planD"><summary><b>PLAN</b> <span id="planSum" class="mut"></span></summary><div id="plan"></div></details>' +
     '<details class="box fold" id="heatD" open><summary><b>CALENDAR</b></summary><div id="heat"></div><div class="day-card" id="dayCard"></div></details>' +
     '<details class="box fold" id="progD"><summary><b>PROGRESS</b> <span id="progSum" class="mut"></span></summary><div id="prog" class="prog"></div></details>';
@@ -501,7 +511,8 @@ PAGES.today = el => {
   $('#guideLnk').onclick = () => setTab('guide');
   $('#sessToday').onclick = e => { if (e.target.closest('[data-sess]')) DaySheet.open(k); };
   $('#dayCard').onclick = e => { if (e.target.closest('[data-edit]')) DaySheet.open(sel); };
-  $('#goBtn').onclick = runStart;
+  $('#goBtn').onclick = () => runStart();
+  { const sl = sessLast(), cb = $('#contBtn'); if (sl && cb) { cb.hidden = false; cb.textContent = 'CONTINUE \u00B7 ' + sessTag(sl); cb.onclick = () => runStart(true); } }
   drawStats(); drawPlan(); drawStatus(); drawProg(); drawHeat(); drawDay();
 };
 
