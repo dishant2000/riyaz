@@ -3016,3 +3016,29 @@ html[data-style="brutal"] .meter .mbar{border:3px solid var(--ink)!important;bor
 .al-thp{font-size:12px;letter-spacing:.04em;opacity:.85;margin:6px 0 2px;line-height:1.4}
 .al-thp b{letter-spacing:.12em}
 .al-thn{display:block;margin-top:4px;font-size:11.5px;opacity:.8;line-height:1.35;text-transform:none}
+
+/* ===== v139: ear training body — phrase / sing / resolve: calm type, even spacing ===== */
+#e-body .fb,#f-fb{font-size:17px!important;line-height:1.4!important;font-weight:600;text-transform:none!important;padding:14px 16px!important;min-height:96px!important;margin:12px 0!important;letter-spacing:0}
+#e-body .fb small{font-size:13px!important;font-weight:500;line-height:1.45;margin-top:6px;opacity:.9}
+#e-body .tgt{height:92px;min-height:92px;display:grid;place-items:center;font-size:44px;margin:12px 0;box-sizing:border-box}
+#e-body .slots{margin:10px 0}
+.sing-cnt{text-align:center;font-size:11.5px;letter-spacing:.12em;opacity:.8;margin:2px 0 10px}
+#toolBox #e-body>.row:has(#p-len){display:grid!important;grid-template-columns:1fr 1fr;gap:10px 14px;align-items:end;margin:6px 0 14px}
+#toolBox #e-body>.row:has(#p-len)>label{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:11.5px;letter-spacing:.1em;white-space:normal}
+#toolBox #e-body>.row:has(#p-len)>label:has(#p-ms),#toolBox #e-body>.row:has(#p-len)>label:has(#p-ad),#toolBox #e-body>.row:has(#p-len)>label:has(#p-sa){grid-column:1/-1}
+#toolBox #e-body>.row:has(#p-len)>label:has(#p-ms) b{font-size:15px;letter-spacing:0}
+#toolBox #e-body>.row:has(#p-len)>label:has(input[type=checkbox]){flex-direction:row;align-items:center;gap:12px;font-size:13px;letter-spacing:.02em;text-transform:none;line-height:1.35;min-height:40px}
+#toolBox #e-body>.row:has(#p-len) #p-len{width:100%;height:44px}
+#toolBox #e-body>.row:has(#p-len) #p-ms{width:100%;margin:6px 0 0}
+#toolBox #e-body>.row:has(#p-new),#toolBox #e-body>.row:has(#s-new){display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+#toolBox #e-body>.row:has(#p-new)>.btn,#toolBox #e-body>.row:has(#s-new)>.btn{width:100%;min-height:46px;margin:0;white-space:normal;line-height:1.2;padding:6px 8px}
+#p-new,#s-new,#p-clr,#s-sa{grid-column:1/-1}
+#p-new,#s-new{min-height:52px!important}
+#toolBox #e-body>.row:has(#p-len)>label{text-align:left!important;align-items:stretch}
+#toolBox #e-body>.row:has(#p-len)>label:has(#p-ms){display:block!important;line-height:1.3}
+#toolBox #e-body>.row:has(#p-len)>label:has(#p-ms) #p-ms{display:block;margin-top:10px}
+#toolBox #e-body>.row:has(#p-len)>label:has(#p-ms) b{margin:0 4px 0 6px}
+#toolBox #e-body>.row:has(#p-len)>label:has(input[type=checkbox]){align-items:center}
+#toolBox #e-stats .row{display:flex!important;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 4px}
+#toolBox #e-stats .row .tag{flex:none;width:auto;margin:0}
+#toolBox #e-stats .row #e-reset{flex:1 1 100%;width:100%;min-height:44px;margin-top:4px;white-space:normal}
