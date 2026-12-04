@@ -100,19 +100,22 @@ function tone(freq, t, dur, vol) {
   const a = ac(); vol = vol == null ? 0.2 : vol;
   const nm = S.cfg.inst;
   if (nm && nm !== 'synth' && BUF[nm]) return sampTone(freq, t, dur, vol, INST[nm], BUF[nm]);
-  const o1 = a.createOscillator(), o2 = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter();
-  o1.type = 'sawtooth'; o2.type = 'triangle';
-  o1.frequency.value = freq; o2.frequency.value = freq; o2.detune.value = 6;
-  f.type = 'lowpass'; f.frequency.value = Math.min(freq * 7, 3500); f.Q.value = 0.7;
-  const atk = Math.min(0.02, dur / 4), rel = Math.min(0.07, dur / 3);
+  /* SOFT SYNTH: a gentle piano-like tone (sine + a few quiet harmonics, soft attack, slow natural decay), nothing buzzy */
+  const o1 = a.createOscillator(), o2 = a.createOscillator(), o3 = a.createOscillator(), g2 = a.createGain(), g3 = a.createGain(), g = a.createGain(), f = a.createBiquadFilter();
+  o1.type = 'sine'; o2.type = 'sine'; o3.type = 'sine';
+  o1.frequency.value = freq; o2.frequency.value = freq * 2; o3.frequency.value = freq * 3.01; o2.detune.value = 3;
+  g2.gain.value = 0.32; g3.gain.value = 0.1;
+  f.type = 'lowpass'; f.frequency.value = Math.min(freq * 5, 3200); f.Q.value = 0.5;
+  const atk = Math.min(0.012, dur / 4), rel = Math.min(0.14, dur / 2.5), hold = vol * 0.62;
   g.gain.setValueAtTime(0.0001, t);
   g.gain.linearRampToValueAtTime(vol, t + atk);
-  g.gain.setValueAtTime(vol, Math.max(t + atk, t + dur - rel));
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, hold), t + Math.min(0.6, dur * 0.7));
+  g.gain.setValueAtTime(Math.max(0.0002, hold), Math.max(t + atk + 0.01, t + dur - rel));
   g.gain.linearRampToValueAtTime(0.0001, t + dur);
-  o1.connect(f); o2.connect(f); f.connect(g); g.connect(NOTEBUS);
-  o1.start(t); o2.start(t); o1.stop(t + dur + 0.03); o2.stop(t + dur + 0.03);
+  o1.connect(f); o2.connect(g2); g2.connect(f); o3.connect(g3); g3.connect(f); f.connect(g); g.connect(NOTEBUS);
+  [o1, o2, o3].forEach(o => { o.start(t); o.stop(t + dur + 0.03); });
   const v = { g, o1, o2 }; VOICES.add(v);
-  o1.onended = () => { VOICES.delete(v); try { g.disconnect(); f.disconnect(); } catch (e) { /* ignore */ } };
+  o1.onended = () => { VOICES.delete(v); try { g.disconnect(); f.disconnect(); g2.disconnect(); g3.disconnect(); } catch (e) { /* ignore */ } };
   return v;
 }
 function killVoices() {
@@ -204,7 +207,7 @@ function loadTanpuraReal() {
     const D = window.TANPURA; if (!D) return Promise.resolve(false);
     const jobs = []; TPR.bufs = {};
     ['Pa', 'Ma'].forEach(k => Object.keys(D[k]).forEach(m => jobs.push(b64bufA(D[k][m]).then(ab => new Promise(r => {
-      try { a.decodeAudioData(ab, b => { try { flattenLoop(b, 1.5); b = declickLoop(a, b, 24); } catch (e) { /* keep raw */ } (TPR.bufs[k] = TPR.bufs[k] || []).push({ m: +m, buf: b }); r(); }, () => r()); } catch (e) { r(); }
+      try { a.decodeAudioData(ab, b => { if (k === 'Ma') { try { flattenLoop(b, 1.5); b = declickLoop(a, b, 24); } catch (e) { /* keep raw */ } } /* Pa = real recording, already seamless: keep its natural swell */ (TPR.bufs[k] = TPR.bufs[k] || []).push({ m: +m, buf: b }); r(); }, () => r()); } catch (e) { r(); }
     })).catch(() => {}))));
     return Promise.all(jobs).then(() => { ['Pa', 'Ma'].forEach(k => TPR.bufs[k] && TPR.bufs[k].sort((x, y) => x.m - y.m)); const ok = !!(TPR.bufs.Pa && TPR.bufs.Pa.length); if (!ok) TPR.bufs = null; return ok; });
   };
@@ -218,7 +221,7 @@ function tanpuraRealStart(gen) {
   const a = ac(), list = TPR.bufs[S.cfg.drone.tune] || TPR.bufs.Pa, sa = S.cfg.sa;
   let best = list[0]; for (const x of list) if (Math.abs(x.m - sa) < Math.abs(best.m - sa)) best = x;
   const s = a.createBufferSource(); s.buffer = best.buf; s.loop = true; s.playbackRate.value = Math.pow(2, (sa - best.m) / 12);
-  const pg = a.createGain(); pg.gain.value = 0.5; s.connect(pg); pg.connect(DR.gain); s.start(); DR.src = s; DR.rootSa = sa; DR.on = true; syncDock();
+  const pg = a.createGain(); pg.gain.value = (S.cfg.drone.tune === 'Ma' ? 0.5 : 1.4); s.connect(pg); pg.connect(DR.gain); s.start(); DR.src = s; DR.rootSa = sa; DR.on = true; syncDock();
 }
 /* ---- ambient drone: warm synthesized pads (no loops, so no pulsing) as a Sa-Pa-Sa chord with slow movement + soft reverb ---- */
 const AMB = { warm: 'WARM PAD', choir: 'AAH CHOIR', strings: 'STRING PAD', organ: 'ORGAN DRONE', halo: 'HALO PAD', reedorgan: 'SHRUTI BOX' };

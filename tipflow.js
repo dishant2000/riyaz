@@ -28,8 +28,8 @@ window.TipFlow = { sub: null };
     return null;
   }
   function hide() { if (el) { el.classList.remove('on'); setTimeout(() => { if (el && !el.classList.contains('on')) el.hidden = true; }, 350); } hideAt = 0; }
-  function show(manual) {
-    const L = list(); if (!L || !L.items.length) { hide(); return; }
+  function show(manual, L0) {
+    const L = L0 || list(); if (!L || !L.items.length) { hide(); return; }
     build(); const now = Date.now();
     if (manual) idx++; 
     const t = L.items[idx % L.items.length]; cur = t;
@@ -47,5 +47,16 @@ window.TipFlow = { sub: null };
     if (hideAt && now >= hideAt) hide();
     if (now >= nextAt && L.items.length) show(false);
   }, 1000);
-  window.TipFlow.show = () => show(true);
+  /* manual tip: the TIP button works everywhere (timer running or not) */
+  function pageList() {
+    const L = list(); if (L) return L;
+    const id = typeof TAB !== 'undefined' ? TAB : '', st = typeof stageById === 'function' ? stageById(id) : null;
+    const items = st ? ((S.focus && S.focus[id]) || []).filter(Boolean) : [];
+    return items.length ? { key: 'page:' + id, name: 'TIP \u00b7 ' + st.short, items: items } : null;
+  }
+  window.TipFlow.show = () => { const L = pageList(); if (!L) { if (typeof toast === 'function') toast('No tip here'); return; } if (ctx !== L.key) { ctx = L.key; idx = -1; } show(true, L); };
+  const fab = document.createElement('button'); fab.id = 'tipFab'; fab.type = 'button'; fab.setAttribute('data-noic', ''); fab.setAttribute('aria-label', 'Show a tip'); fab.textContent = '\u2726 TIP'; fab.hidden = true;
+  document.addEventListener('DOMContentLoaded', () => document.body.appendChild(fab)); if (document.body) document.body.appendChild(fab);
+  fab.onclick = () => window.TipFlow.show();
+  setInterval(() => { const L = pageList(); fab.hidden = !L; const tk = document.getElementById('runbar'), h = tk && !tk.hidden ? tk.offsetHeight : 0; fab.style.setProperty('--rbh', h + 'px'); }, 800);
 })();

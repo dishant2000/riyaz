@@ -8,7 +8,7 @@ PAGES.guide = el => {
     '<ol class="gsteps">' +
     step(1, 'Open the TODAY tab → press START RIYAZ', 'Put on headphones. The tanpura does not start by itself: press the TANPURA button in the top bar. That is all.') +
     step(2, 'Follow the timer and sing', 'Each stage has its own timer and a beep when the stage changes. Just do the exercise shown on screen. Do not overthink it.') +
-    step(3, 'Write one line when you finish', 'Under every stage there is a NOTES box. Write what it felt like. One line is enough, and that is how you see progress.') +
+    step(3, 'Note how it felt', 'When a stage ends, a small sheet asks how it felt. One tap or one line is enough. Past sittings live in the calendar on TODAY.') +
     '</ol><div class="row"><button class="btn hot big" id="tourGo" data-noic>\u25B6 START WALKTHROUGH (1 min)</button><button class="btn" id="tourLang" data-noic></button></div>' +
     '<p class="mut">A short guided tour of the app. Default language is Hinglish.</p></section>' +
 

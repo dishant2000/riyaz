@@ -1,5 +1,5 @@
 'use strict';
-const APP_VER = 'v85 · 4 Dec 2026';
+const APP_VER = 'v101 · 4 Dec 2026';
 /* ============ helpers ============ */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -264,6 +264,8 @@ function load() {
   return s;
 }
 let S = load();
+if (S.cfg && S.cfg.lang == null) S.cfg.lang = 'en'; /* English by default (Hinglish stays one tap away in Settings) */
+if (S.cfg && (!S.cfg.tour || typeof S.cfg.tour !== 'object')) S.cfg.tour = { lang: S.cfg.lang === 'en' ? 1 : 0, seen: false };
 let _sv = 0;
 function save() {
   S.updated = Date.now();
@@ -306,8 +308,8 @@ function sessSync(d) {
   d = d || D(); const nn = {};
   sessList(d).forEach(se => Object.keys(se.notes || {}).forEach(k => { if (hasNote(se.notes[k])) nn[k] = Object.assign({ feel: '', improve: '', next: '', rating: 0 }, se.notes[k]); }));
   d.notes = nn;
-  const ss = {}; d.sessions.forEach(se => Object.keys(se.secs || {}).forEach(k => { ss[k] = (ss[k] || 0) + se.secs[k]; }));
-  Object.keys(ss).forEach(k => { d.secs[k] = Math.max(ss[k], 0); });
+  const ss = {}; d.sessions.forEach(se => Object.keys(se.secs || {}).forEach(k => { if (se.secs[k] > 0) ss[k] = (ss[k] || 0) + se.secs[k]; }));
+  d.secs = ss;
 }
 function sessNote(id, d) { const se = sessCur(d); return se.notes[id] || (se.notes[id] = { feel: '', improve: '', next: '', rating: 0 }); }
 const sessLabel = (se, i) => se.name || ('Session ' + (i + 1));

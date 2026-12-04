@@ -8,7 +8,7 @@ function makeMeter(box, opts) {
   box.innerHTML =
     '<div class="meter"><div class="row"><button class="btn hot" id="mBtn">🎤 START MIC</button>' +
     (opts.noTarget ? '' : '<label><b>TARGET</b> <select id="mT">' + tOpts + '</select></label>') +
-    '</div><p><span class="warn">⚠ Use HEADPHONES, otherwise the tanpura leaks from the speaker into the mic and pitch detection gets confused.</span></p>' +
+    '</div><p><span class="warn">🎧 Headphones on</span></p>' +
     '<div class="mread"><div id="mN" class="mnote">--</div><div><div id="mHz" class="big">-- HZ</div><div id="mC" class="big">-- ¢</div></div></div>' +
     '<div class="mlev" title="Mic input level"><i id="mLev"></i></div>' +
     '<div class="mbar"><i class="band"></i><i class="mid"></i><b id="mNeedle"></b></div>' +
@@ -96,7 +96,7 @@ function takePlayer(url, nm) {
 
 function recorderWidget(box) {
   box.innerHTML = '<div class="row"><button class="btn hot" data-r="rec">● REC</button><button class="btn" data-r="stop" disabled>■ STOP</button><span class="tag" data-r="t">00:00</span></div>' +
-    '<p class="mut">Recordings only last for this session. DOWNLOAD before you refresh.</p><div data-r="list"></div>';
+    '<div data-r="list"></div>';
   let mr = null, stream = null, chunks = [], t0 = 0, iv = 0;
   const q = k => box.querySelector('[data-r="' + k + '"]');
   async function start() {
@@ -129,15 +129,19 @@ TOOLS.breath = box => {
   box.innerHTML =
     '<h4>BREATH PACER</h4><div class="pacer"><div class="pfill" id="pf"></div><div class="pphase" id="pp">READY</div></div>' +
     '<div class="row">' + Object.keys(P).map(k => '<button class="btn sm" data-p="' + esc(k) + '">' + esc(k) + '</button>').join('') + '</div>' +
-    '<div class="row"><label>IN <input id="bi" type="number" step="0.5" min="0" value="4"></label><label>HOLD <input id="bh" type="number" step="0.5" min="0" value="0"></label><label>OUT <input id="bo" type="number" step="0.5" min="0" value="8"></label><label>HOLD <input id="bh2" type="number" step="0.5" min="0" value="0"></label>' +
-    '<label><input type="checkbox" id="bc" checked> CUE BEEP</label><label><input type="checkbox" id="bv" ' + (S.cfg.breathVoice === false ? '' : 'checked') + '> SOFT VOICE</label></div>' +
+    '<div class="num4"><label>IN <input id="bi" type="number" step="0.5" min="0" value="4"></label><label>HOLD <input id="bh" type="number" step="0.5" min="0" value="0"></label><label>OUT <input id="bo" type="number" step="0.5" min="0" value="8"></label><label>HOLD <input id="bh2" type="number" step="0.5" min="0" value="0"></label></div>' +
+    '<div class="row">' +
+    '<label><input type="checkbox" id="bc" checked> CUE BEEP</label><label><input type="checkbox" id="bv" ' + (S.cfg.breathVoice === false ? '' : 'checked') + '> VOICE</label><select class="vcSel" id="bvs" aria-label="Voice"></select></div>' +
     '<div class="row"><button class="btn hot" id="bs">START ▶</button><span class="tag" id="bcnt">CYCLES 0</span></div><hr>' +
-    '<h4>ONE-BREATH CHALLENGE</h4><p>Sa Re Ga Ma Pa Dha Ni Sa\' → Sa\' Ni Dha Pa Ma Ga Re Sa. Sing the whole cycle in one breath, again and again. Press STOP when the breath runs out.</p>' +
+    '<h4>ONE-BREATH CHALLENGE</h4><p class="mut">Whole cycle, one breath.</p>' +
     '<div class="bigtime" id="sw">0.0s</div><div class="row"><button class="btn hot" id="ss">START ▶</button><span class="tag" id="sbest">BEST ' + (S.best.breath || 0).toFixed(1) + 's</span><span class="tag" id="slast">LAST --</span></div>';
   box.querySelector('.row').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; const v = P[b.dataset.p]; $('#bi', box).value = v[0]; $('#bh', box).value = v[1]; $('#bo', box).value = v[2]; $('#bh2', box).value = v[3]; if (run) { stopP(); startP(); } };
   let run = null, swT = 0, swIv = 0;
   /* soft spoken cue for every phase, so you can read the tips while breathing */
   const bSay = nm => {
+    VoiceClips.play({ INHALE: 'in', HOLD: 'hold', EXHALE: 'out' }[nm] || 'hold').then(ok => { if (!ok && !bSay.warned) { bSay.warned = 1; toast('Voice clips could not load'); } });
+  };
+  const bSayTTS = nm => {
     try {
       const ss = window.speechSynthesis; if (!ss) return;
       const vs = ss.getVoices() || [], lg = v => (v.lang || '').replace('_', '-'), want = (S.ear && S.ear.pocket && S.ear.pocket.voice) || '';
@@ -147,23 +151,31 @@ TOOLS.breath = box => {
       u.rate = 0.8; u.volume = 0.7; u.pitch = 0.95; ss.cancel(); ss.speak(u);
     } catch (e) { /* ignore */ }
   };
+  VoiceClips.bind($('#bvs', box));
   $('#bv', box).onchange = e => { S.cfg.breathVoice = e.target.checked; save(); if (!e.target.checked) { try { speechSynthesis.cancel(); } catch (x) { /* ignore */ } } };
   function stopP() { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* ignore */ } if (run) cancelAnimationFrame(run.raf); run = null; $('#bs', box).textContent = 'START ▶'; $('#pf', box).style.width = '0'; $('#pp', box).textContent = 'READY'; }
   function startP() {
-    const seq = [['INHALE', +$('#bi', box).value], ['HOLD', +$('#bh', box).value], ['EXHALE', +$('#bo', box).value], ['HOLD', +$('#bh2', box).value]].filter(x => x[1] > 0);
-    if (!seq.length) { toast('Timings daalo'); return; }
-    ac(); const cyc = seq.reduce((a, x) => a + x[1], 0);
+    const raw = [['INHALE', +$('#bi', box).value], ['HOLD', +$('#bh', box).value], ['EXHALE', +$('#bo', box).value], ['HOLD', +$('#bh2', box).value]].filter(x => x[1] > 0);
+    if (!raw.length) { toast('Timings daalo'); return; }
+    ac();
+    /* every IN / OUT starts with a 2 s spoken cue (the voice needs a moment to be heard), THEN the counter runs: counts UP while breathing in, DOWN while breathing out */
+    const voice = () => $('#bv', box).checked, LEAD_S = 2;
+    const seq = raw.map(x => ({ nm: x[0], len: x[1], lead: voice() && x[0] !== 'HOLD' && x[1] >= 1.5 ? LEAD_S : 0 }));
+    const cyc = seq.reduce((a, x) => a + x.lead + x.len, 0);
     run = { t0: performance.now(), seq: seq, cyc: cyc, last: -1, raf: 0 }; $('#bs', box).textContent = 'STOP ■';
     const frame = now => {
       if (!run) return;
-      const t = (now - run.t0) / 1000; let r = t % run.cyc, i = 0;
-      while (i < run.seq.length - 1 && r >= run.seq[i][1]) { r -= run.seq[i][1]; i++; }
-      const nm = run.seq[i][0], len = run.seq[i][1], p = clamp(r / len, 0, 1);
-      let lvl; if (nm === 'INHALE') lvl = p; else if (nm === 'EXHALE') lvl = 1 - p; else lvl = (i > 0 && run.seq[i - 1][0] === 'INHALE') ? 1 : 0;
+      const t = (now - run.t0) / 1000, k = Math.floor(t / run.cyc); let r = t - k * run.cyc, i = 0;
+      while (i < run.seq.length - 1 && r >= run.seq[i].lead + run.seq[i].len) { r -= run.seq[i].lead + run.seq[i].len; i++; }
+      const s = run.seq[i], inLead = r < s.lead, e = inLead ? 0 : r - s.lead, p = clamp(e / s.len, 0, 1), prev = run.seq[(i + run.seq.length - 1) % run.seq.length];
+      let lvl; if (s.nm === 'INHALE') lvl = inLead ? 0 : p; else if (s.nm === 'EXHALE') lvl = inLead ? 1 : 1 - p; else lvl = prev.nm === 'INHALE' ? 1 : 0;
       $('#pf', box).style.width = (lvl * 100) + '%';
-      $('#pp', box).textContent = nm + ' ' + Math.ceil(len - r);
-      $('#bcnt', box).textContent = 'CYCLES ' + Math.floor(t / run.cyc);
-      if (i !== run.last) { run.last = i; if ($('#bc', box).checked) beep(nm === 'INHALE' ? 520 : nm === 'EXHALE' ? 330 : 420, 0.08, 0.06); if ($('#bv', box).checked && len >= 1.5) bSay(nm); }
+      const word = s.nm === 'INHALE' ? 'BREATHE IN' : s.nm === 'EXHALE' ? 'BREATHE OUT' : 'HOLD';
+      let n; if (s.nm === 'EXHALE') n = Math.max(1, Math.ceil(s.len - e)); else n = Math.min(Math.ceil(s.len), Math.floor(e) + 1); /* in/hold count up, out counts down */
+      $('#pp', box).textContent = inLead ? word + ' \u2026' : word + '  ' + n;
+      $('#bcnt', box).textContent = 'CYCLES ' + k;
+      const key = k * run.seq.length + i;
+      if (key !== run.last) { run.last = key; if ($('#bc', box).checked) beep(s.nm === 'INHALE' ? 520 : s.nm === 'EXHALE' ? 330 : 420, 0.08, 0.06); if (voice() && s.len >= 1.5) bSay(s.nm); }
       run.raf = requestAnimationFrame(frame);
     };
     run.raf = requestAnimationFrame(frame);
@@ -185,8 +197,8 @@ TOOLS.breath = box => {
 TOOLS.stable = box => {
   box.innerHTML =
     '<h4>REFERENCE</h4><div class="row"><button class="btn" data-t="0">PLAY Sa 5s</button><button class="btn" data-t="7">PLAY Pa 5s</button><button class="btn" data-t="12">PLAY Sa\' 5s</button><button class="btn sm" data-t="stop">SILENCE</button></div>' +
-    '<p class="mut">Start the TANPURA from the top bar, close your eyes and hold Sa. Then turn the mic on and see how stable the pitch is.</p>' +
-    '<h4>LIVE PITCH METER</h4><div id="mt"></div><h4>SELF-CHECK</h4><div id="cl"></div>';
+    '<p class="mut">Tanpura on, hold Sa, mic on.</p>' +
+    '<h4>LIVE PITCH METER</h4><div id="mt"></div><details class="al-more"><summary>SELF-CHECK</summary><div id="cl"></div></details>';
   box.querySelector('.row').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; if (b.dataset.t === 'stop') killVoices(); else refTone(+b.dataset.t, 5); };
   const mc = makeMeter($('#mt', box), { target: 0 });
   chkList($('#cl', box), 'stable', ['Is the pitch stable?', 'Is the tone consistent?', 'Is the jaw relaxed?', 'Can I repeat the same sound?']);
@@ -204,7 +216,7 @@ TOOLS.sovt = box => {
   const pick = new Set(Array.isArray(d.sovtPick) ? d.sovtPick.filter(id => list.some(e => e.id === id)) : sugg);
   const GL = { a: 7, b: 12, c: 4 };
   box.innerHTML =
-    '<h4>10 SOVT EXERCISES (GUIDED)</h4><p class="mut">Four exercises are suggested for today (marked ★ TODAY, they change daily). You can choose your own: press ☆ in any exercise to add or remove it from today. When the timer ends the exercise checkbox is ticked automatically. You can edit the list in the EXERCISES box above.</p>' +
+    '<h4>10 SOVT EXERCISES (GUIDED)</h4><p class="mut">★ = today’s picks. ☆ to add or remove.</p>' +
     '<div class="row"><label>GLIDE SPEED <select id="gs"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label><label>REF Sa LENGTH <select id="rl"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label><button class="btn sm" data-g="s">SILENCE</button><button class="btn sm" data-pkr="1" data-noic>↺ SUGGESTED FOR TODAY</button></div>' +
     '<div class="sv-bar"><div class="sv-seg"><button class="btn sm" data-sv="one" data-noic>ONE BY ONE</button><button class="btn sm" data-sv="list" data-noic>LIST</button></div><span class="sv-nav"><button class="btn sm" data-svn="-1" data-noic aria-label="Previous exercise">‹</button><b class="sv-pg">1 / 1</b><button class="btn sm" data-svn="1" data-noic aria-label="Next exercise">›</button></span></div>' +
     '<div class="sv-track" id="svT">' + list.map(e => '<details class="gcard ' + (pick.has(e.id) ? 'pick' : '') + '" ' + (pick.has(e.id) ? 'open' : '') + '><summary><b>' + esc(e.name) + '</b> ' + (pick.has(e.id) ? '<span class="tag today">★ AAJ</span> ' : '') + '<span class="tag">' + (e.sec || 30) + 's</span></summary>' +
@@ -215,6 +227,7 @@ TOOLS.sovt = box => {
     '<h4 class="sv-mh">LIVE PITCH METER (retest: Sa hold)</h4><div id="mt"></div>' +
     '<hr><h4>BEFORE → AFTER</h4><table class="plan"><tr><td></td><td><b>BEFORE</b></td><td><b>AFTER</b></td><td><b>Δ</b></td></tr>' +
     MET.map(m => '<tr><td>' + m[1] + '</td><td><select data-ba="b.' + m[0] + '">' + opt(d.sovt.b[m[0]]) + '</select></td><td><select data-ba="a.' + m[0] + '">' + opt(d.sovt.a[m[0]]) + '</select></td><td id="dl-' + m[0] + '">-</td></tr>').join('') + '</table>';
+  { const rw = $('#gs', box) && $('#gs', box).closest('.row'); if (rw) ToolSheet.mount(box, rw, { title: 'SOVT SETTINGS', chips: [{ t: () => 'Glide ' + $('#gs').value + 's', f: 'gs' }, { t: () => 'Ref Sa ' + $('#rl').value + 's', f: 'rl' }] }); }
   /* timer row first, text below: the timer is the first thing you see on a small screen */
   box.querySelectorAll('details.gcard').forEach(c => { const r = c.querySelector('.row'), p = c.querySelector('p'); if (r && p) c.insertBefore(r, p); });
   const track = $('#svT', box), view = () => (S.cfg.sovtView === 'list' ? 'list' : 'one');
@@ -245,8 +258,8 @@ TOOLS.sovt = box => {
       box.querySelectorAll('details.gcard').forEach((c, i) => { const id = list[i].id, on = pick.has(id); c.classList.toggle('pick', on); const sm = c.querySelector('summary'); const tg = sm.querySelector('.tag.today'); if (on && !tg) sm.querySelector('b').insertAdjacentHTML('afterend', ' <span class="tag today">★ AAJ</span>'); else if (!on && tg) tg.remove(); const pb = c.querySelector('.pkb'); pb.textContent = on ? '★ TODAY' : '☆ ADD TO TODAY'; pb.setAttribute('aria-pressed', on); }); applyView();
       return;
     }
-    if (b.dataset.rf != null) { refTone(+b.dataset.rf, +($('#rl', box).value) || 5); return; }
-    if (b.dataset.gl) { const sec = +$('#gs', box).value; killVoices(); glidePath([{ semi: 0 }, { semi: GL[b.dataset.gl], sec: sec }, { semi: 0, sec: sec }]); return; }
+    if (b.dataset.rf != null) { refTone(+b.dataset.rf, +($('#rl').value) || 5); return; }
+    if (b.dataset.gl) { const sec = +$('#gs').value; killVoices(); glidePath([{ semi: 0 }, { semi: GL[b.dataset.gl], sec: sec }, { semi: 0, sec: sec }]); return; }
     if (b.dataset.ps) { const q = tm[b.dataset.ps]; if (!q) return; if (q.pa) { q.end = Date.now() + q.pa; q.pa = 0; b.textContent = '❚❚ PAUSE'; } else { q.pa = Math.max(0, q.end - Date.now()); b.textContent = '▶ RESUME'; } if (TipFlow.sub && TipFlow.sub.id === b.dataset.ps) TipFlow.sub.paused = !!q.pa; return; }
     const id = b.dataset.tm; if (!id) return;
     if (tm[id]) { stopT(id); return; }
@@ -259,7 +272,7 @@ TOOLS.sovt = box => {
       const left = Math.max(0, Math.ceil((q.end - Date.now()) / 1000));
       const v = box.querySelector('[data-tv="' + id + '"]'); if (v) v.textContent = fmt(left);
       if (left <= 0) {
-        stopT(id); if (typeof SFX !== 'undefined') SFX.play('subend'); else beep(880, 0.15, 0.1);
+        stopT(id); if (typeof Chime !== 'undefined') Chime.play('sub'); else if (typeof SFX !== 'undefined') SFX.play('subend'); else beep(880, 0.15, 0.1);
         D().ex[id] = true; save();
         const c = document.querySelector('[data-ex="' + id + '"]'); if (c) c.checked = true;
         if (view() === 'one') { const v = vis(), k = v.findIndex(x => x.querySelector('[data-tm]').dataset.tm === id); if (k >= 0 && k < v.length - 1) setTimeout(() => goto(k + 1), 900); }

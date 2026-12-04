@@ -20,17 +20,28 @@ function buildTabs() {
 }
 function navOpen() { document.body.classList.add('nav-open'); $('#navScrim').hidden = false; $('#menuBtn').setAttribute('aria-expanded', 'true'); }
 function navClose() { document.body.classList.remove('nav-open'); $('#navScrim').hidden = true; $('#menuBtn').setAttribute('aria-expanded', 'false'); }
+/* long reading pages: every box becomes a closed fold (one heading per line), the person opens only what they need */
+function foldBoxes(root) {
+  root.querySelectorAll(':scope>section.box:not(.hero)').forEach((b, i) => {
+    let h = b.querySelector(':scope>h2,:scope>h3'), nested = false; if (!h) { h = b.querySelector('h3,h2'); nested = true; } if (!h) return;
+    const d = document.createElement('details'); d.className = 'box fold'; const sm = document.createElement('summary'); sm.innerHTML = '<b>' + h.innerHTML + '</b>';
+    if (nested) h.classList.add('fold-nh'); else h.remove(); const w = document.createElement('div'); while (b.firstChild) w.appendChild(b.firstChild); d.appendChild(sm); d.appendChild(w); b.replaceWith(d);
+  });
+}
 function setTab(id, push) {
   if (id === 'data') id = 'settings';
   if (!PAGES[id]) id = 'today';
   if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
+  if (window.ToolSheet) ToolSheet.clear();
   TAB = id;
   if (push !== false && location.hash.slice(1) !== id) location.hash = id;
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id));
   { const t = TABS.find(x => x.id === id), pt = $('#pageTitle'); if (pt && t) pt.textContent = t.label.replace(/^\d\s/, ''); }
   main.innerHTML = ''; main.classList.remove('stagepg');
   try { cleanup = PAGES[id](main) || null; } catch (e) { console.error(e); main.innerHTML = '<section class="box"><h2>ERROR</h2><pre>' + esc(e.stack || e) + '</pre></section>'; }
-  pageHero(id); if (window.sfxNav) sfxNav();
+  pageHero(id);
+  if (id === 'tips' || id === 'guide') foldBoxes(main);
+  if (window.sfxNav) sfxNav();
   if (window.fxCount) fxCount(main);
   window.scrollTo(0, 0);
   main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter'); clearTimeout(window._enT); window._enT = setTimeout(() => main.classList.remove('enter'), 650);
@@ -217,13 +228,15 @@ function buildDock() {
   $('#runbar').onclick = e => {
     const b2 = e.target.closest('[data-r]'); if (!b2) return;
     const a = b2.dataset.r;
-    if (a === 'pause') runPause(); else if (a === 'plus') runPlus(); else if (a === 'skip') runFinish(false); else if (a === 'stop') runStop(); else if (a === 'close') { Run.fin = null; drawRunbar(); } else if (a === 'again') { Run.fin = null; drawRunbar(); runStart(); } else if (a === 'next') runFinish(true); else if (a === 'ext1') runExtend(1); else if (a === 'ext2') runExtend(2); else if (a === 'ext5') runExtend(5);
+    if (a === 'more') { const rb = $('#runbar'); rb.dataset.more = rb.dataset.more === '1' ? '0' : '1'; drawRunbar(); } else if (a === 'voice') { S.cfg.runVoice = S.cfg.runVoice === false; save(); drawRunbar(); toast('Voice ' + (S.cfg.runVoice === false ? 'off' : 'on')); } else if (a === 'pause') runPause(); else if (a === 'plus') runPlus(); else if (a === 'skip') runFinish(false); else if (a === 'stop') runStop(); else if (a === 'close') { Run.fin = null; drawRunbar(); } else if (a === 'again') { Run.fin = null; drawRunbar(); runStart(); } else if (a === 'next') runFinish(true); else if (a === 'ext1') runExtend(1); else if (a === 'ext2') runExtend(2); else if (a === 'ext5') runExtend(5);
   };
   /* language: HINGLISH (default) / ENGLISH. Same control in the top bar and in Settings; reloads so every section re-renders */
   const langSet = v => { S.cfg.lang = v === 'en' ? 'en' : 'hi'; try { TOUR.setLang(S.cfg.lang === 'en' ? 1 : 0); } catch (x) { /* ignore */ } save(); toast(S.cfg.lang === 'en' ? 'Switching to English...' : 'Hinglish me badal rahe hain...'); setTimeout(() => location.reload(), 350); };
   document.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('langSel')) langSet(e.target.value); });
   const langInit = () => document.querySelectorAll('.langSel').forEach(s => { s.value = S.cfg.lang === 'en' ? 'en' : 'hi'; });
   langInit(); window.langInit = langInit;
+  if (!['harmonium', 'piano', 'epiano', 'synth'].includes(S.cfg.inst)) { S.cfg.inst = 'harmonium'; save(); }
+  { const dr = S.cfg.drone; if (dr.amb && !['reedorgan', 'warm', 'choir'].includes(dr.amb)) { dr.amb = ''; dr.real = true; save(); } else if (!dr.amb && !dr.real && !dr.useFile) { dr.real = true; save(); } }
   const inst = $('#instSel'); inst.value = S.cfg.inst || 'harmonium';
   const loadNow = (preview) => {
     if (S.cfg.inst === 'synth') { instStatus('SYNTH'); if (preview) refTone(0, 1); return; }
@@ -261,6 +274,16 @@ function syncDock() {
 }
 
 /* ---------- 30-min runner ---------- */
+/* soft spoken cue (one calm voice) so you never need to look at the screen */
+function softSay(text) {
+  try {
+    const ss = window.speechSynthesis; if (!ss || S.cfg.runVoice === false) return;
+    const vs = ss.getVoices() || [], lg = v => (v.lang || '').replace('_', '-'), want = (S.ear && S.ear.pocket && S.ear.pocket.voice) || '';
+    const pv = vs.find(v => v.name === want) || vs.find(v => /^en-IN/i.test(lg(v))) || vs.find(v => /^hi/i.test(lg(v))) || vs.find(v => /^en/i.test(lg(v))) || null;
+    const u = new SpeechSynthesisUtterance(text); if (pv) { u.voice = pv; u.lang = lg(pv); } else u.lang = 'en-IN';
+    u.rate = 0.82; u.volume = 0.75; u.pitch = 0.95; ss.cancel(); ss.speak(u);
+  } catch (e) { /* ignore */ }
+}
 const Run = { on: false, ask: false, askAt: 0, paused: false, list: [], i: 0, end: 0, left: 0, planned: 0, iv: null, wl: null };
 const runLeft = () => (Run.paused ? Run.left : Run.end - Date.now());
 function runStart() {
@@ -272,21 +295,27 @@ function runStart() {
   Object.assign(Run, { on: true, ask: false, paused: false, list: list, i: 0 });
   Run.iv = setInterval(() => runTick(), 250);
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { Run.wl = w; }).catch(() => { }); } catch (e) { /* ignore */ }
-  runStage(0);
+  Run.i = 0; Run.paused = true; Run.left = 0; drawRunbar();
+  CountIn(() => { Run.paused = false; runStage(0); });
 }
 function runStage(i) {
   Run.i = i; const it = Run.list[i];
   Run.planned = it.min * 60; Run.end = Date.now() + Run.planned * 1000; Run.paused = false; Run.ask = false; Run.left = Run.planned * 1000;
-  SFX.play('stage');
+  Run.half = false; Run.tk = 99;
+  Chime.play('start');
   drawRunbar(); setTab(it.id);
 }
 function runTick() {
   if (!Run.on) return;
   const left = runLeft();
   if (left <= 0 && !Run.paused) {
-    if (!Run.ask) { Run.ask = true; Run.askAt = Date.now(); SFX.play('stageend'); drawRunbar(); }
-    else if (Date.now() - Run.askAt > 20000) { Run.askAt = Date.now(); SFX.play('cue', 740); }   // gentle reminder every 20s
+    if (!Run.ask) { Run.ask = true; Run.askAt = Date.now(); Chime.play('end'); drawRunbar(); }
+    else if (Date.now() - Run.askAt > 20000) { Run.askAt = Date.now(); Chime.play('half'); }   // gentle reminder every 20s
     return;
+  }
+  if (!Run.paused) {
+    if (!Run.half && Run.planned >= 120 && left <= Run.planned * 500) { Run.half = true; Chime.play('half'); }
+    const ls = Math.ceil(left / 1000); if (ls <= 3 && ls >= 1 && ls < Run.tk) { Run.tk = ls; Chime.play('tick'); }
   }
   const t = $('#runT'); if (t) t.textContent = fmt(Math.ceil(left / 1000));
   const b = $('#runBar'); const pc = clamp(100 - left / (Run.planned * 10), 0, 100); if (b) b.style.width = pc + '%';
@@ -313,8 +342,9 @@ function runEnd(finished) {
   Run.on = false; clearInterval(Run.iv);
   try { if (Run.wl) Run.wl.release(); } catch (e) { /* ignore */ } Run.wl = null;
   drawRunbar();
-  if (finished) { fanfare(); toast('RIYAZ COMPLETE. Shabaash! Ab notes likh lo.'); } else toast('Riyaz roka gaya');
+  if (finished) { Chime.play('done'); toast('RIYAZ COMPLETE. Shabaash! Ab notes likh lo.'); } else toast('Riyaz roka gaya');
   if (TAB === 'today' || TAB === 'settings') setTab(TAB, false);
+  setTimeout(() => { if (typeof NoteSheet !== 'undefined' && NoteSheet.end) NoteSheet.end(); }, finished ? 1800 : 400);
 }
 function zenLine() {
   let z = document.getElementById('zenLine');
@@ -339,18 +369,19 @@ function drawRunbar() {
     return;
   }
   r.classList.remove('ended'); Run.fin = null;
-  const it = Run.list[Run.i], st = stageById(it.id), nx = Run.list[Run.i + 1];
+  const it = Run.list[Run.i], st = stageById(it.id), nx = Run.list[Run.i + 1], nxs = nx ? stageById(nx.id).short : '';
   r.hidden = false; r.classList.toggle('ask', !!Run.ask); r.classList.toggle('paused', !!Run.paused);
-  const askRow = Run.ask ? '<div class="rb-ask"><b>TIME\u2019S UP for ' + esc(st.short) + '. What next?</b>' +
-    '<button class="btn hot" data-r="next">' + (nx ? 'NEXT STAGE \u2192 ' + esc(stageById(nx.id).short) + ' (' + nx.min + ' MIN)' : 'FINISH RIYAZ \u2713') + '</button>' +
-    '<button class="btn sm" data-r="ext1">+1 MIN</button><button class="btn sm" data-r="ext2">+2 MIN</button><button class="btn sm" data-r="ext5">+5 MIN</button></div>' : '';
-  r.innerHTML = '<div class="rb-main"><span class="tag inv">RIYAZ ' + (Run.i + 1) + '/' + Run.list.length + '</span>' +
-    '<b class="rb-name">' + esc(st.n + ' \u00B7 ' + st.short) + '</b><span id="runT" class="rb-time">' + fmt(Math.max(0, Math.ceil(runLeft() / 1000))) + '</span>' +
-    (Run.ask ? '' : '<button class="btn sm" data-r="pause">' + (Run.paused ? 'RESUME \u25B6' : 'PAUSE \u275A\u275A') + '</button>' +
-    '<button class="btn sm" data-r="plus">+1 MIN</button><button class="btn sm" data-r="skip">SKIP \u25B6\u25B6</button>') +
-    '<button class="btn sm ' + (Run.ask ? '' : 'hot') + '" data-r="stop">STOP \u25A0</button></div>' + askRow +
-    '<div class="rb-bar"><i id="runBar"></i></div><div class="rb-next">' +
-    (nx ? 'NEXT \u2192 ' + esc(stageById(nx.id).short) + ' (' + nx.min + ' MIN)' : 'LAST STAGE') + '</div>';
+  const open = r.dataset.more === '1';
+  if (Run.ask) {
+    r.innerHTML = '<button class="rb-go" data-r="next" data-noic>' + (nx ? esc(nxs) + ' \u2192' : 'FINISH \u2713') + '</button>' +
+      '<div class="rb-chips"><span>' + esc(st.short) + ' done</span><button class="btn sm" data-r="ext1">+1</button><button class="btn sm" data-r="ext2">+2</button><button class="btn sm" data-r="ext5">+5</button><button class="btn sm" data-r="stop">END</button></div>';
+  } else {
+    r.innerHTML = '<div class="rb-main"><button class="rb-pp" data-r="pause" data-noic aria-label="' + (Run.paused ? 'Resume' : 'Pause') + '">' + (Run.paused ? '\u25B6' : '\u275A\u275A') + '</button>' +
+      '<div class="rb-c"><b class="rb-name">' + esc(st.short) + '</b><small>' + (Run.i + 1) + '/' + Run.list.length + (nx ? ' \u00B7 ' + esc(nxs) + ' next' : '') + '</small></div>' +
+      '<span id="runT" class="rb-time">' + fmt(Math.max(0, Math.ceil(runLeft() / 1000))) + '</span><button class="rb-more" data-r="more" data-noic aria-label="More">\u22EF</button></div>' +
+      (open ? '<div class="rb-chips"><button class="btn sm" data-r="plus">+1 MIN</button><button class="btn sm" data-r="skip">SKIP</button><button class="btn sm" data-r="stop">END</button></div>' : '') +
+      '<div class="rb-bar"><i id="runBar"></i></div>';
+  }
   runTick();
 }
 
@@ -358,19 +389,19 @@ function drawRunbar() {
 PAGES.today = el => {
   const k = dkey();
   el.innerHTML =
-    '<section class="box hero"><div class="kicker">' + k + ' · ' + new Date().toLocaleDateString('en-IN', { weekday: 'long' }).toUpperCase() + '</div>' +
-    '<h2>TODAY\u2019S RIYAZ</h2><p class="hint">First time? Read the <a href="#guide">GUIDE</a> (2 min). Daily routine: press START, follow the timer, sing, write notes.</p><div class="stats" id="stats"></div>' +
-    '<div class="row"><button class="btn hot big" id="goBtn">START RIYAZ ▶</button><span id="goInfo" class="tag"></span></div></section>' +
-    '<section class="box"><h3>ROUTINE PLANNER</h3><p class="mut">Only stages that are ON run in the timer. You can change the order and minutes.</p><div id="plan"></div></section>' +
-    '<div class="grid2"><section class="box"><h3>TODAY\u2019S STATUS</h3><div id="status"></div></section>' +
-    '<section class="box"><h3>PICHLE 5 HAFTE</h3><div id="heat"></div></section></div>';
+    '<section class="box hero"><div class="kicker">' + new Date().toLocaleDateString('en-IN', { weekday: 'long' }).toUpperCase() + '</div>' +
+    '<h2>RIYAZ</h2><div class="stats" id="stats"></div>' +
+    '<div class="row"><button class="btn hot big" id="goBtn">START \u25B6</button><span id="goInfo" class="tag"></span></div><div class="sess-list" id="sessToday"></div></section>' +
+    '<details class="box fold" id="planD"><summary><b>PLAN</b> <span id="planSum" class="mut"></span></summary><div id="plan"></div></details>' +
+    '<details class="box fold" id="heatD" open><summary><b>CALENDAR</b></summary><div id="heat"></div><div class="day-card" id="dayCard"></div></details>' +
+    '<details class="box fold" id="progD"><summary><b>PROGRESS</b> <span id="progSum" class="mut"></span></summary><div id="prog" class="prog"></div></details>';
 
   function drawStats() {
     let wk = 0; const d = new Date();
     for (let i = 0; i < 7; i++) { wk += daySecs(dkey(d)); d.setDate(d.getDate() - 1); }
-    $('#stats').innerHTML = '<div><b>' + streak() + '</b><span>DAY STREAK</span></div><div><b>' + Math.round(daySecs(k) / 60) + '</b><span>MIN AAJ</span></div><div><b>' + Math.round(wk / 60) + '</b><span>MIN IS HAFTE</span></div>';
+    $('#stats').innerHTML = '<div><b>' + streak() + '</b><span>STREAK</span></div><div><b>' + Math.round(daySecs(k) / 60) + '</b><span>MIN TODAY</span></div><div><b>' + Math.round(wk / 60) + '</b><span>THIS WEEK</span></div>';
     const tot = S.cfg.routine.filter(r => r.on).reduce((a, r) => a + (+r.min || 0), 0);
-    $('#goInfo').textContent = tot + ' MIN · ' + S.cfg.routine.filter(r => r.on && r.min > 0).length + ' STAGES';
+    $('#goInfo').textContent = tot + ' MIN'; const ps = $('#planSum'); if (ps) ps.textContent = '\u00B7 ' + tot + ' min \u00B7 ' + S.cfg.routine.filter(r => r.on && r.min > 0).length + ' stages';
   }
   function fit(T) {
     const it = S.cfg.routine.filter(r => r.on && r.min > 0); const sum = it.reduce((a, r) => a + r.min, 0); if (!sum) return;
@@ -390,59 +421,63 @@ PAGES.today = el => {
     }).join('') + '</table><div class="row"><span class="tag big">TOTAL ' + total + ' MIN</span><button class="btn" data-fit="30">FIT TO 30</button><button class="btn" data-fit="20">FIT TO 20</button><button class="btn" data-fit="10">LIGHT DAY (10)</button><button class="btn sm" data-reset="1">RESET DEFAULT</button></div>';
     drawStats();
   }
+  const hm2 = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  const seMin = se => Math.round(Object.values(se.secs || {}).reduce((a, b) => a + b, 0) / 60);
+  function sessRows(key, edit) {
+    const x = S.days[key], L = x ? sessList(x).filter(se => Object.keys(se.secs || {}).length) : [];
+    return L.map((se, i) => '<div class="sr"><span class="sr-t">' + hm2(se.t) + '</span><b>' + esc(se.name || 'Session ' + (i + 1)) + '</b><span class="sr-m">' + seMin(se) + ' min</span>' +
+      '<span class="sr-s">' + Object.keys(se.secs).filter(id => se.secs[id] > 0 && stageById(id)).map(id => esc(stageById(id).short)).join(' \u00B7 ') + '</span></div>').join('') || '<div class="sr none">No riyaz logged</div>';
+  }
   function drawStatus() {
-    const d = D();
-    $('#status').innerHTML = '<ul class="status">' + S.cfg.routine.filter(r => r.on).map(r => {
-      const st = stageById(r.id), done = d.done[r.id], n = d.notes[r.id];
-      return '<li class="' + (done ? 'done' : '') + '"><button class="btn sm ' + (done ? 'on' : '') + '" data-done="' + r.id + '">' + (done ? '✔' : '○') + '</button> <a href="#' + r.id + '"><b>' + st.n + ' ' + esc(st.short) + '</b></a> <span class="tag">' + fmt(d.secs[r.id] || 0) + '</span>' +
-        (n && n.feel ? '<div class="snip">“' + esc(n.feel.slice(0, 90)) + '”</div>' : '') + '</li>';
-    }).join('') + '</ul>';
+    const h = $('#sessToday');
+    h.innerHTML = '<div class="sr-h"><b>TODAY\u2019S SESSIONS</b><button class="btn sm" data-sess="1" data-noic>' + (S.days[k] && sessList(S.days[k]).some(se => Object.keys(se.secs || {}).length) ? '\u270E EDIT' : '+ ADD ONE') + '</button></div>' + sessRows(k);
   }
+  /* PROGRESS: last 7 days vs goal, week-over-week, stage balance, mood */
+  function drawProg() {
+    const goal = Math.max(5, S.cfg.routine.filter(r => r.on).reduce((a, r) => a + (+r.min || 0), 0)), td = new Date(); td.setHours(0, 0, 0, 0);
+    const day = n => { const d = new Date(td); d.setDate(d.getDate() - n); return d; };
+    const wk = [], per = {}; let thisW = 0, lastW = 0, act = 0, rs = 0, rn = 0;
+    for (let i = 6; i >= 0; i--) { const d = day(i), key = dkey(d), m = Math.round(daySecs(key) / 60); wk.push({ d: d, key: key, m: m }); thisW += m; if (dayActive(key)) act++; }
+    for (let i = 7; i < 14; i++) lastW += Math.round(daySecs(dkey(day(i))) / 60);
+    for (let i = 0; i < 14; i++) { const x = S.days[dkey(day(i))]; if (!x) continue; sessList(x).forEach(se => { Object.keys(se.secs || {}).forEach(id => { if (i < 7) per[id] = (per[id] || 0) + se.secs[id]; }); Object.values(se.notes || {}).forEach(n => { if (n && n.rating) { rs += n.rating; rn++; } }); }); }
+    let best = 0, run = 0; Object.keys(S.days).sort().forEach(key => { if (dayActive(key)) { run++; best = Math.max(best, run); } else run = 0; });
+    const mx = Math.max(goal, ...wk.map(w => w.m)), dl = lastW ? Math.round((thisW - lastW) * 100 / lastW) : null;
+    const pm = Math.max(1, ...Object.values(per));
+    const N = 14, pts = []; for (let i = N - 1; i >= 0; i--) { const d = day(i); pts.push({ d: d, m: Math.round(daySecs(dkey(d)) / 60) }); }
+    const top = Math.max(goal, ...pts.map(p => p.m)) * 1.1, W = 320, H = 110, px = i => 8 + i * (W - 16) / (N - 1), py = m => H - 14 - m / top * (H - 28);
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + px(i).toFixed(1) + ' ' + py(p.m).toFixed(1)).join(' ');
+    const ps = $('#progSum'); if (ps) ps.textContent = '\u00B7 ' + thisW + ' min this week';
+    $('#prog').innerHTML = '<div class="pg-h"><b>LAST 14 DAYS</b><span class="mut">dashed = goal ' + goal + ' min</span></div>' +
+      '<svg class="pg-line" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Minutes practised per day, last 14 days"><line x1="8" x2="' + (W - 8) + '" y1="' + py(goal).toFixed(1) + '" y2="' + py(goal).toFixed(1) + '" class="g"/><path d="' + line + ' L' + px(N - 1) + ' ' + (H - 14) + ' L' + px(0) + ' ' + (H - 14) + ' Z" class="a"/><path d="' + line + '" class="l"/>' + pts.map((p, i) => '<circle cx="' + px(i).toFixed(1) + '" cy="' + py(p.m).toFixed(1) + '" r="' + (i === N - 1 ? 3.5 : 2.2) + '"' + (p.m >= goal ? ' class="hit"' : '') + '><title>' + dkey(p.d) + ': ' + p.m + ' min</title></circle>').join('') + '<text x="8" y="' + (H - 2) + '">' + pts[0].d.getDate() + '/' + (pts[0].d.getMonth() + 1) + '</text><text x="' + (W - 8) + '" y="' + (H - 2) + '" text-anchor="end">today</text></svg>' +
+      '<div class="pg-k"><div><b>' + thisW + '</b><span>MIN</span></div><div><b>' + act + '/7</b><span>DAYS</span></div><div><b>' + (dl == null ? '\u2014' : (dl > 0 ? '+' : '') + dl + '%') + '</b><span>VS LAST WEEK</span></div><div><b>' + best + '</b><span>BEST STREAK</span></div><div><b>' + (rn ? (rs / rn).toFixed(1) : '\u2014') + '</b><span>AVG FEEL</span></div></div>' +
+      (Object.keys(per).length ? '<div class="pg-st">' + Object.keys(per).filter(id => stageById(id)).sort((a, b) => per[b] - per[a]).map(id => '<div><span>' + esc(stageById(id).short) + '</span><i style="width:' + (per[id] / pm * 100) + '%"></i><em>' + Math.round(per[id] / 60) + 'm</em></div>').join('') + '</div>' : '');
+  }
+  let sel = k;
+  function drawDay() {
+    const x = S.days[sel], c = $('#dayCard'); if (!c) return;
+    const nts = []; if (x) sessList(x).forEach(se => Object.keys(se.notes || {}).forEach(id => { const n = se.notes[id]; if (hasNote(n) && stageById(id)) nts.push('<div class="dn"><b>' + esc(stageById(id).short) + (n.rating ? ' \u00B7 ' + '\u2605'.repeat(n.rating) : '') + '</b> ' + esc([n.feel, n.improve, n.next].filter(Boolean).join(' \u2014 ')) + '</div>'); }));
+    c.innerHTML = '<div class="sr-h"><b>' + new Date(sel + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase() + (sel === k ? ' \u00B7 TODAY' : '') + '</b><button class="btn sm hot" data-edit="1" data-noic>\u270E EDIT / ADD</button></div>' + sessRows(sel) + nts.join('');
+  }
+  let hm = 0; /* months back from the current one */
   function drawHeat() {
-    /* 5 week rows, Mon-Sun columns, colour intensity grows smoothly with minutes (30+ min = full colour) */
     const today = new Date(); today.setHours(0, 0, 0, 0);
-    const mondayOff = (today.getDay() + 6) % 7, d = new Date(today); d.setDate(d.getDate() - mondayOff - 28);
-    const cells = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => '<b class="hd">' + x + '</b>');
-    for (let i = 0; i < 35; i++) {
-      const key = dkey(d), m = Math.round(daySecs(key) / 60), on = dayActive(key), fut = d > today;
-      const dd = S.days[key] || {}, nst = S.cfg.routine.filter(r => r.on).length || 1, nd = Object.keys(dd.done || {}).filter(z => dd.done[z] && z !== 'manual').length;
-      const sc = Math.max(m / 30, nd / nst), lv = !on ? 0 : sc >= 0.85 ? 4 : sc >= 0.55 ? 3 : sc >= 0.25 ? 2 : 1, a = [0, .3, .5, .75, 1][lv];
-      cells.push('<i ' + (fut ? '' : 'role="button" tabindex="0" data-k="' + key + '" ') + 'class="' + (fut ? 'fut ' : 'tap ') + (on ? 'act ' : '') + 'l' + lv + ' ' + (lv > 2 ? 'hi ' : '') + (key === k ? 'now' : '') + '"' + (d.getDate() === 1 ? ' data-mon="' + d.toLocaleString('en', { month: 'short' }).toUpperCase() + '"' : '') + ' style="--a:' + a.toFixed(2) + '" title="' + key + ' · ' + (on ? m + ' min' + (nd ? ' \u00B7 ' + nd + '/' + nst + ' stages' : '') : 'no riyaz') + (fut ? '' : ' · tap to edit') + '">' + d.getDate() + '</i>');
-      d.setDate(d.getDate() + 1);
+    const first = new Date(today.getFullYear(), today.getMonth() - hm, 1), last = new Date(first.getFullYear(), first.getMonth() + 1, 0);
+    const cells = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => '<b class="hd">' + x + '</b>'), lead = (first.getDay() + 6) % 7;
+    for (let i = 0; i < lead; i++) cells.push('<b class="hd"></b>');
+    let tm = 0, days = 0;
+    for (let dn = 1; dn <= last.getDate(); dn++) {
+      const d = new Date(first.getFullYear(), first.getMonth(), dn), key = dkey(d), fut = d > today, x = S.days[key];
+      const m = Math.round(daySecs(key) / 60), on = dayActive(key), ns = x && x.sessions ? x.sessions.filter(se => Object.keys(se.secs || {}).length).length : 0;
+      if (on) days++; tm += m;
+      const lv = !on ? 0 : m >= 25 ? 4 : m >= 15 ? 3 : m >= 5 ? 2 : 1, a = [0, .3, .5, .75, 1][lv];
+      cells.push('<i ' + (fut ? '' : 'role="button" tabindex="0" data-k="' + key + '" ') + 'class="' + (fut ? 'fut ' : 'tap ') + (on ? 'act ' : '') + 'l' + lv + ' ' + (lv > 2 ? 'hi ' : '') + (key === k ? 'now ' : '') + (key === sel ? 'sel' : '') + '"' + (ns > 1 ? ' data-n="' + ns + '"' : '') + ' style="--a:' + a.toFixed(2) + '" title="' + key + ' \u00B7 ' + (on ? m + ' min' : 'no riyaz') + '">' + dn + '</i>');
     }
-    $('#heat').innerHTML = '<div class="heat">' + cells.join('') + '</div><div class="heat-leg"><span>0</span><i class="heat-bar"></i><span>30+ min or all stages</span></div><p class="mut">Stronger colour = more minutes that day. Faint = marked done with little time. Outlined = today. <b>Tap a day to edit it</b> (if you forgot to log).</p>';
-    const hh = $('#heat'); hh.onclick = e => { const c = e.target.closest('[data-k]'); if (c) dayEdit(c.dataset.k); };
-    hh.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { const c = e.target.closest('[data-k]'); if (c) { e.preventDefault(); dayEdit(c.dataset.k); } } };
+    $('#heat').innerHTML = '<div class="cal-h"><button class="btn sm" data-mo="1" data-noic aria-label="Previous month">\u2039</button><b>' + first.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }).toUpperCase() + '</b><button class="btn sm" data-mo="-1" data-noic aria-label="Next month"' + (hm === 0 ? ' disabled' : '') + '>\u203A</button></div>' +
+      '<div class="heat">' + cells.join('') + '</div><div class="cal-s"><span>' + days + ' days</span><span>' + tm + ' min</span></div>';
+    const hh = $('#heat'); hh.onclick = e => { const mo = e.target.closest('[data-mo]'); if (mo && !mo.disabled) { hm = Math.max(0, hm + +mo.dataset.mo); drawHeat(); return; } const c = e.target.closest('[data-k]'); if (c) { sel = c.dataset.k; hh.querySelectorAll('.sel').forEach(n => n.classList.remove('sel')); c.classList.add('sel'); drawDay(); } };
+    hh.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { const c = e.target.closest('[data-k]'); if (c) { e.preventDefault(); c.click(); } } };
   }
-  function dayEdit(key) {
-    const x = S.days[key] || { done: {}, secs: {}, notes: {} };
-    const others = Math.ceil(Object.keys(x.secs || {}).filter(z => z !== 'manual').reduce((a, z) => a + x.secs[z], 0) / 60), mins = Math.round(daySecs(key) / 60);
-    const nm = new Date(key + 'T12:00:00').toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' });
-    const bk = document.createElement('div'); bk.className = 'dlg-back'; bk.id = 'dayDlg';
-    bk.innerHTML = '<div class="box dlg" role="dialog" aria-modal="true"><h3>EDIT DAY \u00B7 ' + esc(nm) + '</h3><p class="mut">Forgot to log this day? Set how many minutes you practised.</p>' +
-      '<label class="fld">MINUTES PRACTISED<input type="number" id="deMin" min="' + others + '" max="300" step="1" value="' + mins + '"></label>' +
-      (others ? '<p class="mut">Stage timers already logged ' + others + ' min that day, so you can only go up from there. CLEAR DAY resets it.</p>' : '') +
-      '<div class="de-st"><div class="mut">STAGES YOU DID (sets the heatmap colour)</div><div class="de-chips">' + STAGES.map(st => '<label class="de-chip"><input type="checkbox" data-st="' + st.id + '"' + (x.done && x.done[st.id] ? ' checked' : '') + '><span>' + st.n + ' ' + esc(st.short) + '</span></label>').join('') + '</div></div>' +
-      '<label class="chkl"><input type="checkbox" id="deDone"' + (dayActive(key) ? ' checked' : '') + '><span>Count this as a riyaz day<small>Keeps your streak going even with 0 minutes.</small></span></label>' +
-      '<div class="row"><button class="btn hot" id="deSave" data-noic>SAVE</button><button class="btn danger" id="deClr" data-noic>CLEAR DAY</button><button class="btn" id="deCan" data-noic>CANCEL</button></div></div>';
-    document.body.appendChild(bk);
-    const close = () => { document.removeEventListener('keydown', esc2); bk.classList.add('out'); setTimeout(() => bk.remove(), 170); }, esc2 = e => { if (e.key === 'Escape') close(); };
-    document.addEventListener('keydown', esc2);
-    const done = () => { close(); const y = window.scrollY; setTab('today', false); window.scrollTo(0, y); };
-    bk.onclick = e => { if (e.target === bk) close(); };
-    $('#deCan', bk).onclick = close;
-    $('#deSave', bk).onclick = () => {
-      const v = Math.max(others, Math.min(300, Math.round(+$('#deMin', bk).value || 0))), dd = D(key);
-      dd.secs = dd.secs || {}; dd.done = dd.done || {};
-      const man = v * 60 - others * 60; if (man > 0) dd.secs.manual = man; else delete dd.secs.manual;
-      bk.querySelectorAll('[data-st]').forEach(c => { if (c.checked) dd.done[c.dataset.st] = true; else delete dd.done[c.dataset.st]; });
-      if ($('#deDone', bk).checked || bk.querySelector('[data-st]:checked')) dd.done.manual = true;
-      else delete dd.done.manual;
-      save(); toast('Saved ' + key + ' \u00B7 ' + v + ' min'); done();
-    };
-    $('#deClr', bk).onclick = async () => { if (!(await uiAsk('Clear minutes and done-marks for this day? Notes are kept.', { ok: 'CLEAR DAY', danger: 1 }))) return; const dd = D(key); dd.secs = {}; dd.done = {}; dd.ex = {}; save(); toast('Day cleared'); done(); };
-    $('#deMin', bk).focus(); $('#deMin', bk).select();
-  }
+  function dayEdit(key) { DaySheet.open(key); }
   const plan = $('#plan');
   plan.onclick = e => {
     const R = S.cfg.routine; let b;
@@ -460,9 +495,10 @@ PAGES.today = el => {
     else return;
     save(); drawPlan();
   };
-  $('#status').onclick = e => { const b = e.target.closest('[data-done]'); if (!b) return; const d = D(); d.done[b.dataset.done] = !d.done[b.dataset.done]; const on = d.done[b.dataset.done]; save(); drawStatus(); drawStats(); drawHeat(); if (on && window.fxCelebrate) fxCelebrate($('#status [data-done="' + b.dataset.done + '"]') || b); };
+  $('#sessToday').onclick = e => { if (e.target.closest('[data-sess]')) DaySheet.open(k); };
+  $('#dayCard').onclick = e => { if (e.target.closest('[data-edit]')) DaySheet.open(sel); };
   $('#goBtn').onclick = runStart;
-  drawStats(); drawPlan(); drawStatus(); drawHeat();
+  drawStats(); drawPlan(); drawStatus(); drawProg(); drawHeat(); drawDay();
 };
 
 /* ---------- generic stage page ---------- */
@@ -534,16 +570,14 @@ function stagePage(el, st) {
   const d = D(); const r = S.cfg.routine.find(x => x.id === st.id);
   let wk = 0; { const t0 = new Date(); for (let i = 0; i < 7; i++) { const x = new Date(t0); x.setDate(t0.getDate() - i); const dd = S.days[dkey(x)]; if (dd && dd.secs) wk += (dd.secs[st.id] || 0); } wk = Math.round(wk / 60); }
   el.innerHTML =
-    '<section class="box hero head"><div class="kicker">STEP ' + st.n + ' / ' + STAGES.length + '</div><h2>' + esc(st.name) + '</h2><p class="hint">GOAL \u2192 ' + esc(st.goal) + '</p>' +
-    '<div class="stats"><div><b>' + (r && r.on ? r.min : 0) + '</b><span>PLAN MIN</span></div><div><b id="hdLog">' + fmt(d.secs[st.id] || 0) + '</b><span>LOGGED TODAY</span></div><div><b>' + wk + '</b><span>MIN THIS WEEK</span></div></div>' +
-    '<div class="row"><button class="btn hot big" id="doneBtn"></button></div></section>' +
-    '<div class="grid2"><section class="box" id="exBox"></section><section class="box" id="focusBox"></section></div>' +
-    '<section class="box" id="toolBox"></section><section class="box" id="noteBox"></section>';
+    '<section class="box hero head"><div class="kicker">STEP ' + st.n + ' / ' + STAGES.length + '</div><h2>' + esc(st.short) + '</h2>' +
+    '<div class="stats"><div><b>' + (r && r.on ? r.min : 0) + '</b><span>PLAN MIN</span></div><div><b id="hdLog">' + fmt(d.secs[st.id] || 0) + '</b><span>TODAY</span></div></div>' +
+    '<div class="row"><button class="btn hot" id="doneBtn"></button></div></section>' +
+    '<section class="box" id="toolBox"></section>';
   const db = $('#doneBtn');
   const paint = () => { const x = !!D().done[st.id]; db.textContent = x ? '✔ AAJ HO GAYA' : '○ MARK DONE'; db.classList.toggle('on', x); };
   db.onclick = () => { const dd = D(); dd.done[st.id] = !dd.done[st.id]; save(); paint(); if (dd.done[st.id] && window.fxCelebrate) { fxCelebrate(db); toast('Shabash! ' + st.short + ' done \u2714'); } };
   paint();
-  exBlock($('#exBox'), st); focusBlock($('#focusBox'), st); noteBlock($('#noteBox'), st);
   const tb = $('#toolBox'); tb.innerHTML = '<h3>TOOL</h3><div id="toolIn"></div>';
   el.classList.add('stagepg');
   const fn = TOOLS[st.id];

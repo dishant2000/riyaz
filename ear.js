@@ -10,7 +10,7 @@ TOOLS.ear = box => {
   const MODE_HELP = { find: 'Ek note bajega. Feel karo aur sahi sur chuno.', phrase: 'Chhota phrase sunke sahi order me sur chuno.', resolve: 'Tension wala sur sunke batao wo kahan resolve hoga.', sing: 'Target sur bina suney gao, phir mic se check karo.', pocket: 'Phone jeb me rakho. Note bajega, thodi der baad awaaz batayegi.' };
   const GROUPS = [['STABLE', ['stable', 'restful']], ['PULLING', ['pull']], ['KOMAL / TIVRA', ['komal', 'tivra']]];
   box.innerHTML = '<div class="seg" id="e-modes" role="tablist"></div><p class="mut e-help" id="e-help"></p>' +
-    '<details class="e-set" id="e-det"><summary><span>NOTES</span><b id="e-sum"></b></summary><div class="e-lvrow"><select id="e-lvsel" aria-label="Level"></select></div><div class="chips" id="e-set"></div><p class="mut">Tap a note to include or skip it. ♭ = komal, ♯ = tivra.</p></details>' +
+    '<details class="e-set" id="e-det"><summary><span>NOTES</span><b id="e-sum"></b></summary><div class="e-lvrow"><select id="e-lvsel" aria-label="Level"></select></div><div class="chips" id="e-set"></div></details>' +
     '<div id="e-body"></div><details class="e-stats"><summary>ACCURACY &amp; STATS</summary><div id="e-stats"></div></details>';
   const body = $('#e-body', box);
   const sorted = () => E.set.slice().sort((a, b) => a - b);
@@ -208,7 +208,7 @@ TOOLS.ear = box => {
 
   /* ---- POCKET: a note plays, a while later a voice says which note it was ---- */
   let pk = null;
-  const pkSay = (s, done) => {
+  const pkSayTTS = (s, done) => {
     const w = SW[s];
     try {
       const ss = window.speechSynthesis; if (!ss) { done(); return; }
@@ -229,29 +229,24 @@ TOOLS.ear = box => {
       u.onend = u.onerror = end; try { ss.cancel(); } catch (e) { /* ignore */ } ss.speak(u);
     } catch (x) { done(); }
   };
+  const pkSay = (s, done) => { VoiceClips.play(VoiceClips.names[s]).then(ok => { if (!ok) toast('Voice clips could not load'); done(); }); };
   function pkStop() {
     if (!pk) return; pk.run = false; pk.timers.forEach(clearTimeout);
     try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+    if (window.VoiceClips) VoiceClips.stop();
     try { pk.lock && pk.lock.release(); } catch (e) { /* ignore */ }
     pk = null; const go = $('#p-go', box); if (go) { go.textContent = '▶ START POCKET'; go.classList.remove('on'); const s = $('#p-st', box); if (s) s.textContent = 'Stopped'; }
   }
   function bodyPocket() {
     E.pocket = E.pocket || { gap: 5 };
     body.innerHTML = '<div class="pkx"><div class="row"><label>WAIT BEFORE VOICE <select id="p-gap">' + [3, 5, 8, 12].map(g => '<option value="' + g + '"' + (E.pocket.gap === g ? ' selected' : '') + '>' + g + ' s</option>').join('') + '</select></label><label>VOICE <select id="p-voice"></select></label></div>' +
-      '<button class="btn hot big" id="p-go">▶ START POCKET</button><div class="pk-st" id="p-st">Ready</div><p class="mut">Screen on rakhna padega (phone lock hone par browser ruk jata hai). Awaaz ke liye volume on rakho.</p></div>';
+      '<button class="btn hot big" id="p-go">▶ START POCKET</button><div class="pk-st" id="p-st">Ready</div></div>';
     $('#p-gap', body).onchange = e => { E.pocket.gap = +e.target.value; save(); };
-    const fillVoices = () => {
-      const sel = $('#p-voice', body); if (!sel) return;
-      let vs = []; try { vs = (window.speechSynthesis && speechSynthesis.getVoices()) || []; } catch (e) { /* ignore */ }
-      const rank = v => (/^hi/i.test(v.lang) ? 0 : /^en-IN/i.test(v.lang.replace('_', '-')) ? 1 : /^en/i.test(v.lang) ? 2 : 3);
-      vs = vs.slice().sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
-      sel.innerHTML = '<option value="">Auto (soft)</option>' + vs.map(v => '<option value="' + esc(v.name) + '"' + (E.pocket.voice === v.name ? ' selected' : '') + '>' + esc(v.name + ' (' + v.lang + ')') + '</option>').join('');
-      sel.onchange = () => { E.pocket.voice = sel.value; save(); try { const u = new SpeechSynthesisUtterance('Saa'); const v = vs.find(x => x.name === sel.value); if (v) { u.voice = v; u.lang = v.lang; } u.rate = 0.75; u.volume = 0.8; u.pitch = 0.95; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { /* ignore */ } };
-    };
-    fillVoices(); try { if (window.speechSynthesis) speechSynthesis.onvoiceschanged = fillVoices; } catch (e) { /* ignore */ }
+    const fillVoices = () => { const sel = $('#p-voice', body); if (sel) { sel.classList.add('vcSel'); VoiceClips.bind(sel); } };
+    fillVoices();
     $('#p-go', body).onclick = () => {
       if (pk) { pkStop(); return; }
-      ac(); pk = { run: true, timers: [], last: -1, lock: null }; const go = $('#p-go', body); go.textContent = '■ STOP'; go.classList.add('on');
+      ac(); if (window.VoiceClips) VoiceClips.preload(); pk = { run: true, timers: [], last: -1, lock: null }; const go = $('#p-go', body); go.textContent = '■ STOP'; go.classList.add('on');
       try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (pk) pk.lock = l; else l.release(); }).catch(() => {}); } catch (e) { /* ignore */ }
       const say = t => { const s = $('#p-st', body); if (s) s.textContent = t; };
       const step = () => {

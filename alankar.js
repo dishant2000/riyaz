@@ -82,8 +82,8 @@ TOOLS.alankar = box => {
   box.innerHTML =
     '<div class="al-actions"><button class="btn hot big" id="a-play">▶ PLAY</button><button class="btn hot" id="a-sur" title="New random alankar, then play">⚡ SURPRISE ME</button>' +
     '<span class="al-sec"><button class="btn sm" id="a-rp" title="Random pattern numbers">🎲 RANDOM PATTERN</button><button class="btn sm" id="a-gen" title="Build the notation without playing">SHOW NOTATION</button><button class="btn sm" id="a-save">☆ SAVE THIS</button><button class="btn sm" id="a-mine" data-noic>★ MY SAVED <b id="a-cnt">0</b></button></span></div>' +
-    '<details class="al-saved" id="a-sv"><summary>★ MY SAVED ALANKARS <span class="tag" id="a-cnt2">0</span></summary><p class="mut">Tap LOAD to bring a saved pattern back into the editor. ▶ PLAY loads and plays it.</p><div class="saved" id="a-saved"></div></details>' +
-    '<div class="info" id="a-info"></div><p class="al-tap">\u261D Tip: tap any note pill below to hear that single note (when the alankar is not playing).</p><div class="notation" id="a-not"></div>' +
+    '<details class="al-saved" id="a-sv"><summary>★ MY SAVED ALANKARS <span class="tag" id="a-cnt2">0</span></summary><div class="saved" id="a-saved"></div></details>' +
+    '<div class="info" id="a-info"></div><p class="al-tap">\u261D Tap a note to hear it.</p><div class="notation" id="a-not"></div>' +
     '<div class="al-groups">' +
     '<fieldset><legend>1 · PATTERN</legend><div class="ctl">' +
     '<label>THAAT / SCALE<select id="a-thaat">' + optObj(THAATS, A.thaat, v => v[0]) + '</select></label>' +
@@ -107,9 +107,16 @@ TOOLS.alankar = box => {
     '<label>GAP BEFORE NEXT ROUND (LOOP)<select id="a-gap">' + [[0,'No gap (restart at once)'],[0.5,'Half beat'],[1,'1 beat (default)'],[2,'2 beats'],[3,'3 beats'],[4,'4 beats'],[8,'8 beats']].map(g => '<option value="' + g[0] + '"' + (+A.gap === g[0] ? ' selected' : '') + '>' + g[1] + '</option>').join('') + '</select></label>' +
     '<label class="chkl"><input type="checkbox" id="a-auto" ' + (A.auto ? 'checked' : '') + '><span>NEW RANDOM ALANKAR EVERY ROUND<small>Works together with LOOP.</small></span></label>' +
     '<label class="chkl"><input type="checkbox" id="a-hold" ' + (A.hold ? 'checked' : '') + '><span>END ON HELD NOTE<small>Finish with a long Sa to rest on.</small></span></label></div></fieldset></details></div>' +
-    '<p class="mut">Method: (1) just listen (2) sing along (3) sing without looking at the notation (4) tempo +10 BPM. p/mp/mf/f = how soft or loud to sing. The small number below = note length (in beats).</p>' +
+    '' +
     '';
-  const q = id => $('#' + id, box);
+  const q = id => document.getElementById(id);
+  { const g = box.querySelector('.al-groups'); const m = box.querySelector('#a-more'); if (m) m.open = true;
+    if (g) ToolSheet.mount(box, g, { title: 'ALANKAR SETTINGS', chips: [
+      { t: () => (THAATS[A.thaat] ? THAATS[A.thaat][0].split(' ')[0] : 'Scale'), f: 'a-thaat' },
+      { t: () => 'Pattern ' + A.pat, f: 'a-pat' },
+      { t: () => A.bpm + ' BPM', f: 'a-bpm' },
+      { t: () => (DIRS[A.dir] || 'Direction').toString().split(' ')[0], f: 'a-dir' },
+      { t: () => (A.loop ? 'Loop on' : 'Loop off'), f: 'a-loop' }] }); }
   function fillRange() {
     q('a-lo').innerHTML = rangeOpts(A.lo, -7, 13); q('a-hi').innerHTML = rangeOpts(A.hi, -6, 14);
   }
