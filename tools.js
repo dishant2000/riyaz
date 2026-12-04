@@ -137,7 +137,6 @@ TOOLS.breath = box => {
     '<div class="bigtime" id="sw">0.0s</div><div class="row"><button class="btn hot" id="ss">START ▶</button><span class="tag" id="sbest">BEST ' + (S.best.breath || 0).toFixed(1) + 's</span><span class="tag" id="slast">LAST --</span></div>';
   box.querySelector('.row').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; const v = P[b.dataset.p]; $('#bi', box).value = v[0]; $('#bh', box).value = v[1]; $('#bo', box).value = v[2]; $('#bh2', box).value = v[3]; if (run) { stopP(); startP(); } };
   let run = null, swT = 0, swIv = 0;
-  const LEAD = { INHALE: 0.85, HOLD: 0.65, EXHALE: 0.9 };
   /* soft spoken cue for every phase, so you can read the tips while breathing */
   const bSay = nm => {
     VoiceClips.play({ INHALE: 'in', HOLD: 'hold', EXHALE: 'out' }[nm] || 'hold').then(ok => { if (!ok && !bSay.warned) { bSay.warned = 1; toast('Voice clips could not load'); } });
@@ -156,29 +155,27 @@ TOOLS.breath = box => {
   $('#bv', box).onchange = e => { S.cfg.breathVoice = e.target.checked; save(); if (!e.target.checked) { try { speechSynthesis.cancel(); } catch (x) { /* ignore */ } } };
   function stopP() { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* ignore */ } if (run) cancelAnimationFrame(run.raf); run = null; $('#bs', box).textContent = 'START ▶'; $('#pf', box).style.width = '0'; $('#pp', box).textContent = 'READY'; }
   function startP() {
-    const seq = [['INHALE', +$('#bi', box).value], ['HOLD', +$('#bh', box).value], ['EXHALE', +$('#bo', box).value], ['HOLD', +$('#bh2', box).value]].filter(x => x[1] > 0);
-    if (!seq.length) { toast('Timings daalo'); return; }
-    ac(); const cyc = seq.reduce((a, x) => a + x[1], 0);
-    /* the spoken cue takes a moment to be heard, so it is spoken just BEFORE each phase starts: you hear "breathe in" and the breath (and its timer) begins as the word ends */
-    const voiceOn = () => $('#bv', box).checked, lead0 = voiceOn() && seq[0][1] >= 1.5 ? LEAD[seq[0][0]] : 0.6;
-    run = { t0: performance.now() + lead0 * 1000, seq: seq, cyc: cyc, last: -1, raf: 0, cued: -1 }; $('#bs', box).textContent = 'STOP ■';
-    if (voiceOn() && seq[0][1] >= 1.5) bSay(seq[0][0]); else if ($('#bc', box).checked) beep(520, 0.08, 0.06);
-    run.cued = 0;
+    const raw = [['INHALE', +$('#bi', box).value], ['HOLD', +$('#bh', box).value], ['EXHALE', +$('#bo', box).value], ['HOLD', +$('#bh2', box).value]].filter(x => x[1] > 0);
+    if (!raw.length) { toast('Timings daalo'); return; }
+    ac();
+    /* every IN / OUT starts with a 2 s spoken cue (the voice needs a moment to be heard), THEN the counter runs: counts UP while breathing in, DOWN while breathing out */
+    const voice = () => $('#bv', box).checked, LEAD_S = 2;
+    const seq = raw.map(x => ({ nm: x[0], len: x[1], lead: voice() && x[0] !== 'HOLD' && x[1] >= 1.5 ? LEAD_S : 0 }));
+    const cyc = seq.reduce((a, x) => a + x.lead + x.len, 0);
+    run = { t0: performance.now(), seq: seq, cyc: cyc, last: -1, raf: 0 }; $('#bs', box).textContent = 'STOP ■';
     const frame = now => {
       if (!run) return;
-      const t = (now - run.t0) / 1000;
-      if (t < 0) { $('#pp', box).textContent = 'GET READY'; $('#pf', box).style.width = '0'; run.raf = requestAnimationFrame(frame); return; }
-      let r = t % run.cyc, i = 0;
-      while (i < run.seq.length - 1 && r >= run.seq[i][1]) { r -= run.seq[i][1]; i++; }
-      const nm = run.seq[i][0], len = run.seq[i][1], p = clamp(r / len, 0, 1);
-      let lvl; if (nm === 'INHALE') lvl = p; else if (nm === 'EXHALE') lvl = 1 - p; else lvl = (i > 0 && run.seq[i - 1][0] === 'INHALE') ? 1 : 0;
+      const t = (now - run.t0) / 1000, k = Math.floor(t / run.cyc); let r = t - k * run.cyc, i = 0;
+      while (i < run.seq.length - 1 && r >= run.seq[i].lead + run.seq[i].len) { r -= run.seq[i].lead + run.seq[i].len; i++; }
+      const s = run.seq[i], inLead = r < s.lead, e = inLead ? 0 : r - s.lead, p = clamp(e / s.len, 0, 1), prev = run.seq[(i + run.seq.length - 1) % run.seq.length];
+      let lvl; if (s.nm === 'INHALE') lvl = inLead ? 0 : p; else if (s.nm === 'EXHALE') lvl = inLead ? 1 : 1 - p; else lvl = prev.nm === 'INHALE' ? 1 : 0;
       $('#pf', box).style.width = (lvl * 100) + '%';
-      $('#pp', box).textContent = nm + ' ' + Math.ceil(len - r);
-      $('#bcnt', box).textContent = 'CYCLES ' + Math.floor(t / run.cyc);
-      const key = Math.floor(t / run.cyc) * run.seq.length + i;
-      if (key !== run.last) { run.last = key; if ($('#bc', box).checked) beep(nm === 'INHALE' ? 520 : nm === 'EXHALE' ? 330 : 420, 0.08, 0.06); }
-      { const nx = run.seq[(i + 1) % run.seq.length], nlead = LEAD[nx[0]] || 0.8, toNext = len - r; /* pre-cue the NEXT phase so it lands on time */
-        if (voiceOn() && nx[1] >= 1.5 && toNext <= nlead && run.cued < key + 1 && len > nlead + 0.2) { run.cued = key + 1; bSay(nx[0]); } }
+      const word = s.nm === 'INHALE' ? 'BREATHE IN' : s.nm === 'EXHALE' ? 'BREATHE OUT' : 'HOLD';
+      let n; if (s.nm === 'EXHALE') n = Math.max(1, Math.ceil(s.len - e)); else n = Math.min(Math.ceil(s.len), Math.floor(e) + 1); /* in/hold count up, out counts down */
+      $('#pp', box).textContent = inLead ? word + ' \u2026' : word + '  ' + n;
+      $('#bcnt', box).textContent = 'CYCLES ' + k;
+      const key = k * run.seq.length + i;
+      if (key !== run.last) { run.last = key; if ($('#bc', box).checked) beep(s.nm === 'INHALE' ? 520 : s.nm === 'EXHALE' ? 330 : 420, 0.08, 0.06); if (voice() && s.len >= 1.5) bSay(s.nm); }
       run.raf = requestAnimationFrame(frame);
     };
     run.raf = requestAnimationFrame(frame);
