@@ -227,7 +227,7 @@ TOOLS.sovt = box => {
     '<h4 class="sv-mh">LIVE PITCH METER (retest: Sa hold)</h4><div id="mt"></div>' +
     '<hr><h4>BEFORE → AFTER</h4><table class="plan"><tr><td></td><td><b>BEFORE</b></td><td><b>AFTER</b></td><td><b>Δ</b></td></tr>' +
     MET.map(m => '<tr><td>' + m[1] + '</td><td><select data-ba="b.' + m[0] + '">' + opt(d.sovt.b[m[0]]) + '</select></td><td><select data-ba="a.' + m[0] + '">' + opt(d.sovt.a[m[0]]) + '</select></td><td id="dl-' + m[0] + '">-</td></tr>').join('') + '</table>';
-  { const rw = $('#gs', box) && $('#gs', box).closest('.row'); if (rw) ToolSheet.mount(box, rw, { title: 'SOVT SETTINGS', label: 'SETTINGS', sum: () => 'Glide ' + $('#gs').value + 's \u00b7 Sa ' + $('#rl').value + 's' }); }
+  { const rw = $('#gs', box) && $('#gs', box).closest('.row'); if (rw) ToolSheet.mount(box, rw, { title: 'SOVT SETTINGS', chips: [{ t: () => 'Glide ' + $('#gs').value + 's', f: 'gs' }, { t: () => 'Ref Sa ' + $('#rl').value + 's', f: 'rl' }] }); }
   /* timer row first, text below: the timer is the first thing you see on a small screen */
   box.querySelectorAll('details.gcard').forEach(c => { const r = c.querySelector('.row'), p = c.querySelector('p'); if (r && p) c.insertBefore(r, p); });
   const track = $('#svT', box), view = () => (S.cfg.sovtView === 'list' ? 'list' : 'one');

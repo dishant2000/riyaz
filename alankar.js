@@ -111,7 +111,12 @@ TOOLS.alankar = box => {
     '';
   const q = id => document.getElementById(id);
   { const g = box.querySelector('.al-groups'); const m = box.querySelector('#a-more'); if (m) m.open = true;
-    if (g) ToolSheet.mount(box, g, { title: 'ALANKAR SETTINGS', label: 'SETTINGS', sum: () => (THAATS[A.thaat] ? THAATS[A.thaat][0] : '') + ' \u00b7 ' + A.pat + ' \u00b7 ' + A.bpm + ' BPM' }); }
+    if (g) ToolSheet.mount(box, g, { title: 'ALANKAR SETTINGS', chips: [
+      { t: () => (THAATS[A.thaat] ? THAATS[A.thaat][0].split(' ')[0] : 'Scale'), f: 'a-thaat' },
+      { t: () => 'Pattern ' + A.pat, f: 'a-pat' },
+      { t: () => A.bpm + ' BPM', f: 'a-bpm' },
+      { t: () => (DIRS[A.dir] || 'Direction').toString().split(' ')[0], f: 'a-dir' },
+      { t: () => (A.loop ? 'Loop on' : 'Loop off'), f: 'a-loop' }] }); }
   function fillRange() {
     q('a-lo').innerHTML = rangeOpts(A.lo, -7, 13); q('a-hi').innerHTML = rangeOpts(A.hi, -6, 14);
   }
