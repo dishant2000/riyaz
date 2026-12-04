@@ -23,6 +23,7 @@ TOOLS.song = box => {
     const bar = $('.sgx-bar i', box); if (bar) bar.style.width = (n ? done / n * 100 : 0) + '%';
     const tg = $('.sgx-cnt', box); if (tg) tg.textContent = done + ' / ' + n + ' DAYS DONE';
   }
+  const pieceLbl = (k, it) => (it.title || 'Untitled') + ' \u00B7 ' + new Date(k + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ' \u00B7 ' + it.days.filter(d => d.done).length + '/' + it.days.length + ' days';
   const selMap = {}, detMap = {};
   const detOpen = p => detMap[p.id] != null ? detMap[p.id] : !p.title;
   const curDay = p => { const n = p.days.length, i = selMap[p.id]; return i != null ? Math.max(0, Math.min(n - 1, i)) : Math.max(0, Math.min(n - 1, dayIdx(p.id))); };
@@ -49,7 +50,7 @@ TOOLS.song = box => {
     if (!SG.cur || !SG.items[SG.cur]) SG.cur = ks[0] || null;
     const p = SG.cur ? SG.items[SG.cur] : null;
     let h = '<div class="sgx-top"><button class="btn hot" id="sg-new" data-noic>+ NEW PIECE <small>(starts today)</small></button>';
-    if (ks.length) h += '<label class="sgx-sel"><span>PIECE</span><select id="sg-sel">' + ks.map(k => { const it = SG.items[k]; const dn = it.days.filter(d => d.done).length; return '<option value="' + k + '" ' + (k === SG.cur ? 'selected' : '') + '>' + esc(k + ' · ' + (it.title || 'untitled') + ' · ' + dn + '/' + it.days.length) + '</option>'; }).join('') + '</select></label>';
+    if (ks.length) h += '<label class="sgx-sel"><span>PIECE</span><select id="sg-sel">' + ks.map(k => { const it = SG.items[k]; const dn = it.days.filter(d => d.done).length; return '<option value="' + k + '" ' + (k === SG.cur ? 'selected' : '') + '>' + esc(pieceLbl(k, it)) + '</option>'; }).join('') + '</select></label>';
     h += '</div>';
     if (!p) { box.innerHTML = h + '<p>No piece yet. Press <b>NEW PIECE</b>.</p>'; bind(); return; }
     if (!Array.isArray(p.log)) p.log = [];
@@ -131,7 +132,7 @@ TOOLS.song = box => {
       /* no full redraw here: it would steal focus from the next field the person taps */
       save();
       const sm = $('.sgx-det>summary small', box); if (sm) sm.textContent = [p.title, p.raga, p.by].filter(Boolean).join(' \u00B7 ') || 'give it a name';
-      const op = $('#sg-sel option:checked', box); if (op) op.textContent = SG.cur + ' \u00B7 ' + (p.title || 'untitled') + ' \u00B7 ' + p.days.filter(d => d.done).length + '/' + p.days.length;
+      const op = $('#sg-sel option:checked', box); if (op) op.textContent = pieceLbl(SG.cur, p);
       if (t.dataset.f === 'link') { let l = $('.sgx-lnk', box); const ok = /^https?:\/\//i.test(p.link); if (!ok && l) l.remove(); else if (ok) { if (!l) { l = document.createElement('p'); l.className = 'sgx-lnk'; $('.sgx-meta', box).after(l); } l.innerHTML = '<a href="' + esc(p.link) + '" target="_blank" rel="noopener">\u25B6 OPEN LINK</a>'; } }
     }
   };
