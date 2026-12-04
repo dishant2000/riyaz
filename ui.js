@@ -234,6 +234,8 @@ function buildDock() {
   document.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('langSel')) langSet(e.target.value); });
   const langInit = () => document.querySelectorAll('.langSel').forEach(s => { s.value = S.cfg.lang === 'en' ? 'en' : 'hi'; });
   langInit(); window.langInit = langInit;
+  if (!['harmonium', 'piano', 'epiano', 'synth'].includes(S.cfg.inst)) { S.cfg.inst = 'harmonium'; save(); }
+  { const dr = S.cfg.drone; if (dr.amb && !['reedorgan', 'warm', 'choir'].includes(dr.amb)) { dr.amb = ''; dr.real = true; save(); } else if (!dr.amb && !dr.real && !dr.useFile) { dr.real = true; save(); } }
   const inst = $('#instSel'); inst.value = S.cfg.inst || 'harmonium';
   const loadNow = (preview) => {
     if (S.cfg.inst === 'synth') { instStatus('SYNTH'); if (preview) refTone(0, 1); return; }
