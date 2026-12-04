@@ -128,7 +128,7 @@ function chkList(box, key, items) {
 TOOLS.breath = box => {
   const P = { 'Anulom Vilom': [4, 4, 4, 0], 'Vocal breath': [4, 0, 12, 0], 'Long exhale (S/F hiss)': [4, 0, 20, 0], 'Box 4-4-4-4': [4, 4, 4, 4], 'Pulse 1/sec': [0.5, 0, 0.5, 0] };
   box.innerHTML =
-    '<h4>BREATH PACER</h4><div class="pacer" id="pcr"><div class="porb"><i class="pring"></i><i class="pcore"></i><div class="ptxt"><div class="pphase" id="pp">Ready</div><div class="pnum" id="pn"></div></div></div><span id="pf" hidden></span></div>' +
+    '<h4>BREATH PACER</h4><div class="pacer" id="pcr"><div class="ptxt"><span class="pphase" id="pp">Ready</span><b class="pnum" id="pn"></b></div><div class="pbar"><i class="pfill2"></i></div><span id="pf" hidden></span></div>' +
     '<div class="row">' + Object.keys(P).map(k => '<button class="btn sm" data-p="' + esc(k) + '">' + esc(k) + '</button>').join('') + '</div>' +
     '<div class="num4"><label>IN <input id="bi" type="number" step="0.5" min="0" value="4"></label><label>HOLD <input id="bh" type="number" step="0.5" min="0" value="0"></label><label>OUT <input id="bo" type="number" step="0.5" min="0" value="8"></label><label>HOLD <input id="bh2" type="number" step="0.5" min="0" value="0"></label></div>' +
     '<div class="row">' +
@@ -203,10 +203,9 @@ TOOLS.stable = box => {
   box.innerHTML =
     '<h4>REFERENCE</h4><div class="row"><button class="btn" data-t="0">PLAY Sa 5s</button><button class="btn" data-t="7">PLAY Pa 5s</button><button class="btn" data-t="12">PLAY Sa\' 5s</button><button class="btn sm" data-t="stop">SILENCE</button></div>' +
     '<p class="mut">Tanpura on, hold Sa, mic on.</p>' +
-    '<h4>LIVE PITCH METER</h4><div id="mt"></div><details class="al-more"><summary>SELF-CHECK</summary><div id="cl"></div></details>';
+    '<h4>LIVE PITCH METER</h4><div id="mt"></div>';
   box.querySelector('.row').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; if (b.dataset.t === 'stop') killVoices(); else refTone(+b.dataset.t, 5); };
   const mc = makeMeter($('#mt', box), { target: 0 });
-  chkList($('#cl', box), 'stable', ['Is the pitch stable?', 'Is the tone consistent?', 'Is the jaw relaxed?', 'Can I repeat the same sound?']);
   return () => { mc(); killVoices(); };
 };
 
@@ -222,18 +221,16 @@ TOOLS.sovt = box => {
   const GL = { a: 7, b: 12, c: 4 };
   box.innerHTML =
     '<div id="svSet"><h4>TIMING</h4><div class="row"><label>GLIDE SPEED <select id="gs"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label><label>REF Sa LENGTH <select id="rl"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label></div></div>' +
-    '<div class="sv-bar"><span class="sv-nav"><button class="btn sm" data-svn="-1" data-noic aria-label="Previous exercise">‹</button><b class="sv-pg">1 / 1</b><button class="btn sm" data-svn="1" data-noic aria-label="Next exercise">›</button></span><button class="btn sm sv-sil" data-g="s" data-noic>SILENCE</button></div>' +
-    '<div class="sv-track" id="svT">' + list.map(e => '<details class="gcard" data-id="' + e.id + '" open><summary><b>' + esc(e.name) + '</b> ' + '<span class="tag">' + (e.sec || 30) + 's</span></summary>' +
-      '<p>' + esc(e.how) + '</p>' + (e.tip ? '<p class="snip">TIP: ' + esc(e.tip) + '</p>' : '') +
-      '<div class="row"><button class="btn hot sm" data-tm="' + e.id + '">▶ TIMER</button><button class="btn sm" data-ps="' + e.id + '" data-noic hidden>❚❚ PAUSE</button><span class="tag" data-tv="' + e.id + '">' + fmt(e.sec || 30) + '</span>' +
+    '<div class="sv-track" id="svT">' + list.map(e => '<details class="gcard" data-id="' + e.id + '" open><summary><b>' + esc(e.name) + '</b> ' + '</summary>' +
+      '<div class="sv-time"><span class="big" data-tv="' + e.id + '">' + fmt(e.sec || 30) + '</span></div><p>' + esc(e.how) + '</p>' + (e.tip ? '<p class="snip">TIP: ' + esc(e.tip) + '</p>' : '') +
+      '<div class="row sv-act"><button class="btn hot sm" data-tm="' + e.id + '">▶ TIMER</button><button class="btn sm" data-ps="' + e.id + '" data-noic hidden>❚❚ PAUSE</button>' +
       (e.ref != null ? '<button class="btn sm" data-rf="' + e.ref + '" data-sec="' + Math.min(8, e.sec || 5) + '">♪ REF Sa</button>' : '') +
       (e.glide ? '<button class="btn sm" data-gl="' + e.glide + '">~ GLIDE REF</button>' : '') + '</div></details>').join('') + '</div>' +
+    '<div class="sv-bar"><span class="sv-nav"><button class="btn sm" data-svn="-1" data-noic aria-label="Previous exercise">‹</button><b class="sv-pg">1 / 1</b><button class="btn sm" data-svn="1" data-noic aria-label="Next exercise">›</button></span><button class="btn sm sv-sil" data-g="s" data-noic>SILENCE</button></div>' +
     '<h4 class="sv-mh">LIVE PITCH METER (retest: Sa hold)</h4><div id="mt"></div>' +
     '<hr><h4>BEFORE → AFTER</h4><table class="plan ba"><tr class="ba-h"><td></td><td><b>BEFORE</b></td><td><b>AFTER</b></td><td><b>Δ</b></td></tr>' +
     MET.map(m => '<tr><td>' + m[1] + '</td><td data-c="BEFORE"><select data-ba="b.' + m[0] + '" aria-label="' + esc(m[1]) + ' before">' + opt(d.sovt.b[m[0]]) + '</select></td><td data-c="AFTER"><select data-ba="a.' + m[0] + '" aria-label="' + esc(m[1]) + ' after">' + opt(d.sovt.a[m[0]]) + '</select></td><td data-c="CHANGE" class="ba-d" id="dl-' + m[0] + '">-</td></tr>').join('') + '</table>';
   let shM = null; { const st = $('#svSet', box); if (st) shM = ToolSheet.mount(box, st, { title: 'SOVT EXERCISES', chips: [{ t: () => 'Exercises ' + (pick.size || list.length) + ' of ' + list.length, fn: () => openEx() }, { t: () => 'Glide ' + $('#gs').value + 's', f: 'gs' }, { t: () => 'Ref Sa ' + $('#rl').value + 's', f: 'rl' }] }); }
-  /* timer row first, text below: the timer is the first thing you see on a small screen */
-  box.querySelectorAll('details.gcard').forEach(c => { const r = c.querySelector('.row'), p = c.querySelector('p'); if (r && p) c.insertBefore(r, p); });
   const track = $('#svT', box), view = () => 'one';
   const vis = () => [...track.querySelectorAll('details.gcard:not(.sv-hide)')];
   const pg = () => { const v = vis(), w = track.clientWidth || 1, i = view() === 'one' ? Math.min(v.length - 1, Math.round(track.scrollLeft / w)) : 0; const el = $('.sv-pg', box); if (el) el.textContent = (v.length ? i + 1 : 0) + ' / ' + v.length; return i; };
