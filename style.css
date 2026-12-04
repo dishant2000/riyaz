@@ -2279,3 +2279,15 @@ html[data-style="studio"] .ns-chips button.on{background:#e9e9ea;color:#17191b}
 .exe-sub{margin:0 0 8px}
 .exe-list,.exe-it,.ts-sheet.exe>.btn{flex:none}
 .exe-f{align-items:stretch}.exe-f label{width:100%;align-items:stretch}
+/* v111 UI audit: alignment + tap targets */
+.stats>div{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:4px}
+.stats>div>span{white-space:nowrap;font-size:10px;letter-spacing:.08em}
+.row label:has(>input[type=checkbox]),label.chkl{justify-content:flex-start;gap:10px;text-align:left}
+.guide-go,#gdTour,main .btn.hot.big{max-width:100%}
+main .btn.hot.big{font-size:clamp(14px,4.4vw,20px);letter-spacing:.14em;line-height:1.25}
+.info-i{position:relative}.info-i::after{content:'';position:absolute;inset:-9px}
+.chip,.nfilters .chip{min-height:36px}
+main .btn.sm{min-height:34px}
+.btn.hot small{color:inherit;opacity:.7;font-weight:600;letter-spacing:.04em}
+.segb.on small{opacity:1;color:#000}
+.row>label[data-inf]:has(input[type=checkbox]){justify-content:flex-start!important;gap:10px}
