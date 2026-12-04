@@ -73,3 +73,41 @@
   new MutationObserver(kick).observe(document.body || document.documentElement, { subtree: true, childList: true, characterData: true });
   kick();
 })();
+
+/* keyboard DONE: while a text field is focused on a touch screen, a pill sits above the keyboard.
+   Tapping it closes the keyboard with a soft chime, a tiny haptic tick and a check pop. */
+(function () {
+  const TXT = 'textarea,input:not([type]),input[type=text],input[type=search],input[type=number],input[type=url],input[type=email]';
+  let pill = null, cur = null, hideT = 0;
+  const touch = () => window.matchMedia && matchMedia('(pointer:coarse)').matches;
+  const vv = window.visualViewport;
+  const place = () => {
+    if (!pill) return;
+    const kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+    pill.style.bottom = (kb + 12) + 'px';
+  };
+  const make = () => {
+    pill = document.createElement('button'); pill.type = 'button'; pill.id = 'kbDone'; pill.setAttribute('data-noic', '');
+    pill.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>DONE</span>';
+    pill.setAttribute('aria-label', 'Done typing, close keyboard');
+    pill.addEventListener('pointerdown', e => e.preventDefault());
+    pill.addEventListener('click', () => {
+      const t = cur; pill.classList.add('pop');
+      try { if (window.SFX) SFX.play('success'); } catch (e) { /* ignore */ }
+      try { navigator.vibrate && navigator.vibrate(14); } catch (e) { /* ignore */ }
+      if (t) t.blur();
+      setTimeout(hide, 260);
+    });
+    document.body.appendChild(pill);
+  };
+  const show = t => {
+    clearTimeout(hideT); cur = t;
+    if (!pill) make();
+    pill.classList.remove('pop'); place(); void pill.offsetWidth; pill.classList.add('on');
+  };
+  const hide = () => { if (pill) pill.classList.remove('on', 'pop'); cur = null; };
+  document.addEventListener('focusin', e => { const t = e.target; if (t && t.matches && t.matches(TXT) && !t.readOnly && !t.disabled && (touch() || (vv && vv.height < window.innerHeight - 120))) show(t); });
+  document.addEventListener('focusout', e => { if (cur === e.target) hideT = setTimeout(() => { if (!document.activeElement || !document.activeElement.matches || !document.activeElement.matches(TXT)) hide(); }, 120); });
+  document.addEventListener('keydown', e => { const t = e.target; if (e.key === 'Enter' && t && t.matches && t.matches('input:not([type]),input[type=text],input[type=search],input[type=number]')) t.blur(); });
+  if (vv) { vv.addEventListener('resize', place); vv.addEventListener('scroll', place); }
+})();
