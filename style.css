@@ -2053,3 +2053,25 @@ html[data-style="studio"] .ns-chips button.on{background:#e9e9ea;color:#17191b}
 @media(prefers-reduced-motion:reduce){.noteSheet{transition:none}}
 .sess-bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .sess-bar .btn.on{background:var(--hot,#e8b04a);color:#111}
+
+/* ===== CALM RUN BAR: one thing at a time, big targets, colour = state ===== */
+.runbar{padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));transition:background .4s}
+.runbar .rb-main{display:flex;flex-wrap:nowrap;align-items:center;gap:12px}
+.runbar .rb-c{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.runbar .rb-name{font-size:20px;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.runbar .rb-c small{opacity:.7;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.runbar .rb-time{font-size:36px;background:none;color:inherit;padding:0;letter-spacing:.02em}
+.runbar .rb-pp,.runbar .rb-more{min-width:56px;height:56px;border-radius:50%;border:2px solid currentColor;background:transparent;color:inherit;font-size:20px;cursor:pointer;padding:0}
+.runbar .rb-more{min-width:44px;height:44px;border:0;font-size:26px;opacity:.7}
+.runbar .rb-pp:active,.runbar .rb-go:active{transform:scale(.96)}
+.runbar .rb-bar{height:6px;border:0;border-radius:3px;background:rgba(0,0,0,.18);margin-top:8px}
+.runbar .rb-bar i{background:currentColor;border-radius:3px}
+.runbar .rb-chips{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.runbar .rb-chips span{flex:1;opacity:.75;font-size:13px}
+.runbar.paused{background:#6b645b;color:#fffdf7}
+.runbar.paused .rb-pp{background:#fffdf7;color:#2a2724;animation:none}
+.runbar.ask{background:#3f9d63;color:#fff;animation:rbAsk 2s ease-in-out infinite}
+.runbar .rb-go{display:block;width:100%;min-height:64px;border:0;border-radius:14px;background:#fff;color:#1d5a37;font:inherit;font-size:24px;font-weight:800;letter-spacing:.06em;cursor:pointer}
+.runbar.ask .btn{background:rgba(255,255,255,.2);color:#fff;border-color:#fff;box-shadow:none}
+@keyframes rbAsk{50%{filter:brightness(1.12)}}
+@media (prefers-reduced-motion:reduce){.runbar.ask{animation:none}}

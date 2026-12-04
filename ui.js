@@ -217,7 +217,7 @@ function buildDock() {
   $('#runbar').onclick = e => {
     const b2 = e.target.closest('[data-r]'); if (!b2) return;
     const a = b2.dataset.r;
-    if (a === 'pause') runPause(); else if (a === 'plus') runPlus(); else if (a === 'skip') runFinish(false); else if (a === 'stop') runStop(); else if (a === 'close') { Run.fin = null; drawRunbar(); } else if (a === 'again') { Run.fin = null; drawRunbar(); runStart(); } else if (a === 'next') runFinish(true); else if (a === 'ext1') runExtend(1); else if (a === 'ext2') runExtend(2); else if (a === 'ext5') runExtend(5);
+    if (a === 'more') { const rb = $('#runbar'); rb.dataset.more = rb.dataset.more === '1' ? '0' : '1'; drawRunbar(); } else if (a === 'voice') { S.cfg.runVoice = S.cfg.runVoice === false; save(); drawRunbar(); toast('Voice ' + (S.cfg.runVoice === false ? 'off' : 'on')); } else if (a === 'pause') runPause(); else if (a === 'plus') runPlus(); else if (a === 'skip') runFinish(false); else if (a === 'stop') runStop(); else if (a === 'close') { Run.fin = null; drawRunbar(); } else if (a === 'again') { Run.fin = null; drawRunbar(); runStart(); } else if (a === 'next') runFinish(true); else if (a === 'ext1') runExtend(1); else if (a === 'ext2') runExtend(2); else if (a === 'ext5') runExtend(5);
   };
   /* language: HINGLISH (default) / ENGLISH. Same control in the top bar and in Settings; reloads so every section re-renders */
   const langSet = v => { S.cfg.lang = v === 'en' ? 'en' : 'hi'; try { TOUR.setLang(S.cfg.lang === 'en' ? 1 : 0); } catch (x) { /* ignore */ } save(); toast(S.cfg.lang === 'en' ? 'Switching to English...' : 'Hinglish me badal rahe hain...'); setTimeout(() => location.reload(), 350); };
@@ -261,6 +261,16 @@ function syncDock() {
 }
 
 /* ---------- 30-min runner ---------- */
+/* soft spoken cue (one calm voice) so you never need to look at the screen */
+function softSay(text) {
+  try {
+    const ss = window.speechSynthesis; if (!ss || S.cfg.runVoice === false) return;
+    const vs = ss.getVoices() || [], lg = v => (v.lang || '').replace('_', '-'), want = (S.ear && S.ear.pocket && S.ear.pocket.voice) || '';
+    const pv = vs.find(v => v.name === want) || vs.find(v => /^en-IN/i.test(lg(v))) || vs.find(v => /^hi/i.test(lg(v))) || vs.find(v => /^en/i.test(lg(v))) || null;
+    const u = new SpeechSynthesisUtterance(text); if (pv) { u.voice = pv; u.lang = lg(pv); } else u.lang = 'en-IN';
+    u.rate = 0.82; u.volume = 0.75; u.pitch = 0.95; ss.cancel(); ss.speak(u);
+  } catch (e) { /* ignore */ }
+}
 const Run = { on: false, ask: false, askAt: 0, paused: false, list: [], i: 0, end: 0, left: 0, planned: 0, iv: null, wl: null };
 const runLeft = () => (Run.paused ? Run.left : Run.end - Date.now());
 function runStart() {
@@ -277,7 +287,8 @@ function runStart() {
 function runStage(i) {
   Run.i = i; const it = Run.list[i];
   Run.planned = it.min * 60; Run.end = Date.now() + Run.planned * 1000; Run.paused = false; Run.ask = false; Run.left = Run.planned * 1000;
-  SFX.play('stage');
+  Run.half = false; Run.tk = 99;
+  SFX.play('stage'); setTimeout(() => { if (Run.on && Run.i === i) softSay(stageById(it.id).short.toLowerCase() + ', ' + it.min + ' minutes'); }, 1100);
   drawRunbar(); setTab(it.id);
 }
 function runTick() {
@@ -287,6 +298,10 @@ function runTick() {
     if (!Run.ask) { Run.ask = true; Run.askAt = Date.now(); SFX.play('stageend'); drawRunbar(); }
     else if (Date.now() - Run.askAt > 20000) { Run.askAt = Date.now(); SFX.play('cue', 740); }   // gentle reminder every 20s
     return;
+  }
+  if (!Run.paused) {
+    if (!Run.half && Run.planned >= 120 && left <= Run.planned * 500) { Run.half = true; SFX.play('cue', 520); }
+    const ls = Math.ceil(left / 1000); if (ls <= 3 && ls >= 1 && ls < Run.tk) { Run.tk = ls; SFX.play('cue', 660); }
   }
   const t = $('#runT'); if (t) t.textContent = fmt(Math.ceil(left / 1000));
   const b = $('#runBar'); const pc = clamp(100 - left / (Run.planned * 10), 0, 100); if (b) b.style.width = pc + '%';
@@ -339,18 +354,19 @@ function drawRunbar() {
     return;
   }
   r.classList.remove('ended'); Run.fin = null;
-  const it = Run.list[Run.i], st = stageById(it.id), nx = Run.list[Run.i + 1];
+  const it = Run.list[Run.i], st = stageById(it.id), nx = Run.list[Run.i + 1], nxs = nx ? stageById(nx.id).short : '';
   r.hidden = false; r.classList.toggle('ask', !!Run.ask); r.classList.toggle('paused', !!Run.paused);
-  const askRow = Run.ask ? '<div class="rb-ask"><b>TIME\u2019S UP for ' + esc(st.short) + '. What next?</b>' +
-    '<button class="btn hot" data-r="next">' + (nx ? 'NEXT STAGE \u2192 ' + esc(stageById(nx.id).short) + ' (' + nx.min + ' MIN)' : 'FINISH RIYAZ \u2713') + '</button>' +
-    '<button class="btn sm" data-r="ext1">+1 MIN</button><button class="btn sm" data-r="ext2">+2 MIN</button><button class="btn sm" data-r="ext5">+5 MIN</button></div>' : '';
-  r.innerHTML = '<div class="rb-main"><span class="tag inv">RIYAZ ' + (Run.i + 1) + '/' + Run.list.length + '</span>' +
-    '<b class="rb-name">' + esc(st.n + ' \u00B7 ' + st.short) + '</b><span id="runT" class="rb-time">' + fmt(Math.max(0, Math.ceil(runLeft() / 1000))) + '</span>' +
-    (Run.ask ? '' : '<button class="btn sm" data-r="pause">' + (Run.paused ? 'RESUME \u25B6' : 'PAUSE \u275A\u275A') + '</button>' +
-    '<button class="btn sm" data-r="plus">+1 MIN</button><button class="btn sm" data-r="skip">SKIP \u25B6\u25B6</button>') +
-    '<button class="btn sm ' + (Run.ask ? '' : 'hot') + '" data-r="stop">STOP \u25A0</button></div>' + askRow +
-    '<div class="rb-bar"><i id="runBar"></i></div><div class="rb-next">' +
-    (nx ? 'NEXT \u2192 ' + esc(stageById(nx.id).short) + ' (' + nx.min + ' MIN)' : 'LAST STAGE') + '</div>';
+  const open = r.dataset.more === '1';
+  if (Run.ask) {
+    r.innerHTML = '<button class="rb-go" data-r="next" data-noic>' + (nx ? esc(nxs) + ' \u2192' : 'FINISH \u2713') + '</button>' +
+      '<div class="rb-chips"><span>' + esc(st.short) + ' done</span><button class="btn sm" data-r="ext1">+1</button><button class="btn sm" data-r="ext2">+2</button><button class="btn sm" data-r="ext5">+5</button><button class="btn sm" data-r="stop">END</button></div>';
+  } else {
+    r.innerHTML = '<div class="rb-main"><button class="rb-pp" data-r="pause" data-noic aria-label="' + (Run.paused ? 'Resume' : 'Pause') + '">' + (Run.paused ? '\u25B6' : '\u275A\u275A') + '</button>' +
+      '<div class="rb-c"><b class="rb-name">' + esc(st.short) + '</b><small>' + (Run.i + 1) + '/' + Run.list.length + (nx ? ' \u00B7 ' + esc(nxs) + ' next' : '') + '</small></div>' +
+      '<span id="runT" class="rb-time">' + fmt(Math.max(0, Math.ceil(runLeft() / 1000))) + '</span><button class="rb-more" data-r="more" data-noic aria-label="More">\u22EF</button></div>' +
+      (open ? '<div class="rb-chips"><button class="btn sm" data-r="plus">+1 MIN</button><button class="btn sm" data-r="skip">SKIP</button><button class="btn sm" data-r="voice">VOICE ' + (S.cfg.runVoice === false ? 'OFF' : 'ON') + '</button><button class="btn sm" data-r="stop">END</button></div>' : '') +
+      '<div class="rb-bar"><i id="runBar"></i></div>';
+  }
   runTick();
 }
 
