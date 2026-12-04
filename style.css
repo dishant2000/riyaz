@@ -3375,3 +3375,68 @@ html[data-style="hollow"] .tag,html[data-style="hollow"] .kicker{background:rgba
 html[data-style="hollow"] #toast,html[data-style="hollow"] #infoPop,html[data-style="hollow"] .tk-sheet,html[data-style="hollow"] .tk-mini,html[data-style="hollow"] .runbar,html[data-style="hollow"] .dock.open{background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),var(--tile) 0 0/64px 64px repeat,var(--paper)!important;border:3px solid color-mix(in srgb,var(--bg) 50%,#000);box-shadow:0 0 0 1px color-mix(in srgb,var(--hot) 35%,transparent),6px 6px 0 rgba(0,0,0,.6);border-radius:0!important}
 html[data-style="hollow"] *{text-shadow:none}
 html[data-style="hollow"] h1,html[data-style="hollow"] h2,html[data-style="hollow"] .page-title{text-shadow:2px 2px 0 rgba(0,0,0,.7)}
+
+/* ===== v148: HALLOWNEST as a world — painted backdrop (static), hand-drawn area frames on every box, platform tops and hanging edges, game-style menu ===== */
+html[data-style="hollow"]{background:var(--bg);image-rendering:auto}
+html[data-style="hollow"] #hkScene{display:block!important}
+#hkScene .hk-l{transform:none!important;left:0;top:0}
+#hkScene .hk-far{filter:none;opacity:.9}
+#hkScene .hk-mid{filter:none}
+#hkScene .hk-lamp{animation:none;filter:none}
+html[data-style="hollow"] body{background:radial-gradient(ellipse 110% 70% at 50% 45%,transparent 45%,rgba(0,0,0,.55)) fixed!important}
+/* every box is a framed platform */
+html[data-style="hollow"] main>.box,html[data-style="hollow"] main>section.box,html[data-style="hollow"] main>details.box,html[data-style="hollow"] main .box:not(.box .box){position:relative;border:12px solid transparent!important;border-image:var(--hk-frame) 32 / 26px / 8px round;background:var(--grain),linear-gradient(180deg,color-mix(in srgb,var(--ink) 4%,var(--paper)),var(--paper))!important;background-clip:padding-box!important;box-shadow:0 18px 28px -6px rgba(0,0,0,.7)!important;border-radius:0!important;margin-top:30px;margin-bottom:6px;overflow:visible}
+html[data-style="hollow"] main .box.hero:not(.box .box){background:var(--grain),radial-gradient(ellipse at 25% 0,color-mix(in srgb,var(--hot) 16%,var(--paper)),var(--paper) 70%)!important;background-clip:padding-box!important}
+html[data-style="hollow"] main .box:not(.box .box)::before{content:"";position:absolute;left:-2px;right:-2px;top:-40px;height:30px;background:var(--hk-top) repeat-x left bottom/120px 30px;pointer-events:none;z-index:2;display:block;border:0;transform:none;margin:0;width:auto}
+html[data-style="hollow"] main .box:not(.box .box)::after{content:"";position:absolute;left:14px;right:14px;top:auto;bottom:-36px;height:26px;width:auto;margin:0;background:var(--hk-bot) repeat-x left top/120px 26px;border:0;box-shadow:none;transform:none;pointer-events:none;z-index:2;animation:none;border-radius:0}
+html[data-style="hollow"] main>:first-child{margin-top:34px}
+/* nested boxes stay plain carved panels */
+html[data-style="hollow"] .box .box{border:1px solid var(--line)!important;border-image:none!important;box-shadow:inset 0 2px 8px rgba(0,0,0,.5)!important;background:rgba(0,0,0,.22)!important}
+html[data-style="hollow"] .box .box::before,html[data-style="hollow"] .box .box::after{display:none!important}
+/* wells, buttons and inputs: carved, smooth (not pixel) */
+html[data-style="hollow"] .hero .stats div,html[data-style="hollow"] .mstat,html[data-style="hollow"] .pacer,html[data-style="hollow"] input,html[data-style="hollow"] select,html[data-style="hollow"] textarea{background-color:color-mix(in srgb,var(--bg) 75%,#000)!important;box-shadow:inset 0 2px 10px rgba(0,0,0,.65),0 1px 0 color-mix(in srgb,var(--ink) 8%,transparent)!important;border:1px solid color-mix(in srgb,var(--ink) 16%,transparent)!important;border-radius:2px!important}
+html[data-style="hollow"] .btn{background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 7%,var(--paper)),color-mix(in srgb,var(--paper) 80%,#000));border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--bg) 80%,#000),inset 0 0 0 3px color-mix(in srgb,var(--ink) 10%,transparent),0 3px 8px rgba(0,0,0,.5);border-radius:2px!important}
+html[data-style="hollow"] .btn:hover{border-color:var(--hot);background:linear-gradient(180deg,color-mix(in srgb,var(--hot) 14%,var(--paper)),color-mix(in srgb,var(--paper) 80%,#000))}
+html[data-style="hollow"] .btn:active{transform:translateY(1px)}
+html[data-style="hollow"] .btn.hot,html[data-style="hollow"] .hero .btn.hot{background:linear-gradient(180deg,color-mix(in srgb,var(--hot) 26%,var(--paper)),color-mix(in srgb,var(--hot) 10%,color-mix(in srgb,var(--paper) 80%,#000)))!important;color:var(--hot);border-color:var(--hot);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--bg) 70%,#000),inset 0 0 0 3px color-mix(in srgb,var(--hot) 40%,transparent),0 0 16px color-mix(in srgb,var(--hot) 30%,transparent),0 3px 8px rgba(0,0,0,.5)}
+html[data-style="hollow"] .btn.hot *,html[data-style="hollow"] .hero .btn.hot *{color:var(--hot);background:none!important}
+html[data-style="hollow"] .btn.on{background:var(--hot);color:var(--on-hot);border-color:var(--hot);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--hot2) 50%,transparent),0 0 14px color-mix(in srgb,var(--hot) 40%,transparent)}
+/* soul meter: round vessel again (static) */
+html[data-style="hollow"] .rb-bar,html[data-style="hollow"] .pbar,html[data-style="hollow"] .tk-prog{border-radius:99px;border:1px solid color-mix(in srgb,var(--ink) 40%,transparent);box-shadow:inset 0 0 6px rgba(0,0,0,.8),0 0 0 2px var(--bg),0 0 0 3px var(--line)}
+html[data-style="hollow"] .rb-bar i,html[data-style="hollow"] .pbar i,html[data-style="hollow"] .tk-prog b{border-radius:99px;background:linear-gradient(90deg,color-mix(in srgb,var(--hot) 55%,#000),var(--hot) 60%,var(--hot2));box-shadow:0 0 10px var(--hot)}
+html[data-style="hollow"] .tag,html[data-style="hollow"] .kicker{background:rgba(0,0,0,.4)!important;border:1px solid var(--line);border-radius:2px!important}
+html[data-style="hollow"] #toast,html[data-style="hollow"] #infoPop,html[data-style="hollow"] .tk-sheet,html[data-style="hollow"] .tk-mini,html[data-style="hollow"] .runbar,html[data-style="hollow"] .dock.open{background:var(--grain),var(--paper)!important;border:10px solid transparent!important;border-image:var(--hk-frame) 32 / 22px / 4px round!important;background-clip:padding-box!important;box-shadow:0 10px 30px rgba(0,0,0,.7)!important;border-radius:0!important}
+/* TODAY: plan time as a carved plaque next to START */
+html[data-style="hollow"] #goInfo{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 16px 0 14px;font:600 19px/1 var(--head);letter-spacing:.12em;color:var(--ink);background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 70%,#000),color-mix(in srgb,var(--bg) 85%,#000))!important;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)!important;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--bg) 60%,#000),inset 0 0 0 3px color-mix(in srgb,var(--hot) 30%,transparent),inset 0 3px 10px rgba(0,0,0,.6)!important;border-radius:2px!important;white-space:nowrap}
+html[data-style="hollow"] #goInfo::before{content:"";width:12px;height:18px;flex:none;background:var(--hot);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18'%3E%3Cpath d='M0 0h12v2h-1c0 4-3 5-3 7s3 3 3 7h1v2H0v-2h1c0-4 3-5 3-7S1 6 1 2H0zM3 2c0 3 3 4 3 5 0-1 3-2 3-5zM3 16h6c0-2-3-3-3-4 0 1-3 2-3 4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18'%3E%3Cpath d='M0 0h12v2h-1c0 4-3 5-3 7s3 3 3 7h1v2H0v-2h1c0-4 3-5 3-7S1 6 1 2H0zM3 2c0 3 3 4 3 5 0-1 3-2 3-5zM3 16h6c0-2-3-3-3-4 0 1-3 2-3 4z'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 4px var(--hot))}
+html[data-style="hollow"] .go-row{align-items:stretch;gap:10px}
+/* MENU like the game's pause menu: dark carved column, muted names, the chosen one lit with a flourish */
+html[data-style="hollow"] header.dock{background:var(--grain),linear-gradient(180deg,color-mix(in srgb,var(--bg) 70%,#000),color-mix(in srgb,var(--bg) 90%,#000))!important;border-bottom:0;box-shadow:0 6px 18px rgba(0,0,0,.6)!important}
+html[data-style="hollow"] header.dock::after{display:block!important;content:"";position:absolute;left:0;right:0;bottom:-10px;height:12px;background:var(--hk-vine) repeat-x center/120px 12px;pointer-events:none}
+html[data-style="hollow"] nav#tabs,html[data-style="hollow"] body.sb nav#tabs{background:var(--grain),linear-gradient(90deg,color-mix(in srgb,var(--bg) 60%,#000),color-mix(in srgb,var(--bg) 85%,#000))!important;border-right:0;box-shadow:inset -1px 0 0 color-mix(in srgb,var(--hot) 25%,transparent),6px 0 20px rgba(0,0,0,.6)!important;padding-top:14px}
+html[data-style="hollow"] nav#tabs button{font:600 13px/1.2 var(--head);letter-spacing:.16em;color:color-mix(in srgb,var(--ink) 55%,transparent);background:none!important;box-shadow:none!important;border:0!important;padding:12px 10px 12px 48px!important;text-shadow:none}
+html[data-style="hollow"] nav#tabs button svg,html[data-style="hollow"] nav#tabs button .ic{opacity:.5}
+html[data-style="hollow"] nav#tabs button::before{content:"";position:absolute;left:4px;top:50%;width:40px;height:14px;margin-top:-7px;border:0!important;transform:none!important;background:var(--hk-fleur) center/contain no-repeat!important;box-shadow:none!important;opacity:0!important;animation:none!important}
+html[data-style="hollow"] nav#tabs button:hover{color:var(--ink)}
+html[data-style="hollow"] nav#tabs button:hover::before{opacity:.35!important}
+html[data-style="hollow"] nav#tabs button.on{color:#fff;text-shadow:0 0 10px var(--glow),0 0 2px var(--hot)}
+html[data-style="hollow"] nav#tabs button.on svg,html[data-style="hollow"] nav#tabs button.on .ic{opacity:1;color:var(--hot)}
+html[data-style="hollow"] nav#tabs button.on::before{opacity:1!important}
+html[data-style="hollow"] nav#tabs button[data-t="notes"],html[data-style="hollow"] nav#tabs button[data-t="look"]{margin-top:14px!important;background:var(--hk-vine) left top/120px 12px repeat-x!important;padding-top:20px!important}
+html[data-style="hollow"] main .box:not(.box .box){border-image:var(--hk-frame) 32 / 26px / 8px round!important}
+html[data-style="hollow"] main .box:not(.box .box)::before{top:-38px;height:36px;left:-8px;right:-8px;background-size:144px 36px}
+html[data-style="hollow"] main .box:not(.box .box)::after{bottom:-40px;height:31px;background-size:144px 31px}
+html[data-style="hollow"] #toast,html[data-style="hollow"] #infoPop,html[data-style="hollow"] .tk-sheet,html[data-style="hollow"] .tk-mini,html[data-style="hollow"] .runbar,html[data-style="hollow"] .dock.open{border-image:var(--hk-frame) 32 / 22px / 4px round!important}
+html[data-style="hollow"] main .box:not(.box .box){margin-top:46px}
+html[data-style="hollow"] main>:first-child{margin-top:40px}
+html[data-style="hollow"] main .box:not(.box .box)::before{top:-36px;height:32px;background-size:128px 32px}
+html[data-style="hollow"] main .box:not(.box .box)::after{bottom:-30px;height:21px;background-size:112px 21px}
+/* one decoration layer per box: platform top + hanging edge (details boxes carry it on their summary, which stays visible when closed) */
+html[data-style="hollow"] main .box:not(.box .box)::after{display:none!important}
+html[data-style="hollow"] main .box:not(.box .box):not(details)::before,html[data-style="hollow"] main details.box:not(.box .box)>summary::before{content:""!important;display:block!important;position:absolute!important;left:-8px!important;right:-8px!important;top:-36px!important;bottom:-30px!important;height:auto!important;width:auto!important;background:var(--hk-top) repeat-x left top/128px 32px,var(--hk-bot) repeat-x left 14px bottom/112px 21px!important;pointer-events:none;z-index:2;border:0!important;transform:none!important;margin:0!important;box-shadow:none!important;opacity:1!important}
+html[data-style="hollow"] main details.box:not(.box .box)>summary{position:static!important}
+/* platform frame (v148): everything lives in the border image */
+html[data-style="hollow"] main .box:not(.box .box)::before,html[data-style="hollow"] main details.box:not(.box .box)>summary::before{display:none!important;content:none!important}
+html[data-style="hollow"] main .box:not(.box .box){border:12px solid transparent!important;border-image:var(--hk-plat) 56 26 42 26 / 56px 26px 42px 26px / 44px 14px 30px 14px round!important;margin-top:50px}
+html[data-style="hollow"] main>:first-child{margin-top:46px}
+html[data-style="hollow"] nav#tabs button{letter-spacing:.1em!important;font-size:12.5px!important;padding-left:44px!important}
