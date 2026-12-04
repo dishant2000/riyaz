@@ -2425,3 +2425,9 @@ html[data-style] .nb-book input:focus,html[data-style] .nb-book textarea:focus,h
 html[data-style] .nb-sa .btn{background:rgba(255,255,255,.55);color:#2b2416;box-shadow:none;text-shadow:none;border:1px solid rgba(0,0,0,.3)}
 html[data-style] .nb-sa .btn svg{color:#2b2416}
 @media(max-width:480px){.nb-hero{flex-direction:column;align-items:stretch;gap:10px}.nb-dots{width:100%;grid-template-columns:repeat(28,1fr)}.nb-hero h2{font-size:18px}}
+
+/* v120 primary button sweep / glow only while running */
+.btn.big:not([data-run])::before,.hero .btn.hot:not([data-run])::before,#goBtn:not([data-run])::before,#a-play:not([data-run])::before,#doneBtn::before,#toolBox .row>.btn.hot:first-child:not([data-run])::before{display:none}
+html[data-motion="lively"] .btn.big:not([data-run]),html[data-motion="lively"] .hero .btn.hot:not([data-run]){animation:none}
+#bre{margin-left:6px}#bre.hot{animation:glowp 1.6s ease-in-out infinite;--gl0:0 0 0 0 transparent;--gl1:0 0 0 6px color-mix(in srgb,var(--hot) 30%,transparent)}
+html[data-motion="off"] #bre.hot{animation:none}

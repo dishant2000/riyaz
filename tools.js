@@ -133,7 +133,7 @@ TOOLS.breath = box => {
     '<div class="num4"><label>IN <input id="bi" type="number" step="0.5" min="0" value="4"></label><label>HOLD <input id="bh" type="number" step="0.5" min="0" value="0"></label><label>OUT <input id="bo" type="number" step="0.5" min="0" value="8"></label><label>HOLD <input id="bh2" type="number" step="0.5" min="0" value="0"></label></div>' +
     '<div class="row">' +
     '<label><input type="checkbox" id="bc" checked> CUE BEEP</label><label><input type="checkbox" id="bv" ' + (S.cfg.breathVoice === false ? '' : 'checked') + '> VOICE</label><select class="vcSel" id="bvs" aria-label="Voice"></select></div>' +
-    '<div class="row"><button class="btn hot" id="bs">START ▶</button><span class="tag" id="bcnt">CYCLES 0</span></div><hr>' +
+    '<div class="row"><button class="btn hot" id="bs">START ▶</button><button class="btn" id="bre" hidden title="Restart the pacer with the new timings">\u21BB APPLY</button><span class="tag" id="bcnt">CYCLES 0</span></div><hr>' +
     '<h4>ONE-BREATH CHALLENGE</h4><p class="mut">Whole cycle, one breath.</p>' +
     '<div class="bigtime" id="sw">0.0s</div><div class="row"><button class="btn hot" id="ss">START ▶</button><span class="tag" id="sbest">BEST ' + (S.best.breath || 0).toFixed(1) + 's</span><span class="tag" id="slast">LAST --</span></div>';
   box.querySelector('.row').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; const v = P[b.dataset.p]; $('#bi', box).value = v[0]; $('#bh', box).value = v[1]; $('#bo', box).value = v[2]; $('#bh2', box).value = v[3]; if (run) { stopP(); startP(); } };
@@ -154,7 +154,7 @@ TOOLS.breath = box => {
   };
   VoiceClips.bind($('#bvs', box));
   $('#bv', box).onchange = e => { S.cfg.breathVoice = e.target.checked; save(); if (!e.target.checked) { try { speechSynthesis.cancel(); } catch (x) { /* ignore */ } } };
-  function stopP() { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* ignore */ } if (run) cancelAnimationFrame(run.raf); run = null; $('#bs', box).textContent = 'START ▶'; $('#pf', box).style.width = '0'; $('#pp', box).textContent = 'READY'; }
+  function stopP() { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* ignore */ } if (run) cancelAnimationFrame(run.raf); run = null; $('#bs', box).textContent = 'START ▶'; $('#bre', box).hidden = true; $('#bre', box).classList.remove('hot'); $('#pf', box).style.width = '0'; $('#pp', box).textContent = 'READY'; }
   function startP() {
     const raw = [['INHALE', +$('#bi', box).value], ['HOLD', +$('#bh', box).value], ['EXHALE', +$('#bo', box).value], ['HOLD', +$('#bh2', box).value]].filter(x => x[1] > 0);
     if (!raw.length) { toast('Timings daalo'); return; }
@@ -163,7 +163,7 @@ TOOLS.breath = box => {
     const voice = () => $('#bv', box).checked, LEAD_S = 1;
     const seq = raw.map(x => ({ nm: x[0], len: x[1], lead: voice() && x[0] !== 'HOLD' && x[1] >= 1 ? LEAD_S : 0 }));
     const cyc = seq.reduce((a, x) => a + x.lead + x.len, 0);
-    run = { t0: performance.now(), seq: seq, cyc: cyc, last: -1, raf: 0 }; $('#bs', box).textContent = 'STOP ■';
+    run = { t0: performance.now(), seq: seq, cyc: cyc, last: -1, raf: 0 }; $('#bs', box).textContent = 'STOP ■'; $('#bre', box).hidden = false; $('#bre', box).classList.remove('hot');
     const frame = now => {
       if (!run) return;
       const t = (now - run.t0) / 1000, k = Math.floor(t / run.cyc); let r = t - k * run.cyc, i = 0;
@@ -182,6 +182,10 @@ TOOLS.breath = box => {
     run.raf = requestAnimationFrame(frame);
   }
   $('#bs', box).onclick = () => { if (run) stopP(); else startP(); };
+  /* edits while the pacer runs do not interrupt it; APPLY lights up and restarts with the new values */
+  $('#bre', box).onclick = () => { stopP(); startP(); };
+  box.querySelector('.num4').addEventListener('input', () => { if (run) $('#bre', box).classList.add('hot'); });
+  $('#bv', box).addEventListener('change', () => { if (run) $('#bre', box).classList.add('hot'); });
   let swT0 = 0;
   $('#ss', box).onclick = () => {
     if (!swT0) { swT0 = performance.now(); $('#ss', box).textContent = 'STOP ■'; swIv = setInterval(() => { $('#sw', box).textContent = ((performance.now() - swT0) / 1000).toFixed(1) + 's'; }, 100); }
