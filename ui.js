@@ -391,9 +391,9 @@ PAGES.today = el => {
     '<section class="box hero"><div class="kicker">' + new Date().toLocaleDateString('en-IN', { weekday: 'long' }).toUpperCase() + '</div>' +
     '<h2>RIYAZ</h2><div class="stats" id="stats"></div>' +
     '<div class="row"><button class="btn hot big" id="goBtn">START \u25B6</button><span id="goInfo" class="tag"></span></div><div class="sess-list" id="sessToday"></div></section>' +
-    '<section class="box prog" id="prog"></section>' +
     '<details class="box fold" id="planD"><summary><b>PLAN</b> <span id="planSum" class="mut"></span></summary><div id="plan"></div></details>' +
-    '<details class="box fold" id="heatD" open><summary><b>CALENDAR</b></summary><div id="heat"></div><div class="day-card" id="dayCard"></div></details>';
+    '<details class="box fold" id="heatD" open><summary><b>CALENDAR</b></summary><div id="heat"></div><div class="day-card" id="dayCard"></div></details>' +
+    '<details class="box fold" id="progD"><summary><b>PROGRESS</b> <span id="progSum" class="mut"></span></summary><div id="prog" class="prog"></div></details>';
 
   function drawStats() {
     let wk = 0; const d = new Date();
@@ -442,8 +442,12 @@ PAGES.today = el => {
     let best = 0, run = 0; Object.keys(S.days).sort().forEach(key => { if (dayActive(key)) { run++; best = Math.max(best, run); } else run = 0; });
     const mx = Math.max(goal, ...wk.map(w => w.m)), dl = lastW ? Math.round((thisW - lastW) * 100 / lastW) : null;
     const pm = Math.max(1, ...Object.values(per));
-    $('#prog').innerHTML = '<div class="pg-h"><b>THIS WEEK</b><span class="mut">goal ' + goal + ' min/day</span></div>' +
-      '<div class="pg-bars">' + wk.map(w => '<button class="pg-b' + (w.key === k ? ' now' : '') + (w.m >= goal ? ' hit' : '') + '" data-day="' + w.key + '" data-noic aria-label="' + w.key + ': ' + w.m + ' min"><i style="height:' + Math.max(3, Math.round(w.m / mx * 88)) + 'px"></i><em>' + w.m + '</em><span>' + 'SMTWTFS'[w.d.getDay()] + '</span></button>').join('') + '<u class="pg-goal" style="bottom:calc(' + (goal / mx * 100) + '% * .72 + 26px)"></u></div>' +
+    const N = 14, pts = []; for (let i = N - 1; i >= 0; i--) { const d = day(i); pts.push({ d: d, m: Math.round(daySecs(dkey(d)) / 60) }); }
+    const top = Math.max(goal, ...pts.map(p => p.m)) * 1.1, W = 320, H = 110, px = i => 8 + i * (W - 16) / (N - 1), py = m => H - 14 - m / top * (H - 28);
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + px(i).toFixed(1) + ' ' + py(p.m).toFixed(1)).join(' ');
+    const ps = $('#progSum'); if (ps) ps.textContent = '\u00B7 ' + thisW + ' min this week';
+    $('#prog').innerHTML = '<div class="pg-h"><b>LAST 14 DAYS</b><span class="mut">dashed = goal ' + goal + ' min</span></div>' +
+      '<svg class="pg-line" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Minutes practised per day, last 14 days"><line x1="8" x2="' + (W - 8) + '" y1="' + py(goal).toFixed(1) + '" y2="' + py(goal).toFixed(1) + '" class="g"/><path d="' + line + ' L' + px(N - 1) + ' ' + (H - 14) + ' L' + px(0) + ' ' + (H - 14) + ' Z" class="a"/><path d="' + line + '" class="l"/>' + pts.map((p, i) => '<circle cx="' + px(i).toFixed(1) + '" cy="' + py(p.m).toFixed(1) + '" r="' + (i === N - 1 ? 3.5 : 2.2) + '"' + (p.m >= goal ? ' class="hit"' : '') + '><title>' + dkey(p.d) + ': ' + p.m + ' min</title></circle>').join('') + '<text x="8" y="' + (H - 2) + '">' + pts[0].d.getDate() + '/' + (pts[0].d.getMonth() + 1) + '</text><text x="' + (W - 8) + '" y="' + (H - 2) + '" text-anchor="end">today</text></svg>' +
       '<div class="pg-k"><div><b>' + thisW + '</b><span>MIN</span></div><div><b>' + act + '/7</b><span>DAYS</span></div><div><b>' + (dl == null ? '\u2014' : (dl > 0 ? '+' : '') + dl + '%') + '</b><span>VS LAST WEEK</span></div><div><b>' + best + '</b><span>BEST STREAK</span></div><div><b>' + (rn ? (rs / rn).toFixed(1) : '\u2014') + '</b><span>AVG FEEL</span></div></div>' +
       (Object.keys(per).length ? '<div class="pg-st">' + Object.keys(per).filter(id => stageById(id)).sort((a, b) => per[b] - per[a]).map(id => '<div><span>' + esc(stageById(id).short) + '</span><i style="width:' + (per[id] / pm * 100) + '%"></i><em>' + Math.round(per[id] / 60) + 'm</em></div>').join('') + '</div>' : '');
   }
@@ -492,7 +496,6 @@ PAGES.today = el => {
   };
   $('#sessToday').onclick = e => { if (e.target.closest('[data-sess]')) DaySheet.open(k); };
   $('#dayCard').onclick = e => { if (e.target.closest('[data-edit]')) DaySheet.open(sel); };
-  $('#prog').onclick = e => { const b = e.target.closest('[data-day]'); if (b) { sel = b.dataset.day; const h = $('#heatD'); h.open = true; hm = 0; drawHeat(); drawDay(); h.scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
   $('#goBtn').onclick = runStart;
   drawStats(); drawPlan(); drawStatus(); drawProg(); drawHeat(); drawDay();
 };
