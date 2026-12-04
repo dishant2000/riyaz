@@ -23,7 +23,8 @@ TOOLS.song = box => {
     const bar = $('.sgx-bar i', box); if (bar) bar.style.width = (n ? done / n * 100 : 0) + '%';
     const tg = $('.sgx-cnt', box); if (tg) tg.textContent = done + ' / ' + n + ' DAYS DONE';
   }
-  const selMap = {};
+  const selMap = {}, detMap = {};
+  const detOpen = p => detMap[p.id] != null ? detMap[p.id] : !p.title;
   const curDay = p => { const n = p.days.length, i = selMap[p.id]; return i != null ? Math.max(0, Math.min(n - 1, i)) : Math.max(0, Math.min(n - 1, dayIdx(p.id))); };
   /* practice plan: a horizontal day strip + ONE day card at a time, so there is a single place to write */
   function planHTML(p) {
@@ -37,7 +38,7 @@ TOOLS.song = box => {
         '<textarea data-dn="' + c + '" rows="4" placeholder="Notes for this day (what happened, what to fix)">' + esc(d.note) + '</textarea>' +
         '<div class="sgd-sv"><span class="sv-st" data-sv>Saves as you type</span><button class="sgd-sb" data-sv-btn data-noic>SAVE</button></div>' +
         '<div class="pl-nav"><button class="btn sm" data-pn="' + (c - 1) + '" data-noic' + (c === 0 ? ' disabled' : '') + '>\u2190 PREV</button>' +
-        '<button class="btn hot sgd-ok" data-d="' + c + '" data-noic>' + (d.done ? '\u2713 DONE (UNDO)' : c < n - 1 ? 'MARK DONE & NEXT \u2192' : 'MARK DONE') + '</button>' +
+        '<button class="btn hot sgd-ok" data-d="' + c + '" data-noic>' + (d.done ? '\u2713 DAY ' + (c + 1) + ' DONE \u00B7 UNDO' : c < n - 1 ? '\u2713 FINISH DAY ' + (c + 1) + ' \u2192' : '\u2713 FINISH DAY ' + (c + 1)) + '</button>' +
         '<button class="btn sm" data-pn="' + (c + 1) + '" data-noic' + (c >= n - 1 ? ' disabled' : '') + '>NEXT \u2192</button></div></div>' +
       '<details class="pl-opts"><summary>PLAN OPTIONS</summary><div class="sgx-acts"><button class="btn sm" id="sg-add" data-noic>+ ADD DAY</button><button class="btn sm" data-rm="' + c + '" data-noic>REMOVE DAY ' + (c + 1) + '</button><button class="btn sm" id="sg-tpl" data-noic title="New pieces will start with this plan">SAVE AS MY DEFAULT PLAN</button><button class="btn sm" id="sg-rst" data-noic>RESET TO 7 DAYS</button></div></details>';
   }
@@ -53,15 +54,16 @@ TOOLS.song = box => {
     if (!p) { box.innerHTML = h + '<p>No piece yet. Press <b>NEW PIECE</b>.</p>'; bind(); return; }
     if (!Array.isArray(p.log)) p.log = [];
     const idx = dayIdx(p.id), n = p.days.length, done = p.days.filter(d => d.done).length;
-    h += '<div class="sg-save ok" id="sgSv" role="status" aria-live="polite"><i></i><span>\u2713 Everything is saved automatically</span></div><section class="sgx-card"><div class="sgx-meta">' +
+    h += '<div class="sg-save ok" id="sgSv" role="status" aria-live="polite"><i></i><span>\u2713 Everything is saved automatically</span></div>' +
+      '<section class="sgx-card" id="sgPlan">' + planHTML(p) + '</section>' +
+      '<details class="sgx-card sgx-det"' + (detOpen(p) ? ' open' : '') + '><summary>PIECE DETAILS <small>' + esc([p.title, p.raga, p.by].filter(Boolean).join(' \u00B7 ') || 'give it a name') + '</small></summary><div class="sgx-meta">' +
       '<label>TYPE<select data-f="type">' + ['SONG', 'SWARAMALIKA', 'BANDISH', 'RAGA PIECE'].map(t => '<option ' + (p.type === t ? 'selected' : '') + '>' + t + '</option>').join('') + '</select></label>' +
       '<label class="w2">TITLE<input type="text" data-f="title" value="' + esc(p.title) + '" placeholder="Name of the song / swaramalika"></label>' +
       '<label>ARTIST / COMPOSER<input type="text" data-f="by" value="' + esc(p.by) + '"></label>' +
       '<label>THAAT / RAGA<input type="text" data-f="raga" value="' + esc(p.raga) + '" placeholder="e.g. Yaman, Bilawal"></label>' +
       '<label class="w2">LINK (YouTube etc.)<input type="text" data-f="link" value="' + esc(p.link) + '"></label></div>' +
-      (p.link && /^https?:\/\//i.test(p.link) ? '<p class="sgx-lnk"><a href="' + esc(p.link) + '" target="_blank" rel="noopener">▶ OPEN LINK</a></p>' : '') + '</section>' +
-      '<section class="sgx-card" id="sgPlan">' + planHTML(p) + '</section>' +
-      '<section class="sgx-card"><label class="fld">SWARA NOTATION / LYRICS / MY NOTES<textarea data-f="text" rows="7" placeholder="Write swaras: Sa Re Ga | Ma Pa ...">' + esc(p.text) + '</textarea></label>' +
+      (p.link && /^https?:\/\//i.test(p.link) ? '<p class="sgx-lnk"><a href="' + esc(p.link) + '" target="_blank" rel="noopener">▶ OPEN LINK</a></p>' : '') + '</details>' +
+      '<section class="sgx-card"><label class="fld">SWARAS / LYRICS<textarea data-f="text" rows="7" placeholder="Write swaras: Sa Re Ga | Ma Pa ...">' + esc(p.text) + '</textarea></label>' +
       '<div class="sgd-sv big"><span class="sv-st" data-sv>Saves as you type</span><button class="btn sm hot" data-sv-btn data-noic>SAVE NOTES</button></div><div class="sgx-acts"><button class="btn sm" id="sg-hist" data-noic>▸ OPEN IN SONGBOOK (' + p.log.length + ' notes)</button><button class="btn sm danger" id="sg-del" data-noic>DELETE PIECE</button></div></section>' +
       '<section class="sgx-card"><h3>RECORD</h3><div id="sg-rec"></div></section>';
     box.innerHTML = h; bind();
@@ -121,9 +123,17 @@ TOOLS.song = box => {
     const b = e.target.closest('[data-sv-btn]'); if (!b) return; const host = b.closest('.sgd,.sgx-card'), ta = host && host.querySelector('textarea'); save();
     if (ta) flash(ta); toast('Saved'); b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 400);
   });
+  box.addEventListener('toggle', e => { const d = e.target; if (d.classList && d.classList.contains('sgx-det')) { const p = SG.items[SG.cur]; if (p) detMap[p.id] = d.open; } }, true);
   box.onchange = e => {
     const p = SG.items[SG.cur]; if (!p) return; const t = e.target;
-    if (t.dataset.f === 'type') { p.type = t.value; save(); } else if (t.dataset.f === 'title' || t.dataset.f === 'link') { save(); draw(); }
+    if (t.dataset.f === 'type') { p.type = t.value; save(); }
+    else if (t.dataset.f === 'title' || t.dataset.f === 'link' || t.dataset.f === 'raga' || t.dataset.f === 'by') {
+      /* no full redraw here: it would steal focus from the next field the person taps */
+      save();
+      const sm = $('.sgx-det>summary small', box); if (sm) sm.textContent = [p.title, p.raga, p.by].filter(Boolean).join(' \u00B7 ') || 'give it a name';
+      const op = $('#sg-sel option:checked', box); if (op) op.textContent = SG.cur + ' \u00B7 ' + (p.title || 'untitled') + ' \u00B7 ' + p.days.filter(d => d.done).length + '/' + p.days.length;
+      if (t.dataset.f === 'link') { let l = $('.sgx-lnk', box); const ok = /^https?:\/\//i.test(p.link); if (!ok && l) l.remove(); else if (ok) { if (!l) { l = document.createElement('p'); l.className = 'sgx-lnk'; $('.sgx-meta', box).after(l); } l.innerHTML = '<a href="' + esc(p.link) + '" target="_blank" rel="noopener">\u25B6 OPEN LINK</a>'; } }
+    }
   };
   draw();
   return () => { if (recClean) recClean(); };
