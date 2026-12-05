@@ -5,7 +5,7 @@
   const GROUPS = [['look', 'LOOK'], ['audio', 'AUDIO'], ['tracks', 'TRACKS'], ['data', 'DATA'], ['reset', 'RESET'], ['about', 'ABOUT']];
   const GIC = { look: 'eye', audio: 'mic', tracks: 'tracks', data: 'data', reset: 'wipe', about: 'help' };
   const groupOf = t => /^APPEARANCE/.test(t) ? 'look' : /^(MIDI KEYBOARD|MIC INPUT|SPEAKER|OUTPUT)/.test(t) ? 'audio' : /^BACKING TRACKS/.test(t) ? 'tracks' : /^(RESTORE|RESET|CLEAR YOUR DATA)/.test(t) ? 'reset' : /^(CREDITS|APP VERSION)/.test(t) ? 'about' : 'data';
-  const NS = [['0', 'OFF (raw mic)'], ['1', 'LIGHT (browser noise reduction + rumble filter)'], ['2', 'STRONG (light + noise gate for pitch)']];
+  const NS = [['0', 'OFF (raw mic)'], ['1', 'LIGHT (cuts rumble and hiss)'], ['2', 'STRONG (light + ignores quiet background)']];
 
   PAGES.settings = el => {
     const clean = base(el);
@@ -79,10 +79,11 @@
     const md = navigator.mediaDevices;
     const lists = async () => {
       let devs = []; try { devs = md && md.enumerateDevices ? await md.enumerateDevices() : []; } catch (e) { /* ignore */ }
-      const mk = (kind, sel, none) => {
-        const ds = devs.filter(d => d.kind === kind), s = $$(sel); if (!s) return;
+      const mk = (kind, sel, none) => { /* none: label for the system-default choice */
+        const all = devs.filter(d => d.kind === kind), def = all.find(d => d.deviceId === 'default'), ds = all.filter(d => d.deviceId !== 'default' && d.deviceId !== 'communications'), s = $$(sel); if (!s) return;
+        if (def && def.label) none = none + ' (' + def.label.replace(/^Default\s*-\s*/i, '') + ')';
         s.innerHTML = '<option value="">' + none + '</option>' + ds.map((d, i) => '<option value="' + esc(d.deviceId) + '">' + esc(d.label || (kind === 'audioinput' ? 'Microphone ' : 'Speaker ') + (i + 1)) + '</option>').join('');
-        const want = kind === 'audioinput' ? U.inDev : U.outDev; s.value = ds.some(d => d.deviceId === want) ? want : '';
+        const want = kind === 'audioinput' ? U.inDev : U.outDev; s.value = ds.some(d => d.deviceId === want) ? want : ''; if (kind === 'audioinput' && want && !ds.some(d => d.deviceId === want) && ds.length) { const o = document.createElement('option'); o.value = want; o.textContent = 'Saved mic (not connected now)'; s.appendChild(o); s.value = want; }
       };
       mk('audioinput', '#auIn', 'System default'); mk('audiooutput', '#auOut', 'System default');
       const nameless = devs.length && devs.every(d => !d.label); const an = $$('#auNames'); if (an) an.hidden = !nameless;
@@ -91,7 +92,7 @@
     if (md && md.addEventListener) { const dc = () => lists(); md.addEventListener('devicechange', dc); const obs = new MutationObserver(() => { if (!document.body.contains(el)) { md.removeEventListener('devicechange', dc); obs.disconnect(); stopTest(); } }); obs.observe(document.body, { childList: true, subtree: true }); }
     lists();
     $$('#auIn').onchange = async e => { U.inDev = e.target.value; save(); const was = testing; if (was) stopTest(); if (Mic.stream) micOff(); if (was) await startTest(); toast('Mic changed'); };
-    const hints = ['Raw signal. Best only in a very quiet room.', 'Recommended. Cuts background hiss and low rumble, keeps your voice natural.', 'Also ignores very quiet sounds (fans, traffic) so the pitch meter stays steady. Run MEASURE ROOM NOISE once.'];
+    const hints = ['Raw signal. Best in a quiet room.', 'Recommended. Cuts low rumble and high hiss. Long held notes are never faded out.', 'Also ignores quiet background sounds (fans, traffic) so the meter stays steady. Run MEASURE ROOM NOISE once, in silence.'];
     $$('#auNs').value = String(U.ns); const hint = () => { $$('#auNsHint').textContent = hints[U.ns] || ''; $$('#auGate').style.left = Math.min(100, (Math.max(U.gate || 0, 0.012) / 0.08) * 100) + '%'; $$('#auGate').hidden = U.ns < 2; };
     hint();
     $$('#auNs').onchange = async e => { U.ns = +e.target.value; save(); hint(); const was = testing; if (was) stopTest(); if (Mic.on || Mic.stream) micOff(); if (was) await startTest(); };
@@ -108,7 +109,7 @@
       if (testing) stopTest(); const ok = await micOn(); if (!ok) return false; lists(); testing = true; $$('#auTest').textContent = '■ STOP';
       sub = (st, f) => { lastNote = st == null ? '' : f.toFixed(1) + ' Hz'; };
       Mic.subs.add(sub);
-      timer = setInterval(() => { const l = Math.min(1, (Mic.level || 0) / 0.08); $$('#auBar').style.width = (l * 100) + '%'; msg(lastNote ? 'Hearing: ' + lastNote : (Mic.level > 0.004 ? 'Sound detected, no clear pitch.' : 'Quiet.')); }, 80);
+      const using = Mic.label ? ' \u00B7 using ' + Mic.label : ''; timer = setInterval(() => { const l = Math.min(1, Math.sqrt((Mic.level || 0) / 0.08)); $$('#auBar').style.width = (l * 100) + '%'; msg((lastNote ? 'Hearing ' + lastNote : (Mic.level > 0.003 ? 'Sound, no clear pitch' : 'Quiet')) + using); }, 80);
       return true;
     }
     $$('#auTest').onclick = async () => { if (testing) { stopTest(); $$('#auBar').style.width = '0'; msg('Stopped.'); } else await startTest(); };
@@ -116,7 +117,7 @@
       if (testing) stopTest(); const ok = await micOn(); if (!ok) return; msg('Stay silent for 3 seconds...'); const v = [];
       const t0 = performance.now(); const iv = setInterval(() => { v.push(Mic.level || 0); $$('#auBar').style.width = Math.min(100, (Mic.level || 0) / 0.08 * 100) + '%'; }, 40);
       await new Promise(r => setTimeout(r, 3000)); clearInterval(iv); micOff(); $$('#auBar').style.width = '0';
-      v.sort((a, b) => a - b); const p90 = v[Math.floor(v.length * 0.9)] || 0; U.gate = Math.max(0.006, Math.min(0.05, p90 * 2.2)); save(); hint();
+      v.sort((a, b) => a - b); const p90 = v[Math.floor(v.length * 0.9)] || 0; U.gate = Math.max(0.003, Math.min(0.02, p90 * 1.8)); save(); hint();
       msg('Room noise level saved' + (U.ns < 2 ? '. Choose STRONG to use it.' : '. Active now.'));
     };
     return clean;

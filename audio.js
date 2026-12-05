@@ -3,7 +3,7 @@
 let AC = null, MASTER = null, NOTEBUS = null, OUTVOL = null;
 /* audio device + mic-cleanup preferences (Settings > Audio) */
 function AU() { const c = S.cfg; if (!c.audio || typeof c.audio !== 'object') c.audio = {}; const u = c.audio; if (u.inDev == null) u.inDev = ''; if (u.outDev == null) u.outDev = ''; if (!u.nsv) { u.nsv = 1; u.ns = 0; } /* noise cancellation is OFF by default (one-time reset of the old default) */ if (u.ns == null) u.ns = 0; if (u.gate == null) u.gate = 0; return u; }
-function micConstraints() { const u = AU(), c = { echoCancellation: false, noiseSuppression: u.ns > 0, autoGainControl: false, channelCount: 1 }; if (u.inDev) c.deviceId = { exact: u.inDev }; return c; }
+function micConstraints() { const u = AU(), c = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 }; /* browser noise suppression treats a long held note as noise and fades it out, so we never use it: our own filters + gate do the clean-up */ if (u.inDev) c.deviceId = { exact: u.inDev }; return c; }
 /* the chosen mic may be unplugged: fall back to the default mic with the same clean-up settings */
 async function micStream(extra) { const c = Object.assign(micConstraints(), extra || {}); try { return await navigator.mediaDevices.getUserMedia({ audio: c }); } catch (e) { if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) throw e; if (c.deviceId) { delete c.deviceId; const s2 = await navigator.mediaDevices.getUserMedia({ audio: c }); toast('Chosen mic not found. Using the default mic.'); return s2; } return navigator.mediaDevices.getUserMedia({ audio: true }); } }
 function applySink() { try { const u = AU(); if (AC && AC.setSinkId && u.outDev) AC.setSinkId(u.outDev === 'default' ? '' : u.outDev).catch(() => { }); } catch (e) { /* ignore */ } }
@@ -405,7 +405,7 @@ function yinCore(buf, sr, accept, strict) {
 function detectPitch(buf, sr) {
   const N = buf.length;
   let rms = 0; for (let i = 0; i < N; i++) rms += buf[i] * buf[i];
-  rms = Math.sqrt(rms / N); Mic.level = rms; if (rms < Math.max(0.005, Mic.gate || 0)) return null;
+  rms = Math.sqrt(rms / N); Mic.level = rms; if (rms < Math.max(0.0022, Mic.gate || 0)) return null;
   let r = yinCore(buf, sr, 0.28, 0.15);
   if (!r) {
     /* LIP TRILL / rolling R: the loudness flutters 15-30 times a second, so one long window never looks periodic.
@@ -436,6 +436,7 @@ function micSmooth(st) {
 }
 function micTick() {
   if (!Mic.an) return;
+  if (AC && AC.state !== 'running' && AC.state !== 'closed') { AC.resume().catch(() => { }); }
   Mic.an.getFloatTimeDomainData(Mic.buf);
   const f0 = detectPitch(Mic.buf, AC.sampleRate); const now = performance.now();
   const raw = f0 ? 12 * Math.log2(f0 / saFreq()) : null;
@@ -449,6 +450,12 @@ async function micOn() {
     const a = ac(); if (a.state === 'suspended') await a.resume();
     if (!Mic.stream) {
       Mic.stream = await micStream();
+      /* if the system takes the mic away (device unplugged, another app, Bluetooth switch) say so and try to get it back */
+      Mic.stream.getAudioTracks().forEach(tr => {
+        tr.onended = () => { if (!Mic.on) return; micOff(); toast('Mic disconnected. Reconnecting\u2026'); setTimeout(() => { micOn().then(ok => { if (ok) toast('Mic back on'); }); }, 600); };
+        tr.onmute = () => { if (Mic.on) toast('The system muted the mic. Check other apps using it.'); };
+      });
+      { const tr = Mic.stream.getAudioTracks()[0]; Mic.label = tr ? tr.label : ''; }
       Mic.src = a.createMediaStreamSource(Mic.stream);
       Mic.an = a.createAnalyser(); Mic.an.fftSize = 4096; Mic.an.smoothingTimeConstant = 0; Mic.buf = new Float32Array(4096);
       // light clean-up chain: remove rumble below ~75 Hz, and (when noise reduction is on) hiss above the voice band

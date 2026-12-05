@@ -3680,3 +3680,20 @@ html[data-style="brutal"] .gh,html[data-style="terminal"] .gh,html[data-style="v
 #heat{max-width:none}
 .ghw{overflow:visible;width:max-content;max-width:100%;margin:0 auto}
 .ghd span{text-align:right;padding-right:2px;white-space:nowrap}
+/* v153: tap a session to edit it */
+.sr.sr-tap{cursor:pointer;transition:background .15s}
+.sr.sr-tap:hover{background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.ds-addsel{display:block;margin:10px 0 4px}
+.ds-addsel select{width:100%;box-sizing:border-box}
+.go-row .cont-x{white-space:nowrap}
+/* side menu hover: always readable (some themes set a dark hover colour) */
+html:not([data-style="hollow"]):not([data-style="studio"]) nav#tabs button:not(.on):hover,html:not([data-style="hollow"]):not([data-style="studio"]) nav#tabs button:not(.on):focus-visible{color:var(--ink)!important;background:color-mix(in srgb,var(--ink) 9%,transparent)!important;box-shadow:none!important;border-color:transparent!important}
+html:not([data-style="hollow"]):not([data-style="studio"]) nav#tabs button:not(.on):hover *{color:inherit!important}
+.meter canvas.trace{height:auto!important;aspect-ratio:3/1}
+.meter canvas.trace{aspect-ratio:900/480}
+/* bars stand on a baseline above the day names */
+.pgb{box-sizing:border-box;height:170px;padding-bottom:22px;border-bottom:0;background:linear-gradient(var(--line),var(--line)) left bottom 21px/100% 1px no-repeat}
+.pgb-c{height:148px;align-self:start}
+.pgb-c i{max-height:100%}
+.pgb-c em{bottom:-20px}
+.pgb-goal{margin-bottom:0}
