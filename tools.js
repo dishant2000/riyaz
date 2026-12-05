@@ -157,7 +157,7 @@ TOOLS.breath = box => {
     '<label><input type="checkbox" id="bc" checked> CUE BEEP</label><label><input type="checkbox" id="bv" ' + (S.cfg.breathVoice === false ? '' : 'checked') + '> VOICE</label><select class="vcSel" id="bvs" aria-label="Voice"></select></div>' +
     '<div class="row"><button class="btn hot" id="bs">START ▶</button><button class="btn" id="bre" hidden title="Restart the pacer with the new timings">\u21BB APPLY</button><span class="tag" id="bcnt">CYCLES 0</span></div><hr>' +
     '<h4>ONE-BREATH CHALLENGE</h4><p class="mut">Whole cycle, one breath.</p>' +
-    '<div class="bigtime" id="sw">0.0s</div><div class="row"><button class="btn hot" id="ss">START ▶</button><span class="tag" id="sbest">BEST ' + (S.best.breath || 0).toFixed(1) + 's</span><span class="tag" id="slast">LAST --</span></div>';
+    '<div class="bigtime" id="sw">0.0s</div><div class="row"><button class="btn hot" id="ss">START ▶</button><button class="btn" id="srst" data-noic title="Reset the timer to zero" aria-label="Reset timer">\u21BA RESET</button><span class="tag" id="sbest" role="button" tabindex="0" title="Tap to clear your best">BEST ' + (S.best.breath || 0).toFixed(1) + 's</span><span class="tag" id="slast">LAST --</span></div>';
   box.querySelector('.row').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; const v = P[b.dataset.p]; $('#bi', box).value = v[0]; $('#bh', box).value = v[1]; $('#bo', box).value = v[2]; $('#bh2', box).value = v[3]; if (run) { stopP(); startP(); } };
   let run = null, swT = 0, swIv = 0;
   /* soft spoken cue for every phase, so you can read the tips while breathing */
@@ -217,6 +217,8 @@ TOOLS.breath = box => {
       if (s > (S.best.breath || 0)) { S.best.breath = s; save(); $('#sbest', box).textContent = 'BEST ' + s.toFixed(1) + 's'; toast('NAYA BEST: ' + s.toFixed(1) + 's'); }
     }
   };
+  $('#srst', box).onclick = () => { clearInterval(swIv); swT0 = 0; $('#ss', box).textContent = 'START ▶'; $('#sw', box).textContent = '0.0s'; };
+  $('#sbest', box).onclick = () => { if (!(S.best.breath > 0)) return; uiAsk('Clear your best one-breath time (' + S.best.breath.toFixed(1) + 's)?', { ok: 'CLEAR' }).then(y => { if (y) { S.best.breath = 0; save(); $('#sbest', box).textContent = 'BEST 0.0s'; toast('Best cleared'); } }); };
   return () => { stopP(); clearInterval(swIv); };
 };
 

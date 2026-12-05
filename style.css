@@ -3733,3 +3733,9 @@ html[data-style="vice"] nav#tabs button.on *{color:var(--on-hot)}
 html[data-style="terminal"] nav#tabs button.on,html[data-style="terminal"] nav#tabs button.on *{color:var(--on-hot)!important}
 html[data-style="glass"] nav#tabs button.on *{color:var(--on-hot)}
 html[data-style="terminal"] nav#tabs button.on{background:var(--hot)!important;color:var(--on-hot)!important}
+.row:has(>#ss)>#ss{flex:1 1 auto!important}
+.row:has(>#ss)>#srst{flex:none}
+.row:has(>#ss)>.tag{order:3}
+.row:has(>#ss)::after{content:"";flex-basis:100%;order:2}
+#sbest{cursor:pointer}
+.row:has(>#ss){flex-wrap:wrap!important;display:flex!important}.row:has(>#ss)>#ss{flex:1 1 0!important;width:auto!important;min-width:0}.row:has(>#ss)>#srst{flex:0 0 auto!important;width:auto!important;grid-column:auto!important}
