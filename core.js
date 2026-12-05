@@ -1,5 +1,5 @@
 'use strict';
-const APP_VER = 'v171 · 5 Dec 2026';
+const APP_VER = 'v172 · 5 Dec 2026';
 /* ============ helpers ============ */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));

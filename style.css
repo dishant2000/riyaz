@@ -3554,3 +3554,13 @@ html[data-style="glass"]::after{content:"";position:fixed;inset:0;z-index:9000;p
 @media(max-width:720px){.gcard .sv2-top{gap:10px}.gcard .sv2-time{font-size:30px;flex:1 1 100%!important}.gcard .sv2-btns{flex:1 1 100%}.gcard .sv2-btns .btn{flex:1 1 0!important}.gcard .sv2-btns .btn.hot{min-width:0;flex:1.4 1 0!important}}
 .sv-one .sv-track>.gcard .sv2-time[data-tv],.gcard .sv2-time[data-tv]{font-size:36px!important;font-weight:700!important;text-align:left!important;min-width:100px}@media(max-width:720px){.sv-one .sv-track>.gcard .sv2-time[data-tv]{font-size:34px!important}}
 .gcard .sv2-how{margin-top:12px!important}
+/* v172: backing-track tile follows the theme */
+html:is([data-style="soft"],[data-style="glass"]) #tkArt.tk-art{border-radius:6px}
+html[data-style="glass"] #tkArt.tk-art{background-color:color-mix(in srgb,var(--hot) 75%,transparent);border:1px solid rgba(255,255,255,.3)}
+html[data-style="brutal"] #tkArt.tk-art{border-radius:0;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background-color:var(--hot);color:var(--ink)}
+html[data-style="terminal"] #tkArt.tk-art{border-radius:0;background-color:transparent;border:1px solid var(--hot);color:var(--hot)}
+html[data-style="paper"] #tkArt.tk-art{border-radius:4px;background-color:transparent;border:1.5px solid var(--ink);color:var(--hot)}
+html[data-style="studio"] #tkArt.tk-art{border-radius:3px;background:#050605!important;border:1px solid #000;box-shadow:inset 0 2px 6px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.06);color:var(--hot)}
+html[data-style="studio"] #tkArt .eq i{box-shadow:0 0 6px var(--hot)}
+html[data-style="vice"] #tkArt.tk-art{border-radius:0;background:linear-gradient(135deg,#ff3d9a,#ff8a3d)!important;color:#1a0b2e;clip-path:polygon(0 0,100% 0,100% 80%,85% 100%,0 100%)}
+html[data-style="studio"] .tracks.playing #tkArt,html[data-style="studio"] #tkArt.on{box-shadow:inset 0 2px 6px rgba(0,0,0,.9),0 0 10px color-mix(in srgb,var(--hot) 35%,transparent)}
