@@ -450,10 +450,10 @@ function drawRunbarNow() {
       '<div class="rb-c"><b class="rb-name">' + esc(st.short) + '</b><small>' + (Run.i + 1) + '/' + Run.list.length + (nx ? ' \u00B7 ' + esc(nxs) + ' next' : '') + '</small></div>' +
       '<span id="runT" class="rb-time">' + fmt(Math.max(0, Math.ceil(runLeft() / 1000))) + '</span><button class="rb-done" data-r="next" data-noic title="This stage is done. Go to the next one">' + (nx ? 'NEXT \u2192' : 'FINISH \u2713') + '</button><button class="rb-more" data-r="more" data-noic aria-label="More">\u22EF</button></div>' +
       (open ? '<div class="rb-menu">' +
-        '<div class="rb-add" role="group" aria-label="Add time">' + ic('timer') + '<button data-r="add1" data-noic>+1</button><button data-r="add2" data-noic>+2</button><button data-r="add5" data-noic>+5</button><button data-r="addc" data-noic aria-label="Custom minutes">+ \u2026</button><small>min</small></div>' +
-        (nx ? '<button data-r="skip" data-noic title="Go to ' + esc(nxs) + ' without ticking ' + esc(st.short) + '">' + ic('next') + '<b>Skip stage</b></button>' : '') +
-        '<button data-r="finall" data-noic title="End today\u2019s session here. Time is saved.">' + ic('check') + '<b>Finish session</b></button>' +
-        '<button data-r="stop" data-noic title="Stop now and CONTINUE later from Today">' + ic('pause') + '<b>Stop for now</b></button></div>' : '') +
+        '<div class="rb-add" role="group" aria-label="Add time">' + ic('timer') + '<button class="btn sm" data-r="add1" data-noic>+1</button><button class="btn sm" data-r="add2" data-noic>+2</button><button class="btn sm" data-r="add5" data-noic>+5</button><button class="btn sm" data-r="addc" data-noic aria-label="Custom minutes">+ \u2026</button><small>min</small></div>' +
+        (nx ? '<button class="btn" data-r="skip" data-noic title="Go to ' + esc(nxs) + ' without ticking ' + esc(st.short) + '">' + ic('next') + '<b>Skip stage</b></button>' : '') +
+        '<button class="btn" data-r="finall" data-noic title="End today\u2019s session here. Time is saved.">' + ic('check') + '<b>Finish session</b></button>' +
+        '<button class="btn" data-r="stop" data-noic title="Stop now and CONTINUE later from Today">' + ic('pause') + '<b>Stop for now</b></button></div>' : '') +
       '<div class="rb-bar"><i id="runBar"></i></div>';
   }
   runTick();

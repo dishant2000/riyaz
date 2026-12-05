@@ -3310,11 +3310,11 @@ html[data-style="terminal"] .hero #goInfo{color:var(--bg);border-color:var(--bg)
 
 /* ===== v152: runbar — clear NEXT, a small menu with explained actions; finish / continue sessions ===== */
 .runbar .rb-menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.runbar .rb-menu button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:10px;background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;font:inherit;cursor:pointer;min-width:0}
+.runbar .rb-menu button:not(.btn){display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:10px;background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;font:inherit;cursor:pointer;min-width:0}
 .runbar .rb-menu b{font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:none}
 .runbar .rb-menu small{font-size:11px;opacity:.7;line-height:1.3;text-transform:none;letter-spacing:0}
-.runbar .rb-menu button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
-html[data-style="brutal"] .runbar .rb-menu button,html[data-style="terminal"] .runbar .rb-menu button,html[data-style="vice"] .runbar .rb-menu button{border-radius:0}
+.runbar .rb-menu button:not(.btn):hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+html[data-style="brutal"] .runbar .rb-menu button:not(.btn),html[data-style="terminal"] .runbar .rb-menu button:not(.btn),html[data-style="vice"] .runbar .rb-menu button:not(.btn){border-radius:0}
 .sr .sr-go{margin-left:auto;flex:none;min-width:34px;min-height:30px!important;padding:0 8px!important}
 .cont-x{align-self:center}
 /* runbar fits a phone: name keeps its room, finished/stopped bar wraps neatly */
@@ -3483,3 +3483,10 @@ html[data-style="terminal"] nav#tabs button.on{background:var(--hot)!important;c
 .row:has(>#ss)::after{content:"";flex-basis:100%;order:2}
 #sbest{cursor:pointer}
 .row:has(>#ss){flex-wrap:wrap!important;display:flex!important}.row:has(>#ss)>#ss{flex:1 1 0!important;width:auto!important;min-width:0}.row:has(>#ss)>#srst{flex:0 0 auto!important;width:auto!important;grid-column:auto!important}
+/* v161: run bar menu uses each theme's own buttons (no generic glassy tiles) */
+.runbar .rb-menu{max-width:720px;margin-left:auto;margin-right:auto}
+.runbar .rb-menu .rb-add{border:0!important;background:none!important;padding:0!important}
+.runbar .rb-menu .rb-add button.btn{flex:1;min-height:38px;padding:0 6px!important}
+.runbar .rb-menu>button.btn{min-height:56px;text-transform:none;letter-spacing:.02em}
+.runbar .rb-menu>button.btn{display:flex;flex-direction:column!important;align-items:center;justify-content:center;gap:4px}
+.runbar .rb-menu>button.btn svg{width:18px;height:18px}
