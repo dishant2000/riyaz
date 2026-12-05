@@ -1521,7 +1521,6 @@ html[data-style="studio"] .tk-mini{
     linear-gradient(180deg,#2e3033 0,#232527 12%,#1b1d1f 100%)}
 html[data-style="studio"] .tk-head{padding-top:10px}
 
-
 /* volume rows: label on top, slider + % on one line */
 label.volrow{display:grid!important;grid-template-columns:1fr auto;align-items:center;gap:8px 12px}
 label.volrow .vt{grid-column:1/-1}
@@ -1795,7 +1794,6 @@ html[data-style="vice"] section.box.hero>h2,html[data-style="vice"] .hero h2{dis
   html[data-style="vice"] body.sb nav#tabs button{clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
   html[data-style="vice"] body.sb .sbh{border-color:var(--hot,#ffb000);color:var(--hot,#ffb000)}
 }
-
 
 /* 3D master knob (knobs.js) */
 .knobrow{display:none;justify-content:center;padding:8px 0 2px;grid-column:1/-1}
@@ -3122,324 +3120,70 @@ html[data-style="vice"] body.sb nav#tabs button:hover{border-left-color:var(--ho
 html[data-style="vice"] body.sb nav#tabs button.on{background:var(--hot);color:var(--on-hot);border-left-color:var(--hot2,#fff);box-shadow:5px 5px 0 var(--hot2,#fff)}
 html[data-style="vice"] body.sb nav#tabs button.on *{color:var(--on-hot)}
 
-/* ===== v142: HALLOWNEST (Hollow Knight mood) ===== */
-html[data-style="hollow"]{--head:Cinzel,"Trajan Pro","Cormorant Garamond",Georgia,serif;--rad:2px}
-html[data-style="hollow"] body{background-color:var(--bg);background-image:radial-gradient(ellipse 90% 50% at 50% -8%,color-mix(in srgb,var(--hot) 13%,transparent),transparent 70%),radial-gradient(ellipse 120% 60% at 50% 115%,rgba(0,0,0,.75),transparent 70%);background-attachment:fixed;background-size:auto}
-html[data-style="hollow"] body::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.55;background-image:radial-gradient(1.4px 1.4px at 20px 30px,color-mix(in srgb,var(--ink) 70%,transparent),transparent),radial-gradient(1px 1px at 90px 120px,color-mix(in srgb,var(--ink) 55%,transparent),transparent),radial-gradient(1.8px 1.8px at 160px 60px,color-mix(in srgb,var(--hot) 70%,transparent),transparent),radial-gradient(1px 1px at 230px 190px,color-mix(in srgb,var(--ink) 50%,transparent),transparent);background-size:260px 240px,310px 280px,380px 340px,220px 260px;animation:hkAsh 38s linear infinite}
-@keyframes hkAsh{to{background-position:-60px 240px,70px 280px,-120px 340px,40px 260px}}
-@media(prefers-reduced-motion:reduce){html[data-style="hollow"] body::before{animation:none}}
-html[data-style="hollow"] *{border-radius:2px}
-html[data-style="hollow"] h1,html[data-style="hollow"] h2,html[data-style="hollow"] .page-title,html[data-style="hollow"] .logo{font-family:var(--head);font-weight:600;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 0 18px color-mix(in srgb,var(--hot) 35%,transparent)}
-html[data-style="hollow"] .page-title{border:0;padding-bottom:12px;background:linear-gradient(90deg,var(--hot),transparent 70%) bottom/100% 1px no-repeat;text-align:left}
-html[data-style="hollow"] h3,html[data-style="hollow"] h4{font-family:var(--head);font-weight:600;letter-spacing:.12em;color:var(--hot);border-bottom:1px solid var(--line);text-shadow:none}
-html[data-style="hollow"] .box,html[data-style="hollow"] section.box{background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 3%,var(--paper)),var(--paper));border:1px solid var(--line);box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 4px color-mix(in srgb,var(--line) 70%,transparent),0 10px 30px rgba(0,0,0,.55);position:relative;color:var(--ink)}
-html[data-style="hollow"] .box::after{content:"";position:absolute;left:50%;top:-1px;width:7px;height:7px;margin-left:-4px;transform:rotate(45deg);background:var(--bg);border:1px solid var(--hot);box-shadow:0 0 8px var(--hot);pointer-events:none;border-radius:0}
-html[data-style="hollow"] .btn{font-family:var(--head);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:12.5px;background:transparent;color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 45%,transparent);box-shadow:none;transition:box-shadow .25s,border-color .25s,background .25s}
-html[data-style="hollow"] .btn:hover{border-color:var(--hot);box-shadow:0 0 14px color-mix(in srgb,var(--hot) 45%,transparent);background:color-mix(in srgb,var(--hot) 8%,transparent)}
-html[data-style="hollow"] .btn:active{transform:none;box-shadow:0 0 6px var(--hot)}
-html[data-style="hollow"] .btn.hot,html[data-style="hollow"] .btn.on{background:var(--hot);color:var(--on-hot);border-color:var(--hot);box-shadow:0 0 18px color-mix(in srgb,var(--hot) 50%,transparent);background-image:none}
-html[data-style="hollow"] .btn.hot *,html[data-style="hollow"] .btn.on *{color:var(--on-hot)}
-html[data-style="hollow"] input,html[data-style="hollow"] select,html[data-style="hollow"] textarea{background:rgba(0,0,0,.35);color:var(--ink);border:1px solid var(--line);box-shadow:none}
-html[data-style="hollow"] input:focus,html[data-style="hollow"] select:focus,html[data-style="hollow"] textarea:focus{outline:0;border-color:var(--hot);box-shadow:0 0 12px color-mix(in srgb,var(--hot) 40%,transparent)}
-html[data-style="hollow"] nav#tabs{background:color-mix(in srgb,var(--bg) 92%,transparent);border-color:var(--line)}
-html[data-style="hollow"] nav#tabs button{font-family:var(--head);letter-spacing:.1em;font-weight:600;background:transparent;border:0;border-bottom:1px solid transparent;color:var(--mut);box-shadow:none}
-html[data-style="hollow"] nav#tabs button.on{color:var(--hot);border-bottom-color:var(--hot);text-shadow:0 0 12px var(--hot);background:transparent}
-html[data-style="hollow"] body.sb nav#tabs button{border-bottom:0;border-left:2px solid transparent}
-html[data-style="hollow"] body.sb nav#tabs button.on{border-left-color:var(--hot);background:linear-gradient(90deg,color-mix(in srgb,var(--hot) 14%,transparent),transparent)}
-html[data-style="hollow"] section.box.hero,html[data-style="hollow"] .hero{background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--hot) 14%,var(--paper)),var(--paper) 72%);color:var(--ink)}
-html[data-style="hollow"] .hero *{color:var(--ink);text-shadow:none}
-html[data-style="hollow"] .hero h2{text-shadow:0 0 22px color-mix(in srgb,var(--hot) 55%,transparent);text-align:left}
-html[data-style="hollow"] .hero .stats div{background:rgba(0,0,0,.3);border:1px solid var(--line);box-shadow:none}
-html[data-style="hollow"] .hero .stats div b,html[data-style="hollow"] .hero .stats div .n{color:var(--hot);text-shadow:0 0 14px color-mix(in srgb,var(--hot) 50%,transparent)}
-html[data-style="hollow"] .hero .btn.hot,html[data-style="hollow"] .hero .btn.hot *{color:var(--on-hot);background:var(--hot)}
-html[data-style="hollow"] .hero .btn.hot *{background:none}
-html[data-style="hollow"] .tk-sheet,html[data-style="hollow"] .tk-mini,html[data-style="hollow"] #toast,html[data-style="hollow"] #infoPop,html[data-style="hollow"] #midiPill,html[data-style="hollow"] .runbar,html[data-style="hollow"] .dock.open{background:var(--paper);border:1px solid color-mix(in srgb,var(--hot) 50%,var(--line));box-shadow:0 0 28px rgba(0,0,0,.7),0 0 12px color-mix(in srgb,var(--hot) 25%,transparent);color:var(--ink)}
-
-html[data-style="hollow"] h1,html[data-style="hollow"] h2,html[data-style="hollow"] h3,html[data-style="hollow"] .hero,html[data-style="hollow"] .page-title{text-align:left}
-
-/* ===== v143: HALLOWNEST — thorn-vine dividers + soul-meter bars ===== */
-html[data-style="hollow"]{--vine:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='9' viewBox='0 0 48 9'%3E%3Cpath d='M0 4.5Q6 .5 12 4.5T24 4.5T36 4.5T48 4.5' fill='none' stroke='black' stroke-width='1.1'/%3E%3Cpath d='M9 3.6L11 .4 12.6 3.8M33 5.4L35 8.6 36.6 5.2M21 3.7L23 .3 24.6 4M45 5.3L47 8.7' fill='none' stroke='black' stroke-width='1'/%3E%3C/svg%3E")}
-html[data-style="hollow"] h3,html[data-style="hollow"] h4{position:relative;border-bottom:0;padding-bottom:12px}
-html[data-style="hollow"] h3::after,html[data-style="hollow"] h4::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9px;background:color-mix(in srgb,var(--hot) 55%,var(--line));-webkit-mask:var(--vine) repeat-x left center/48px 9px,linear-gradient(90deg,#000 55%,transparent);mask:var(--vine) repeat-x left center/48px 9px;-webkit-mask-composite:source-in;mask-composite:intersect;opacity:.9;pointer-events:none}
 /* soul meter: a dark vessel with a glowing pale fill */
-html[data-style="hollow"] .rb-bar,html[data-style="hollow"] .pbar,html[data-style="hollow"] .tk-prog{background:rgba(0,0,0,.55);border:1px solid color-mix(in srgb,var(--ink) 40%,transparent);border-radius:99px;box-shadow:inset 0 0 6px rgba(0,0,0,.8),0 0 0 2px var(--bg),0 0 0 3px color-mix(in srgb,var(--line) 80%,transparent);overflow:hidden;height:10px}
-html[data-style="hollow"] .tk-prog{height:5px;top:-3px;box-shadow:none}
-html[data-style="hollow"] .rb-bar i,html[data-style="hollow"] .pbar i,html[data-style="hollow"] .tk-prog b{background:linear-gradient(90deg,color-mix(in srgb,var(--hot) 55%,#000),var(--hot) 60%,var(--hot2));border-radius:99px;box-shadow:0 0 10px var(--hot),0 0 3px var(--hot2);position:relative}
-html[data-style="hollow"] .rb-bar i::after,html[data-style="hollow"] .pbar i::after{content:"";position:absolute;right:0;top:0;bottom:0;width:6px;background:radial-gradient(circle,#fff,transparent 70%);opacity:.85}
-html[data-style="hollow"] h4{padding-bottom:6px;border-bottom:1px solid var(--line)}
-html[data-style="hollow"] h4::after{display:none}
 
-/* ===== v143: HALLOWNEST consistency pass — one serif family, left aligned, 2px corners, quiet buttons ===== */
-html[data-style="hollow"]{--body:"Crimson Pro","Cormorant Garamond",Georgia,"Noto Serif Devanagari",serif;--mono:"Crimson Pro",Georgia,serif}
-html[data-style="hollow"] body{font-size:17px;line-height:1.4;letter-spacing:.01em}
-html[data-style="hollow"] button,html[data-style="hollow"] summary,html[data-style="hollow"] .tag,html[data-style="hollow"] .chip,html[data-style="hollow"] nav#tabs button,html[data-style="hollow"] .kicker,html[data-style="hollow"] .tk-head b,html[data-style="hollow"] .mread,html[data-style="hollow"] .pnum,html[data-style="hollow"] .big,html[data-style="hollow"] .bigtime,html[data-style="hollow"] .rb-time{font-family:var(--head)}
-html[data-style="hollow"] summary,html[data-style="hollow"] summary b{font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:14px}
-html[data-style="hollow"] .tag,html[data-style="hollow"] .kicker,html[data-style="hollow"] .chip{font-size:11px;letter-spacing:.12em}
-html[data-style="hollow"] small,html[data-style="hollow"] .mut,html[data-style="hollow"] label{font-family:var(--body)}
-html[data-style="hollow"] input,html[data-style="hollow"] select,html[data-style="hollow"] textarea{font-family:var(--body);font-size:16px}
-html[data-style="hollow"] .page-title,html[data-style="hollow"] header .logo{font-size:clamp(15px,4.4vw,22px);letter-spacing:.1em}
 /* everything reads from the left */
-html[data-style="hollow"] main,html[data-style="hollow"] main :where(div,p,span,section,details,h1,h2,h3,h4,li,small,b,label,table,td,th,canvas){text-align:left}
-html[data-style="hollow"] main .btn,html[data-style="hollow"] main button{text-align:center}
-html[data-style="hollow"] #e-body,html[data-style="hollow"] .fb,html[data-style="hollow"] .take,html[data-style="hollow"] .nb-empty,html[data-style="hollow"] .empty,html[data-style="hollow"] .mnote{text-align:left;justify-content:flex-start;align-items:flex-start}
-/* one corner radius (meters stay pill-shaped) */
-html[data-style="hollow"] #e-body,html[data-style="hollow"] .pacer,html[data-style="hollow"] .fb,html[data-style="hollow"] .take,html[data-style="hollow"] .tcard,html[data-style="hollow"] .toast,html[data-style="hollow"] #toast,html[data-style="hollow"] #infoPop,html[data-style="hollow"] .tk-sheet,html[data-style="hollow"] .dock,html[data-style="hollow"] .nb-entry,html[data-style="hollow"] .nb-card,html[data-style="hollow"] .mstat,html[data-style="hollow"] fieldset{border-radius:2px!important}
-html[data-style="hollow"] #e-body,html[data-style="hollow"] .pacer{background:rgba(0,0,0,.28);border:1px solid var(--line)}
-html[data-style="hollow"] .tk-tip,html[data-style="hollow"] #tipBtn{border-radius:2px}
-/* buttons: quiet carved outline; primary = glowing outline, selected = lit */
-html[data-style="hollow"] .btn.hot{background:color-mix(in srgb,var(--hot) 12%,transparent);color:var(--hot);border-color:var(--hot);box-shadow:0 0 14px color-mix(in srgb,var(--hot) 28%,transparent),inset 0 0 12px color-mix(in srgb,var(--hot) 10%,transparent)}
-html[data-style="hollow"] .btn.hot *{color:var(--hot)}
-html[data-style="hollow"] .btn.hot:hover{background:color-mix(in srgb,var(--hot) 22%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--hot) 45%,transparent)}
-html[data-style="hollow"] .btn.on{background:var(--hot);color:var(--on-hot);box-shadow:0 0 16px color-mix(in srgb,var(--hot) 45%,transparent)}
-html[data-style="hollow"] .btn.on *{color:var(--on-hot)}
-html[data-style="hollow"] .hero .btn.hot,html[data-style="hollow"] .hero .btn.hot *{background:color-mix(in srgb,var(--hot) 14%,transparent);color:var(--hot)}
-html[data-style="hollow"] .hero .btn.hot *{background:none}
-html[data-style="hollow"] .tag.inv,html[data-style="hollow"] .tag{background:transparent;color:var(--mut);border:1px solid var(--line)}
-html[data-style="hollow"] .fb,html[data-style="hollow"] #f-fb{text-align:left!important;justify-content:flex-start!important;text-transform:none;font-weight:500;font-style:italic;font-size:18px;letter-spacing:.01em}
-html[data-style="hollow"] #pageTitle,html[data-style="hollow"] .page-title{font-size:clamp(14px,4vw,20px);letter-spacing:.07em;white-space:nowrap}
-html[data-style="hollow"] #e-body{border:0;background:none;padding-left:0;padding-right:0}
-html[data-style="hollow"] #pageTitle{font-size:clamp(12px,3.4vw,18px);letter-spacing:.05em;max-width:62vw}
+p,span,section,details,h1,h2,h3,h4,li,small,b,label,table,td,th,canvas){text-align:left}
 
-/* ===== v144: HALLOWNEST premium pass — chrome, motion, controls ===== */
-html[data-style="hollow"]{--glow:color-mix(in srgb,var(--hot) 45%,transparent);--ease:cubic-bezier(.22,.7,.2,1)}
-html[data-style="hollow"] ::selection{background:color-mix(in srgb,var(--hot) 35%,transparent);color:var(--ink)}
-html[data-style="hollow"]{accent-color:var(--hot);caret-color:var(--hot);scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--hot) 40%,var(--line)) transparent}
-html[data-style="hollow"] ::-webkit-scrollbar{width:7px;height:7px}
-html[data-style="hollow"] ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--hot) 35%,var(--line));border-radius:0}
-html[data-style="hollow"] :focus-visible{outline:1px solid var(--hot)!important;outline-offset:3px;box-shadow:0 0 12px var(--glow)}
+/* one corner radius (meters stay pill-shaped) */
+
+/* buttons: quiet carved outline; primary = glowing outline, selected = lit */
 
 /* top bar: a carved lintel with a centre jewel */
-html[data-style="hollow"] header.dock{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 96%,#000),color-mix(in srgb,var(--bg) 86%,transparent));border:0;border-bottom:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.55);position:sticky}
-html[data-style="hollow"] header.dock::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--hot) 50%,transparent);opacity:.55;pointer-events:none}
-html[data-style="hollow"] .logo{font-size:15px;letter-spacing:.2em;border:0;background:none;padding:0 4px;box-shadow:none;color:var(--ink)}
-html[data-style="hollow"] .logo span{color:var(--hot);margin-left:.5em;font-weight:500;letter-spacing:.3em;font-size:.72em;text-shadow:0 0 10px var(--glow)}
-html[data-style="hollow"] .logo-ic{filter:grayscale(.4) brightness(1.05) drop-shadow(0 0 5px var(--glow))}
-html[data-style="hollow"] .dock-row>.btn{background:transparent;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
-html[data-style="hollow"] .dock-row>.btn:hover{border-color:var(--hot);background:color-mix(in srgb,var(--hot) 8%,transparent)}
-html[data-style="hollow"] .dock-row>.btn.on,html[data-style="hollow"] #droneBtn.on,html[data-style="hollow"] #metBtn.on{background:color-mix(in srgb,var(--hot) 16%,transparent);color:var(--hot);border-color:var(--hot);box-shadow:0 0 14px var(--glow),inset 0 0 10px color-mix(in srgb,var(--hot) 14%,transparent)}
-html[data-style="hollow"] .dock.open,html[data-style="hollow"] .dock-adv{animation:hkDrop .32s var(--ease)}
-@keyframes hkDrop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
-html[data-style="hollow"] .dock-adv .dg-h{font-family:var(--head);letter-spacing:.16em;color:var(--hot);border-bottom:1px solid var(--line);padding-bottom:6px}
 
 /* sidebar / menu: lit diamonds mark where you are */
-html[data-style="hollow"] nav#tabs{background:linear-gradient(180deg,color-mix(in srgb,var(--paper) 92%,#000),var(--bg));border-right:1px solid var(--line);box-shadow:inset -1px 0 0 color-mix(in srgb,var(--hot) 10%,transparent),8px 0 30px rgba(0,0,0,.5)}
-html[data-style="hollow"] body.sb nav#tabs{border-right:1px solid var(--line);background-image:linear-gradient(180deg,transparent,color-mix(in srgb,var(--hot) 40%,transparent) 30%,color-mix(in srgb,var(--hot) 40%,transparent) 70%,transparent);background-size:1px 100%;background-position:right top;background-repeat:no-repeat;background-color:var(--paper)}
-html[data-style="hollow"] nav#tabs button{position:relative;border-radius:0;padding-left:26px;transition:color .25s,background .35s,padding .3s var(--ease),text-shadow .3s;letter-spacing:.14em;font-size:13px}
-html[data-style="hollow"] nav#tabs button::before{content:"";position:absolute;left:10px;top:50%;width:6px;height:6px;margin-top:-3px;transform:rotate(45deg) scale(.4);border:1px solid var(--mut);background:transparent;opacity:.55;transition:transform .3s var(--ease),background .3s,border-color .3s,box-shadow .3s,opacity .3s}
-html[data-style="hollow"] nav#tabs button:hover{color:var(--ink);background:linear-gradient(90deg,color-mix(in srgb,var(--hot) 8%,transparent),transparent);padding-left:30px}
-html[data-style="hollow"] nav#tabs button:hover::before{transform:rotate(45deg) scale(.9);border-color:var(--hot);opacity:1}
-html[data-style="hollow"] nav#tabs button.on{color:var(--hot);background:linear-gradient(90deg,color-mix(in srgb,var(--hot) 16%,transparent),transparent 90%);text-shadow:0 0 12px var(--glow)}
-html[data-style="hollow"] nav#tabs button.on::before{transform:rotate(45deg) scale(1.1);background:var(--hot);border-color:var(--hot);box-shadow:0 0 10px var(--hot);opacity:1;animation:hkBreath 3.6s ease-in-out infinite}
-@keyframes hkBreath{50%{box-shadow:0 0 16px var(--hot),0 0 3px var(--hot2);transform:rotate(45deg) scale(1.25)}}
-html[data-style="hollow"] nav#tabs button svg,html[data-style="hollow"] nav#tabs button .ic{opacity:.8}
-@media(max-width:720px){html[data-style="hollow"] nav#tabs{animation:hkDrop .3s var(--ease)}}
 
 /* motion: pages rise out of the dark; ornaments breathe */
-html[data-style="hollow"] main>.box,html[data-style="hollow"] main>section,html[data-style="hollow"] main>details{animation:hkRise .55s var(--ease) both}
-html[data-style="hollow"] main>:nth-child(2){animation-delay:.05s}html[data-style="hollow"] main>:nth-child(3){animation-delay:.1s}html[data-style="hollow"] main>:nth-child(4){animation-delay:.15s}html[data-style="hollow"] main>:nth-child(5){animation-delay:.2s}html[data-style="hollow"] main>:nth-child(n+6){animation-delay:.25s}
-@keyframes hkRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-html[data-style="hollow"] .box::after{animation:hkJewel 5s ease-in-out infinite}
-@keyframes hkJewel{50%{box-shadow:0 0 14px var(--hot),0 0 2px var(--hot2);opacity:.75}}
-html[data-style="hollow"] .box{transition:border-color .4s,box-shadow .4s}
-html[data-style="hollow"] .box:hover{border-color:color-mix(in srgb,var(--hot) 35%,var(--line))}
+
 /* slow soul-motes rising behind everything (second ash layer) */
-html[data-style="hollow"] body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;background-image:radial-gradient(90px 90px at 15% 85%,color-mix(in srgb,var(--hot) 9%,transparent),transparent),radial-gradient(120px 120px at 80% 70%,color-mix(in srgb,var(--hot) 7%,transparent),transparent),radial-gradient(70px 70px at 50% 95%,color-mix(in srgb,var(--hot2) 6%,transparent),transparent);background-size:100% 100%;animation:hkMotes 26s ease-in-out infinite alternate}
-@keyframes hkMotes{from{transform:translateY(0) scale(1)}to{transform:translateY(-40px) scale(1.08)}}
-@media(prefers-reduced-motion:reduce){html[data-style="hollow"] *,html[data-style="hollow"] body::after{animation:none!important;transition:none!important}}
 
 /* soul meter shimmer */
-html[data-style="hollow"] .rb-bar i,html[data-style="hollow"] .pbar i,html[data-style="hollow"] .tk-prog b{background-size:200% 100%;animation:hkSoul 3.2s linear infinite;background-image:linear-gradient(90deg,color-mix(in srgb,var(--hot) 55%,#000),var(--hot),var(--hot2),var(--hot),color-mix(in srgb,var(--hot) 55%,#000))}
-@keyframes hkSoul{to{background-position:-200% 0}}
 
 /* buttons feel pressed into stone */
-html[data-style="hollow"] .btn{position:relative;overflow:hidden;transition:box-shadow .3s,border-color .3s,background .3s,transform .12s}
-html[data-style="hollow"] .btn:active{transform:scale(.98)}
-html[data-style="hollow"] .btn::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) 120%,color-mix(in srgb,var(--hot) 28%,transparent),transparent 60%);opacity:0;transition:opacity .35s;pointer-events:none}
-html[data-style="hollow"] .btn:hover::before{opacity:1}
 
 /* carved controls */
-html[data-style="hollow"] input[type=checkbox],html[data-style="hollow"] input[type=radio]{appearance:none;-webkit-appearance:none;width:16px;height:16px;border:1px solid color-mix(in srgb,var(--ink) 50%,transparent);background:rgba(0,0,0,.4);transform:rotate(45deg) scale(.82);border-radius:0;display:inline-grid;place-content:center;flex:none;transition:all .25s var(--ease);margin:0 6px 0 3px}
-html[data-style="hollow"] input[type=checkbox]:checked,html[data-style="hollow"] input[type=radio]:checked{background:var(--hot);border-color:var(--hot);box-shadow:0 0 12px var(--glow)}
-html[data-style="hollow"] input[type=checkbox]::after,html[data-style="hollow"] input[type=radio]::after{content:none}
-html[data-style="hollow"] input[type=range]{appearance:none;-webkit-appearance:none;height:2px;background:linear-gradient(90deg,var(--hot),var(--line));border:0;box-shadow:none;border-radius:0;padding:0}
-html[data-style="hollow"] input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;background:var(--bg);border:1px solid var(--hot);transform:rotate(45deg);box-shadow:0 0 10px var(--glow);border-radius:0;cursor:pointer}
-html[data-style="hollow"] input[type=range]::-moz-range-thumb{width:10px;height:10px;background:var(--bg);border:1px solid var(--hot);transform:rotate(45deg);border-radius:0;box-shadow:0 0 10px var(--glow)}
-html[data-style="hollow"] select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--hot) 50%),linear-gradient(135deg,var(--hot) 50%,transparent 50%);background-position:calc(100% - 15px) 55%,calc(100% - 10px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}
+
 /* heat map + calendar: cells light up like soul vessels */
-html[data-style="hollow"] .heat i{border-radius:0;transform:rotate(0);transition:box-shadow .3s}
-html[data-style="hollow"] .heat i.l3,html[data-style="hollow"] .heat i.l4,html[data-style="hollow"] .heat i[class*="l4"]{box-shadow:0 0 8px var(--glow)}
-html[data-style="hollow"] hr{border:0;height:9px;background:color-mix(in srgb,var(--hot) 50%,var(--line));-webkit-mask:var(--vine) repeat-x center/48px 9px;mask:var(--vine) repeat-x center/48px 9px;margin:16px 0;opacity:.8}
+
 /* stats: big glowing figures */
-html[data-style="hollow"] .hero .stats div b,html[data-style="hollow"] .big,html[data-style="hollow"] .bigtime,html[data-style="hollow"] .rb-time{font-family:var(--head);font-weight:600;letter-spacing:.06em}
+
 /* runbar + toast + info pop slide up softly */
-html[data-style="hollow"] #toast,html[data-style="hollow"] #infoPop,html[data-style="hollow"] .tk-sheet{animation:hkRise .35s var(--ease) both}
-html[data-style="hollow"] nav#tabs button{letter-spacing:.1em;font-size:12.5px;white-space:nowrap}
-html[data-style="hollow"] input[type=checkbox],html[data-style="hollow"] input[type=radio]{width:15px!important;height:15px!important;min-width:15px!important;min-height:15px!important;max-width:15px!important;padding:0!important;aspect-ratio:1;flex:none;margin:4px 8px 4px 4px!important}
 
 /* area-name banner (page change) */
-#hkBanner{display:none}
-html[data-style="hollow"] #hkBanner{display:block;position:fixed;right:18px;top:74px;z-index:90;pointer-events:none;text-align:right;opacity:0}
-html[data-style="hollow"] #hkBanner b{display:block;font:600 clamp(18px,5vw,26px)/1.1 var(--head);letter-spacing:.2em;text-transform:uppercase;color:var(--ink);text-shadow:0 0 18px var(--glow),0 2px 8px #000}
-html[data-style="hollow"] #hkBanner i{display:block;height:1px;margin-top:8px;background:linear-gradient(90deg,transparent,var(--hot));box-shadow:0 0 8px var(--glow)}
-html[data-style="hollow"] #hkBanner.on{animation:hkArea 3.2s ease both}
-@keyframes hkArea{0%{opacity:0;transform:translateX(14px)}14%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){html[data-style="hollow"] #hkBanner.on{animation:none;opacity:0}}
 
-/* ===== v146: HALLOWNEST area scenery (hollow.js) — layered depth, lights, particles, stone cards ===== */
-#hkScene{display:none}
-html[data-style="hollow"]{background:var(--bg) radial-gradient(ellipse 90% 50% at 50% -8%,color-mix(in srgb,var(--hot) 13%,transparent),transparent 70%) fixed}
-html[data-style="hollow"] body{background:transparent!important}
-html[data-style="hollow"] body::after{z-index:-1}
-html[data-style="hollow"] #hkScene{display:block;position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden}
-#hkScene .hk-l{position:absolute;left:-4%;top:-5%;will-change:transform}
-#hkScene svg{display:block}
-#hkScene .hk-far{fill:color-mix(in srgb,var(--hot) 9%,color-mix(in srgb,var(--bg) 80%,#fff 6%));stroke:none;filter:blur(1.6px);opacity:.85}
-#hkScene .hk-far .hk-line{fill:none;stroke:color-mix(in srgb,var(--hot) 22%,var(--bg));stroke-width:1.2}
-#hkScene .hk-far .hk-cry{fill:color-mix(in srgb,var(--hot) 22%,var(--bg));stroke:color-mix(in srgb,var(--hot) 40%,transparent);stroke-width:1}
-#hkScene .hk-mid{fill:color-mix(in srgb,var(--bg) 55%,#000);filter:drop-shadow(0 -1px 0 color-mix(in srgb,var(--hot) 38%,transparent)) drop-shadow(0 0 14px rgba(0,0,0,.7))}
-#hkScene .hk-mid .hk-line{fill:none;stroke:color-mix(in srgb,var(--bg) 40%,#000);stroke-width:3}
-#hkScene .hk-mid .hk-cry{fill:color-mix(in srgb,var(--hot) 20%,#000);stroke:color-mix(in srgb,var(--hot) 70%,transparent);stroke-width:1.2}
-#hkScene .hk-blob{fill:var(--hot);opacity:.55;filter:drop-shadow(0 0 10px var(--hot))}
-#hkScene .hk-win{fill:var(--hot2);opacity:.35}
-#hkScene .hk-glow{mix-blend-mode:screen}
-#hkScene .hk-lamp{fill:var(--hot2);filter:drop-shadow(0 0 8px var(--hot2)) drop-shadow(0 0 26px var(--hot));animation:hkLamp 5s ease-in-out infinite}
-#hkScene .hk-lamp:nth-child(2n){animation-delay:-2.3s}
-@keyframes hkLamp{50%{opacity:.55}}
 /* particles per area */
-#hkScene .hk-fx{position:absolute;inset:0}
-#hkScene .hk-fx i{position:absolute;display:block;width:calc(3px*var(--s));height:calc(3px*var(--s));border-radius:50%;background:var(--hot);opacity:0;animation:hkUp 12s linear infinite;box-shadow:0 0 6px var(--hot)}
-@keyframes hkUp{0%{opacity:0;transform:translate(0,30px)}15%{opacity:.7}85%{opacity:.5}100%{opacity:0;transform:translate(20px,-160px)}}
-#hkScene .hk-rain i{width:1px;height:calc(28px*var(--s));border-radius:0;background:linear-gradient(transparent,color-mix(in srgb,var(--hot2) 70%,transparent));box-shadow:none;animation-name:hkRain;animation-duration:1.1s!important}
-@keyframes hkRain{0%{opacity:0;transform:translate(0,-60vh) rotate(8deg)}10%{opacity:.6}100%{opacity:.6;transform:translate(-40px,60vh) rotate(8deg)}}
-#hkScene .hk-glint i{width:calc(4px*var(--s));height:calc(4px*var(--s));border-radius:0;transform:rotate(45deg);background:var(--hot2);animation-name:hkGlint;box-shadow:0 0 10px var(--hot),0 0 2px #fff}
-@keyframes hkGlint{0%,70%,100%{opacity:0;transform:rotate(45deg) scale(.3)}80%{opacity:.95;transform:rotate(45deg) scale(1.2)}}
-#hkScene .hk-wind i{width:calc(24px*var(--s));height:1px;border-radius:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ink) 60%,transparent),transparent);box-shadow:none;animation-name:hkWind}
-@keyframes hkWind{0%{opacity:0;transform:translateX(-30vw)}20%{opacity:.6}100%{opacity:0;transform:translateX(40vw)}}
-#hkScene .hk-blob i{width:calc(7px*var(--s));height:calc(7px*var(--s));background:var(--hot);box-shadow:0 0 12px var(--hot)}
-#hkScene .hk-bubble i{width:calc(6px*var(--s));height:calc(6px*var(--s));background:transparent;border:1px solid color-mix(in srgb,var(--hot2) 70%,transparent);box-shadow:none}
-#hkScene .hk-petal i{width:calc(6px*var(--s));height:calc(3px*var(--s));border-radius:60% 0;background:var(--hot);animation-name:hkFall;box-shadow:none}
-#hkScene .hk-ash i{background:color-mix(in srgb,var(--ink) 70%,transparent);box-shadow:none;animation-name:hkFall}
-@keyframes hkFall{0%{opacity:0;transform:translate(0,-40px) rotate(0)}15%{opacity:.7}100%{opacity:0;transform:translate(-50px,180px) rotate(300deg)}}
-#hkScene .hk-mote i{background:var(--hot2);opacity:0}
+
 /* cards: carved stone — fine grain, top light, bottom shade, and a touch of translucency so the world shows at the edges */
-html[data-style="hollow"]{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-html[data-style="hollow"] .box,html[data-style="hollow"] section.box{background:var(--grain),linear-gradient(180deg,color-mix(in srgb,var(--ink) 4%,color-mix(in srgb,var(--paper) 90%,transparent)),color-mix(in srgb,var(--paper) 86%,transparent));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 10%,transparent),inset 0 -14px 24px -14px rgba(0,0,0,.6),inset 0 0 0 3px color-mix(in srgb,var(--bg) 70%,transparent),inset 0 0 0 4px color-mix(in srgb,var(--line) 60%,transparent),0 14px 34px rgba(0,0,0,.6),0 2px 0 rgba(0,0,0,.5)}
-html[data-style="hollow"] section.box.hero,html[data-style="hollow"] .hero{background:var(--grain),radial-gradient(ellipse at 30% 0,color-mix(in srgb,var(--hot) 15%,var(--paper)),color-mix(in srgb,var(--paper) 88%,transparent) 72%)}
-html[data-style="hollow"] .btn{background-image:var(--grain)}
-html[data-style="hollow"] .hero .stats div,html[data-style="hollow"] .mstat{background:var(--grain),rgba(0,0,0,.32);box-shadow:inset 0 2px 6px rgba(0,0,0,.55),inset 0 -1px 0 color-mix(in srgb,var(--ink) 8%,transparent)}
-@media(prefers-reduced-motion:reduce){#hkScene .hk-l{transform:none!important}}
-#hkScene .hk-far{fill:color-mix(in srgb,var(--hot) 14%,color-mix(in srgb,var(--bg) 78%,#fff 9%));opacity:.95}
-#hkScene .hk-far .hk-line{stroke:color-mix(in srgb,var(--hot) 34%,var(--bg));stroke-width:1.4}
-#hkScene .hk-blob{opacity:.32}
-#hkScene::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,color-mix(in srgb,var(--hot) 9%,transparent),transparent 35%),radial-gradient(ellipse 70% 55% at 50% 45%,transparent,rgba(0,0,0,.55));pointer-events:none}
+
 /* cards let the world show through, like panes of dark glass set into stone */
-html[data-style="hollow"] .box,html[data-style="hollow"] section.box{-webkit-backdrop-filter:blur(3px) saturate(1.1);backdrop-filter:blur(3px) saturate(1.1);background:var(--grain),linear-gradient(180deg,color-mix(in srgb,var(--paper) 80%,transparent),color-mix(in srgb,var(--paper) 72%,transparent))}
-html[data-style="hollow"] section.box.hero,html[data-style="hollow"] .hero{background:var(--grain),radial-gradient(ellipse at 30% 0,color-mix(in srgb,var(--hot) 15%,color-mix(in srgb,var(--paper) 85%,transparent)),color-mix(in srgb,var(--paper) 74%,transparent) 72%)}
-html[data-style="hollow"] nav#tabs,html[data-style="hollow"] body.sb nav#tabs{background-color:color-mix(in srgb,var(--paper) 78%,transparent);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 
-/* ===== v147: HALLOWNEST — no motion, opaque sprite-style pixel textures (tiles from hollow.js) ===== */
-html[data-style="hollow"] body::before,html[data-style="hollow"] body::after,html[data-style="hollow"] #hkScene,html[data-style="hollow"] #hkBanner{display:none!important;animation:none!important}
-html[data-style="hollow"] main>*,html[data-style="hollow"] .box::after,html[data-style="hollow"] nav#tabs,html[data-style="hollow"] nav#tabs button::before,html[data-style="hollow"] .dock.open,html[data-style="hollow"] .dock-adv,html[data-style="hollow"] #toast,html[data-style="hollow"] #infoPop,html[data-style="hollow"] .tk-sheet,html[data-style="hollow"] .rb-bar i,html[data-style="hollow"] .pbar i,html[data-style="hollow"] .tk-prog b{animation:none!important}
-html[data-style="hollow"] .box,html[data-style="hollow"] section.box,html[data-style="hollow"] nav#tabs,html[data-style="hollow"] body.sb nav#tabs,html[data-style="hollow"] header.dock{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html[data-style="hollow"] .btn,html[data-style="hollow"] nav#tabs button{transition:none}
-html[data-style="hollow"] .btn::before{display:none}
 /* world wall: big chunky pixels */
-html[data-style="hollow"]{background:var(--bg) var(--wall) 0 0/96px 96px repeat;image-rendering:pixelated}
-html[data-style="hollow"] body{background:radial-gradient(ellipse 120% 80% at 50% 40%,transparent 40%,rgba(0,0,0,.6)) fixed!important}
-/* cards: solid stone blocks — tile + dark wash for reading, pixel bevel (light top-left, dark bottom-right) */
-html[data-style="hollow"] .box,html[data-style="hollow"] section.box{background:linear-gradient(color-mix(in srgb,var(--paper) 62%,transparent),color-mix(in srgb,var(--paper) 62%,transparent)),var(--tile) 0 0/64px 64px repeat,var(--paper);image-rendering:pixelated;border:3px solid color-mix(in srgb,var(--bg) 60%,#000);box-shadow:inset 3px 3px 0 color-mix(in srgb,var(--ink) 14%,transparent),inset -3px -3px 0 rgba(0,0,0,.45),0 0 0 1px color-mix(in srgb,var(--hot) 30%,transparent),6px 6px 0 rgba(0,0,0,.55);border-radius:0!important}
-html[data-style="hollow"] section.box.hero,html[data-style="hollow"] .hero{background:linear-gradient(180deg,color-mix(in srgb,var(--hot) 12%,color-mix(in srgb,var(--paper) 55%,transparent)),color-mix(in srgb,var(--paper) 62%,transparent)),var(--tile) 0 0/64px 64px repeat,var(--paper)}
-html[data-style="hollow"] .box::after{border-radius:0;box-shadow:none;background:var(--hot);border:2px solid color-mix(in srgb,var(--bg) 60%,#000);width:10px;height:10px;margin-left:-5px;top:-6px;transform:rotate(45deg)}
-/* top bar + menu: darker carved stone */
-html[data-style="hollow"] header.dock{background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),var(--tile-hd) 0 0/64px 64px repeat,var(--bg)!important;border-bottom:3px solid color-mix(in srgb,var(--bg) 50%,#000);box-shadow:0 3px 0 color-mix(in srgb,var(--hot) 35%,transparent),0 8px 0 rgba(0,0,0,.4)}
-html[data-style="hollow"] header.dock::after{display:none}
-html[data-style="hollow"] nav#tabs,html[data-style="hollow"] body.sb nav#tabs{background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),var(--tile-hd) 0 0/64px 64px repeat,var(--bg)!important;border-right:3px solid color-mix(in srgb,var(--bg) 50%,#000);box-shadow:3px 0 0 color-mix(in srgb,var(--hot) 30%,transparent)}
-html[data-style="hollow"] nav#tabs button.on{background:color-mix(in srgb,var(--hot) 18%,rgba(0,0,0,.4));box-shadow:inset 3px 0 0 var(--hot)}
-html[data-style="hollow"] nav#tabs button:hover{padding-left:26px}
-/* inner wells (stats, inputs, pacer): recessed, solid */
-html[data-style="hollow"] .hero .stats div,html[data-style="hollow"] .mstat,html[data-style="hollow"] .pacer,html[data-style="hollow"] input,html[data-style="hollow"] select,html[data-style="hollow"] textarea{background-color:color-mix(in srgb,var(--bg) 80%,#000)!important;background-image:none;box-shadow:inset 3px 3px 0 rgba(0,0,0,.55),inset -2px -2px 0 color-mix(in srgb,var(--ink) 10%,transparent)!important;border:2px solid color-mix(in srgb,var(--bg) 50%,#000)!important;border-radius:0!important}
-html[data-style="hollow"] select{background-image:linear-gradient(45deg,transparent 50%,var(--hot) 50%),linear-gradient(135deg,var(--hot) 50%,transparent 50%)!important}
-/* buttons: chunky sprite buttons */
-html[data-style="hollow"] .btn{background:color-mix(in srgb,var(--paper) 80%,#000);background-image:none;border:2px solid color-mix(in srgb,var(--bg) 40%,#000);box-shadow:inset 2px 2px 0 color-mix(in srgb,var(--ink) 16%,transparent),inset -2px -2px 0 rgba(0,0,0,.5),0 3px 0 rgba(0,0,0,.6);border-radius:0!important}
-html[data-style="hollow"] .btn:hover{background:color-mix(in srgb,var(--hot) 14%,color-mix(in srgb,var(--paper) 80%,#000));box-shadow:inset 2px 2px 0 color-mix(in srgb,var(--hot) 35%,transparent),inset -2px -2px 0 rgba(0,0,0,.5),0 3px 0 rgba(0,0,0,.6)}
-html[data-style="hollow"] .btn:active{transform:translateY(2px);box-shadow:inset 2px 2px 0 rgba(0,0,0,.5),0 1px 0 rgba(0,0,0,.6)}
-html[data-style="hollow"] .btn.hot{background:color-mix(in srgb,var(--hot) 22%,color-mix(in srgb,var(--paper) 70%,#000));color:var(--hot);border-color:color-mix(in srgb,var(--hot) 60%,#000);box-shadow:inset 2px 2px 0 color-mix(in srgb,var(--hot) 40%,transparent),inset -2px -2px 0 rgba(0,0,0,.5),0 3px 0 rgba(0,0,0,.6)}
-html[data-style="hollow"] .btn.on{background:var(--hot);color:var(--on-hot);border-color:color-mix(in srgb,var(--hot) 50%,#000);box-shadow:inset 2px 2px 0 rgba(255,255,255,.35),inset -2px -2px 0 rgba(0,0,0,.35),0 3px 0 rgba(0,0,0,.6)}
-html[data-style="hollow"] .hero .btn.hot,html[data-style="hollow"] .hero .btn.hot *{background:color-mix(in srgb,var(--hot) 22%,color-mix(in srgb,var(--paper) 70%,#000));color:var(--hot)}
-html[data-style="hollow"] .hero .btn.hot *{background:none}
-/* soul meter: solid pixel vessel */
-html[data-style="hollow"] .rb-bar,html[data-style="hollow"] .pbar,html[data-style="hollow"] .tk-prog{border-radius:0;border:2px solid color-mix(in srgb,var(--bg) 40%,#000);box-shadow:inset 2px 2px 0 rgba(0,0,0,.6)}
-html[data-style="hollow"] .rb-bar i,html[data-style="hollow"] .pbar i,html[data-style="hollow"] .tk-prog b{border-radius:0;background:repeating-linear-gradient(90deg,var(--hot) 0 6px,color-mix(in srgb,var(--hot) 70%,#000) 6px 8px);box-shadow:inset 0 2px 0 color-mix(in srgb,var(--hot2) 70%,transparent)}
-html[data-style="hollow"] .rb-bar i::after,html[data-style="hollow"] .pbar i::after{display:none}
-html[data-style="hollow"] .tag,html[data-style="hollow"] .kicker{background:rgba(0,0,0,.45)!important;border:1px solid color-mix(in srgb,var(--bg) 40%,#000);border-radius:0!important}
-html[data-style="hollow"] #toast,html[data-style="hollow"] #infoPop,html[data-style="hollow"] .tk-sheet,html[data-style="hollow"] .tk-mini,html[data-style="hollow"] .runbar,html[data-style="hollow"] .dock.open{background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),var(--tile) 0 0/64px 64px repeat,var(--paper)!important;border:3px solid color-mix(in srgb,var(--bg) 50%,#000);box-shadow:0 0 0 1px color-mix(in srgb,var(--hot) 35%,transparent),6px 6px 0 rgba(0,0,0,.6);border-radius:0!important}
-html[data-style="hollow"] *{text-shadow:none}
-html[data-style="hollow"] h1,html[data-style="hollow"] h2,html[data-style="hollow"] .page-title{text-shadow:2px 2px 0 rgba(0,0,0,.7)}
 
-/* ===== v148: HALLOWNEST as a world — painted backdrop (static), hand-drawn area frames on every box, platform tops and hanging edges, game-style menu ===== */
-html[data-style="hollow"]{background:var(--bg);image-rendering:auto}
-html[data-style="hollow"] #hkScene{display:block!important}
-#hkScene .hk-l{transform:none!important;left:0;top:0}
-#hkScene .hk-far{filter:none;opacity:.9}
-#hkScene .hk-mid{filter:none}
-#hkScene .hk-lamp{animation:none;filter:none}
-html[data-style="hollow"] body{background:radial-gradient(ellipse 110% 70% at 50% 45%,transparent 45%,rgba(0,0,0,.55)) fixed!important}
+/* cards: solid stone blocks — tile + dark wash for reading, pixel bevel (light top-left, dark bottom-right) */
+
+/* top bar + menu: darker carved stone */
+
+/* inner wells (stats, inputs, pacer): recessed, solid */
+
+/* buttons: chunky sprite buttons */
+
+/* soul meter: solid pixel vessel */
+
 /* every box is a framed platform */
-html[data-style="hollow"] main>.box,html[data-style="hollow"] main>section.box,html[data-style="hollow"] main>details.box,html[data-style="hollow"] main .box:not(.box .box){position:relative;border:12px solid transparent!important;border-image:var(--hk-frame) 32 / 26px / 8px round;background:var(--grain),linear-gradient(180deg,color-mix(in srgb,var(--ink) 4%,var(--paper)),var(--paper))!important;background-clip:padding-box!important;box-shadow:0 18px 28px -6px rgba(0,0,0,.7)!important;border-radius:0!important;margin-top:30px;margin-bottom:6px;overflow:visible}
-html[data-style="hollow"] main .box.hero:not(.box .box){background:var(--grain),radial-gradient(ellipse at 25% 0,color-mix(in srgb,var(--hot) 16%,var(--paper)),var(--paper) 70%)!important;background-clip:padding-box!important}
-html[data-style="hollow"] main .box:not(.box .box)::before{content:"";position:absolute;left:-2px;right:-2px;top:-40px;height:30px;background:var(--hk-top) repeat-x left bottom/120px 30px;pointer-events:none;z-index:2;display:block;border:0;transform:none;margin:0;width:auto}
-html[data-style="hollow"] main .box:not(.box .box)::after{content:"";position:absolute;left:14px;right:14px;top:auto;bottom:-36px;height:26px;width:auto;margin:0;background:var(--hk-bot) repeat-x left top/120px 26px;border:0;box-shadow:none;transform:none;pointer-events:none;z-index:2;animation:none;border-radius:0}
-html[data-style="hollow"] main>:first-child{margin-top:34px}
+
 /* nested boxes stay plain carved panels */
-html[data-style="hollow"] .box .box{border:1px solid var(--line)!important;border-image:none!important;box-shadow:inset 0 2px 8px rgba(0,0,0,.5)!important;background:rgba(0,0,0,.22)!important}
-html[data-style="hollow"] .box .box::before,html[data-style="hollow"] .box .box::after{display:none!important}
+
 /* wells, buttons and inputs: carved, smooth (not pixel) */
-html[data-style="hollow"] .hero .stats div,html[data-style="hollow"] .mstat,html[data-style="hollow"] .pacer,html[data-style="hollow"] input,html[data-style="hollow"] select,html[data-style="hollow"] textarea{background-color:color-mix(in srgb,var(--bg) 75%,#000)!important;box-shadow:inset 0 2px 10px rgba(0,0,0,.65),0 1px 0 color-mix(in srgb,var(--ink) 8%,transparent)!important;border:1px solid color-mix(in srgb,var(--ink) 16%,transparent)!important;border-radius:2px!important}
-html[data-style="hollow"] .btn{background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 7%,var(--paper)),color-mix(in srgb,var(--paper) 80%,#000));border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--bg) 80%,#000),inset 0 0 0 3px color-mix(in srgb,var(--ink) 10%,transparent),0 3px 8px rgba(0,0,0,.5);border-radius:2px!important}
-html[data-style="hollow"] .btn:hover{border-color:var(--hot);background:linear-gradient(180deg,color-mix(in srgb,var(--hot) 14%,var(--paper)),color-mix(in srgb,var(--paper) 80%,#000))}
-html[data-style="hollow"] .btn:active{transform:translateY(1px)}
-html[data-style="hollow"] .btn.hot,html[data-style="hollow"] .hero .btn.hot{background:linear-gradient(180deg,color-mix(in srgb,var(--hot) 26%,var(--paper)),color-mix(in srgb,var(--hot) 10%,color-mix(in srgb,var(--paper) 80%,#000)))!important;color:var(--hot);border-color:var(--hot);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--bg) 70%,#000),inset 0 0 0 3px color-mix(in srgb,var(--hot) 40%,transparent),0 0 16px color-mix(in srgb,var(--hot) 30%,transparent),0 3px 8px rgba(0,0,0,.5)}
-html[data-style="hollow"] .btn.hot *,html[data-style="hollow"] .hero .btn.hot *{color:var(--hot);background:none!important}
-html[data-style="hollow"] .btn.on{background:var(--hot);color:var(--on-hot);border-color:var(--hot);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--hot2) 50%,transparent),0 0 14px color-mix(in srgb,var(--hot) 40%,transparent)}
+
 /* soul meter: round vessel again (static) */
-html[data-style="hollow"] .rb-bar,html[data-style="hollow"] .pbar,html[data-style="hollow"] .tk-prog{border-radius:99px;border:1px solid color-mix(in srgb,var(--ink) 40%,transparent);box-shadow:inset 0 0 6px rgba(0,0,0,.8),0 0 0 2px var(--bg),0 0 0 3px var(--line)}
-html[data-style="hollow"] .rb-bar i,html[data-style="hollow"] .pbar i,html[data-style="hollow"] .tk-prog b{border-radius:99px;background:linear-gradient(90deg,color-mix(in srgb,var(--hot) 55%,#000),var(--hot) 60%,var(--hot2));box-shadow:0 0 10px var(--hot)}
-html[data-style="hollow"] .tag,html[data-style="hollow"] .kicker{background:rgba(0,0,0,.4)!important;border:1px solid var(--line);border-radius:2px!important}
-html[data-style="hollow"] #toast,html[data-style="hollow"] #infoPop,html[data-style="hollow"] .tk-sheet,html[data-style="hollow"] .tk-mini,html[data-style="hollow"] .runbar,html[data-style="hollow"] .dock.open{background:var(--grain),var(--paper)!important;border:10px solid transparent!important;border-image:var(--hk-frame) 32 / 22px / 4px round!important;background-clip:padding-box!important;box-shadow:0 10px 30px rgba(0,0,0,.7)!important;border-radius:0!important}
+
 /* TODAY: plan time as a carved plaque next to START */
-html[data-style="hollow"] #goInfo{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 16px 0 14px;font:600 19px/1 var(--head);letter-spacing:.12em;color:var(--ink);background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 70%,#000),color-mix(in srgb,var(--bg) 85%,#000))!important;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)!important;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--bg) 60%,#000),inset 0 0 0 3px color-mix(in srgb,var(--hot) 30%,transparent),inset 0 3px 10px rgba(0,0,0,.6)!important;border-radius:2px!important;white-space:nowrap}
-html[data-style="hollow"] #goInfo::before{content:"";width:12px;height:18px;flex:none;background:var(--hot);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18'%3E%3Cpath d='M0 0h12v2h-1c0 4-3 5-3 7s3 3 3 7h1v2H0v-2h1c0-4 3-5 3-7S1 6 1 2H0zM3 2c0 3 3 4 3 5 0-1 3-2 3-5zM3 16h6c0-2-3-3-3-4 0 1-3 2-3 4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18'%3E%3Cpath d='M0 0h12v2h-1c0 4-3 5-3 7s3 3 3 7h1v2H0v-2h1c0-4 3-5 3-7S1 6 1 2H0zM3 2c0 3 3 4 3 5 0-1 3-2 3-5zM3 16h6c0-2-3-3-3-4 0 1-3 2-3 4z'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 4px var(--hot))}
-html[data-style="hollow"] .go-row{align-items:stretch;gap:10px}
+
 /* MENU like the game's pause menu: dark carved column, muted names, the chosen one lit with a flourish */
-html[data-style="hollow"] header.dock{background:var(--grain),linear-gradient(180deg,color-mix(in srgb,var(--bg) 70%,#000),color-mix(in srgb,var(--bg) 90%,#000))!important;border-bottom:0;box-shadow:0 6px 18px rgba(0,0,0,.6)!important}
-html[data-style="hollow"] header.dock::after{display:block!important;content:"";position:absolute;left:0;right:0;bottom:-10px;height:12px;background:var(--hk-vine) repeat-x center/120px 12px;pointer-events:none}
-html[data-style="hollow"] nav#tabs,html[data-style="hollow"] body.sb nav#tabs{background:var(--grain),linear-gradient(90deg,color-mix(in srgb,var(--bg) 60%,#000),color-mix(in srgb,var(--bg) 85%,#000))!important;border-right:0;box-shadow:inset -1px 0 0 color-mix(in srgb,var(--hot) 25%,transparent),6px 0 20px rgba(0,0,0,.6)!important;padding-top:14px}
-html[data-style="hollow"] nav#tabs button{font:600 13px/1.2 var(--head);letter-spacing:.16em;color:color-mix(in srgb,var(--ink) 55%,transparent);background:none!important;box-shadow:none!important;border:0!important;padding:12px 10px 12px 48px!important;text-shadow:none}
-html[data-style="hollow"] nav#tabs button svg,html[data-style="hollow"] nav#tabs button .ic{opacity:.5}
-html[data-style="hollow"] nav#tabs button::before{content:"";position:absolute;left:4px;top:50%;width:40px;height:14px;margin-top:-7px;border:0!important;transform:none!important;background:var(--hk-fleur) center/contain no-repeat!important;box-shadow:none!important;opacity:0!important;animation:none!important}
-html[data-style="hollow"] nav#tabs button:hover{color:var(--ink)}
-html[data-style="hollow"] nav#tabs button:hover::before{opacity:.35!important}
-html[data-style="hollow"] nav#tabs button.on{color:#fff;text-shadow:0 0 10px var(--glow),0 0 2px var(--hot)}
-html[data-style="hollow"] nav#tabs button.on svg,html[data-style="hollow"] nav#tabs button.on .ic{opacity:1;color:var(--hot)}
-html[data-style="hollow"] nav#tabs button.on::before{opacity:1!important}
-html[data-style="hollow"] nav#tabs button[data-t="notes"],html[data-style="hollow"] nav#tabs button[data-t="look"]{margin-top:14px!important;background:var(--hk-vine) left top/120px 12px repeat-x!important;padding-top:20px!important}
-html[data-style="hollow"] main .box:not(.box .box){border-image:var(--hk-frame) 32 / 26px / 8px round!important}
-html[data-style="hollow"] main .box:not(.box .box)::before{top:-38px;height:36px;left:-8px;right:-8px;background-size:144px 36px}
-html[data-style="hollow"] main .box:not(.box .box)::after{bottom:-40px;height:31px;background-size:144px 31px}
-html[data-style="hollow"] #toast,html[data-style="hollow"] #infoPop,html[data-style="hollow"] .tk-sheet,html[data-style="hollow"] .tk-mini,html[data-style="hollow"] .runbar,html[data-style="hollow"] .dock.open{border-image:var(--hk-frame) 32 / 22px / 4px round!important}
-html[data-style="hollow"] main .box:not(.box .box){margin-top:46px}
-html[data-style="hollow"] main>:first-child{margin-top:40px}
-html[data-style="hollow"] main .box:not(.box .box)::before{top:-36px;height:32px;background-size:128px 32px}
-html[data-style="hollow"] main .box:not(.box .box)::after{bottom:-30px;height:21px;background-size:112px 21px}
+
 /* one decoration layer per box: platform top + hanging edge (details boxes carry it on their summary, which stays visible when closed) */
-html[data-style="hollow"] main .box:not(.box .box)::after{display:none!important}
-html[data-style="hollow"] main .box:not(.box .box):not(details)::before,html[data-style="hollow"] main details.box:not(.box .box)>summary::before{content:""!important;display:block!important;position:absolute!important;left:-8px!important;right:-8px!important;top:-36px!important;bottom:-30px!important;height:auto!important;width:auto!important;background:var(--hk-top) repeat-x left top/128px 32px,var(--hk-bot) repeat-x left 14px bottom/112px 21px!important;pointer-events:none;z-index:2;border:0!important;transform:none!important;margin:0!important;box-shadow:none!important;opacity:1!important}
-html[data-style="hollow"] main details.box:not(.box .box)>summary{position:static!important}
+
 /* platform frame (v148): everything lives in the border image */
-html[data-style="hollow"] main .box:not(.box .box)::before,html[data-style="hollow"] main details.box:not(.box .box)>summary::before{display:none!important;content:none!important}
-html[data-style="hollow"] main .box:not(.box .box){border:12px solid transparent!important;border-image:var(--hk-plat) 56 26 42 26 / 56px 26px 42px 26px / 44px 14px 30px 14px round!important;margin-top:50px}
-html[data-style="hollow"] main>:first-child{margin-top:46px}
-html[data-style="hollow"] nav#tabs button{letter-spacing:.1em!important;font-size:12.5px!important;padding-left:44px!important}
 
 /* ===== v149: Today plan-time plaque + calmer, themed side menu for every style ===== */
 /* plan time: same height as START, hourglass + bigger figure */
@@ -3455,10 +3199,10 @@ html[data-style="studio"] #goInfo{font-family:var(--mono);color:var(--hot);backg
 html[data-style="vice"] #goInfo{font-size:18px}
 
 /* side menu: flat rows, quiet names, one clearly lit item, groups separated (practice · journal & help · look & settings) */
-html:not([data-style="hollow"]):not([data-style="studio"]) nav#tabs button{background:transparent;border-color:transparent;box-shadow:none;color:color-mix(in srgb,var(--ink) 68%,transparent);position:relative}
-html:not([data-style="hollow"]):not([data-style="studio"]) nav#tabs button:not(.on):hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
-html:not([data-style="hollow"]) nav#tabs button[data-t="notes"],html:not([data-style="hollow"]) nav#tabs button[data-t="look"]{margin-top:18px}
-html:not([data-style="hollow"]) nav#tabs button[data-t="notes"]::after,html:not([data-style="hollow"]) nav#tabs button[data-t="look"]::after{content:"";position:absolute;left:10px;right:10px;top:-10px;height:0;border-top:1px solid color-mix(in srgb,var(--ink) 18%,transparent);pointer-events:none}
+html:not([data-style="_"]):not([data-style="studio"]) nav#tabs button{background:transparent;border-color:transparent;box-shadow:none;color:color-mix(in srgb,var(--ink) 68%,transparent);position:relative}
+html:not([data-style="_"]):not([data-style="studio"]) nav#tabs button:not(.on):hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+html:not([data-style="_"]) nav#tabs button[data-t="notes"],html:not([data-style="_"]) nav#tabs button[data-t="look"]{margin-top:18px}
+html:not([data-style="_"]) nav#tabs button[data-t="notes"]::after,html:not([data-style="_"]) nav#tabs button[data-t="look"]::after{content:"";position:absolute;left:10px;right:10px;top:-10px;height:0;border-top:1px solid color-mix(in srgb,var(--ink) 18%,transparent);pointer-events:none}
 /* brutal: active = loud block with hard shadow */
 html[data-style="brutal"] nav#tabs button{border:3px solid transparent}
 html[data-style="brutal"] nav#tabs button.on{background:var(--hot);color:var(--on-hot,#000);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
@@ -3687,8 +3431,8 @@ html[data-style="brutal"] .gh,html[data-style="terminal"] .gh,html[data-style="v
 .ds-addsel select{width:100%;box-sizing:border-box}
 .go-row .cont-x{white-space:nowrap}
 /* side menu hover: always readable (some themes set a dark hover colour) */
-html:not([data-style="hollow"]):not([data-style="studio"]) nav#tabs button:not(.on):hover,html:not([data-style="hollow"]):not([data-style="studio"]) nav#tabs button:not(.on):focus-visible{color:var(--ink)!important;background:color-mix(in srgb,var(--ink) 9%,transparent)!important;box-shadow:none!important;border-color:transparent!important}
-html:not([data-style="hollow"]):not([data-style="studio"]) nav#tabs button:not(.on):hover *{color:inherit!important}
+html:not([data-style="_"]):not([data-style="studio"]) nav#tabs button:not(.on):hover,html:not([data-style="_"]):not([data-style="studio"]) nav#tabs button:not(.on):focus-visible{color:var(--ink)!important;background:color-mix(in srgb,var(--ink) 9%,transparent)!important;box-shadow:none!important;border-color:transparent!important}
+html:not([data-style="_"]):not([data-style="studio"]) nav#tabs button:not(.on):hover *{color:inherit!important}
 .meter canvas.trace{height:auto!important;aspect-ratio:3/1}
 .meter canvas.trace{aspect-ratio:900/480}
 /* bars stand on a baseline above the day names */
