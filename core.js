@@ -1,5 +1,5 @@
 'use strict';
-const APP_VER = 'v176 · 5 Dec 2026';
+const APP_VER = 'v177 · 5 Dec 2026';
 /* ============ helpers ============ */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -334,6 +334,7 @@ function mdLite(src) {
   const out = []; let list = null;
   e.split('\n').forEach(line => {
     const ck = line.match(/^\s*(?:[-*]\s+)?\[([ xX])\]\s*(.*)$/), m = line.match(/^\s*[-*\u2022]\s+(.*)$/);
+    if ((ck && !ck[2].trim()) || (m && !m[1].trim())) return;
     if (ck || m) { list = list || []; list.push(ck ? '<li class="ck"><span class="mdck' + (ck[1] !== ' ' ? ' on' : '') + '"></span>' + inl(ck[2]) + '</li>' : '<li>' + inl(m[1]) + '</li>'); }
     else { if (list) { out.push('<ul>' + list.join('') + '</ul>'); list = null; } if (line.trim()) out.push(inl(line)); }
   });

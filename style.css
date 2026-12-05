@@ -3638,3 +3638,29 @@ html[data-style="studio"] .nj-tb button,html[data-style="studio"] .nj-sh .nj-ic{
 .md .mdck.on{background:var(--hot);border-color:var(--hot);opacity:1}
 .nj-rows dd.md{white-space:normal}
 .nb-ed .nj-fix input{max-width:none!important;width:100%!important}
+/* ===== v177: journal card = header + note page + fix callout; session row = name / stars / minutes / note button ===== */
+.nj-e .nj-h{margin-bottom:10px}
+.nj-e .nj-t{font-size:12px;white-space:nowrap}
+.nj-e .nj-h .stars{flex:none}
+.nj-body{font-size:15px;line-height:1.6;max-width:68ch;overflow-wrap:anywhere}
+.nj-body ul{margin:0}
+.nj-fixc{margin-top:10px;padding:8px 12px;border-left:3px solid var(--hot);background:color-mix(in srgb,var(--hot) 8%,transparent);border-radius:0 6px 6px 0;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.nj-fixc.done{border-left-color:#1fbf6a;background:color-mix(in srgb,#1fbf6a 8%,transparent)}
+.nj-fixc .nj-fl{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin-bottom:2px}
+.nj-fixc.done .nj-fl{color:#1fbf6a;opacity:1}
+html:is([data-style="brutal"],[data-style="terminal"],[data-style="vice"]) .nj-fixc{border-radius:0}
+.nb-ed textarea.nj-md2{min-height:84px}
+.ds-st .ds-sth{display:grid!important;grid-template-columns:1fr auto auto;grid-template-areas:"nm nm nb" "st mn mn";align-items:center;gap:6px 10px}
+.ds-st .ds-sth>b{grid-area:nm}
+.ds-st .ds-stars{grid-area:st}
+.ds-st .stp{grid-area:mn;justify-self:end}
+.ds-st .ds-nbtn{grid-area:nb;justify-self:end;position:relative;display:inline-grid;place-items:center;width:34px;height:30px;padding:0!important;min-height:0!important;border:1px solid var(--line)!important;background:none!important;box-shadow:none!important;border-radius:6px;color:var(--mut);cursor:pointer}
+.ds-st .ds-nbtn svg{width:15px;height:15px}
+.ds-st .ds-nbtn.has{color:var(--hot);border-color:color-mix(in srgb,var(--hot) 55%,var(--line))!important}
+.ds-st .ds-nbtn.has::after{content:"";position:absolute;top:-3px;right:-3px;width:7px;height:7px;border-radius:50%;background:var(--hot)}
+html:is([data-style="brutal"],[data-style="terminal"],[data-style="vice"]) .ds-st .ds-nbtn{border-radius:0}
+.nj-sh .btn{margin-left:auto}
+.nj-sh .nb-saved{margin-left:auto}
+.nj-sh .nb-saved+.btn{margin-left:8px}
+.nb-ed .nj-fix,.nb-ed .nj-fix textarea{width:100%!important;max-width:none!important;box-sizing:border-box}
+.nb-ed>*{align-self:stretch}.nb-ed>.nb-del{align-self:flex-start}.nb-ed .nj-sh{width:100%;box-sizing:border-box}

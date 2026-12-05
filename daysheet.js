@@ -26,15 +26,11 @@ window.DaySheet = (function () {
           return '<section class="sesc" data-s="' + se.id + '">' +
             '<div class="ds-top"><input class="ds-name" data-f="name" type="text" maxlength="40" placeholder="Session ' + (sIdx(se) + 1) + '" value="' + esc(se.name || '') + '" aria-label="Session name"><input class="ds-time" data-f="time" type="time" value="' + hhmm(se.t) + '" aria-label="Start time"></div>' +
             (ids.length ? '<div class="ds-list">' + ids.map(st => { const n = (se.notes && se.notes[st.id]) || {};
-              const prev = [n.feel, n.next ? 'Fix: ' + n.next : ''].filter(Boolean).join(' \u00B7 ').replace(/\*\*|__|`|^\s*[-*]\s+/gm, '').replace(/\s*\n\s*/g, ' ');
+              const has = hasNote(n);
               return '<div class="ds-st" data-st="' + st.id + '"><div class="ds-sth"><b>' + esc(st.short) + '</b>' +
                 '<span class="ds-stars" role="group" aria-label="Rating">' + [1, 2, 3, 4, 5].map(r => '<button class="ds-star' + (n.rating >= r ? ' on' : '') + '" data-ds="rate" data-r="' + r + '" data-noic aria-label="' + r + ' stars">\u2605</button>').join('') + '</span>' +
-                '<span class="stp"><button class="btn sm" data-ds="m-" data-noic aria-label="Minus one minute">\u2212</button><input data-f="min" type="number" min="0" max="300" value="' + Math.round(((se.secs && se.secs[st.id]) || 0) / 60) + '" aria-label="Minutes"><button class="btn sm" data-ds="m+" data-noic aria-label="Plus one minute">+</button><i>min</i></span></div>' +
-                '<button class="ds-ntog" data-ds="nt" data-noic aria-expanded="false">' + (prev ? esc(prev.length > 70 ? prev.slice(0, 70) + '\u2026' : prev) : '+ Add a note') + '</button>' +
-                '<div class="ds-nt" hidden>' +
-                '<label>NOTE<textarea data-n="feel" rows="3" placeholder="How did it go? Markdown works: **bold**, _italic_, - list">' + esc(n.feel || '') + '</textarea></label>' +
-                (n.improve ? '<label>WHAT IMPROVED<textarea data-n="improve" rows="2">' + esc(n.improve) + '</textarea></label>' : '') +
-                '<label>FIX NEXT TIME<input data-n="next" type="text" maxlength="140" placeholder="One thing to fix" value="' + esc(n.next || '') + '"></label></div></div>'; }).join('') + '</div>' : '<p class="mut ds-empty">Nothing logged yet. Add a stage below.</p>') +
+                '<span class="stp"><button class="btn sm" data-ds="m-" data-noic aria-label="Minus one minute">\u2212</button><input data-f="min" type="number" min="0" max="300" value="' + Math.round(((se.secs && se.secs[st.id]) || 0) / 60) + '" aria-label="Minutes"><button class="btn sm" data-ds="m+" data-noic aria-label="Plus one minute">+</button><i>min</i></span>' +
+                '<button class="ds-nbtn' + (has ? ' has' : '') + '" data-ds="note" data-noic title="' + (has ? 'Open note' : 'Add a note') + '" aria-label="' + (has ? 'Open note' : 'Add a note') + '">' + ic('edit') + '</button></div></div>'; }).join('') + '</div>' : '<p class="mut ds-empty">Nothing logged yet. Add a stage below.</p>') +
             (rest.length ? '<label class="ds-addsel"><select data-f="addst" aria-label="Add a stage"><option value="">+ Add a stage\u2026</option>' + rest.map(st => '<option value="' + st.id + '">' + esc(st.short) + '</option>').join('') + '</select></label>' : '') +
             '<div class="ds-foot"><span class="mut">' + mins(se) + ' min</span><button class="ds-del" data-ds="del" data-noic>Delete</button></div></section>'; }).join('') : '<p class="mut ds-empty">No session this day.</p>') +
         (only ? '' : '<button class="btn big ds-addbtn" data-ds="add" data-noic>+ ADD SESSION</button>') + '</div>';
@@ -49,6 +45,7 @@ window.DaySheet = (function () {
       if (a === 'add') { const d = D(key); sessList(d); const se = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), t: key === dkey() ? Date.now() : atTime(key, '07:00'), name: '', secs: {}, notes: {} }; d.sessions.push(se); if (key === dkey()) d.cur = se.id; save(); draw(se.id); return; }
       const x = ctx(b); if (!x || !x.se) return;
       if (a === 'del') { if (!(await uiAsk('Delete this session with its minutes and notes?', { ok: 'DELETE', danger: 1 }))) return; if (only) setTimeout(close, 50); x.d.sessions = x.d.sessions.filter(s => s !== x.se); if (x.d.cur === x.se.id) x.d.cur = (x.d.sessions[x.d.sessions.length - 1] || {}).id; STAGES.forEach(st => { delete x.d.done[st.id]; }); finalize(key); draw(); return; }
+      if (a === 'note') { const id = b.closest('[data-st]').dataset.st; StageNote.open({ k: key, se: x.se, id: id, sn: x.se.name || '' }, () => draw(x.se.id)); return; }
       if (a === 'nt') { const nt = b.closest('[data-st]').querySelector('.ds-nt'); nt.hidden = !nt.hidden; b.setAttribute('aria-expanded', !nt.hidden); return; }
       if (a === 'addst') { x.se.secs[b.dataset.id] = 300; finalize(key); draw(x.se.id); return; }
       if (a === 'm-' || a === 'm+') { const id = b.closest('[data-st]').dataset.st, v = Math.max(0, Math.round((x.se.secs[id] || 0) / 60) + (a === 'm+' ? 1 : -1)); if (v) x.se.secs[id] = v * 60; else delete x.se.secs[id]; finalize(key); draw(x.se.id); return; }
