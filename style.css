@@ -2122,8 +2122,13 @@ html[data-style="studio"] .ns-chips button.on{background:#e9e9ea;color:#17191b}
 /* v93 today: session rows, progress, day card */
 .sess-list{margin-top:14px;display:flex;flex-direction:column;gap:6px}
 .sr-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;letter-spacing:.12em}
-.sr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:baseline;padding:8px 10px;border-radius:10px;background:rgba(128,128,128,.12)}
-.sr-t{font-variant-numeric:tabular-nums;opacity:.65;font-size:12px}.sr-m{font-variant-numeric:tabular-nums}.sr-s{grid-column:1/-1;font-size:11px;opacity:.6}
+.sr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:baseline;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.18);color:inherit}
+/* inside hero (coral bg), session rows get dark bg for contrast */
+.hero .sr{background:rgba(0,0,0,.28);color:#fff}
+.hero .sr .sr-t{color:rgba(255,255,255,.75)}
+.hero .sr .sr-s{color:rgba(255,255,255,.65)}
+.hero .sr-h{color:rgba(0,0,0,.85)}
+.sr-t{font-variant-numeric:tabular-nums;opacity:.65;font-size:12px}.sr-m{font-variant-numeric:tabular-nums;font-weight:600}.sr-s{grid-column:1/-1;font-size:11px;opacity:.6;text-transform:uppercase;letter-spacing:.08em}
 .sr.none{display:block;opacity:.55;font-size:12px}
 .prog{display:flex;flex-direction:column;gap:12px}
 .pg-h{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;letter-spacing:.12em}
