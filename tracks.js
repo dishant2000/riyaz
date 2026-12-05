@@ -61,8 +61,8 @@ function tkRender() {
   const pp = TK.state === 1 ? '\u275A\u275A' : '\u25B6';
   $('#trPlay').textContent = pp; $('#trPlay2').textContent = pp;
   box.classList.toggle('playing', TK.state === 1);
-  /* the cover of the current track (YouTube thumbnail) instead of a generic note */
-  { const art = $('#tkArt'); if (art) { const u = c ? 'url("https://i.ytimg.com/vi/' + encodeURIComponent(c.vid) + '/mqdefault.jpg")' : ''; if (art.dataset.u !== u) { art.dataset.u = u; art.style.backgroundImage = u; } art.classList.toggle('has', !!c); } }
+  /* the little equaliser in the track bar dances while the track plays */
+  { const art = $('#tkArt'); if (art) art.classList.toggle('on', TK.state === 1); }
   $('#trState').textContent = TK.state === 1 ? 'PLAYING' : TK.state === 3 ? 'LOADING' : c ? 'PAUSED' : 'NOTHING SAVED';
   $('#trRate').value = String(T.rate); $('#trVol').value = T.vol; if (window.volSync) volSync();
   $('#trHint').textContent = location.protocol.startsWith('http') ? '' : 'YouTube blocks playback when the app is opened from a file. Double-click serve.bat in the folder (opens localhost:8000) or use the GitHub Pages link.';
