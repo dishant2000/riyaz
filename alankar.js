@@ -95,7 +95,7 @@ TOOLS.alankar = box => {
     '<div class="al-actions"><button class="btn hot big" id="a-play">▶ PLAY</button><button class="btn hot" id="a-sur" title="New random alankar, then play">⚡ SURPRISE ME</button>' +
     '<span class="al-sec"><button class="btn sm" id="a-rp" title="Random pattern numbers">🎲 RANDOM PATTERN</button><button class="btn sm" id="a-gen" title="Build the notation without playing">SHOW NOTATION</button><button class="btn sm" id="a-save">☆ SAVE THIS</button><button class="btn sm" id="a-mine" data-noic>★ MY SAVED <b id="a-cnt">0</b></button></span></div>' +
     '<details class="al-saved" id="a-sv"><summary>★ MY SAVED ALANKARS <span class="tag" id="a-cnt2">0</span></summary><div class="saved" id="a-saved"></div></details>' +
-    '<div class="al-thp" id="a-thp"></div><div class="info" id="a-info"></div><p class="al-tap">\u261D Tap a note to hear it.</p><div class="notation" id="a-not"></div>' +
+    '<div class="al-thp" id="a-thp"></div><div class="info" id="a-info"></div><p class="al-tap">\u261D Tap a note to hear it, or hold and slide across them.</p><div class="notation" id="a-not"></div>' +
     '<div class="al-groups">' +
     '<fieldset><legend>1 · PATTERN</legend><div class="ctl">' +
     '<label>THAAT / SCALE<select id="a-thaat">' + optObj(THAATS, A.thaat, v => v[0]) + '</select><small class="al-thn" id="a-thn"></small></label>' +
@@ -224,13 +224,16 @@ TOOLS.alankar = box => {
   q('a-pat').oninput = e => { A.pat = e.target.value; save(); phint(); clearTimeout(_pt); _pt = setTimeout(() => { if (!playing && alive) { gen(); renderSaved(); } }, 300); };
   q('a-rp').onclick = () => { A.pat = randPattern(); if (!A.lockDir) A.dir = rnd(['asc', 'rev', 'desc', 'both', 'rev']); q('a-pat').value = A.pat; q('a-dir').value = A.dir; save(); gen(); };
   q('a-gen').onclick = () => { gen(); };
-  // tap a tile to hear that note (only when the alankar is not playing)
-  q('a-not').onclick = e => {
-    const t = e.target.closest('.nt'); if (!t || !res || res.err || playing) return;
-    const ev = res.events[+t.dataset.i]; if (!ev) return;
-    ac(); killVoices(); tone(semiFreq(ev.semi), AC.currentTime + 0.01, 1.4, 0.26);
-    $$('.nt.on', box).forEach(n => n.classList.remove('on')); t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 200);
-  };
+  // press a tile to hear it; keep the button down and slide across tiles to play them one after another (mouse or finger)
+  { const nt = q('a-not'); let down = false, last = null;
+    const hit = t => { if (!t || t === last || !res || res.err || playing) return; const ev = res.events[+t.dataset.i]; if (!ev) return; last = t;
+      ac(); killVoices(); tone(semiFreq(ev.semi), AC.currentTime + 0.01, 1.1, 0.26);
+      $$('.nt.on', box).forEach(n => n.classList.remove('on')); t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 220); };
+    nt.addEventListener('pointerdown', e => { const t = e.target.closest('.nt'); if (!t) return; down = true; last = null; e.preventDefault(); try { nt.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } hit(t); });
+    nt.addEventListener('pointermove', e => { if (!down) return; const el = document.elementFromPoint(e.clientX, e.clientY); hit(el && el.closest && el.closest('#a-not .nt')); });
+    const up = () => { down = false; last = null; };
+    nt.addEventListener('pointerup', up); nt.addEventListener('pointercancel', up); nt.addEventListener('lostpointercapture', up);
+  }
   q('a-play').onclick = () => { if (playing) { stop(); return; } ac(); play(); };
   q('a-sur').onclick = () => { ac(); randomize(); play(); };
   q('a-save').onclick = () => {

@@ -3525,3 +3525,4 @@ body:has(#dock.open) main,body:has(#dock.open) #runbar,body:has(#dock.open) .tk-
 body:has(#dock.open)::after{content:"";position:fixed;inset:0;z-index:45;background-color:rgba(0,0,0,.45);background-image:var(--pop-grain);background-size:180px 180px;-webkit-backdrop-filter:blur(7px) saturate(.9);backdrop-filter:blur(7px) saturate(.9);pointer-events:none;animation:fadeIn .18s ease both}
 /* v166: tall fader knobs (Studio) get room so they never sit on the label */
 html[data-style="studio"] input[type=range]{margin-top:14px!important;margin-bottom:12px!important}
+#a-not{touch-action:none;user-select:none;-webkit-user-select:none}#a-not .nt{cursor:pointer}
