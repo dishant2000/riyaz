@@ -3567,3 +3567,22 @@ html[data-style="studio"] .tracks.playing #tkArt,html[data-style="studio"] #tkAr
 /* v173: no visible scrollbar rails anywhere (scrolling still works); stops the layout jumping when one appears */
 html,body,*{scrollbar-width:none!important;-ms-overflow-style:none}
 *::-webkit-scrollbar,html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;background:transparent!important}
+/* ===== v174: journal entries as small cards with labelled rows ===== */
+.nj-day{max-width:760px}
+.nj-day h4{display:flex;align-items:baseline;gap:10px;margin:2px 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.nj-day h4 .mut{font-weight:500;font-size:12px;letter-spacing:.02em;text-transform:none}
+.nj-e{border-left:0!important;padding:12px 14px!important;margin:0 0 10px!important;background:color-mix(in srgb,var(--ink) 5%,transparent);border:1px solid var(--line);border-radius:8px}
+html:is([data-style="brutal"],[data-style="terminal"],[data-style="vice"]) .nj-e{border-radius:0}
+html[data-style="studio"] .nj-e,html:is([data-style="soft"],[data-style="glass"]) .nj-e{border-radius:4px}
+.nj-e.fx{opacity:.75}
+.nj-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.nj-h .nj-ic{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:6px;background:color-mix(in srgb,var(--hot) 16%,transparent);color:var(--hot);flex:none}
+.nj-h .nj-ic svg{width:15px;height:15px}
+.nj-h b{font-size:13px;letter-spacing:.06em}
+.nj-h .stars{margin-left:4px!important;font-size:12px}
+.nj-h .nj-sp{flex:1}
+.nj-h .nb-ib{margin:0!important;opacity:.7}
+.nj-rows{display:grid;grid-template-columns:72px 1fr;gap:6px 12px;margin:0;font-size:14px;line-height:1.45}
+.nj-rows dt{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.55;padding-top:2px}
+.nj-rows dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.nj-ok{display:inline-block;margin-left:6px;font-size:11px;padding:1px 6px;border-radius:99px;background:color-mix(in srgb,#1fbf6a 18%,transparent);color:#1fbf6a;vertical-align:1px}
