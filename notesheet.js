@@ -49,7 +49,9 @@ window.NoteSheet = (function () {
     if (skip !== k) show(Run.list[Run.i].id);
   }, 700);
   /* ---- end of the whole session: which exercises did you do? (one tap each) ---- */
+  /* the end-of-riyaz 'WHAT DID YOU DO?' checklist is switched off (felt like too much); kept for later */
   function end() {
+    return;
     const d = D(), se = sessCur(d), ids = STAGES.filter(st => se.secs && se.secs[st.id] > 0 && (S.ex[st.id] || []).length);
     if (!ids.length) return;
     const old = document.getElementById('endSheet'); if (old) old.remove();

@@ -12,32 +12,52 @@ function makeMeter(box, opts) {
     '<div class="mread"><div id="mN" class="mnote">--</div><div><div id="mHz" class="big">-- HZ</div><div id="mC" class="big">-- ¢</div></div></div>' +
     '<div class="mlev" title="Mic input level"><i id="mLev"></i></div>' +
     '<div class="mbar"><i class="band"></i><i class="mid"></i><b id="mNeedle"></b></div><div class="mscale" aria-hidden="true"><span>\u2212100\u00A2 flat</span><span>0</span><span>sharp +100\u00A2</span></div>' +
-    '<canvas class="trace" id="mCv" width="900" height="180"></canvas>' +
+    '<canvas class="trace" id="mCv" width="900" height="480"></canvas>' +
     '<div class="row mstats"><div class="mstat"><small>ON TARGET</small><b id="mS1">--%</b></div><div class="mstat"><small>WOBBLE</small><b id="mS2">--</b></div><div class="mstat"><small>BEST HOLD</small><b id="mS3">0.0s</b></div></div></div>';
   const sel = $('#mT', box), btn = $('#mBtn', box), cv = $('#mCv', box), g = cv.getContext('2d');
   if (sel) sel.value = opts.target != null ? String(opts.target) : '0';
   { const hp = $('#mHp', box), upd = () => { if (!hp.isConnected) { clearInterval(hi); return; } const need = !!(Mic.on && typeof DR !== 'undefined' && DR.on); if (hp.hidden === need) hp.hidden = !need; }, hi = setInterval(upd, 500); upd(); }
   const hist = []; let hs = 0, lastV = 0, best = 0, autoT = null, quietSince = 0;
   const WIN = 8000;
+  /* the trace is a small staff of swaras: one line per note around the target, the line you sing shows where you really are */
+  let tgtNow = 0;
   function draw(now) {
     const cs = getComputedStyle(document.documentElement);
-    const ink = cs.getPropertyValue('--ink').trim() || '#000', paper = cs.getPropertyValue('--paper').trim() || '#fff', hot = cs.getPropertyValue('--hot').trim() || '#f0a';
-    const W = cv.width, H = cv.height, y = c => H / 2 - clamp(c, -100, 100) / 100 * (H / 2 - 4);
+    const ink = cs.getPropertyValue('--ink').trim() || '#000', paper = cs.getPropertyValue('--paper').trim() || '#fff', hot = cs.getPropertyValue('--hot').trim() || '#f0a', mut = cs.getPropertyValue('--mut').trim() || '#888';
+    const dpr = Math.min(3, window.devicePixelRatio || 1), cw = Math.max(200, cv.clientWidth || 600), ch = Math.max(120, cv.clientHeight || 200);
+    if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const W = cw, H = ch, L = 42;
+    const pts = hist.filter(h => h.st != null), sts = pts.map(h => h.st);
+    /* view: target ±5 semitones, widened to keep the sung line in sight */
+    let lo = tgtNow - 5, hi = tgtNow + 5;
+    if (sts.length) { lo = Math.min(lo, Math.floor(Math.min(...sts)) - 1); hi = Math.max(hi, Math.ceil(Math.max(...sts)) + 1); }
+    if (hi - lo > 14) { const mid = sts.length ? sts[sts.length - 1] : tgtNow; lo = Math.round(mid) - 7; hi = lo + 14; }
+    const y = st => H - 8 - (st - lo) / (hi - lo) * (H - 16);
     g.fillStyle = paper; g.fillRect(0, 0, W, H);
-    g.fillStyle = 'rgba(0,200,100,.25)'; g.fillRect(0, y(25), W, y(-25) - y(25));
-    g.strokeStyle = ink; g.lineWidth = 3; g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
-    g.lineWidth = 4; let pen = false;
+    g.textBaseline = 'middle'; g.textAlign = 'right';
+    for (let s2 = Math.ceil(lo); s2 <= Math.floor(hi); s2++) {
+      const isT = s2 === tgtNow, isSa = ((s2 % 12) + 12) % 12 === 0, isPa = ((s2 % 12) + 12) % 12 === 7, yy = y(s2);
+      if (isT) { g.fillStyle = 'rgba(0,200,100,.22)'; g.fillRect(L, y(s2 + .25), W - L, y(s2 - .25) - y(s2 + .25)); }
+      g.strokeStyle = isT ? ink : mut; g.globalAlpha = isT ? .55 : (isSa || isPa ? .3 : .12); g.lineWidth = 1;
+      g.beginPath(); g.moveTo(L, yy); g.lineTo(W, yy); g.stroke(); g.globalAlpha = 1;
+      const pc = ((s2 % 12) + 12) % 12, shuddh = [0, 2, 4, 5, 7, 9, 11].includes(pc);
+      if (shuddh || isT) { const nm = swName(s2); g.font = (isT ? '700 ' : '500 ') + '11px system-ui,sans-serif'; g.fillStyle = isT ? ink : mut; g.globalAlpha = isT ? 1 : .75; g.fillText(nm, L - 10, yy); g.globalAlpha = 1; }
+    }
+    g.lineWidth = 2.5; g.lineCap = 'round'; g.lineJoin = 'round'; let prev = null;
     hist.forEach(h => {
-      if (h.dev == null) { pen = false; return; }
-      const x = W - (now - h.t) / WIN * W, yy = y(h.dev);
-      g.strokeStyle = Math.abs(h.dev) <= 25 ? ink : hot;
-      if (!pen) { g.beginPath(); g.moveTo(x, yy); pen = true; } else { g.lineTo(x, yy); g.stroke(); g.beginPath(); g.moveTo(x, yy); }
+      if (h.st == null) { prev = null; return; }
+      const x = L + (W - L) - (now - h.t) / WIN * (W - L), yy = y(h.st);
+      if (prev) { g.strokeStyle = Math.abs(h.dev) <= 25 ? '#1fbf6a' : hot; g.beginPath(); g.moveTo(prev[0], prev[1]); g.lineTo(x, yy); g.stroke(); }
+      prev = [x, yy];
     });
+    const last = hist.length ? hist[hist.length - 1] : null;
+    if (last && last.st != null && now - last.t < 300) { const yy = y(last.st); g.fillStyle = Math.abs(last.dev) <= 25 ? '#1fbf6a' : hot; g.beginPath(); g.arc(W - 6, yy, 4.5, 0, Math.PI * 2); g.fill(); }
   }
   function onPitch(st, f, now) {
     let dev = null;
     if (st != null) {
-      let tgt; if (!sel || sel.value === 'auto') { if (autoT == null || Math.abs(st - autoT) > 0.7) autoT = Math.round(st); tgt = autoT; } else tgt = +sel.value;
+      let tgt; if (!sel || sel.value === 'auto') { if (autoT == null || Math.abs(st - autoT) > 0.7) autoT = Math.round(st); tgt = autoT; } else tgt = +sel.value; tgtNow = tgt;
       dev = (st - tgt) * 100; dev = ((dev + 600) % 1200 + 1200) % 1200 - 600;
       $('#mN', box).textContent = swName(Math.round(st));
       $('#mHz', box).textContent = f.toFixed(1) + ' HZ';
@@ -50,7 +70,7 @@ function makeMeter(box, opts) {
     }
     { const lv = Mic.level || 0, bar = $('#mLev', box); if (bar) bar.style.width = clamp(Math.sqrt(lv) * 220, 0, 100) + '%';
       if (st == null && lv < 0.005) { if (!quietSince) quietSince = now; if (now - quietSince > 2000) $('#mHz', box).textContent = 'TOO QUIET'; } else quietSince = 0; }
-    hist.push({ t: now, dev: dev }); while (hist.length && now - hist[0].t > WIN) hist.shift();
+    hist.push({ t: now, dev: dev, st: st }); while (hist.length && now - hist[0].t > WIN) hist.shift();
     const v = hist.filter(h => h.dev != null && now - h.t < 3000);
     if (v.length > 8) {
       const on = v.filter(h => Math.abs(h.dev) <= 25).length / v.length * 100;
@@ -62,6 +82,8 @@ function makeMeter(box, opts) {
     $('#mS3', box).textContent = best.toFixed(1) + 's';
     draw(now);
   }
+  if (sel) sel.addEventListener('change', () => { if (sel.value !== 'auto') tgtNow = +sel.value; draw(performance.now()); });
+  if (sel && sel.value !== 'auto') tgtNow = +sel.value;
   const redraw = () => draw(performance.now());
   window.addEventListener('themechange', redraw);
   Mic.subs.add(onPitch); draw(performance.now());
@@ -101,7 +123,7 @@ function recorderWidget(box) {
   let mr = null, stream = null, chunks = [], t0 = 0, iv = 0;
   const q = k => box.querySelector('[data-r="' + k + '"]');
   async function start() {
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: Object.assign(micConstraints(), { noiseSuppression: AU().ns > 0 }) }); } catch (e) { toast('MIC NAHI MILA: ' + e.message); return; }
+    try { stream = await micStream(); } catch (e) { toast(e && e.name === 'NotAllowedError' ? 'MIC BLOCKED: browser ke address bar me mic allow karo.' : 'MIC NAHI MILA: ' + ((e && e.message) || e)); return; }
     chunks = []; mr = new MediaRecorder(stream);
     mr.ondataavailable = e => chunks.push(e.data);
     mr.onstop = () => {
@@ -135,7 +157,7 @@ TOOLS.breath = box => {
     '<label><input type="checkbox" id="bc" checked> CUE BEEP</label><label><input type="checkbox" id="bv" ' + (S.cfg.breathVoice === false ? '' : 'checked') + '> VOICE</label><select class="vcSel" id="bvs" aria-label="Voice"></select></div>' +
     '<div class="row"><button class="btn hot" id="bs">START ▶</button><button class="btn" id="bre" hidden title="Restart the pacer with the new timings">\u21BB APPLY</button><span class="tag" id="bcnt">CYCLES 0</span></div><hr>' +
     '<h4>ONE-BREATH CHALLENGE</h4><p class="mut">Whole cycle, one breath.</p>' +
-    '<div class="bigtime" id="sw">0.0s</div><div class="row"><button class="btn hot" id="ss">START ▶</button><span class="tag" id="sbest">BEST ' + (S.best.breath || 0).toFixed(1) + 's</span><span class="tag" id="slast">LAST --</span></div>';
+    '<div class="bigtime" id="sw">0.0s</div><div class="row"><button class="btn hot" id="ss">START ▶</button><button class="btn" id="srst" data-noic title="Reset the timer to zero" aria-label="Reset timer">\u21BA RESET</button><span class="tag" id="sbest" role="button" tabindex="0" title="Tap to clear your best">BEST ' + (S.best.breath || 0).toFixed(1) + 's</span><span class="tag" id="slast">LAST --</span></div>';
   box.querySelector('.row').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; const v = P[b.dataset.p]; $('#bi', box).value = v[0]; $('#bh', box).value = v[1]; $('#bo', box).value = v[2]; $('#bh2', box).value = v[3]; if (run) { stopP(); startP(); } };
   let run = null, swT = 0, swIv = 0;
   /* soft spoken cue for every phase, so you can read the tips while breathing */
@@ -195,6 +217,8 @@ TOOLS.breath = box => {
       if (s > (S.best.breath || 0)) { S.best.breath = s; save(); $('#sbest', box).textContent = 'BEST ' + s.toFixed(1) + 's'; toast('NAYA BEST: ' + s.toFixed(1) + 's'); }
     }
   };
+  $('#srst', box).onclick = () => { clearInterval(swIv); swT0 = 0; $('#ss', box).textContent = 'START ▶'; $('#sw', box).textContent = '0.0s'; };
+  $('#sbest', box).onclick = () => { if (!(S.best.breath > 0)) return; uiAsk('Clear your best one-breath time (' + S.best.breath.toFixed(1) + 's)?', { ok: 'CLEAR' }).then(y => { if (y) { S.best.breath = 0; save(); $('#sbest', box).textContent = 'BEST 0.0s'; toast('Best cleared'); } }); };
   return () => { stopP(); clearInterval(swIv); };
 };
 

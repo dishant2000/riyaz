@@ -61,6 +61,8 @@ function tkRender() {
   const pp = TK.state === 1 ? '\u275A\u275A' : '\u25B6';
   $('#trPlay').textContent = pp; $('#trPlay2').textContent = pp;
   box.classList.toggle('playing', TK.state === 1);
+  /* the little equaliser in the track bar dances while the track plays */
+  { const art = $('#tkArt'); if (art) art.classList.toggle('on', TK.state === 1); }
   $('#trState').textContent = TK.state === 1 ? 'PLAYING' : TK.state === 3 ? 'LOADING' : c ? 'PAUSED' : 'NOTHING SAVED';
   $('#trRate').value = String(T.rate); $('#trVol').value = T.vol; if (window.volSync) volSync();
   $('#trHint').textContent = location.protocol.startsWith('http') ? '' : 'YouTube blocks playback when the app is opened from a file. Double-click serve.bat in the folder (opens localhost:8000) or use the GitHub Pages link.';
@@ -188,7 +190,7 @@ function initTracks() {
     '<div class="tk-lib"><div class="tk-libhead"><input id="trSearch" type="search" placeholder="Search saved tracks..." autocomplete="off"><button class="btn sm hot" id="trMan" data-noic>+ ADD</button></div>' +
     '<div id="trManage" class="tr-manage" hidden><div class="form"><input id="trUrl" placeholder="Paste a YouTube link" inputmode="url"><input id="trName" placeholder="Name (auto-filled from the link, editable)"><button class="btn hot" id="trAdd">ADD</button></div></div>' +
     '<ul id="trList" class="tr-list"></ul><div id="trPager" class="tk-pager" hidden></div></div></div></div>' +
-    '<div class="tk-mini" id="tkMini"><i class="tk-prog"><b id="tkProg"></b></i><button class="tk-open" id="tkOpen" data-noic aria-label="Open tracks"><span class="tk-art"><span class="note">\u266B</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></span><span id="trTitle2" class="tk-t"></span></button>' +
+    '<div class="tk-mini" id="tkMini"><i class="tk-prog"><b id="tkProg"></b></i><button class="tk-open" id="tkOpen" data-noic aria-label="Open tracks"><span class="tk-art" id="tkArt"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span><span id="trTitle2" class="tk-t"></span></button>' +
     '<button class="btn sm" id="trPrev2" aria-label="Previous" data-noic>\u23EE</button><button class="btn hot sm" id="trPlay2" aria-label="Play / Pause" data-noic>\u25B6</button><button class="btn sm" id="trNext2" aria-label="Next" data-noic>\u23ED</button><button class="btn sm tk-x" id="trHide" aria-label="Stop and hide player" title="Stop and hide" data-noic>\u2715</button></div>';
   const setOpen = o => { if (o) TK.dismissed = false; TK.open = o; if (o && !tkT().list.length) TK.man = true; if (o && !($('#trSearch').value || '').trim()) TK.page = Math.floor(tkT().cur / tkPer()); if (o) { box.classList.add('fresh'); clearTimeout(TK.ft); TK.ft = setTimeout(() => box.classList.remove('fresh'), 900); } tkRender(); };
   $('#tkScrim').onclick = () => setOpen(false);
