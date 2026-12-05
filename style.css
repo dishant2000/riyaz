@@ -3697,3 +3697,15 @@ html:not([data-style="hollow"]):not([data-style="studio"]) nav#tabs button:not(.
 .pgb-c i{max-height:100%}
 .pgb-c em{bottom:-20px}
 .pgb-goal{margin-bottom:0}
+/* ===== v155: backing track cover + live equaliser ===== */
+#tkArt.tk-art{position:relative;overflow:hidden;background-color:var(--hot);background-size:cover;background-position:center;color:#fff}
+#tkArt.tk-art.has::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.55))}
+#tkArt .eq{display:inline-flex!important;position:relative;z-index:1;height:16px;width:20px;gap:2px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+#tkArt .eq i{background:#fff;transform:scaleY(.22)}
+#tkArt:not(.has) .eq i{background:currentColor}
+.tracks.playing #tkArt .eq i{animation:eqb .9s ease-in-out infinite}
+.tracks.playing #tkArt .eq i:nth-child(2){animation-delay:-.45s;animation-duration:.7s}
+.tracks.playing #tkArt .eq i:nth-child(3){animation-delay:-.2s;animation-duration:1.1s}
+.tracks.playing #tkArt .eq i:nth-child(4){animation-delay:-.65s;animation-duration:.8s}
+.tracks.playing #tkArt{box-shadow:0 0 0 2px var(--hot),0 0 14px color-mix(in srgb,var(--hot) 55%,transparent)}
+html[data-motion="off"] .tracks.playing #tkArt .eq i{animation:none;transform:scaleY(.7)}
