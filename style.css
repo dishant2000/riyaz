@@ -3535,3 +3535,10 @@ html:is([data-style="soft"],[data-style="glass"]) :is(.btn,.chip,.tag,.kicker,in
 html:is([data-style="soft"],[data-style="glass"]) .runbar .rb-time{border-radius:4px!important}
 :root{--glass-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 html[data-style="glass"]::after{content:"";position:fixed;inset:0;z-index:9000;pointer-events:none;background-image:var(--glass-grain);background-size:200px 200px;opacity:.1;mix-blend-mode:overlay}
+/* v170: alankar notes breathe a little */
+.notation{gap:14px 18px!important;padding:12px!important}
+.notation .grp{gap:5px!important;padding-bottom:5px!important}
+.notation .nt{min-width:42px;padding:6px 6px 4px!important;box-sizing:border-box}
+.notation .nt.on{transform:scale(1.06)}
+@media(max-width:720px){.notation{gap:12px 12px!important;padding:10px!important}.notation .grp{gap:3px!important}.notation .nt{min-width:34px;padding:5px 3px 3px!important}}
+@media(max-width:720px){.notation .nt{min-width:36px!important;width:auto!important}}

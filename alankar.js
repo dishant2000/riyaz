@@ -225,13 +225,14 @@ TOOLS.alankar = box => {
   q('a-rp').onclick = () => { A.pat = randPattern(); if (!A.lockDir) A.dir = rnd(['asc', 'rev', 'desc', 'both', 'rev']); q('a-pat').value = A.pat; q('a-dir').value = A.dir; save(); gen(); };
   q('a-gen').onclick = () => { gen(); };
   // press a tile to hear it; keep the button down and slide across tiles to play them one after another (mouse or finger)
-  { const nt = q('a-not'); let down = false, last = null;
+  { const nt = q('a-not'); let down = false, last = null, t0 = 0;
     const hit = t => { if (!t || t === last || !res || res.err || playing) return; const ev = res.events[+t.dataset.i]; if (!ev) return; last = t;
-      ac(); killVoices(); tone(semiFreq(ev.semi), AC.currentTime + 0.01, 1.1, 0.26);
-      $$('.nt.on', box).forEach(n => n.classList.remove('on')); t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 220); };
+      ac(); killVoices(); tone(semiFreq(ev.semi), AC.currentTime + 0.01, down ? 12 : 1.1, 0.26); t0 = performance.now();
+      $$('.nt.on', box).forEach(n => n.classList.remove('on')); t.classList.add('on'); if (!down) setTimeout(() => t.classList.remove('on'), 220); };
     nt.addEventListener('pointerdown', e => { const t = e.target.closest('.nt'); if (!t) return; down = true; last = null; e.preventDefault(); try { nt.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } hit(t); });
     nt.addEventListener('pointermove', e => { if (!down) return; const el = document.elementFromPoint(e.clientX, e.clientY); hit(el && el.closest && el.closest('#a-not .nt')); });
-    const up = () => { down = false; last = null; };
+    /* the note rings while the button is held; a quick tap still sounds for a moment */
+    const up = () => { if (!down) return; down = false; last = null; const held = performance.now() - t0; setTimeout(() => { if (!down) { killVoices(); $$('.nt.on', box).forEach(n => n.classList.remove('on')); } }, Math.max(0, 450 - held)); };
     nt.addEventListener('pointerup', up); nt.addEventListener('pointercancel', up); nt.addEventListener('lostpointercapture', up);
   }
   q('a-play').onclick = () => { if (playing) { stop(); return; } ac(); play(); };
