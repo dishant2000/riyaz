@@ -3,7 +3,9 @@
 let AC = null, MASTER = null, NOTEBUS = null, OUTVOL = null;
 /* audio device + mic-cleanup preferences (Settings > Audio) */
 function AU() { const c = S.cfg; if (!c.audio || typeof c.audio !== 'object') c.audio = {}; const u = c.audio; if (u.inDev == null) u.inDev = ''; if (u.outDev == null) u.outDev = ''; if (!u.nsv) { u.nsv = 1; u.ns = 0; } /* noise cancellation is OFF by default (one-time reset of the old default) */ if (u.ns == null) u.ns = 0; if (u.gate == null) u.gate = 0; return u; }
-function micConstraints() { const u = AU(), c = { echoCancellation: false, noiseSuppression: u.ns > 0, autoGainControl: false, channelCount: 1 }; if (u.inDev) c.deviceId = { ideal: u.inDev }; return c; }
+function micConstraints() { const u = AU(), c = { echoCancellation: false, noiseSuppression: u.ns > 0, autoGainControl: false, channelCount: 1 }; if (u.inDev) c.deviceId = { exact: u.inDev }; return c; }
+/* the chosen mic may be unplugged: fall back to the default mic with the same clean-up settings */
+async function micStream(extra) { const c = Object.assign(micConstraints(), extra || {}); try { return await navigator.mediaDevices.getUserMedia({ audio: c }); } catch (e) { if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) throw e; if (c.deviceId) { delete c.deviceId; const s2 = await navigator.mediaDevices.getUserMedia({ audio: c }); toast('Chosen mic not found. Using the default mic.'); return s2; } return navigator.mediaDevices.getUserMedia({ audio: true }); } }
 function applySink() { try { const u = AU(); if (AC && AC.setSinkId && u.outDev) AC.setSinkId(u.outDev === 'default' ? '' : u.outDev).catch(() => { }); } catch (e) { /* ignore */ } }
 function ac() {
   if (!AC) {
@@ -446,8 +448,7 @@ async function micOn() {
   try {
     const a = ac(); if (a.state === 'suspended') await a.resume();
     if (!Mic.stream) {
-      try { Mic.stream = await navigator.mediaDevices.getUserMedia({ audio: micConstraints() }); }
-      catch (e1) { if (e1 && (e1.name === 'NotAllowedError' || e1.name === 'SecurityError')) throw e1; Mic.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+      Mic.stream = await micStream();
       Mic.src = a.createMediaStreamSource(Mic.stream);
       Mic.an = a.createAnalyser(); Mic.an.fftSize = 4096; Mic.an.smoothingTimeConstant = 0; Mic.buf = new Float32Array(4096);
       // light clean-up chain: remove rumble below ~75 Hz, and (when noise reduction is on) hiss above the voice band

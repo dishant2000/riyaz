@@ -90,11 +90,11 @@
     $$('#auNames').onclick = async () => { try { const s = await md.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); } catch (e) { msg('Mic permission needed to show names.'); } lists(); };
     if (md && md.addEventListener) { const dc = () => lists(); md.addEventListener('devicechange', dc); const obs = new MutationObserver(() => { if (!document.body.contains(el)) { md.removeEventListener('devicechange', dc); obs.disconnect(); stopTest(); } }); obs.observe(document.body, { childList: true, subtree: true }); }
     lists();
-    $$('#auIn').onchange = e => { U.inDev = e.target.value; save(); if (Mic.stream) { micOff(); } if (testing) startTest(); toast('Mic changed'); };
+    $$('#auIn').onchange = async e => { U.inDev = e.target.value; save(); const was = testing; if (was) stopTest(); if (Mic.stream) micOff(); if (was) await startTest(); toast('Mic changed'); };
     const hints = ['Raw signal. Best only in a very quiet room.', 'Recommended. Cuts background hiss and low rumble, keeps your voice natural.', 'Also ignores very quiet sounds (fans, traffic) so the pitch meter stays steady. Run MEASURE ROOM NOISE once.'];
     $$('#auNs').value = String(U.ns); const hint = () => { $$('#auNsHint').textContent = hints[U.ns] || ''; $$('#auGate').style.left = Math.min(100, (Math.max(U.gate || 0, 0.012) / 0.08) * 100) + '%'; $$('#auGate').hidden = U.ns < 2; };
     hint();
-    $$('#auNs').onchange = async e => { U.ns = +e.target.value; save(); hint(); if (Mic.on || Mic.stream) { const was = testing; micOff(); if (was) await startTest(); } };
+    $$('#auNs').onchange = async e => { U.ns = +e.target.value; save(); hint(); const was = testing; if (was) stopTest(); if (Mic.on || Mic.stream) micOff(); if (was) await startTest(); };
     const outOk = !!(window.AudioContext && AudioContext.prototype.setSinkId);
     $$('#auOut').disabled = !outOk; $$('#auOutHint').textContent = outOk ? 'Choose speakers or Bluetooth headphones. YouTube backing tracks follow the system output.' : 'This browser cannot choose an output device. Use the system volume / Bluetooth menu instead (Chrome and Edge on desktop and Android can).';
     $$('#auOut').onchange = e => { U.outDev = e.target.value; save(); if (AC) applySink(); else ac(); setTimeout(() => refTone(0, 1.0), 150); };
@@ -105,7 +105,7 @@
     const stopTest = () => { testing = false; clearInterval(timer); timer = 0; if (sub) { Mic.subs.delete(sub); sub = null; } if (el.isConnected && $$('#auTest')) { $$('#auTest').textContent = '▶ TEST MIC'; } if (!Mic.keep) micOff(); };
     let lastNote = '';
     async function startTest() {
-      const ok = await micOn(); if (!ok) return false; testing = true; $$('#auTest').textContent = '■ STOP';
+      if (testing) stopTest(); const ok = await micOn(); if (!ok) return false; lists(); testing = true; $$('#auTest').textContent = '■ STOP';
       sub = (st, f) => { lastNote = st == null ? '' : f.toFixed(1) + ' Hz'; };
       Mic.subs.add(sub);
       timer = setInterval(() => { const l = Math.min(1, (Mic.level || 0) / 0.08); $$('#auBar').style.width = (l * 100) + '%'; msg(lastNote ? 'Hearing: ' + lastNote : (Mic.level > 0.004 ? 'Sound detected, no clear pitch.' : 'Quiet.')); }, 80);
