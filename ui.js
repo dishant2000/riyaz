@@ -444,8 +444,10 @@ function drawRunbarNow() {
   r.hidden = false; r.classList.toggle('ask', !!Run.ask); r.classList.toggle('paused', !!Run.paused);
   const open = r.dataset.more === '1';
   if (Run.ask) {
-    r.innerHTML = '<button class="rb-go" data-r="next" data-noic>' + (nx ? esc(nxs) + ' \u2192' : 'FINISH \u2713') + '</button>' +
-      '<div class="rb-chips"><span>Time up \u00B7 more time?</span><button class="btn sm" data-r="ext1">+1</button><button class="btn sm" data-r="ext2">+2</button><button class="btn sm" data-r="ext5">+5</button><button class="btn sm" data-r="addc" aria-label="Custom minutes">+ \u2026</button><button class="btn sm" data-r="finall">FINISH SESSION</button></div>';
+    r.innerHTML = '<div class="rb-ask"><div class="rb-ah">' + ic('check') + '<b>' + esc(st.short) + ' done</b><small>Time up</small></div>' +
+      '<div class="rb-arow"><button class="btn hot rb-go2" data-r="next" data-noic>' + (nx ? 'NEXT: ' + esc(nxs) + ' ' + ic('next') : 'FINISH ' + ic('check')) + '</button>' +
+      '<div class="rb-more2" role="group" aria-label="More time">' + ic('timer') + '<button class="btn sm" data-r="ext1">+1</button><button class="btn sm" data-r="ext2">+2</button><button class="btn sm" data-r="ext5">+5</button><button class="btn sm" data-r="addc" aria-label="Custom minutes">+ \u2026</button></div>' +
+      (nx ? '<button class="btn sm rb-fin2" data-r="finall" data-noic>Finish session</button>' : '') + '</div></div>';
   } else {
     r.innerHTML = '<div class="rb-main"><button class="rb-pp" data-r="pause" data-noic aria-label="' + (Run.paused ? 'Resume' : 'Pause') + '">' + (Run.paused ? '\u25B6' : '\u275A\u275A') + '</button>' +
       '<div class="rb-c"><b class="rb-name">' + esc(st.short) + '</b><small>' + (Run.i + 1) + '/' + Run.list.length + (nx ? ' \u00B7 ' + esc(nxs) + ' next' : '') + '</small></div>' +

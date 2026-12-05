@@ -3494,3 +3494,25 @@ html[data-style="terminal"] nav#tabs button.on{background:var(--hot)!important;c
 @media(min-width:721px){.runbar .rb-menu{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 .runbar .rb-menu>button.btn b span{font-variant-numeric:tabular-nums}
 .runbar .rb-menu{margin-left:0!important;margin-right:auto!important}
+.st-bb{display:flex;gap:8px;flex-wrap:wrap}
+/* v163: "time up" state of the run bar: same layout language as the running bar, theme buttons, left aligned */
+.runbar.ask{animation:none!important;box-shadow:inset 4px 0 0 var(--hot)}
+.runbar.ask .rb-ask{display:flex;flex-direction:column;gap:10px;padding:2px 0 4px}
+.runbar.ask .rb-ah{display:flex;align-items:center;gap:8px}
+.runbar.ask .rb-ah svg{width:18px;height:18px;color:var(--hot)}
+.runbar.ask .rb-ah b{font-size:15px;letter-spacing:.04em}
+.runbar.ask .rb-ah small{opacity:.65;font-size:12px}
+.runbar.ask .rb-arow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.runbar.ask .rb-go2{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;font-size:14px}
+.runbar.ask .rb-go2 svg{width:16px;height:16px}
+.runbar.ask .rb-more2{display:flex;align-items:center;gap:6px}
+.runbar.ask .rb-more2>svg{width:16px;height:16px;opacity:.7}
+.runbar.ask .rb-more2 .btn{min-width:44px;min-height:38px;padding:0 8px}
+.runbar.ask .rb-fin2{min-height:38px}
+@media(max-width:720px){.runbar.ask .rb-go2{flex:1 1 100%;justify-content:center}.runbar.ask .rb-more2{flex:1 1 auto}.runbar.ask .rb-more2 .btn{flex:1}}
+.runbar.ask,.runbar.ask .rb-ask,.runbar.ask .rb-arow,.runbar.ask .rb-ah{text-align:left!important;justify-content:flex-start!important}
+.runbar.ask .rb-ask{align-items:stretch}
+.runbar.ask .rb-ah b{flex:none}
+.runbar.ask .btn:not(.hot){background:color-mix(in srgb,var(--ink) 9%,var(--paper));color:var(--ink)!important;border-color:var(--line)}
+.runbar.ask .btn:not(.hot) *{color:inherit!important}
+.runbar.ask .rb-more2 .btn{letter-spacing:0}

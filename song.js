@@ -28,7 +28,7 @@ TOOLS.song = box => {
           '<button type="button" class="st-ck" data-d="' + i + '" data-noic aria-pressed="' + !!d.done + '" aria-label="' + (d.done ? 'Mark step not done' : 'Mark step done') + '">' + (d.done ? '✓' : '') + '</button>' +
           '<input class="st-t" type="text" data-dt="' + i + '" value="' + esc(songDayTitle(p, i)) + '" aria-label="Step ' + (i + 1) + '" maxlength="60" placeholder="Step">' +
           '<button type="button" class="st-n' + (d.note ? ' has' : '') + '" data-pd="' + i + '" data-noic aria-expanded="' + isOpen + '" aria-label="Note or remove">⋯</button></div>' +
-          (isOpen ? '<div class="st-b"><textarea data-dn="' + i + '" rows="2" placeholder="Note for this step (optional)">' + esc(d.note) + '</textarea><button class="btn sm" data-rm="' + i + '" data-noic>REMOVE STEP</button></div>' : '') + '</li>'; }).join('') + '</ol>' +
+          (isOpen ? '<div class="st-b"><textarea data-dn="' + i + '" rows="2" placeholder="Note for this step (optional)">' + esc(d.note) + '</textarea><div class="st-bb"><button class="btn sm hot" data-pd="' + i + '" data-noic>DONE \u2713</button><button class="btn sm" data-rm="' + i + '" data-noic>REMOVE STEP</button></div></div>' : '') + '</li>'; }).join('') + '</ol>' +
       '<div class="st-add"><input id="st-new" type="text" maxlength="60" placeholder="+ Add a step" aria-label="New step"></div>';
   }
   const reSteps = () => { const p = SG.items[SG.cur], h = $('#sgSteps', box); if (p && h) h.innerHTML = stepsHTML(p); bindSteps(); refreshChip(); };
