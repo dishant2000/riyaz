@@ -3542,3 +3542,15 @@ html[data-style="glass"]::after{content:"";position:fixed;inset:0;z-index:9000;p
 .notation .nt.on{transform:scale(1.06)}
 @media(max-width:720px){.notation{gap:12px 12px!important;padding:10px!important}.notation .grp{gap:3px!important}.notation .nt{min-width:34px;padding:5px 3px 3px!important}}
 @media(max-width:720px){.notation .nt{min-width:36px!important;width:auto!important}}
+/* ===== v171: SOVT exercise card — timer and controls on one line, text below, quiet tip ===== */
+.gcard .sv2-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 0 6px}
+.gcard .sv2-time{font-family:var(--head);font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;min-width:96px;text-align:left!important;flex:none!important}
+.gcard .sv2-btns{display:flex;gap:8px;flex:1 1 auto;justify-content:flex-start;flex-wrap:wrap}
+.gcard .sv2-btns .btn{flex:0 0 auto!important;width:auto!important;min-height:42px;padding:0 16px;margin:0}
+.gcard .sv2-btns .btn.hot{min-width:120px}
+.gcard .sv2-how{margin:6px 0 8px;font-size:15px;line-height:1.5;max-width:70ch}
+.gcard .sv2-tip{margin:0 0 4px;font-size:13px;line-height:1.45;opacity:.8;padding:6px 10px;border-left:3px solid var(--hot);background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:0 4px 4px 0}
+.gcard .sv2-tip b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-right:6px;color:var(--hot)}
+@media(max-width:720px){.gcard .sv2-top{gap:10px}.gcard .sv2-time{font-size:30px;flex:1 1 100%!important}.gcard .sv2-btns{flex:1 1 100%}.gcard .sv2-btns .btn{flex:1 1 0!important}.gcard .sv2-btns .btn.hot{min-width:0;flex:1.4 1 0!important}}
+.sv-one .sv-track>.gcard .sv2-time[data-tv],.gcard .sv2-time[data-tv]{font-size:36px!important;font-weight:700!important;text-align:left!important;min-width:100px}@media(max-width:720px){.sv-one .sv-track>.gcard .sv2-time[data-tv]{font-size:34px!important}}
+.gcard .sv2-how{margin-top:12px!important}
