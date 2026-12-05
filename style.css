@@ -3526,3 +3526,6 @@ body:has(#dock.open)::after{content:"";position:fixed;inset:0;z-index:45;backgro
 /* v166: tall fader knobs (Studio) get room so they never sit on the label */
 html[data-style="studio"] input[type=range]{margin-top:14px!important;margin-bottom:12px!important}
 #a-not{touch-action:none;user-select:none;-webkit-user-select:none}#a-not .nt{cursor:pointer}
+/* v168: Studio sheets and popups keep the hardware look: small square-ish corners everywhere */
+html[data-style="studio"] .ts-sheet,html[data-style="studio"] .dlg,html[data-style="studio"] .ts-sheet :is(.al-phint,details,fieldset,.btn,.chip,.info,.box,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]),select),html[data-style="studio"] .dlg :is(.btn,.chip,details,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,.sesc){border-radius:4px!important}
+html[data-style="studio"] :is(.sr,.pbar,.gcard,.al-saved,.fb,.sgp,.st-i,.rt-wrap,.gstep,.sg-more input,.nb-tabs,.pacer,.mstat,.rb-menu button){border-radius:4px!important}
