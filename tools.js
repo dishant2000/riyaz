@@ -24,24 +24,27 @@ function makeMeter(box, opts) {
   function draw(now) {
     const cs = getComputedStyle(document.documentElement);
     const ink = cs.getPropertyValue('--ink').trim() || '#000', paper = cs.getPropertyValue('--paper').trim() || '#fff', hot = cs.getPropertyValue('--hot').trim() || '#f0a', mut = cs.getPropertyValue('--mut').trim() || '#888';
-    const W = cv.width, H = cv.height, L = 130;
+    const dpr = Math.min(3, window.devicePixelRatio || 1), cw = Math.max(200, cv.clientWidth || 600), ch = Math.max(120, cv.clientHeight || 200);
+    if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const W = cw, H = ch, L = 42;
     const pts = hist.filter(h => h.st != null), sts = pts.map(h => h.st);
     /* view: target ±5 semitones, widened to keep the sung line in sight */
     let lo = tgtNow - 5, hi = tgtNow + 5;
     if (sts.length) { lo = Math.min(lo, Math.floor(Math.min(...sts)) - 1); hi = Math.max(hi, Math.ceil(Math.max(...sts)) + 1); }
     if (hi - lo > 14) { const mid = sts.length ? sts[sts.length - 1] : tgtNow; lo = Math.round(mid) - 7; hi = lo + 14; }
-    const y = st => H - 10 - (st - lo) / (hi - lo) * (H - 20);
+    const y = st => H - 8 - (st - lo) / (hi - lo) * (H - 16);
     g.fillStyle = paper; g.fillRect(0, 0, W, H);
     g.textBaseline = 'middle'; g.textAlign = 'right';
     for (let s2 = Math.ceil(lo); s2 <= Math.floor(hi); s2++) {
       const isT = s2 === tgtNow, isSa = ((s2 % 12) + 12) % 12 === 0, isPa = ((s2 % 12) + 12) % 12 === 7, yy = y(s2);
       if (isT) { g.fillStyle = 'rgba(0,200,100,.22)'; g.fillRect(L, y(s2 + .25), W - L, y(s2 - .25) - y(s2 + .25)); }
-      g.strokeStyle = isT ? ink : mut; g.globalAlpha = isT ? .9 : (isSa || isPa ? .45 : .2); g.lineWidth = isT ? 3 : (isSa || isPa ? 2 : 1.5);
+      g.strokeStyle = isT ? ink : mut; g.globalAlpha = isT ? .55 : (isSa || isPa ? .3 : .12); g.lineWidth = 1;
       g.beginPath(); g.moveTo(L, yy); g.lineTo(W, yy); g.stroke(); g.globalAlpha = 1;
       const pc = ((s2 % 12) + 12) % 12, shuddh = [0, 2, 4, 5, 7, 9, 11].includes(pc);
-      if (shuddh || isT) { const nm = swName(s2); g.font = (isT ? '800 ' : '600 ') + '40px system-ui,sans-serif'; g.fillStyle = isT ? ink : mut; g.globalAlpha = isT ? 1 : .85; g.fillText(nm, L - 14, yy); g.globalAlpha = 1; }
+      if (shuddh || isT) { const nm = swName(s2); g.font = (isT ? '700 ' : '500 ') + '11px system-ui,sans-serif'; g.fillStyle = isT ? ink : mut; g.globalAlpha = isT ? 1 : .75; g.fillText(nm, L - 10, yy); g.globalAlpha = 1; }
     }
-    g.lineWidth = 5; g.lineCap = 'round'; g.lineJoin = 'round'; let prev = null;
+    g.lineWidth = 2.5; g.lineCap = 'round'; g.lineJoin = 'round'; let prev = null;
     hist.forEach(h => {
       if (h.st == null) { prev = null; return; }
       const x = L + (W - L) - (now - h.t) / WIN * (W - L), yy = y(h.st);
@@ -49,7 +52,7 @@ function makeMeter(box, opts) {
       prev = [x, yy];
     });
     const last = hist.length ? hist[hist.length - 1] : null;
-    if (last && last.st != null && now - last.t < 300) { const yy = y(last.st); g.fillStyle = Math.abs(last.dev) <= 25 ? '#1fbf6a' : hot; g.beginPath(); g.arc(W - 8, yy, 9, 0, Math.PI * 2); g.fill(); }
+    if (last && last.st != null && now - last.t < 300) { const yy = y(last.st); g.fillStyle = Math.abs(last.dev) <= 25 ? '#1fbf6a' : hot; g.beginPath(); g.arc(W - 6, yy, 4.5, 0, Math.PI * 2); g.fill(); }
   }
   function onPitch(st, f, now) {
     let dev = null;

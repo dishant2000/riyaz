@@ -3709,3 +3709,7 @@ html:not([data-style="hollow"]):not([data-style="studio"]) nav#tabs button:not(.
 .tracks.playing #tkArt .eq i:nth-child(4){animation-delay:-.65s;animation-duration:.8s}
 .tracks.playing #tkArt{box-shadow:0 0 0 2px var(--hot),0 0 14px color-mix(in srgb,var(--hot) 55%,transparent)}
 html[data-motion="off"] .tracks.playing #tkArt .eq i{animation:none;transform:scaleY(.7)}
+/* pitch graph: crisp, thin, small labels (drawn at screen resolution) */
+.meter canvas.trace{aspect-ratio:auto!important;height:190px!important;width:100%}
+@media(max-width:720px){.meter canvas.trace{height:170px!important}}
+@media(min-width:1100px){.meter canvas.trace{height:220px!important}}
