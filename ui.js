@@ -247,7 +247,7 @@ function buildDock() {
   $('#runbar').onclick = e => {
     const b2 = e.target.closest('[data-r]'); if (!b2) return;
     const a = b2.dataset.r;
-    if (a === 'more') { const rb = $('#runbar'); rb.dataset.more = rb.dataset.more === '1' ? '0' : '1'; drawRunbar(); } else if (a === 'voice') { S.cfg.runVoice = S.cfg.runVoice === false; save(); drawRunbar(); toast('Voice ' + (S.cfg.runVoice === false ? 'off' : 'on')); } else if (a === 'pause') runPause(); else if (a === 'plus') runPlus(); else if (a === 'skip') runFinish(false); else if (a === 'stop') runStop(); else if (a === 'finall') runFinishAll(); else if (a === 'add1') runAdd(1); else if (a === 'add2') runAdd(2); else if (a === 'add5') runAdd(5); else if (a === 'addc') runAddAsk(); else if (a === 'markfin') { sessMarkDone(); Run.fin = null; drawRunbar(); toast('Session marked finished'); if (TAB === 'today') setTab('today', false); } else if (a === 'close') { Run.fin = null; drawRunbar(); } else if (a === 'again') { Run.fin = null; drawRunbar(); runStart(); } else if (a === 'cont') { Run.fin = null; drawRunbar(); runStart(true); } else if (a === 'next') runFinish(true); else if (a === 'ext1') runExtend(1); else if (a === 'ext2') runExtend(2); else if (a === 'ext5') runExtend(5);
+    if (a === 'more') { const rb = $('#runbar'); rb.dataset.more = rb.dataset.more === '1' ? '0' : '1'; drawRunbar(); } else if (a === 'voice') { S.cfg.runVoice = S.cfg.runVoice === false; save(); drawRunbar(); toast('Voice ' + (S.cfg.runVoice === false ? 'off' : 'on')); } else if (a === 'pause') runPause(); else if (a === 'plus') runPlus(); else if (a === 'skip') runFinish(false); else if (a === 'skipx') { runFinish(false, true); toast('Skipped. That time was not counted.'); } else if (a === 'stop') runStop(); else if (a === 'finall') runFinishAll(); else if (a === 'add1') runAdd(1); else if (a === 'add2') runAdd(2); else if (a === 'add5') runAdd(5); else if (a === 'addc') runAddAsk(); else if (a === 'markfin') { sessMarkDone(); Run.fin = null; drawRunbar(); toast('Session marked finished'); if (TAB === 'today') setTab('today', false); } else if (a === 'close') { Run.fin = null; drawRunbar(); } else if (a === 'again') { Run.fin = null; drawRunbar(); runStart(); } else if (a === 'cont') { Run.fin = null; drawRunbar(); runStart(true); } else if (a === 'next') runFinish(true); else if (a === 'ext1') runExtend(1); else if (a === 'ext2') runExtend(2); else if (a === 'ext5') runExtend(5);
   };
   /* language: HINGLISH (default) / ENGLISH. Same control in the top bar and in Settings; reloads so every section re-renders */
   const langSet = v => { S.cfg.lang = v === 'en' ? 'en' : 'hi'; try { TOUR.setLang(S.cfg.lang === 'en' ? 1 : 0); } catch (x) { /* ignore */ } save(); toast(S.cfg.lang === 'en' ? 'Switching to English...' : 'Hinglish me badal rahe hain...'); setTimeout(() => location.reload(), 350); };
@@ -358,6 +358,7 @@ function runTick() {
     const ls = Math.ceil(left / 1000); if (ls <= 3 && ls >= 1 && ls < Run.tk) { Run.tk = ls; Chime.play('tick'); }
   }
   const t = $('#runT'); if (t) t.textContent = fmt(Math.ceil(left / 1000));
+  const el = $('#rbEl'); if (el) el.textContent = fmt(Math.max(0, Math.round(Run.planned - Math.max(0, left) / 1000)));
   const b = $('#runBar'); const pc = clamp(100 - left / (Run.planned * 10), 0, 100); if (b) b.style.width = pc + '%';
 }
 function runPause() {
@@ -369,11 +370,11 @@ function runExtend(n) { if (!Run.on) return; Run.ask = false; Run.paused = false
 function runAdd(n) { if (!Run.on || !(n > 0)) return; if (Run.ask) { runExtend(n); return; } if (Run.paused) Run.left += n * 60000; else Run.end += n * 60000; Run.planned += n * 60; runTick(); toast('+' + n + ' min'); }
 function runAddAsk() { uiPrompt('Add how many minutes?', '10').then(v => { const n = Math.round(+v); if (n > 0 && n <= 120) runAdd(n); else if (v != null) toast('Enter 1 to 120 minutes'); }); }
 function runPlus() { if (!Run.on) return; if (Run.ask) { runExtend(1); return; } if (Run.paused) Run.left += 60000; else Run.end += 60000; Run.planned += 60; runTick(); }
-function runFinish(completed) {
+function runFinish(completed, discard) {
   if (!Run.on) return;
   const it = Run.list[Run.i];
   const spent = Run.planned - Math.max(0, runLeft()) / 1000;   // always the time really spent: finishing early counts only what you did
-  logSecs(it.id, spent);
+  if (!discard) logSecs(it.id, spent);
   { const se = sessCur(D()); se.passed = se.passed || {}; se.passed[it.id] = 1; }  /* this stage is behind us in this session (done or skipped) */
   if (completed) { D().done[it.id] = true; save(); } else save();
   if (Run.i + 1 < Run.list.length) runStage(Run.i + 1); else runEnd(true);
@@ -451,7 +452,8 @@ function drawRunbarNow() {
       '<span id="runT" class="rb-time">' + fmt(Math.max(0, Math.ceil(runLeft() / 1000))) + '</span><button class="rb-done" data-r="next" data-noic title="This stage is done. Go to the next one">' + (nx ? 'NEXT \u2192' : 'FINISH \u2713') + '</button><button class="rb-more" data-r="more" data-noic aria-label="More">\u22EF</button></div>' +
       (open ? '<div class="rb-menu">' +
         '<div class="rb-add" role="group" aria-label="Add time">' + ic('timer') + '<button class="btn sm" data-r="add1" data-noic>+1</button><button class="btn sm" data-r="add2" data-noic>+2</button><button class="btn sm" data-r="add5" data-noic>+5</button><button class="btn sm" data-r="addc" data-noic aria-label="Custom minutes">+ \u2026</button><small>min</small></div>' +
-        (nx ? '<button class="btn" data-r="skip" data-noic title="Go to ' + esc(nxs) + ' without ticking ' + esc(st.short) + '">' + ic('next') + '<b>Skip stage</b></button>' : '') +
+        (nx ? '<button class="btn" data-r="skip" data-noic title="Go to ' + esc(nxs) + '. The time you spent on ' + esc(st.short) + ' is kept.">' + ic('next') + '<b>Skip, keep <span id="rbEl">' + fmt(Math.round((Run.planned * 1000 - Math.max(0, runLeft())) / 1000)) + '</span></b></button>' +
+          '<button class="btn" data-r="skipx" data-noic title="Go to ' + esc(nxs) + ' and do not count this stage\u2019s time">' + ic('x') + '<b>Skip, don\u2019t count</b></button>' : '') +
         '<button class="btn" data-r="finall" data-noic title="End today\u2019s session here. Time is saved.">' + ic('check') + '<b>Finish session</b></button>' +
         '<button class="btn" data-r="stop" data-noic title="Stop now and CONTINUE later from Today">' + ic('pause') + '<b>Stop for now</b></button></div>' : '') +
       '<div class="rb-bar"><i id="runBar"></i></div>';
