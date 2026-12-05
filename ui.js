@@ -272,7 +272,7 @@ function buildDock() {
   $('#runbar').onclick = e => {
     const b2 = e.target.closest('[data-r]'); if (!b2) return;
     const a = b2.dataset.r;
-    if (a === 'more') { const rb = $('#runbar'); rb.dataset.more = rb.dataset.more === '1' ? '0' : '1'; drawRunbar(); } else if (a === 'voice') { S.cfg.runVoice = S.cfg.runVoice === false; save(); drawRunbar(); toast('Voice ' + (S.cfg.runVoice === false ? 'off' : 'on')); } else if (a === 'pause') runPause(); else if (a === 'plus') runPlus(); else if (a === 'skip') runFinish(false); else if (a === 'stop') runStop(); else if (a === 'close') { Run.fin = null; drawRunbar(); } else if (a === 'again') { Run.fin = null; drawRunbar(); runStart(); } else if (a === 'next') runFinish(true); else if (a === 'ext1') runExtend(1); else if (a === 'ext2') runExtend(2); else if (a === 'ext5') runExtend(5);
+    if (a === 'more') { const rb = $('#runbar'); rb.dataset.more = rb.dataset.more === '1' ? '0' : '1'; drawRunbar(); } else if (a === 'voice') { S.cfg.runVoice = S.cfg.runVoice === false; save(); drawRunbar(); toast('Voice ' + (S.cfg.runVoice === false ? 'off' : 'on')); } else if (a === 'pause') runPause(); else if (a === 'plus') runPlus(); else if (a === 'skip') runFinish(false); else if (a === 'stop') runStop(); else if (a === 'finall') runFinishAll(); else if (a === 'add1') runAdd(1); else if (a === 'add2') runAdd(2); else if (a === 'add5') runAdd(5); else if (a === 'addc') runAddAsk(); else if (a === 'markfin') { sessMarkDone(); Run.fin = null; drawRunbar(); toast('Session marked finished'); if (TAB === 'today') setTab('today', false); } else if (a === 'close') { Run.fin = null; drawRunbar(); } else if (a === 'again') { Run.fin = null; drawRunbar(); runStart(); } else if (a === 'cont') { Run.fin = null; drawRunbar(); runStart(true); } else if (a === 'next') runFinish(true); else if (a === 'ext1') runExtend(1); else if (a === 'ext2') runExtend(2); else if (a === 'ext5') runExtend(5);
   };
   /* language: HINGLISH (default) / ENGLISH. Same control in the top bar and in Settings; reloads so every section re-renders */
   const langSet = v => { S.cfg.lang = v === 'en' ? 'en' : 'hi'; try { TOUR.setLang(S.cfg.lang === 'en' ? 1 : 0); } catch (x) { /* ignore */ } save(); toast(S.cfg.lang === 'en' ? 'Switching to English...' : 'Hinglish me badal rahe hain...'); setTimeout(() => location.reload(), 350); };
@@ -347,12 +347,19 @@ function runStart(cont) {
   const list = S.cfg.routine.filter(r => r.on && r.min > 0).map(r => ({ id: r.id, min: r.min }));
   if (!list.length) { toast('Routine me kuch ON karo aur minutes daalo'); return; }
   ac();
-  { const d = D(), l = sessList(d), c = l.find(x => x.id === d.cur) || l[l.length - 1]; const lastS = cont === true ? sessLast() : null; const empty = c && !Object.keys(c.secs).length && !Object.keys(c.notes).some(k => hasNote(c.notes[k])); if (lastS) d.cur = lastS.id; else if (empty) d.cur = c.id; else sessNew(d); }
+  /* cont: true = the paused session, a session id = reopen that one (even if it was marked finished) */
+  let from = 0;
+  { const d = D(), l = sessList(d), c = l.find(x => x.id === d.cur) || l[l.length - 1]; const lastS = typeof cont === 'string' ? l.find(x => x.id === cont) : cont === true ? sessLast() : null; const empty = c && !Object.keys(c.secs).length && !Object.keys(c.notes).some(k => hasNote(c.notes[k]));
+    if (lastS) { d.cur = lastS.id; lastS.complete = false; save();
+      /* pick up at the first stage that has not had its planned time yet */
+      const k = list.findIndex(it => ((lastS.secs || {})[it.id] || 0) < it.min * 60 - 20); from = k < 0 ? 0 : k; }
+    else if (empty) d.cur = c.id; else sessNew(d); }
   Object.assign(Run, { on: true, ask: false, paused: false, list: list, i: 0 });
   Run.iv = setInterval(() => runTick(), 250);
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { Run.wl = w; }).catch(() => { }); } catch (e) { /* ignore */ }
-  Run.i = 0; Run.paused = true; Run.left = 0; drawRunbar();
-  CountIn(() => { Run.paused = false; runStage(0); });
+  Run.i = from; Run.paused = true; Run.left = 0; drawRunbar();
+  if (from) toast('Continuing from ' + stageById(list[from].id).short);
+  CountIn(() => { Run.paused = false; runStage(from); });
 }
 function runStage(i) {
   Run.i = i; const it = Run.list[i];
@@ -382,6 +389,8 @@ function runPause() {
   drawRunbar();
 }
 function runExtend(n) { if (!Run.on) return; Run.ask = false; Run.paused = false; Run.end = Date.now() + n * 60000; Run.planned += n * 60; drawRunbar(); toast('+' + n + ' min added'); }
+function runAdd(n) { if (!Run.on || !(n > 0)) return; if (Run.ask) { runExtend(n); return; } if (Run.paused) Run.left += n * 60000; else Run.end += n * 60000; Run.planned += n * 60; runTick(); toast('+' + n + ' min'); }
+function runAddAsk() { uiPrompt('Add how many minutes?', '10').then(v => { const n = Math.round(+v); if (n > 0 && n <= 120) runAdd(n); else if (v != null) toast('Enter 1 to 120 minutes'); }); }
 function runPlus() { if (!Run.on) return; if (Run.ask) { runExtend(1); return; } if (Run.paused) Run.left += 60000; else Run.end += 60000; Run.planned += 60; runTick(); }
 function runFinish(completed) {
   if (!Run.on) return;
@@ -391,6 +400,9 @@ function runFinish(completed) {
   if (completed) { D().done[it.id] = true; save(); }
   if (Run.i + 1 < Run.list.length) runStage(Run.i + 1); else runEnd(true);
 }
+/* end the whole session now and mark it finished, so Today does not offer CONTINUE for it */
+function runFinishAll() { if (!Run.on) return; const it = Run.list[Run.i]; logSecs(it.id, Run.planned - Math.max(0, runLeft()) / 1000); runEnd(true, true); }
+function sessMarkDone() { try { const d = D(), l = sessList(d), c = l.find(x => x.id === d.cur) || l[l.length - 1]; if (c) { c.complete = true; save(); } } catch (e) { /* ignore */ } }
 function runStop() { if (!Run.on) return; const it = Run.list[Run.i]; logSecs(it.id, Run.planned - Math.max(0, runLeft()) / 1000); runEnd(false); }
 /* the breath pacer / alankar / tones stop when a stage ends, so the note popup never lands on top of a running tool */
 function stopRunTools() {
@@ -398,14 +410,14 @@ function stopRunTools() {
   try { const a = document.getElementById('a-play'); if (a && /STOP|PAUSE/i.test(a.textContent)) a.click(); } catch (e) { /* ignore */ }
   try { if (typeof killVoices === 'function') killVoices(); } catch (e) { /* ignore */ }
 }
-function runEnd(finished) {
+function runEnd(finished, early) {
   const lastSt = Run.list[Run.i] ? stageById(Run.list[Run.i].id).short : '';
-  Run.fin = { done: !!finished, at: Date.now(), stage: lastSt, n: Run.i + (finished ? 1 : 0) };
+  Run.fin = { done: !!finished, early: !!early, at: Date.now(), stage: lastSt, n: Run.i + (finished ? 1 : 0) };
   Run.on = false; clearInterval(Run.iv); stopRunTools();
-  if (finished) { try { const d = D(), l = sessList(d), c = l.find(x => x.id === d.cur) || l[l.length - 1]; if (c) { c.complete = true; save(); } } catch (e) { /* ignore */ } }
+  if (finished) sessMarkDone();
   try { if (Run.wl) Run.wl.release(); } catch (e) { /* ignore */ } Run.wl = null;
   drawRunbar();
-  if (finished) { Chime.play('done'); toast('RIYAZ COMPLETE. Shabaash! Ab notes likh lo.'); } else toast('Riyaz roka gaya');
+  if (finished) { Chime.play('done'); toast(early ? 'Session finished. Time saved.' : 'RIYAZ COMPLETE. Shabaash! Ab notes likh lo.'); } else toast('Paused. CONTINUE from Today any time.');
   if (TAB === 'today' || TAB === 'settings') setTab(TAB, false);
   if (!(window.Zen && Zen.open)) setTimeout(() => { if (typeof NoteSheet !== 'undefined' && NoteSheet.end) NoteSheet.end(); }, finished ? 1800 : 400);
 }
@@ -426,9 +438,11 @@ function drawRunbar() {
     r.classList.remove('ask', 'paused');
     if (!Run.fin) { r.hidden = true; r.innerHTML = ''; r.classList.remove('ended'); return; }
     r.hidden = false; r.classList.add('ended');
-    r.innerHTML = '<div class="rb-main"><span class="tag inv">RIYAZ</span><b class="rb-name">' + (Run.fin.done ? 'COMPLETE \u2713 Shabaash!' : 'STOPPED' + (Run.fin.stage ? ' at ' + esc(Run.fin.stage) : '')) + '</b>' +
-      '<span class="rb-sum">' + (Run.fin.done ? 'All stages done. Ab notes likh lo.' : 'Your time so far is saved.') + '</span>' +
-      '<button class="btn sm hot" data-r="again" data-noic>START AGAIN \u25B6</button><button class="btn sm rb-close" data-r="close" data-noic aria-label="Close this bar">\u2715 CLOSE</button></div>';
+    const F = Run.fin;
+    r.innerHTML = '<div class="rb-main"><span class="tag inv">RIYAZ</span><b class="rb-name">' + (F.done ? (F.early ? 'SESSION FINISHED \u2713' : 'COMPLETE \u2713 Shabaash!') : 'STOPPED' + (F.stage ? ' at ' + esc(F.stage) : '')) + '</b>' +
+      '<span class="rb-sum">' + (F.done ? 'Time saved. Ab notes likh lo.' : 'Time saved. CONTINUE later from Today, or mark it finished.') + '</span>' +
+      (F.done ? '' : '<button class="btn sm" data-r="markfin" data-noic>MARK FINISHED \u2713</button>') +
+      (F.done ? '<button class="btn sm hot" data-r="again" data-noic>START AGAIN \u25B6</button>' : '<button class="btn sm hot" data-r="cont" data-noic>CONTINUE \u25B6</button>') + '<button class="btn sm rb-close" data-r="close" data-noic aria-label="Close this bar">\u2715</button></div>';
     return;
   }
   r.classList.remove('ended'); Run.fin = null;
@@ -437,12 +451,16 @@ function drawRunbar() {
   const open = r.dataset.more === '1';
   if (Run.ask) {
     r.innerHTML = '<button class="rb-go" data-r="next" data-noic>' + (nx ? esc(nxs) + ' \u2192' : 'FINISH \u2713') + '</button>' +
-      '<div class="rb-chips"><span>' + esc(st.short) + ' done</span><button class="btn sm" data-r="ext1">+1</button><button class="btn sm" data-r="ext2">+2</button><button class="btn sm" data-r="ext5">+5</button><button class="btn sm" data-r="stop">END</button></div>';
+      '<div class="rb-chips"><span>Time up \u00B7 more time?</span><button class="btn sm" data-r="ext1">+1</button><button class="btn sm" data-r="ext2">+2</button><button class="btn sm" data-r="ext5">+5</button><button class="btn sm" data-r="addc" aria-label="Custom minutes">+ \u2026</button><button class="btn sm" data-r="finall">FINISH SESSION</button></div>';
   } else {
     r.innerHTML = '<div class="rb-main"><button class="rb-pp" data-r="pause" data-noic aria-label="' + (Run.paused ? 'Resume' : 'Pause') + '">' + (Run.paused ? '\u25B6' : '\u275A\u275A') + '</button>' +
       '<div class="rb-c"><b class="rb-name">' + esc(st.short) + '</b><small>' + (Run.i + 1) + '/' + Run.list.length + (nx ? ' \u00B7 ' + esc(nxs) + ' next' : '') + '</small></div>' +
-      '<span id="runT" class="rb-time">' + fmt(Math.max(0, Math.ceil(runLeft() / 1000))) + '</span><button class="rb-done" data-r="next" data-noic title="Finish this stage now and tick it as done">DONE \u2713</button><button class="rb-more" data-r="more" data-noic aria-label="More">\u22EF</button></div>' +
-      (open ? '<div class="rb-chips"><button class="btn sm" data-r="plus">+1 MIN</button><button class="btn sm" data-r="skip">SKIP</button><button class="btn sm" data-r="stop">END</button><small class="rb-hint">DONE \u2713 ticks this stage and moves on \u00B7 SKIP moves on without ticking \u00B7 END stops everything. Time spent is always saved.</small></div>' : '') +
+      '<span id="runT" class="rb-time">' + fmt(Math.max(0, Math.ceil(runLeft() / 1000))) + '</span><button class="rb-done" data-r="next" data-noic title="This stage is done. Go to the next one">' + (nx ? 'NEXT \u2192' : 'FINISH \u2713') + '</button><button class="rb-more" data-r="more" data-noic aria-label="More">\u22EF</button></div>' +
+      (open ? '<div class="rb-menu">' +
+        '<div class="rb-add" role="group" aria-label="Add time">' + ic('timer') + '<button data-r="add1" data-noic>+1</button><button data-r="add2" data-noic>+2</button><button data-r="add5" data-noic>+5</button><button data-r="addc" data-noic aria-label="Custom minutes">+ \u2026</button><small>min</small></div>' +
+        (nx ? '<button data-r="skip" data-noic title="Go to ' + esc(nxs) + ' without ticking ' + esc(st.short) + '">' + ic('next') + '<b>Skip stage</b></button>' : '') +
+        '<button data-r="finall" data-noic title="End today\u2019s session here. Time is saved.">' + ic('check') + '<b>Finish session</b></button>' +
+        '<button data-r="stop" data-noic title="Stop now and CONTINUE later from Today">' + ic('pause') + '<b>Stop for now</b></button></div>' : '') +
       '<div class="rb-bar"><i id="runBar"></i></div>';
   }
   runTick();
@@ -454,7 +472,7 @@ PAGES.today = el => {
   el.innerHTML =
     '<section class="box hero today-hero"><div class="hero-top"><div class="kicker">' + new Date().toLocaleDateString('en-IN', { weekday: 'long' }).toUpperCase() + '</div><button class="hero-link" id="guideLnk" type="button" data-noic>? HOW IT WORKS</button></div>' +
     '<h2>RIYAZ</h2><div class="stats" id="stats"></div>' +
-    '<div class="row go-row"><button class="btn hot big" id="goBtn">START \u25B6</button><button class="btn" id="zenBtn" type="button">ZEN MODE</button><button class="btn" id="contBtn" type="button" hidden></button><span id="goInfo" class="tag"></span></div><div class="sess-list" id="sessToday"></div></section>' +
+    '<div class="row go-row"><button class="btn hot big" id="goBtn">START \u25B6</button><button class="btn" id="zenBtn" type="button">ZEN MODE</button><button class="btn" id="contBtn" type="button" hidden></button><button class="btn sm cont-x" id="contX" type="button" hidden title="This session is finished: stop offering CONTINUE" aria-label="Mark the paused session finished">Mark it finished \u2713</button><span id="goInfo" class="tag"></span></div><div class="sess-list" id="sessToday"></div></section>' +
     '<details class="box fold" id="planD"><summary><b>PLAN</b> <span id="planSum" class="mut"></span></summary><div id="plan"></div></details>' +
     '<details class="box fold" id="heatD" open><summary><b>CALENDAR</b></summary><div id="heat"></div><div class="day-card" id="dayCard"></div></details>' +
     '<details class="box fold" id="progD"><summary><b>PROGRESS</b> <span id="progSum" class="mut"></span></summary><div id="prog" class="prog"></div></details>';
@@ -486,16 +504,17 @@ PAGES.today = el => {
   }
   const hm2 = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
   const seMin = se => Math.round(Object.values(se.secs || {}).reduce((a, b) => a + b, 0) / 60);
-  function sessRows(key, edit) {
+  function sessRows(key, edit, go) {
     const x = S.days[key], L = x ? sessList(x).filter(se => Object.keys(se.secs || {}).length) : [];
     return L.map((se, i) => '<div class="sr"><span class="sr-t">' + hm2(se.t) + '</span><b>' + esc(se.name || 'Session ' + (i + 1)) + '</b><span class="sr-m">' + seMin(se) + ' min</span>' +
-      '<span class="sr-s">' + Object.keys(se.secs).filter(id => se.secs[id] > 0 && stageById(id)).map(id => esc(stageById(id).short)).join(' \u00B7 ') + '</span></div>').join('') || '<div class="sr none">Nothing yet today. Press START.</div>';
+      '<span class="sr-s">' + Object.keys(se.secs).filter(id => se.secs[id] > 0 && stageById(id)).map(id => esc(stageById(id).short)).join(' \u00B7 ') + '</span>' + (go && key === dkey() && !Run.on ? '<button class="btn sm sr-go" data-cont="' + se.id + '" data-noic title="Continue this session" aria-label="Continue this session">' + (se.complete ? '\u21BA' : '\u25B6') + '</button>' : '') + '</div>').join('') || '<div class="sr none">Nothing yet today. Press START.</div>';
   }
   function drawStatus() {
     const h = $('#sessToday');
-    h.innerHTML = '<div class="sr-h"><b>TODAY\u2019S RIYAZ</b><button class="btn sm" data-sess="1" data-noic>' + (S.days[k] && sessList(S.days[k]).some(se => Object.keys(se.secs || {}).length) ? '\u270E EDIT' : '+ ADD ONE') + '</button></div>' + sessRows(k);
+    h.innerHTML = '<div class="sr-h"><b>TODAY\u2019S RIYAZ</b><button class="btn sm" data-sess="1" data-noic>' + (S.days[k] && sessList(S.days[k]).some(se => Object.keys(se.secs || {}).length) ? '\u270E EDIT' : '+ ADD ONE') + '</button></div>' + sessRows(k, false, true);
   }
   /* PROGRESS: last 7 days vs goal, week-over-week, stage balance, mood */
+  let pgWk = 0, pgSel = '';
   function drawProg() {
     const goal = Math.max(5, S.cfg.routine.filter(r => r.on).reduce((a, r) => a + (+r.min || 0), 0)), td = new Date(); td.setHours(0, 0, 0, 0);
     const day = n => { const d = new Date(td); d.setDate(d.getDate() - n); return d; };
@@ -506,14 +525,23 @@ PAGES.today = el => {
     let best = 0, run = 0; Object.keys(S.days).sort().forEach(key => { if (dayActive(key)) { run++; best = Math.max(best, run); } else run = 0; });
     const mx = Math.max(goal, ...wk.map(w => w.m)), dl = lastW ? Math.round((thisW - lastW) * 100 / lastW) : null;
     const pm = Math.max(1, ...Object.values(per));
-    const N = 14, pts = []; for (let i = N - 1; i >= 0; i--) { const d = day(i); pts.push({ d: d, m: Math.round(daySecs(dkey(d)) / 60) }); }
-    const top = Math.max(goal, ...pts.map(p => p.m)) * 1.1, W = 320, H = 110, px = i => 8 + i * (W - 16) / (N - 1), py = m => H - 14 - m / top * (H - 28);
-    const line = pts.map((p, i) => (i ? 'L' : 'M') + px(i).toFixed(1) + ' ' + py(p.m).toFixed(1)).join(' ');
+    /* Digital-Wellbeing style: one week of bars, tap a bar to see that day */
     const ps = $('#progSum'); if (ps) ps.textContent = '\u00B7 ' + thisW + ' min this week';
-    $('#prog').innerHTML = '<div class="pg-h"><b>LAST 14 DAYS</b><span class="mut">dashed = goal ' + goal + ' min</span></div>' +
-      '<svg class="pg-line" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Minutes practised per day, last 14 days"><line x1="8" x2="' + (W - 8) + '" y1="' + py(goal).toFixed(1) + '" y2="' + py(goal).toFixed(1) + '" class="g"/><path d="' + line + ' L' + px(N - 1) + ' ' + (H - 14) + ' L' + px(0) + ' ' + (H - 14) + ' Z" class="a"/><path d="' + line + '" class="l"/>' + pts.map((p, i) => '<circle cx="' + px(i).toFixed(1) + '" cy="' + py(p.m).toFixed(1) + '" r="' + (i === N - 1 ? 3.5 : 2.2) + '"' + (p.m >= goal ? ' class="hit"' : '') + '><title>' + dkey(p.d) + ': ' + p.m + ' min</title></circle>').join('') + '<text x="8" y="' + (H - 2) + '">' + pts[0].d.getDate() + '/' + (pts[0].d.getMonth() + 1) + '</text><text x="' + (W - 8) + '" y="' + (H - 2) + '" text-anchor="end">today</text></svg>' +
+    const dayStages = key => { const o = {}, x = S.days[key]; if (x) sessList(x).forEach(se => Object.keys(se.secs || {}).forEach(id => { if (stageById(id)) o[id] = (o[id] || 0) + se.secs[id]; })); return o; };
+    const bars = []; for (let i = 6; i >= 0; i--) { const d = day(i + pgWk * 7), key = dkey(d); bars.push({ d: d, key: key, m: Math.round(daySecs(key) / 60) }); }
+    if (!bars.some(x => x.key === pgSel)) pgSel = bars[bars.length - 1].key;
+    const bTop = Math.max(goal, ...bars.map(x => x.m), 1) * 1.08, cur = bars.find(x => x.key === pgSel), ds = dayStages(pgSel), dsm = Math.max(1, ...Object.values(ds));
+    const wkTot = bars.reduce((a2, x) => a2 + x.m, 0), lbl = x => x.key === dkey(td) ? 'Today' : x.d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+    const range = bars[0].d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ' \u2013 ' + bars[6].d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+    const chart = '<div class="pgb-head"><div><b class="pgb-big">' + cur.m + '<small> min</small></b><span class="mut">' + lbl(cur) + (cur.m >= goal ? ' \u00B7 goal reached \u2713' : ' \u00B7 goal ' + goal + ' min') + '</span></div>' +
+      '<div class="pgb-nav"><button class="btn sm" data-pgw="1" data-noic aria-label="Previous week">\u2039</button><span class="mut">' + range + '</span><button class="btn sm" data-pgw="-1" data-noic aria-label="Next week"' + (pgWk ? '' : ' disabled') + '>\u203A</button></div></div>' +
+      '<div class="pgb" role="group" aria-label="Minutes per day"><i class="pgb-goal" style="bottom:' + (goal / bTop * 100).toFixed(1) + '%"><span>' + goal + '</span></i>' +
+      bars.map(x => '<button class="pgb-c' + (x.key === pgSel ? ' on' : '') + (x.m >= goal ? ' ok' : '') + '" data-pgd="' + x.key + '" data-noic aria-label="' + lbl(x) + ': ' + x.m + ' minutes"><span class="pgb-v">' + (x.m || '') + '</span><i style="height:' + (x.m / bTop * 100).toFixed(1) + '%"></i><em>' + (x.key === dkey(td) ? 'Today' : x.d.toLocaleDateString('en-IN', { weekday: 'short' }).slice(0, 3)) + '</em></button>').join('') + '</div>' +
+      (Object.keys(ds).length ? '<div class="pg-st pgb-st">' + Object.keys(ds).sort((a2, b2) => ds[b2] - ds[a2]).map(id => '<div><span>' + esc(stageById(id).short) + '</span><i style="width:' + (ds[id] / dsm * 100) + '%"></i><em>' + Math.max(1, Math.round(ds[id] / 60)) + 'm</em></div>').join('') + '</div>' : '<p class="mut pgb-none">No practice on this day.</p>');
+    $('#prog').innerHTML = chart +
       '<div class="pg-k"><div><b>' + thisW + '</b><span>MIN</span></div><div><b>' + act + '/7</b><span>DAYS</span></div><div><b>' + (dl == null ? '\u2014' : (dl > 0 ? '+' : '') + dl + '%') + '</b><span>VS LAST WEEK</span></div><div><b>' + best + '</b><span>BEST STREAK</span></div><div><b>' + (rn ? (rs / rn).toFixed(1) : '\u2014') + '</b><span>AVG FEEL</span></div></div>' +
-      (Object.keys(per).length ? '<div class="pg-st">' + Object.keys(per).filter(id => stageById(id)).sort((a, b) => per[b] - per[a]).map(id => '<div><span>' + esc(stageById(id).short) + '</span><i style="width:' + (per[id] / pm * 100) + '%"></i><em>' + Math.round(per[id] / 60) + 'm</em></div>').join('') + '</div>' : '');
+      '';
+    $('#prog').onclick = e => { const d = e.target.closest('[data-pgd]'); if (d) { pgSel = d.dataset.pgd; drawProg(); return; } const w = e.target.closest('[data-pgw]'); if (w && !w.disabled) { pgWk = Math.max(0, pgWk + +w.dataset.pgw); pgSel = ''; drawProg(); } };
   }
   let sel = k;
   function drawDay() {
@@ -559,10 +587,10 @@ PAGES.today = el => {
     save(); drawPlan();
   };
   $('#guideLnk').onclick = () => setTab('guide');
-  $('#sessToday').onclick = e => { if (e.target.closest('[data-sess]')) DaySheet.open(k); };
+  $('#sessToday').onclick = e => { const g = e.target.closest('[data-cont]'); if (g) { runStart(g.dataset.cont); return; } if (e.target.closest('[data-sess]')) DaySheet.open(k); };
   $('#dayCard').onclick = e => { if (e.target.closest('[data-edit]')) DaySheet.open(sel); };
   $('#goBtn').onclick = () => runStart();
-  { const sl = sessLast(), cb = $('#contBtn'); if (sl && cb) { cb.hidden = false; cb.textContent = 'CONTINUE \u00B7 ' + sessTag(sl); cb.onclick = () => runStart(true); } }
+  { const sl = sessLast(), cb = $('#contBtn'); if (sl && cb) { cb.hidden = false; cb.textContent = 'CONTINUE \u00B7 ' + sessTag(sl); cb.onclick = () => runStart(true); const cx = $('#contX'); if (cx) { cx.hidden = false; cx.onclick = () => { sl.complete = true; save(); toast('Session marked finished'); setTab('today', false); }; } } }
   drawStats(); drawPlan(); drawStatus(); drawProg(); drawHeat(); drawDay();
 };
 

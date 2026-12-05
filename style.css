@@ -3563,3 +3563,97 @@ html[data-style="terminal"] .hero #goInfo{color:var(--bg);border-color:var(--bg)
 #qnCat .chip.on{background:var(--hot);color:var(--on-hot);border-color:var(--hot)}
 .st-list{padding:0;margin-left:0;margin-right:0}.st-i{box-sizing:border-box;max-width:100%}
 .st-list{grid-template-columns:minmax(0,1fr)}.st-i{min-width:0}.st-r{min-width:0}
+
+/* ===== v152: runbar — clear NEXT, a small menu with explained actions; finish / continue sessions ===== */
+.runbar .rb-menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.runbar .rb-menu button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:10px;background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;font:inherit;cursor:pointer;min-width:0}
+.runbar .rb-menu b{font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:none}
+.runbar .rb-menu small{font-size:11px;opacity:.7;line-height:1.3;text-transform:none;letter-spacing:0}
+.runbar .rb-menu button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+html[data-style="brutal"] .runbar .rb-menu button,html[data-style="terminal"] .runbar .rb-menu button,html[data-style="vice"] .runbar .rb-menu button{border-radius:0}
+.sr .sr-go{margin-left:auto;flex:none;min-width:34px;min-height:30px!important;padding:0 8px!important}
+.cont-x{align-self:center}
+/* runbar fits a phone: name keeps its room, finished/stopped bar wraps neatly */
+.runbar .rb-main{min-width:0}
+.runbar .rb-c{flex:1 1 auto;min-width:0}
+.runbar .rb-c .rb-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:720px){.runbar .rb-time{font-size:30px!important;min-width:0!important;flex:none}.runbar .rb-done{padding:8px 10px!important;font-size:12px!important;flex:none}.runbar .rb-pp{flex:none}}
+.runbar.ended .rb-main{flex-wrap:wrap;row-gap:8px}
+.runbar.ended .rb-name{flex:1 1 auto;min-width:0;white-space:normal}
+.runbar.ended .rb-sum{flex:1 1 100%;order:3;font-size:12px;opacity:.75}
+.runbar.ended .btn{order:4}
+.runbar.ended .rb-close{order:2;margin-left:auto}
+.sr .sr-go{grid-column:3;grid-row:2;justify-self:end;align-self:center}
+.go-row .cont-x{flex-basis:100%;order:9;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important;font-size:12px;text-decoration:underline;justify-content:flex-start;opacity:.8;color:inherit}
+.runbar .rb-done{margin-left:10px}
+.runbar.ended .rb-name{flex:1 1 0}
+@media(max-width:720px){.runbar .rb-c .rb-name{white-space:normal;font-size:14px!important;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.runbar .rb-c small{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}}
+@media(max-width:720px){
+.runbar:not(.ended):not(.ask) .rb-main{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"pp c c more" "pp t next more";column-gap:12px;row-gap:2px;align-items:center}
+.runbar .rb-pp{grid-area:pp}.runbar .rb-c{grid-area:c}.runbar .rb-time{grid-area:t;justify-self:start}.runbar .rb-done{grid-area:next;margin-left:0}.runbar .rb-more{grid-area:more}
+.runbar .rb-c .rb-name{-webkit-line-clamp:1;font-size:15px!important}
+.runbar .rb-c{display:flex;align-items:baseline;gap:8px}
+}
+/* ===== v152: MY NOTES rich text ===== */
+.nb-cards{display:block!important}
+.rt-wrap{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--paper) 92%,var(--ink) 4%)}
+.rt-bar{display:flex;gap:2px;flex-wrap:wrap;padding:4px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.rt-b{min-width:34px;min-height:32px!important;padding:0 6px!important;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--ink);font:600 15px/1 var(--body,inherit)!important;letter-spacing:0!important;text-transform:none!important;border-radius:6px;cursor:pointer}
+.rt-b:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)!important}
+.rt-b mark{background:#ffe066;color:#111;padding:0 3px;border-radius:2px}
+.rt-ed{min-height:110px;padding:12px 14px;outline:0;font-size:15px;line-height:1.55;color:var(--ink);font-family:var(--body,inherit);font-style:normal}
+.rt-ed:empty::before{content:attr(data-ph);opacity:.5;pointer-events:none}
+.rt ul,.rt ol,.rt-ed ul,.rt-ed ol{margin:4px 0;padding-left:22px}
+.rt mark,.rt-ed mark{background:#ffe066;color:#111;padding:0 2px;border-radius:2px}
+.rt a,.rt-ed a{color:var(--hot);text-decoration:underline}
+.rt hr,.rt-ed hr{border:0;border-top:1px solid var(--line);margin:10px 0}
+.rt ul.nck,.rt-ed ul.nck{list-style:none;padding-left:4px}
+.rt ul.nck>li,.rt-ed ul.nck>li{position:relative;padding-left:26px;cursor:pointer}
+.rt ul.nck>li::before,.rt-ed ul.nck>li::before{content:"";position:absolute;left:0;top:.25em;width:15px;height:15px;border:1.5px solid currentColor;border-radius:3px;opacity:.7}
+.rt ul.nck>li.done,.rt-ed ul.nck>li.done{text-decoration:line-through;opacity:.6}
+.rt ul.nck>li.done::before,.rt-ed ul.nck>li.done::before{background:var(--hot);border-color:var(--hot);opacity:1}
+.nj-card .nb-body.rt{font-size:15px;line-height:1.55;white-space:normal;font-style:normal}
+.nj-card.editing .rt-wrap{margin-bottom:6px}
+.nj-card.pin .nb-body::before{content:none}
+.nj-card.pin{box-shadow:inset 3px 0 0 var(--hot);padding-left:12px!important}
+.rt-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.rt-bar::-webkit-scrollbar{display:none}
+.rt-b{min-width:32px;flex:none}
+#qnCat{flex-wrap:wrap}
+.nb-book .qn .btn{flex:none}
+.nj-card .nb-body.rt{font-family:var(--body,inherit)}
+.nb-book .qn{display:flex;flex-direction:column;align-items:stretch}
+.nb-book .qn #qnCat{display:flex!important;flex-wrap:wrap!important;overflow:visible!important;gap:6px;width:100%}
+.nb-book .qn #qnAdd{width:100%;max-width:100%;box-sizing:border-box}
+@media(min-width:721px){.nb-book .qn{flex-direction:row;align-items:center}.nb-book .qn #qnAdd{width:auto}}
+.runbar .rb-menu .rb-add{grid-column:1/-1;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:10px;background:color-mix(in srgb,currentColor 6%,transparent)}
+.runbar .rb-menu .rb-add>svg,.runbar .rb-menu .rb-add>.ic{width:18px;height:18px;opacity:.85;flex:none;margin-right:4px}
+.runbar .rb-menu .rb-add button{flex:1;justify-content:center;align-items:center;padding:8px 0;font-weight:700;font-size:14px;border-radius:8px;min-width:0}
+.runbar .rb-menu .rb-add small{opacity:.6;font-size:11px;margin-left:2px}
+html[data-style="brutal"] .runbar .rb-menu .rb-add,html[data-style="terminal"] .runbar .rb-menu .rb-add,html[data-style="vice"] .runbar .rb-menu .rb-add{border-radius:0}
+.runbar .rb-menu{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.runbar .rb-menu>button{flex-direction:column!important;align-items:center!important;justify-content:center;text-align:center;gap:4px!important;padding:10px 6px!important}
+.runbar .rb-menu>button b{font-size:12px!important}
+/* ===== v152: PROGRESS — week of bars, tap a day ===== */
+.pgb-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:4px 0 12px}
+.pgb-big{display:block;font-size:34px;line-height:1;font-family:var(--head);font-variant-numeric:tabular-nums}
+.pgb-big small{font-size:14px;opacity:.7;font-weight:600}
+.pgb-head .mut{font-size:12px}
+.pgb-nav{display:flex;align-items:center;gap:6px;text-align:center;font-size:11px;line-height:1.3}
+.pgb-nav .btn{min-width:32px;padding:0 8px}
+.pgb-nav .btn[disabled]{opacity:.3}
+.pgb{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:170px;padding-bottom:22px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.pgb-goal{position:absolute;left:0;right:0;border-top:1.5px dashed color-mix(in srgb,var(--ink) 35%,transparent);margin-bottom:22px;pointer-events:none;z-index:1}
+.pgb-goal span{position:absolute;right:0;top:-16px;font-size:10px;opacity:.6;font-style:normal}
+.pgb-c{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important;cursor:pointer;color:var(--ink)}
+.pgb-c i{display:block;width:70%;max-width:34px;min-height:3px;border-radius:6px 6px 2px 2px;background:color-mix(in srgb,var(--hot) 45%,transparent);transition:background .15s}
+.pgb-c.ok i{background:color-mix(in srgb,var(--hot) 75%,transparent)}
+.pgb-c.on i,.pgb-c:hover i{background:var(--hot)}
+.pgb-c em{position:absolute;bottom:-20px;font-style:normal;font-size:11px;opacity:.65;white-space:nowrap}
+.pgb-c.on em{opacity:1;font-weight:700}
+.pgb-v{font-size:11px;font-weight:700;margin-bottom:3px;opacity:0}
+.pgb-c.on .pgb-v,.pgb-c:hover .pgb-v{opacity:1}
+.pgb-st{margin:0 0 14px}
+.pgb-none{margin:0 0 14px;font-size:13px}
+html[data-style="brutal"] .pgb-c i,html[data-style="terminal"] .pgb-c i,html[data-style="vice"] .pgb-c i{border-radius:0}
+.pgb-nav .mut{white-space:nowrap;font-size:11px}.pgb-head>div:first-child{min-width:0}

@@ -130,26 +130,69 @@ PAGES.notes = el => {
   }
 
   /* ---------------- MY NOTES ---------------- */
+  /* ---- a small rich-text editor for MY NOTES: bold, italic, underline, highlight, lists, checklist, link, divider ---- */
+  const RT_TAGS = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, MARK: 1, A: 1, UL: 1, OL: 1, LI: 1, BR: 1, DIV: 1, P: 1, HR: 1 };
+  function rtClean(html) {
+    const t = document.createElement('template'); t.innerHTML = html || '';
+    const walk = n => { [...n.childNodes].forEach(c => {
+      if (c.nodeType === 3) return;
+      if (c.nodeType !== 1) { c.remove(); return; }
+      walk(c);
+      let tag = c.tagName;
+      if (tag === 'SPAN' || tag === 'FONT') { const bg = (c.style && c.style.backgroundColor) || ''; if (bg && bg !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(bg)) { const m = document.createElement('mark'); while (c.firstChild) m.appendChild(c.firstChild); c.replaceWith(m); } else { c.replaceWith(...c.childNodes); } return; }
+      if (!RT_TAGS[tag]) { c.replaceWith(...c.childNodes); return; }
+      [...c.attributes].forEach(a => { const ok = (tag === 'A' && a.name === 'href' && /^(https?:|mailto:)/i.test(a.value)) || (a.name === 'class' && ((tag === 'UL' && a.value === 'nck') || (tag === 'LI' && a.value === 'done'))); if (!ok) c.removeAttribute(a.name); });
+      if (tag === 'A') { if (!c.getAttribute('href')) { c.replaceWith(...c.childNodes); return; } c.setAttribute('target', '_blank'); c.setAttribute('rel', 'noopener'); }
+    }); };
+    walk(t.content);
+    return t.innerHTML.replace(/\u200B/g, '').replace(/(<br>\s*)+$/, '').trim();
+  }
+  const rtText = html => { const d = document.createElement('div'); d.innerHTML = html; d.querySelectorAll('li,div,p,br,ul,ol').forEach(e => e.insertAdjacentText('afterend', '\n')); return d.textContent.replace(/\n{3,}/g, '\n\n').trim(); };
+  const RT_BTNS = [['b', '<b>B</b>', 'Bold'], ['i', '<i>I</i>', 'Italic'], ['u', '<u>U</u>', 'Underline'], ['hl', '<mark>H</mark>', 'Highlight'], ['ul', '\u2022', 'Bullet list'], ['ol', '1.', 'Numbered list'], ['ck', '\u2610', 'Checklist'], ['ln', '\u{1F517}', 'Link'], ['hr', '\u2014', 'Divider']];
+  const rtBar = () => '<div class="rt-bar" role="toolbar" aria-label="Formatting">' + RT_BTNS.map(b => '<button type="button" class="rt-b" data-rt="' + b[0] + '" data-noic title="' + b[2] + '" aria-label="' + b[2] + '">' + b[1] + '</button>').join('') + '</div>';
+  const hlOf = (n, ed) => { let e = n && (n.nodeType === 1 ? n : n.parentElement); while (e && e !== ed) { if (e.tagName === 'MARK') return e; const bg = e.style && e.style.backgroundColor; if (bg && bg !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(bg)) return e; e = e.parentElement; } return null; };
+  function rtDo(cmd, ed) {
+    ed.focus();
+    const ex = (c, v) => { try { document.execCommand(c, false, v); } catch (e) { /* ignore */ } };
+    if (cmd === 'b') ex('bold'); else if (cmd === 'i') ex('italic'); else if (cmd === 'u') ex('underline');
+    else if (cmd === 'hl') { const sel = getSelection(); const inMark = hlOf(sel.anchorNode, ed); if (inMark && sel.isCollapsed) { const t = document.createTextNode('\u200B'); inMark.after(t); const r = document.createRange(); r.setStart(t, 1); r.collapse(true); sel.removeAllRanges(); sel.addRange(r); ex('styleWithCSS', true); ex('hiliteColor', 'transparent'); ex('styleWithCSS', false); } else if (inMark) { inMark.replaceWith(...inMark.childNodes); } else { ex('styleWithCSS', true); ex('hiliteColor', '#ffe066'); ex('styleWithCSS', false); } }
+    else if (cmd === 'ul') ex('insertUnorderedList'); else if (cmd === 'ol') ex('insertOrderedList');
+    else if (cmd === 'ck') { ex('insertUnorderedList'); const sel = getSelection(), n = sel.anchorNode, ul = n && (n.nodeType === 1 ? n : n.parentElement).closest('ul'); if (ul) ul.classList.toggle('nck'); }
+    else if (cmd === 'hr') ex('insertHorizontalRule');
+    else if (cmd === 'ln') { const sel = getSelection(), r = sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null; uiPrompt('Link address', 'https://').then(u => { if (!u) return; if (!/^(https?:|mailto:)/i.test(u)) u = 'https://' + u; ed.focus(); if (r) { sel.removeAllRanges(); sel.addRange(r); } if (r && !r.collapsed) ex('createLink', u); else ex('insertHTML', '<a href="' + esc(u) + '">' + esc(u) + '</a>&nbsp;'); }); }
+  }
+  const rtBind = (wrap, ed) => {
+    /* Enter never carries a highlight into the next line */
+    ed.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const sel = getSelection(); if (!sel.isCollapsed || !sel.anchorNode) return; const m = hlOf(sel.anchorNode, ed); if (!m) return; const r0 = document.createRange(); r0.selectNodeContents(m); r0.setStart(sel.anchorNode, sel.anchorOffset); if (r0.toString().replace(/\u200B/g, '').length) return; const t = document.createTextNode('\u200B'); m.after(t); const r = document.createRange(); r.setStart(t, 1); r.collapse(true); sel.removeAllRanges(); sel.addRange(r); }); wrap.querySelector('.rt-bar').addEventListener('mousedown', e => { if (e.target.closest('[data-rt]')) e.preventDefault(); }); wrap.querySelector('.rt-bar').addEventListener('click', e => { const b = e.target.closest('[data-rt]'); if (b) rtDo(b.dataset.rt, ed); }); };
+  const noteHTML = x => x.html ? rtClean(x.html) : esc(x.text).replace(/\n/g, '<br>');
+
   function mine() {
     const host = $('#nBody', el), L = quickList().filter(x => (flt === 'all' || x.cat === flt) && (!q || (x.text || '').toLowerCase().includes(q)));
-    const card = x => '<div class="nj-card' + (x.pin ? ' pin' : '') + '" data-q="' + x.id + '"><p class="nb-body">' + esc(x.text) + '</p><div class="nj-m"><span class="mut">' + (x.cat && x.cat !== 'general' ? esc(catOf(x.cat)[1]) + ' · ' : '') + fmtD(isoDay(x.t)) + '</span><button class="nb-ib' + (x.pin ? ' on' : '') + '" data-pin="' + x.id + '" data-noic aria-label="' + (x.pin ? 'Unpin' : 'Pin') + '" aria-pressed="' + !!x.pin + '">' + ic('star') + '</button><button class="nb-ib" data-qe="' + x.id + '" data-noic aria-label="Edit note">' + ic('edit') + '</button><button class="nb-ib" data-qd="' + x.id + '" data-noic aria-label="Delete note">' + ic('x') + '</button></div></div>';
+    const card = x => '<div class="nj-card' + (x.pin ? ' pin' : '') + '" data-q="' + x.id + '"><div class="nb-body rt">' + noteHTML(x) + '</div><div class="nj-m"><span class="mut">' + (x.cat && x.cat !== 'general' ? esc(catOf(x.cat)[1]) + ' · ' : '') + fmtD(isoDay(x.t)) + '</span><button class="nb-ib' + (x.pin ? ' on' : '') + '" data-pin="' + x.id + '" data-noic aria-label="' + (x.pin ? 'Unpin' : 'Pin') + '" aria-pressed="' + !!x.pin + '">' + ic('star') + '</button><button class="nb-ib" data-qe="' + x.id + '" data-noic aria-label="Edit note">' + ic('edit') + '</button><button class="nb-ib" data-qd="' + x.id + '" data-noic aria-label="Delete note">' + ic('x') + '</button></div></div>';
     const pins = L.filter(x => x.pin), rest = L.filter(x => !x.pin);
     const tools = (S.quick || []).length > MANY;
-    host.innerHTML = '<section class="box nb-book"><div class="nb-compose"><textarea id="qnTx" rows="3" maxlength="600" placeholder="' + (cat === 'teacher' ? 'What did your teacher say?' : cat === 'idea' ? 'An idea to try…' : cat === 'todo' ? 'Something to remember…' : 'Write a note…') + '"></textarea></div>' +
+    host.innerHTML = '<section class="box nb-book"><div class="rt-wrap" id="qnWrap">' + rtBar() + '<div class="rt-ed" id="qnEd" contenteditable="true" role="textbox" aria-multiline="true" aria-label="New note" data-ph="' + (cat === 'teacher' ? 'What did your teacher say?' : cat === 'idea' ? 'An idea to try…' : cat === 'todo' ? 'Something to remember…' : 'Write a note…') + '"></div></div>' +
       '<div class="qn"><div class="nfilters" id="qnCat">' + CATS.map(c => '<button class="chip' + (cat === c[0] ? ' on' : '') + '" data-c="' + c[0] + '" data-noic>' + c[1] + '</button>').join('') + '</div><button class="btn hot" id="qnAdd" data-noic>ADD</button></div></section>' +
       '<section class="box nb-book">' + (tools ? searchBox('Search my notes') + '<div class="nfilters">' + [['all', 'ALL']].concat(CATS.map(c => [c[0], c[1]])).map(c => '<button class="chip' + (flt === c[0] ? ' on' : '') + '" data-f="' + c[0] + '" data-noic>' + esc(c[1]) + '</button>').join('') + '</div>' : '') +
       (L.length ? (pins.length ? '<div class="nb-cards">' + pins.map(card).join('') + '</div>' : '') + (rest.length ? '<div class="nb-cards">' + rest.map(card).join('') + '</div>' : '') : ((S.quick || []).length ? empty('Nothing matches.') : empty('What your teacher said, an idea, something to remember. Star the important ones to keep them on top.'))) + '</section>';
-    const add = () => { const tx = $('#qnTx', el).value.trim(); if (!tx) return; (S.quick = S.quick || []).unshift({ id: 'q' + Date.now().toString(36), t: Date.now(), stage: 'quick', cat: cat, text: tx }); clearDraft('mine'); save(); toast('Saved'); refresh(); };
-    draft('#qnTx', 'mine'); $('#qnAdd', el).onclick = add;
+    const ed = $('#qnEd', el);
+    const add = () => { const html = rtClean(ed.innerHTML), tx = rtText(html); if (!tx && !/<hr/.test(html)) return; (S.quick = S.quick || []).unshift({ id: 'q' + Date.now().toString(36), t: Date.now(), stage: 'quick', cat: cat, text: tx, html: html }); clearDraft('mine'); save(); toast('Saved'); refresh(); };
+    if (dr().mine) ed.innerHTML = rtClean(dr().mine);
+    let dT2 = 0; ed.addEventListener('input', () => { dr().mine = ed.innerHTML; clearTimeout(dT2); dT2 = setTimeout(save, 400); });
+    rtBind($('#qnWrap', el), ed); $('#qnAdd', el).onclick = add;
     const sr = $('#nSearch', el); if (sr) sr.oninput = keepSearch(mine);
     host.onclick = e => {
       if (e.target.closest('#nExp')) { exportText(); return; }
       const pr = e.target.closest('[data-pr]'); if (pr) { const t = $('#qnTx', el); t.value = (t.value ? t.value + '\n' : '') + pr.dataset.pr + ' '; t.focus(); dr().mine = t.value; save(); return; }
-      const c = e.target.closest('#qnCat [data-c]'); if (c) { cat = c.dataset.c; const v = $('#qnTx', el).value; dr().mine = v; mine(); $('#qnTx', el).value = v; return; }
+      const c = e.target.closest('#qnCat [data-c]'); if (c) { cat = c.dataset.c; dr().mine = ed.innerHTML; mine(); return; }
       const f = e.target.closest('[data-f]'); if (f) { flt = f.dataset.f; mine(); return; }
       const pn = e.target.closest('[data-pin]'); if (pn) { const x = S.quick.find(z => z.id === pn.dataset.pin); if (x) { x.pin = !x.pin; save(); mine(); } return; }
       const qd = e.target.closest('[data-qd]'); if (qd) { uiAsk('Delete this note?', { ok: 'DELETE', danger: 1 }).then(y => { if (y) { S.quick = S.quick.filter(z => z.id !== qd.dataset.qd); save(); refresh(); } }); return; }
-      const qe = e.target.closest('[data-qe]'); if (qe) { const x = S.quick.find(z => z.id === qe.dataset.qe), cd = qe.closest('.nj-card'); if (!x || !cd) return; const p = cd.querySelector('.nb-body'); if (cd.classList.contains('editing')) { x.text = cd.querySelector('textarea').value.trim() || x.text; save(); mine(); return; } cd.classList.add('editing'); p.outerHTML = '<textarea class="nb-edit" rows="3" maxlength="600">' + esc(x.text) + '</textarea>'; const ta = cd.querySelector('textarea'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); qe.innerHTML = ic('check'); }
+      const li = e.target.closest('.nj-card ul.nck > li'); if (li && !e.target.closest('.editing')) { const cd = li.closest('[data-q]'), x = S.quick.find(z => z.id === cd.dataset.q); li.classList.toggle('done'); if (x) { x.html = rtClean(cd.querySelector('.nb-body').innerHTML); x.text = rtText(x.html); save(); } return; }
+      const qe = e.target.closest('[data-qe]'); if (qe) { const x = S.quick.find(z => z.id === qe.dataset.qe), cd = qe.closest('.nj-card'); if (!x || !cd) return;
+        if (cd.classList.contains('editing')) { const ed2 = cd.querySelector('.rt-ed'), h = rtClean(ed2.innerHTML), t = rtText(h); if (t || /<hr/.test(h)) { x.html = h; x.text = t; } save(); mine(); return; }
+        cd.classList.add('editing'); const body = cd.querySelector('.nb-body'); const w = document.createElement('div'); w.className = 'rt-wrap'; w.innerHTML = rtBar() + '<div class="rt-ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Edit note">' + noteHTML(x) + '</div>'; body.replaceWith(w);
+        const ed2 = w.querySelector('.rt-ed'); rtBind(w, ed2); ed2.focus(); const r = document.createRange(); r.selectNodeContents(ed2); r.collapse(false); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); qe.innerHTML = ic('check'); qe.setAttribute('aria-label', 'Save note'); }
     };
   }
   function body(keep) { if (!keep) { flt = 'all'; } ({ riyaz: riyaz, mine: mine })[tab](); }
