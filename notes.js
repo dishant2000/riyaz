@@ -112,9 +112,9 @@ PAGES.notes = el => {
     const pages = Object.keys(byDay).sort().reverse().map(k => {
       const es = byDay[k], tot = Math.round(daySecs(k) / 60);
       return '<article class="nj-day"><h4><b>' + fmtD(k) + '</b>' + (tot ? '<span class="mut">' + tot + ' min</span>' : '') + '</h4>' + es.map(e => { const n = e.n;
-        const rows = [['Felt', n.feel], ['Better', n.improve], ['Fix next', n.next ? esc(n.next) + (n.fixed ? ' <span class="nj-ok">fixed \u2713</span>' : '') : '', 1]].filter(r => r[1]);
+        const rows = [['Note', n.feel], ['Better', n.improve], ['Fix next', n.next ? mdLite(n.next) + (n.fixed ? ' <span class="nj-ok">fixed \u2713</span>' : '') : '', 1]].filter(r => r[1]);
         return '<div class="nj-e' + (n.fixed ? ' fx' : '') + '" data-e="' + k + '|' + e.se.id + '|' + e.id + '"><div class="nj-h"><span class="nj-ic">' + ic(e.id) + '</span><b>' + esc(stg(e.id).short) + '</b>' + stars(n.rating) + '<span class="nj-sp"></span><button class="nb-ib" data-ed="1" data-noic aria-label="Edit note">' + ic('edit') + '</button></div>' +
-          (rows.length ? '<dl class="nj-rows">' + rows.map(r => '<dt>' + r[0] + '</dt><dd>' + (r[2] ? r[1] : esc(r[1])) + '</dd>').join('') + '</dl>' : '') + '</div>'; }).join('') + '</article>';
+          (rows.length ? '<dl class="nj-rows">' + rows.map(r => '<dt>' + r[0] + '</dt><dd class="md">' + (r[2] ? r[1] : mdLite(r[1])) + '</dd>').join('') + '</dl>' : '') + '</div>'; }).join('') + '</article>';
     }).join('');
     const tools = all.length > MANY;
     host.innerHTML =

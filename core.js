@@ -1,5 +1,5 @@
 'use strict';
-const APP_VER = 'v174 · 5 Dec 2026';
+const APP_VER = 'v175 · 5 Dec 2026';
 /* ============ helpers ============ */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -324,4 +324,15 @@ function download(name, text, type) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text], { type: type || 'application/json' }));
   a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* tiny, safe markdown for notes: **bold**, _italic_ / *italic*, `code`, [text](https://link), - / * lists, line breaks */
+function mdLite(src) {
+  const e = String(src || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const inl = t => t.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])[_*]([^_*\n]+)[_*](?=[\s).,!?]|$)/g, '$1<i>$2</i>')
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const out = []; let list = null;
+  e.split('\n').forEach(line => { const m = line.match(/^\s*[-*\u2022]\s+(.*)$/); if (m) { if (!list) { list = []; } list.push('<li>' + inl(m[1]) + '</li>'); } else { if (list) { out.push('<ul>' + list.join('') + '</ul>'); list = null; } out.push(inl(line)); } });
+  if (list) out.push('<ul>' + list.join('') + '</ul>');
+  return out.join('<br>').replace(/<br>(<ul>)/g, '$1').replace(/(<\/ul>)<br>/g, '$1');
 }

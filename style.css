@@ -3586,3 +3586,26 @@ html[data-style="studio"] .nj-e,html:is([data-style="soft"],[data-style="glass"]
 .nj-rows dt{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.55;padding-top:2px}
 .nj-rows dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .nj-ok{display:inline-block;margin-left:6px;font-size:11px;padding:1px 6px;border-radius:99px;background:color-mix(in srgb,#1fbf6a 18%,transparent);color:#1fbf6a;vertical-align:1px}
+/* ===== v175: session editor — one tidy row per stage, stars, a single note that opens on tap ===== */
+.ds-st{padding:10px 0!important;border-bottom:1px solid var(--line)}
+.ds-sth{display:flex!important;align-items:center;gap:10px;flex-wrap:nowrap}
+.ds-sth>b{flex:1 1 auto;min-width:0;font-size:13px;letter-spacing:.06em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds-stars{display:inline-flex;gap:1px;flex:none}
+.ds-star{background:none!important;border:0!important;box-shadow:none!important;padding:2px!important;min-height:0!important;min-width:0!important;font-size:16px;line-height:1;color:color-mix(in srgb,var(--ink) 25%,transparent);cursor:pointer}
+.ds-star.on{color:var(--hot)}
+.ds-sth .stp{display:inline-flex;align-items:center;gap:4px;flex:none}
+.ds-sth .stp input{width:44px!important;text-align:center;padding:4px!important;min-height:32px}
+.ds-sth .stp .btn{min-width:30px;min-height:32px;padding:0!important}
+.ds-sth .stp i{font-style:normal;font-size:11px;opacity:.6;margin-left:2px}
+.ds-ntog{display:block;width:100%;text-align:left;background:none!important;border:0!important;box-shadow:none!important;padding:6px 0 0!important;min-height:0!important;font:inherit;font-size:13px;color:var(--mut);cursor:pointer;text-transform:none;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-ntog:hover{color:var(--ink)}
+.ds-nt{display:grid;gap:8px;margin-top:8px}
+.ds-nt[hidden]{display:none}
+.ds-nt label{display:grid;gap:4px;font-size:11px;letter-spacing:.06em}
+.ds-nt textarea,.ds-nt input{width:100%;box-sizing:border-box;font-size:14px;letter-spacing:0;text-transform:none}
+@media(max-width:400px){.ds-star{font-size:14px}.ds-sth{gap:6px}}
+.md ul{margin:2px 0;padding-left:18px}.md code{font-family:var(--mono);font-size:.92em;padding:0 4px;border-radius:3px;background:color-mix(in srgb,var(--ink) 9%,transparent)}.md a{color:var(--hot)}
+.ds-sth{flex-wrap:wrap!important;row-gap:6px}
+.ds-sth>b{flex:1 1 100%!important;white-space:normal}
+.ds-sth .ds-stars{flex:1 1 auto}
+.ds-st:last-child{border-bottom:0}
