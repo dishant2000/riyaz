@@ -3680,3 +3680,10 @@ html:is([data-style="studio"],[data-style="soft"],[data-style="glass"]) .ds-scro
 .ds-card .ds-fixl{display:grid;gap:4px;font-size:11px;letter-spacing:.08em;opacity:1}
 @media(min-width:721px){.ds-scroll>.ds-card{flex-basis:320px}}
 .ds-scroll{flex-direction:row!important;flex-wrap:nowrap!important;grid-template-columns:none!important}.ds-scroll>.ds-card{width:auto!important;min-width:0}
+/* v179: DONE is a check icon in the corner of every sheet */
+.btn.x-done{width:38px;height:38px;min-width:38px!important;min-height:38px!important;padding:0!important;display:inline-grid!important;place-items:center;border-radius:50%;flex:none;margin-left:auto}
+.btn.x-done svg{width:18px;height:18px}
+html:is([data-style="brutal"],[data-style="terminal"],[data-style="vice"]) .btn.x-done{border-radius:0}
+html[data-style="studio"] .btn.x-done{border-radius:4px}
+html:is([data-style="soft"],[data-style="glass"]) .btn.x-done{border-radius:6px}
+.ts-h,.nj-sh{position:relative}

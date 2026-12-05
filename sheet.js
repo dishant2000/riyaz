@@ -10,7 +10,7 @@ window.ToolSheet = {
     o = o || {}; const chips = o.chips || [];
     node.classList.add('ts-sheet'); node.hidden = true; node.setAttribute('role', 'dialog'); node.setAttribute('aria-modal', 'true'); node.setAttribute('aria-label', o.title || 'Settings');
     const head = document.createElement('div'); head.className = 'ts-h';
-    head.innerHTML = '<b>' + (o.title || 'SETTINGS') + '</b><button type="button" class="btn sm hot" data-noic data-tsx>DONE</button>';
+    head.innerHTML = '<b>' + (o.title || 'SETTINGS') + '</b><button type="button" class="btn sm hot x-done" data-noic data-tsx aria-label="Done" title="Done">' + ic('check') + '</button>';
     node.insertBefore(head, node.firstChild);
     const back = document.createElement('div'); back.className = 'ts-back'; back.hidden = true;
     const bar = document.createElement('div'); bar.className = 'ts-bar';
