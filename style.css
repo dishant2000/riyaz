@@ -3562,3 +3562,4 @@ html[data-style="terminal"] .hero #goInfo{color:var(--bg);border-color:var(--bg)
 .nj-card textarea{width:100%;box-sizing:border-box}
 #qnCat .chip.on{background:var(--hot);color:var(--on-hot);border-color:var(--hot)}
 .st-list{padding:0;margin-left:0;margin-right:0}.st-i{box-sizing:border-box;max-width:100%}
+.st-list{grid-template-columns:minmax(0,1fr)}.st-i{min-width:0}.st-r{min-width:0}
