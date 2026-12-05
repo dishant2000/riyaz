@@ -3516,3 +3516,7 @@ html[data-style="terminal"] nav#tabs button.on{background:var(--hot)!important;c
 .runbar.ask .btn:not(.hot){background:color-mix(in srgb,var(--ink) 9%,var(--paper));color:var(--ink)!important;border-color:var(--line)}
 .runbar.ask .btn:not(.hot) *{color:inherit!important}
 .runbar.ask .rb-more2 .btn{letter-spacing:0}
+/* ===== v164: every popup gets a soft blur + film grain behind it, so the eye lands on the popup ===== */
+:root{--pop-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.dlg-back,.ts-back,#navScrim{-webkit-backdrop-filter:blur(7px) saturate(.9)!important;backdrop-filter:blur(7px) saturate(.9)!important;background-image:var(--pop-grain)!important;background-size:180px 180px!important;background-repeat:repeat!important}
+html[data-motion="off"] .dlg-back,html[data-motion="off"] .ts-back{-webkit-backdrop-filter:blur(7px)!important;backdrop-filter:blur(7px)!important}
