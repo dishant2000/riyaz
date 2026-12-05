@@ -64,19 +64,37 @@ PAGES.notes = el => {
     document.body.appendChild(back); document.body.appendChild(node); if (window.ToolSheet) ToolSheet.live.push(node, back);
     const FEELS = ['Easy', 'Okay', 'Struggled', 'Voice tired', 'Best day'];
     const has = w => (n.feel || '').toLowerCase().split(',').map(z => z.trim()).includes(w.toLowerCase());
+    /* one markdown page per stage note, Notion-style: bullets continue on Enter, "[ ]" makes a checkbox */
+    if (n.feel && !/^\s*(-|\[[ xX]\]|\d+\.)\s/m.test(n.feel)) n.feel = n.feel.split('\n').filter(l => l.trim()).map(l => '- ' + l.trim()).join('\n');
+    if (n.improve) { n.feel = ((n.feel || '').trim() ? n.feel.trim() + '\n' : '') + '- Better: ' + n.improve; n.improve = ''; }
+    const LBL = ['Tap to rate', 'Rough', 'Okay', 'Good', 'Really good', 'Perfect'];
     const draw = () => {
-      node.innerHTML = '<div class="nb-eh2"><span class="nb-ico">' + ic(e.id) + '</span><div><b>' + esc(stg(e.id).short) + '</b><small>' + fmtD(e.k) + (e.sn ? ' · ' + esc(e.sn) : '') + '</small></div><span class="nb-saved" id="nSaved" aria-live="polite">Saved</span><button type="button" class="btn sm hot" data-noic data-x="done">DONE</button></div>' +
-        '<div class="nb-rate" role="group" aria-label="Rating">' + [1, 2, 3, 4, 5].map(i => '<button type="button" data-noic data-x="rate" data-v="' + i + '" class="' + (n.rating >= i ? 'on' : '') + '" aria-label="' + i + ' stars">★</button>').join('') + '<small>' + ['Tap to rate this sitting', 'Rough', 'Okay', 'Good', 'Really good', 'Perfect'][n.rating || 0] + '</small></div>' +
-        '<div class="nb-f"><span>HOW DID IT FEEL?</span><div class="nb-fc">' + FEELS.map(w => '<button type="button" data-noic data-x="feel" data-w="' + w + '" class="' + (has(w) ? 'on' : '') + '">' + w + '</button>').join('') + '</div><textarea data-f="feel" rows="2" placeholder="In your own words…">' + esc(n.feel || '') + '</textarea></label>' +
-        '<label class="nb-f"><span>WHAT IMPROVED?</span><textarea data-f="improve" rows="2" placeholder="Even something small counts">' + esc(n.improve || '') + '</textarea></label>' +
-        '<label class="nb-f"><span>FIX NEXT TIME</span><input data-f="next" type="text" maxlength="140" placeholder="One thing to remember" value="' + esc(n.next || '') + '"></label>' +
+      node.innerHTML = '<div class="nj-sh"><span class="nj-ic">' + ic(e.id) + '</span><div class="nj-st"><b>' + esc(stg(e.id).short) + '</b><small>' + fmtD(e.k) + (e.sn ? ' \u00B7 ' + esc(e.sn) : '') + '</small></div><span class="nb-saved" id="nSaved" aria-live="polite">Saved</span><button type="button" class="btn sm hot" data-noic data-x="done">DONE</button></div>' +
+        '<div class="nj-rate" role="group" aria-label="Rating">' + [1, 2, 3, 4, 5].map(i => '<button type="button" data-noic data-x="rate" data-v="' + i + '" class="' + (n.rating >= i ? 'on' : '') + '" aria-label="' + i + ' stars">\u2605</button>').join('') + '<small>' + LBL[n.rating || 0] + '</small></div>' +
+        '<div class="nj-tb" role="toolbar" aria-label="Format">' + [['b', '<b>B</b>', 'Bold'], ['i', '<i>I</i>', 'Italic'], ['ul', '\u2022 List', 'Bullet point'], ['ck', '\u2610 To-do', 'Checkbox']].map(t => '<button type="button" data-noic data-x="md" data-m="' + t[0] + '" title="' + t[2] + '">' + t[1] + '</button>').join('') + '</div>' +
+        '<textarea class="nj-md" data-f="feel" rows="7" placeholder="- How did it feel?\n- What got better?\n[ ] Something to try">' + esc(n.feel || '') + '</textarea>' +
+        '<label class="nj-fix"><span>FIX NEXT TIME</span><input data-f="next" type="text" maxlength="140" placeholder="One thing to fix (shows on your fix list)" value="' + esc(n.next || '') + '"></label>' +
         '<button type="button" class="nb-del" data-noic data-x="del">Delete this note</button>';
+      const ta = node.querySelector('.nj-md'); if (ta && !ta.value) { ta.value = '- '; n.feel = ''; }
     };
     const sv = () => { sessSync(S.days[e.k]); save(); };
     const close = () => { if (node._c) return; node._c = 1; node.classList.remove('on'); back.classList.remove('on'); setTimeout(() => { node.remove(); back.remove(); refresh(); }, 220); };
-    node.addEventListener('input', ev => { const f = ev.target.dataset && ev.target.dataset.f; if (!f) return; n[f] = ev.target.value; if (f === 'next') n.fixed = false; sv(); const sd = $('#nSaved', node); if (sd) { sd.classList.add('on'); clearTimeout(sd._t); sd._t = setTimeout(() => sd.classList.remove('on'), 1200); } if (f === 'feel') node.querySelectorAll('[data-x=feel]').forEach(c => c.classList.toggle('on', has(c.dataset.w))); });
+    node.addEventListener('input', ev => { const f = ev.target.dataset && ev.target.dataset.f; if (!f) return; n[f] = f === 'feel' && /^\s*-?\s*$/.test(ev.target.value) ? '' : ev.target.value; if (f === 'next') n.fixed = false; sv(); const sd = $('#nSaved', node); if (sd) { sd.classList.add('on'); clearTimeout(sd._t); sd._t = setTimeout(() => sd.classList.remove('on'), 1200); } if (f === 'feel') node.querySelectorAll('[data-x=feel]').forEach(c => c.classList.toggle('on', has(c.dataset.w))); });
+    const setTa = (ta, v, c) => { ta.value = v; ta.setSelectionRange(c, c); ta.dispatchEvent(new Event('input', { bubbles: true })); };
+    node.addEventListener('keydown', ev => {
+      const ta = ev.target; if (!ta.classList || !ta.classList.contains('nj-md') || ev.key !== 'Enter' || ev.shiftKey) return;
+      const v = ta.value, p = ta.selectionStart, ls = v.lastIndexOf('\n', p - 1) + 1, line = v.slice(ls, p), m = line.match(/^(\s*)(- \[[ x]\] |\[[ x]\] |- |\d+\. )/);
+      if (!m) return; ev.preventDefault();
+      if (line.trim() === m[2].trim()) { setTa(ta, v.slice(0, ls) + v.slice(p), ls); return; }   /* empty bullet: end the list */
+      let mk = m[2]; if (/\[x\]/.test(mk)) mk = mk.replace('[x]', '[ ]'); const num = mk.match(/^(\d+)\. /); if (num) mk = (+num[1] + 1) + '. ';
+      const ins = '\n' + m[1] + mk; setTa(ta, v.slice(0, p) + ins + v.slice(p), p + ins.length);
+    });
     node.addEventListener('click', ev => {
       const b = ev.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x;
+      if (x === 'md') { const ta = node.querySelector('.nj-md'), s0 = ta.selectionStart, s1 = ta.selectionEnd, v = ta.value, sel = v.slice(s0, s1), m = b.dataset.m;
+        if (m === 'b' || m === 'i') { const w = m === 'b' ? '**' : '_'; setTa(ta, v.slice(0, s0) + w + sel + w + v.slice(s1), sel ? s1 + 2 * w.length : s0 + w.length); }
+        else { const ls = v.lastIndexOf('\n', s0 - 1) + 1, mk = m === 'ul' ? '- ' : '[ ] ', line = v.slice(ls); const has = line.startsWith(mk); setTa(ta, has ? v.slice(0, ls) + line.slice(mk.length) : v.slice(0, ls) + mk + line, has ? s0 - mk.length : s0 + mk.length); }
+        ta.focus(); return; }
       if (x === 'done') { close(); return; }
       if (x === 'rate') { n.rating = n.rating === +b.dataset.v ? 0 : +b.dataset.v; sv(); draw(); return; }
       if (x === 'feel') { const w = b.dataset.w, a = (n.feel || '').split(',').map(z => z.trim()).filter(Boolean), i = a.findIndex(z => z.toLowerCase() === w.toLowerCase()); if (i >= 0) a.splice(i, 1); else a.push(w); n.feel = a.join(', '); sv(); draw(); return; }

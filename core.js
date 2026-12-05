@@ -1,5 +1,5 @@
 'use strict';
-const APP_VER = 'v175 · 5 Dec 2026';
+const APP_VER = 'v176 · 5 Dec 2026';
 /* ============ helpers ============ */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -332,7 +332,11 @@ function mdLite(src) {
   const inl = t => t.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])[_*]([^_*\n]+)[_*](?=[\s).,!?]|$)/g, '$1<i>$2</i>')
     .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
   const out = []; let list = null;
-  e.split('\n').forEach(line => { const m = line.match(/^\s*[-*\u2022]\s+(.*)$/); if (m) { if (!list) { list = []; } list.push('<li>' + inl(m[1]) + '</li>'); } else { if (list) { out.push('<ul>' + list.join('') + '</ul>'); list = null; } out.push(inl(line)); } });
+  e.split('\n').forEach(line => {
+    const ck = line.match(/^\s*(?:[-*]\s+)?\[([ xX])\]\s*(.*)$/), m = line.match(/^\s*[-*\u2022]\s+(.*)$/);
+    if (ck || m) { list = list || []; list.push(ck ? '<li class="ck"><span class="mdck' + (ck[1] !== ' ' ? ' on' : '') + '"></span>' + inl(ck[2]) + '</li>' : '<li>' + inl(m[1]) + '</li>'); }
+    else { if (list) { out.push('<ul>' + list.join('') + '</ul>'); list = null; } if (line.trim()) out.push(inl(line)); }
+  });
   if (list) out.push('<ul>' + list.join('') + '</ul>');
   return out.join('<br>').replace(/<br>(<ul>)/g, '$1').replace(/(<\/ul>)<br>/g, '$1');
 }

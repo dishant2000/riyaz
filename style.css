@@ -3609,3 +3609,32 @@ html[data-style="studio"] .nj-e,html:is([data-style="soft"],[data-style="glass"]
 .ds-sth>b{flex:1 1 100%!important;white-space:normal}
 .ds-sth .ds-stars{flex:1 1 auto}
 .ds-st:last-child{border-bottom:0}
+/* ===== v176: stage note = one markdown page (Notion-like) ===== */
+.nb-ed{display:flex;flex-direction:column;gap:12px}
+.nj-sh{display:flex;align-items:center;gap:10px}
+.nj-sh .nj-ic{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:8px;background:color-mix(in srgb,var(--hot) 16%,transparent);color:var(--hot);flex:none}
+.nj-sh .nj-st{flex:1;min-width:0;display:grid}
+.nj-sh .nj-st b{font-size:15px;letter-spacing:.04em}
+.nj-sh .nj-st small{font-size:12px;opacity:.6}
+.nj-rate{display:flex;align-items:center;gap:2px}
+.nj-rate button{background:none!important;border:0!important;box-shadow:none!important;padding:2px 3px!important;min-height:0!important;min-width:0!important;font-size:24px;line-height:1;cursor:pointer;color:color-mix(in srgb,var(--ink) 22%,transparent)}
+.nj-rate button.on{color:var(--hot)}
+.nj-rate small{margin-left:8px;font-size:12px;opacity:.65}
+.nj-tb{display:flex;gap:4px;flex-wrap:wrap}
+.nj-tb button{background:none!important;border:1px solid var(--line)!important;box-shadow:none!important;min-height:30px!important;padding:0 10px!important;font:inherit;font-size:13px!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink);border-radius:6px;cursor:pointer}
+.nj-tb button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)!important}
+.nb-ed textarea.nj-md{width:100%;box-sizing:border-box;min-height:170px;font-family:var(--body,system-ui,sans-serif)!important;font-style:normal!important;font-size:15px!important;line-height:1.6!important;letter-spacing:0!important;text-transform:none!important;padding:12px 14px!important;resize:vertical}
+.nj-fix{display:grid;gap:5px}
+.nj-fix span{font-size:11px;letter-spacing:.08em;opacity:.65}
+.nj-fix input{width:100%;box-sizing:border-box;font-family:var(--body,system-ui,sans-serif)!important;font-style:normal!important;font-size:15px!important;text-transform:none!important;letter-spacing:0!important}
+.nb-ed .nb-del{align-self:flex-start}
+html[data-style="studio"] .nj-tb button,html[data-style="studio"] .nj-sh .nj-ic{border-radius:3px}
+/* rendered markdown */
+.md ul{list-style:none;padding-left:0;margin:2px 0}
+.md li{position:relative;padding-left:16px;margin:2px 0}
+.md li:not(.ck)::before{content:"";position:absolute;left:3px;top:.62em;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.55}
+.md li.ck{padding-left:22px}
+.md .mdck{position:absolute;left:0;top:.28em;width:13px;height:13px;border:1.5px solid currentColor;border-radius:3px;opacity:.6;box-sizing:border-box}
+.md .mdck.on{background:var(--hot);border-color:var(--hot);opacity:1}
+.nj-rows dd.md{white-space:normal}
+.nb-ed .nj-fix input{max-width:none!important;width:100%!important}
