@@ -3935,3 +3935,33 @@ html[data-style="soft"] .dock-adv .ac-card{border-radius:6px!important}
 #pcr .ptxt{width:100%!important;box-sizing:border-box;margin:0 0 8px!important;display:flex!important;align-items:center!important;justify-content:space-between!important}
 #pcr .pphase{min-width:0!important;text-align:left!important;flex:1 1 auto!important}
 #pcr .pnum{flex:none;text-align:right!important}
+
+/* ============ LAYA TOOL ============ */
+.ly-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ly-taals{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.ly-taals .chip small{font-size:10px;opacity:.7;margin-left:3px}
+.ly-wheel-wrap{display:flex;justify-content:center;margin:10px 0 6px}
+.ly-wheel{display:block;max-width:300px;width:100%;height:auto}
+.ly-bols{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px;justify-content:center}
+.ly-bol{font-size:12px;padding:3px 7px;border-radius:6px;border:1px solid var(--line,rgba(128,128,128,.3));opacity:.6;transition:all .12s;font-weight:500}
+.ly-bol.sam{border-color:var(--hot);color:var(--hot);font-weight:700;opacity:1}
+.ly-bol.khali{opacity:.4;font-style:italic}
+.ly-bol.active{background:var(--hot);color:#fff;border-color:var(--hot);opacity:1;transform:scale(1.1)}
+.ly-bol.sam.active{background:var(--ink);color:var(--on);border-color:var(--ink)}
+.ly-ctrl{margin:8px 0 14px}
+.ly-bpm-label{display:flex;align-items:center;gap:10px;font-weight:700;font-size:13px}
+.ly-bpm-label input[type=range]{flex:1;max-width:200px}
+.ly-bpm-label b{font-size:22px;min-width:36px}
+.ly-bpm-label small{opacity:.6;font-weight:400}
+.ly-lay-h{font-weight:700;letter-spacing:.1em;font-size:11px;margin:4px 0 6px;opacity:.7;text-transform:uppercase}
+.ly-lays{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.ly-lay-hint{font-size:12px;margin:0 0 12px}
+.ly-dots-wrap{margin:10px 0;min-height:28px}
+.ly-dots{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.ly-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--line,rgba(128,128,128,.3));border:1px solid transparent;transition:all .08s;flex:none}
+.ly-dot.sam{width:14px;height:14px;background:var(--ink);border-color:var(--ink)}
+.ly-dot.khali{background:transparent;border-color:var(--mut)}
+.ly-dot.tali{background:transparent;border-color:var(--ink)}
+.ly-dot.active{background:var(--hot)!important;border-color:var(--hot)!important;transform:scale(1.4)}
+.ly-play-row{margin-top:16px}
+@media(max-width:480px){.ly-wheel-wrap{margin:6px 0 2px}.ly-bols{gap:3px}.ly-bol{font-size:11px;padding:2px 5px}}

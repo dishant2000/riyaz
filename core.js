@@ -127,7 +127,21 @@ const STAGES = [
     ]
   },
   {
-    id: 'song', n: 6, short: 'SONG', name: 'Song / Swaramalika of the Week', min: 5,
+    id: 'laya', n: 6, short: 'LAYA', name: 'Laya & Taal', min: 5,
+    goal: 'Taal cycle internalize karo. Sam pe aao. Layakari feel karo.',
+    ex: [
+      { name: 'Taal Wheel', min: 3, desc: 'Chosen taal ka chakra dekho. Clap karte hue gao. Sam pe awareness banao.' },
+      { name: 'Layakari', min: 2, desc: 'Saman se shuru karo, phir dugun/tigun. Ek hi aavartan mein feel karo.' }
+    ],
+    focus: [
+      'Pehle taal clap karo, phir gaao. Dono ek saath seekhna overload karta hai.',
+      'Sam pe aane ki chinta zyada, shaan se aao.',
+      'Khali aur tali ka antar feel karo — khali pe awaaz halki hoti hai.',
+      'Layakari: pehle ek aavartan slow, phir ussi mein speed badha.'
+    ]
+  },
+  {
+    id: 'song', n: 7, short: 'SONG', name: 'Song / Swaramalika of the Week', min: 5,
     goal: 'One piece, seven days. Listen → sing → record → refine.',
     ex: [
       { name: 'Piece of the week', min: 5, desc: 'Day 1 listen · 2 sing & record · 3 review · 4 correct & re-record · 5 refine · 6 expression · 7 final recording.' }
@@ -230,6 +244,7 @@ function defaults() {
     ex: {}, focus: {}, days: {}, best: { breath: 0 },
     alank: { thaat: 'bilawal', lo: 0, hi: 7, pat: '1 2 3', dir: 'both', rhythm: 'even', dyn: 'flat', rest: '0', bpm: 80, click: true, loop: false, gap: 1, auto: false, hold: true, saved: [] },
     ear: { set: [0, 2, 4, 5, 7, 9, 11], stats: {}, sing: { c: 0, t: 0 }, ms: 700, len: 3, adapt: true, hist: [], octave: false, auto: true, mode: 'find', startSa: false },
+    laya: { taal: 'teentaal', bpm: 60, lay: 1 },
     song: { cur: null, items: {} },
     tips: {}, quick: [], tracks: { list: [], cur: 0, loop: 'off', vol: 80, rate: 1 }
   };
