@@ -3493,3 +3493,4 @@ html[data-style="terminal"] nav#tabs button.on{background:var(--hot)!important;c
 .runbar .rb-menu{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 @media(min-width:721px){.runbar .rb-menu{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 .runbar .rb-menu>button.btn b span{font-variant-numeric:tabular-nums}
+.runbar .rb-menu{margin-left:0!important;margin-right:auto!important}
