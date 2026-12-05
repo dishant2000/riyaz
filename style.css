@@ -3687,3 +3687,50 @@ html:is([data-style="brutal"],[data-style="terminal"],[data-style="vice"]) .btn.
 html[data-style="studio"] .btn.x-done{border-radius:4px}
 html:is([data-style="soft"],[data-style="glass"]) .btn.x-done{border-radius:6px}
 .ts-h,.nj-sh{position:relative}
+/* ===== v180: DaySheet desktop horizontal nav + theme-matched polish ===== */
+@media(min-width:640px){.box.dlg.ds{width:min(600px,100%)}}
+.ds-h .tag{flex:none}.ds-h .x-done{margin-left:0}
+html:is([data-style="brutal"],[data-style="terminal"],[data-style="vice"]) .ds .sesc{border-radius:0}
+html[data-style="brutal"] .ds .sesc{border:2px solid var(--ink);background:color-mix(in srgb,var(--ink) 4%,var(--paper))}
+html[data-style="studio"] .ds .sesc{background:rgba(0,0,0,.22);border-color:#000}
+html[data-style="paper"] .ds .sesc{border-radius:10px}
+.ds-nav{display:flex;align-items:center;gap:6px;margin:0}
+.ds-arr{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;padding:0!important;display:inline-grid!important;place-items:center;font-size:18px!important;line-height:1;flex:none}
+.ds-arr:disabled{opacity:.3;pointer-events:none;box-shadow:none!important;transform:none!important}
+.ds-pills{display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow-x:auto;padding:2px 1px;scroll-behavior:smooth}
+.ds-pill{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 10px;font:inherit;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;flex:none;cursor:pointer;border:1px solid var(--line,rgba(128,128,128,.25));background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink);border-radius:6px;box-sizing:border-box;transition:background .14s,border-color .14s,color .14s}
+.ds-pill:hover{background:color-mix(in srgb,var(--ink) 11%,transparent)}
+.ds-pill.on{background:var(--hot);color:var(--on-hot,#fff);border-color:var(--hot)}
+.ds-pill .ds-pic{display:inline-grid;place-items:center;flex:none}.ds-pill .ds-pic svg{width:13px;height:13px}
+.ds-pill .ds-pdot{width:5px;height:5px;border-radius:50%;background:var(--hot);flex:none}
+.ds-pill.on .ds-pdot{background:currentColor}
+html:is([data-style="brutal"],[data-style="terminal"],[data-style="vice"]) .ds-pill{border-radius:0}
+html[data-style="brutal"] .ds-pill{border:2px solid var(--ink)}
+html[data-style="vice"] .ds-pill.on{background:linear-gradient(90deg,#ff3d9a,#ff8a3d);color:#1a0b2e;border-color:transparent}
+html[data-style="studio"] .ds-pill{border-radius:3px;background:#141614;border-color:#000}
+html[data-style="studio"] .ds-pill:hover{background:#1c1f1c}
+html[data-style="studio"] .ds-pill.on{background:var(--hot);color:var(--on-hot,#000);border-color:var(--hot)}
+html:is([data-style="soft"],[data-style="glass"]) .ds-pill{border-radius:4px}
+.ds-scroll{position:relative;gap:0!important;padding:2px 0 8px!important;margin:6px 0 0!important;scroll-padding-left:0}
+.ds-scroll>.ds-card{flex:0 0 100%!important;max-width:100%!important;scroll-snap-stop:always}
+.ds-scroll>.ds-card{background:color-mix(in srgb,var(--paper) 65%,color-mix(in srgb,var(--ink) 5%,transparent))}
+html[data-style="studio"] .ds-scroll>.ds-card{background:rgba(0,0,0,.28);border-color:#000!important}
+html[data-style="brutal"] .ds-scroll>.ds-card{background:var(--paper);border:2px solid var(--ink)!important}
+.ds-cname{display:inline-flex;align-items:center;gap:7px;min-width:0;flex:1}
+.ds-cic{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:color-mix(in srgb,var(--hot) 15%,transparent);color:var(--hot);flex:none}
+.ds-cic svg{width:14px;height:14px}
+html:is([data-style="brutal"],[data-style="terminal"],[data-style="vice"]) .ds-cic{border-radius:0}
+html[data-style="studio"] .ds-cic{border-radius:3px}
+.ds-rate-row{display:flex;align-items:center;gap:8px}
+.ds-rlbl{font-size:11px;opacity:.65}
+.ds-card .ds-notel,.ds-card .ds-fixl{display:grid;gap:5px;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.ds-card .ds-notel>span,.ds-card .ds-fixl>span{opacity:.75;display:flex;align-items:center;gap:6px}
+.ds-card .ds-notel>span small{text-transform:none;letter-spacing:.02em;font-weight:500;opacity:.75;font-size:11px}
+.ds-card textarea.ds-md{padding:10px 12px!important}
+.ds-cfoot{display:flex;justify-content:flex-end;margin-top:-2px}
+.ds-rmst{min-height:28px!important;font-size:11px!important}
+/* v180: lock background page scroll whenever a modal, sheet, drawer, or mobile dock is open */
+html:has(.dlg-back:not(.out),.ts-sheet.on:not([hidden]),body.nav-open,body.touring),body:has(.dlg-back:not(.out),.ts-sheet.on:not([hidden]),body.nav-open,body.touring){overflow:hidden!important;overscroll-behavior:none!important}
+@media(max-width:720px){html:has(#dock.open),body:has(#dock.open){overflow:hidden!important;overscroll-behavior:none!important}}
+.dlg-back,.dlg,.ds,.ts-sheet,.dock-adv,nav#tabs{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ts-back,#navScrim{overscroll-behavior:contain;touch-action:none}
