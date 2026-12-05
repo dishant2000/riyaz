@@ -3664,3 +3664,19 @@ html:is([data-style="brutal"],[data-style="terminal"],[data-style="vice"]) .ds-s
 .nj-sh .nb-saved+.btn{margin-left:8px}
 .nb-ed .nj-fix,.nb-ed .nj-fix textarea{width:100%!important;max-width:none!important;box-sizing:border-box}
 .nb-ed>*{align-self:stretch}.nb-ed>.nb-del{align-self:flex-start}.nb-ed .nj-sh{width:100%;box-sizing:border-box}
+/* ===== v178: session editor — swipe sideways through the stages; each card holds its minutes, stars and notes ===== */
+.ds-scroll{display:flex!important;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:6px -2px 0;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.ds-scroll>.ds-card{flex:0 0 86%;max-width:420px;scroll-snap-align:start;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:12px!important;border:1px solid var(--line)!important;border-radius:8px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.ds-scroll>.ds-card:only-child{flex-basis:100%;max-width:none}
+html:is([data-style="brutal"],[data-style="terminal"],[data-style="vice"]) .ds-scroll>.ds-card{border-radius:0}
+html:is([data-style="studio"],[data-style="soft"],[data-style="glass"]) .ds-scroll>.ds-card{border-radius:4px}
+.ds-card .ds-ch{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ds-card .ds-ch b{font-size:13px;letter-spacing:.06em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds-card .stp{display:inline-flex;align-items:center;gap:4px;flex:none}
+.ds-card .stp input{width:44px!important;text-align:center;padding:4px!important;min-height:32px}
+.ds-card .stp .btn{min-width:30px;min-height:32px;padding:0!important}
+.ds-card .stp i{font-style:normal;font-size:11px;opacity:.6}
+.ds-card textarea.ds-md{width:100%;box-sizing:border-box;font-family:var(--body,system-ui,sans-serif)!important;font-style:normal!important;font-size:14px!important;line-height:1.55!important;letter-spacing:0!important;text-transform:none!important;resize:vertical}
+.ds-card .ds-fixl{display:grid;gap:4px;font-size:11px;letter-spacing:.08em;opacity:1}
+@media(min-width:721px){.ds-scroll>.ds-card{flex-basis:320px}}
+.ds-scroll{flex-direction:row!important;flex-wrap:nowrap!important;grid-template-columns:none!important}.ds-scroll>.ds-card{width:auto!important;min-width:0}
