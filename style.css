@@ -3456,7 +3456,7 @@ html[data-style="vice"] #goInfo{font-size:18px}
 
 /* side menu: flat rows, quiet names, one clearly lit item, groups separated (practice · journal & help · look & settings) */
 html:not([data-style="hollow"]):not([data-style="studio"]) nav#tabs button{background:transparent;border-color:transparent;box-shadow:none;color:color-mix(in srgb,var(--ink) 68%,transparent);position:relative}
-html:not([data-style="hollow"]):not([data-style="studio"]) nav#tabs button:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+html:not([data-style="hollow"]):not([data-style="studio"]) nav#tabs button:not(.on):hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
 html:not([data-style="hollow"]) nav#tabs button[data-t="notes"],html:not([data-style="hollow"]) nav#tabs button[data-t="look"]{margin-top:18px}
 html:not([data-style="hollow"]) nav#tabs button[data-t="notes"]::after,html:not([data-style="hollow"]) nav#tabs button[data-t="look"]::after{content:"";position:absolute;left:10px;right:10px;top:-10px;height:0;border-top:1px solid color-mix(in srgb,var(--ink) 18%,transparent);pointer-events:none}
 /* brutal: active = loud block with hard shadow */
@@ -3464,7 +3464,7 @@ html[data-style="brutal"] nav#tabs button{border:3px solid transparent}
 html[data-style="brutal"] nav#tabs button.on{background:var(--hot);color:var(--on-hot,#000);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
 html[data-style="brutal"] nav#tabs button[data-t="notes"]::after,html[data-style="brutal"] nav#tabs button[data-t="look"]::after{border-top:3px solid var(--ink)}
 /* glass: frosted pill + glowing edge */
-html[data-style="glass"] nav#tabs button.on{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);box-shadow:inset 3px 0 0 var(--hot),0 0 18px color-mix(in srgb,var(--hot) 25%,transparent)}
+html[data-style="glass"] nav#tabs button.on{background:color-mix(in srgb,var(--hot) 85%,transparent);color:var(--on-hot);border:1px solid rgba(255,255,255,.25);box-shadow:inset 3px 0 0 var(--hot),0 0 18px color-mix(in srgb,var(--hot) 25%,transparent)}
 /* soft / bento: soft filled pill */
 html[data-style="soft"] nav#tabs button.on{background:var(--hot);color:var(--on-hot);box-shadow:0 6px 16px color-mix(in srgb,var(--hot) 35%,transparent)}
 html[data-style="soft"] nav#tabs button.on *{color:var(--on-hot)}
@@ -3724,3 +3724,12 @@ html[data-motion="off"] .tracks.playing #tkArt .eq i{animation:none;transform:sc
 #tkArt.on .eq i:nth-child(4){animation-delay:-.65s!important;animation-duration:.8s!important}
 #tkArt.on{box-shadow:0 0 0 2px color-mix(in srgb,var(--hot) 50%,transparent),0 0 14px color-mix(in srgb,var(--hot) 45%,transparent)}
 html[data-motion="off"] #tkArt.on .eq i{animation:none!important;transform:scaleY(.75)}
+
+/* v157: the lit (current) item stays lit on hover; GTA current item lit outside the wide sidebar too */
+html[data-style="soft"] nav#tabs button.on:hover{background:var(--hot)!important;color:var(--on-hot)!important}
+html[data-style="vice"] nav#tabs button.on{background:linear-gradient(90deg,#ff3d9a,#ff8a3d)!important;color:#1a0b2e!important}
+html[data-style="vice"] nav#tabs button.on *{color:#1a0b2e!important}
+html[data-style="vice"] nav#tabs button.on *{color:var(--on-hot)}
+html[data-style="terminal"] nav#tabs button.on,html[data-style="terminal"] nav#tabs button.on *{color:var(--on-hot)!important}
+html[data-style="glass"] nav#tabs button.on *{color:var(--on-hot)}
+html[data-style="terminal"] nav#tabs button.on{background:var(--hot)!important;color:var(--on-hot)!important}

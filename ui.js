@@ -185,7 +185,7 @@ function readableOnHot(v) {
   const hot = _rgb(v['--hot']), dark = [20, 17, 10], white = [255, 255, 255];
   const mix = (a, b, k) => a.map((x, i) => Math.round(x * (1 - k) + b[i] * k));
   const endLight = mix(hot, white, .3), endDark = mix(hot, [0, 0, 0], .15);
-  const dk = Math.min(_cr(dark, hot), _cr(dark, endLight)), wh = Math.min(_cr(white, hot), _cr(white, endDark));
+  const dk = _cr(dark, hot), wh = _cr(white, hot);
   if (dk >= wh) { v['--on-hot'] = 'rgb(20,17,10)'; v['--on-hot-inv'] = '#fff'; v['--hot-end'] = 'rgb(' + endLight.join(',') + ')'; } else { v['--on-hot'] = '#fff'; v['--on-hot-inv'] = 'rgb(20,17,10)'; v['--hot-end'] = 'rgb(' + endDark.join(',') + ')'; }
 }
 /* Hallownest: entering a page shows its name like entering an area */
