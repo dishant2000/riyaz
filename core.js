@@ -1,5 +1,5 @@
 'use strict';
-const APP_VER = 'v179 · 5 Dec 2026';
+const APP_VER = 'v181 · 5 Dec 2026';
 /* ============ helpers ============ */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -224,7 +224,7 @@ function defaults() {
   return {
     v: 4,
     cfg: {
-      sa: 50, inst: 'harmonium', theme: 'studio~gold~dark', mode: 'dark', drone: { vol: 0.5, tune: 'Pa', useFile: false, file: '', real: true }, lf: { on: false, auto: true, last: 0 }, look: { head: 'theme', body: 'theme', size: 1, motion: 'subtle' }, sync: { clientId: '', auto: false, consented: false, last: 0, lastRemote: 0 }, metro: { bpm: 80, sub: '1', bar: 4, taal: 'click' }, midi: { sound: true, answer: true, id: '' }, inv: false,
+      sa: 50, inst: 'harmonium', theme: 'soft~led~dark', mode: 'dark', drone: { vol: 0.5, tune: 'Pa', useFile: false, file: '', real: true }, lf: { on: false, auto: true, last: 0 }, look: { head: 'theme', body: 'theme', size: 1, motion: 'subtle' }, sync: { clientId: '', auto: false, consented: false, last: 0, lastRemote: 0 }, metro: { bpm: 80, sub: '1', bar: 4, taal: 'click' }, midi: { sound: true, answer: true, id: '' }, inv: false,
       routine: STAGES.map(s => ({ id: s.id, on: s.id !== 'ear', min: s.min }))
     },
     ex: {}, focus: {}, days: {}, best: { breath: 0 },
@@ -255,7 +255,8 @@ function load() {
   if (s.cfg.inv) { s.cfg.theme = 'night'; s.cfg.inv = false; }
   if (!j || (j.v || 1) < 5) { s.cfg.theme = 'studio~gold~dark'; s.cfg.mode = 'dark'; }   // v5: STUDIO rack is the new default look
   if (j && (j.v || 1) < 6 && s.cfg.theme === 'studio~amber~dark') s.cfg.theme = 'studio~gold~dark';   // v6: STUDIO + GOLD is the default
-  s.v = 6;
+  if (!j || ((j.v || 1) < 8 && (s.cfg.theme === 'studio~gold~dark' || s.cfg.theme === 'soft-ink'))) { s.cfg.theme = 'soft~led~dark'; s.cfg.mode = 'dark'; }   // v8: BENTO + LED RED Dark is the default look
+  s.v = 8;
   STAGES.forEach(st => {
     if (!Array.isArray(s.ex[st.id])) s.ex[st.id] = copyEx(st);
     if (!Array.isArray(s.focus[st.id])) s.focus[st.id] = st.focus.slice();
@@ -341,3 +342,32 @@ function mdLite(src) {
   if (list) out.push('<ul>' + list.join('') + '</ul>');
   return out.join('<br>').replace(/<br>(<ul>)/g, '$1').replace(/(<\/ul>)<br>/g, '$1');
 }
+
+/* prevent background page scroll on mobile while any modal, sheet, drawer or mobile audio dock is open */
+(function () {
+  let sy = 0, sx = 0;
+  const hasModal = () => document.querySelector('.dlg-back:not(.out), .ts-sheet.on:not([hidden]), body.nav-open, body.touring') || (window.innerWidth <= 720 && document.querySelector('#dock.open'));
+  const canScroll = (el, dy, dx) => {
+    for (let p = el; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+      if (p.classList && (p.classList.contains('dlg-back') || p.classList.contains('ts-back'))) break;
+      const cs = getComputedStyle(p);
+      if (Math.abs(dy) >= Math.abs(dx) && /(auto|scroll)/.test(cs.overflowY) && p.scrollHeight > p.clientHeight + 1) {
+        if ((dy > 0 && p.scrollTop > 0) || (dy < 0 && p.scrollTop + p.clientHeight < p.scrollHeight - 1)) return true;
+      }
+      if (Math.abs(dx) > Math.abs(dy) && /(auto|scroll)/.test(cs.overflowX) && p.scrollWidth > p.clientWidth + 1) {
+        if ((dx > 0 && p.scrollLeft > 0) || (dx < 0 && p.scrollLeft + p.clientWidth < p.scrollWidth - 1)) return true;
+      }
+    }
+    return false;
+  };
+  document.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    sy = e.touches[0].clientY; sx = e.touches[0].clientX;
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (e.touches.length !== 1 || !hasModal()) return;
+    if (e.target.closest && e.target.closest('input[type="range"]')) return;
+    const dy = e.touches[0].clientY - sy, dx = e.touches[0].clientX - sx;
+    if (!canScroll(e.target, dy, dx)) e.preventDefault();
+  }, { passive: false });
+})();

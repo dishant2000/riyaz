@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>RIYAZ TRAINER</title>
-<link rel="stylesheet" href="style.css?v=179">
+<link rel="stylesheet" href="style.css?v=181">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>html.pre-dark,html.pre-dark body{background:#17181a!important;background-image:none!important;color:#eee}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script>try{var j=null;try{j=JSON.parse(localStorage.getItem("riyaz-trainer-v1"))}catch(e){}var t=(j&&j.cfg&&j.cfg.theme)||"studio~gold~dark";if(t)document.documentElement.setAttribute("data-theme",t);if(/~dark$|^(night|terminal|gta|vice|glass)/.test(t)||/dark|night/.test(t))document.documentElement.className+=" pre-dark";if(/^studio/.test(t)){var l=document.createElement("link");l.id="studio-font";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Share+Tech+Mono&display=swap";document.head.appendChild(l)}}catch(e){}</script>
+<script>try{var j=null;try{j=JSON.parse(localStorage.getItem("riyaz-trainer-v1"))}catch(e){}var t=(j&&j.cfg&&j.cfg.theme)||"soft~led~dark";if(t)document.documentElement.setAttribute("data-theme",t);if(/~dark$|^(night|terminal|gta|vice|glass|soft-ink)/.test(t)||/dark|night/.test(t))document.documentElement.className+=" pre-dark";if(/^studio/.test(t)){var l=document.createElement("link");l.id="studio-font";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Share+Tech+Mono&display=swap";document.head.appendChild(l)}}catch(e){}</script>
 </head>
 <body>
 <header class="dock" id="dock">
@@ -27,36 +27,51 @@
     <button class="btn sm dock-tog" id="dockTog" aria-expanded="false" aria-controls="dockAdv">⚙ AUDIO</button>
   </div>
   <div class="dock-adv" id="dockAdv">
-    <h5 class="dg-h"><span data-dgic="drone"></span>TANPURA</h5>
-    <label>SA <select id="saSel"></select></label>
-    <label>TAAR <select id="droneTune" title="First string of the tanpura"><option value="Pa">Pa</option><option value="Ma">Ma</option></select></label>
-    <label>VOL <input id="droneVol" type="range" min="0" max="1" step="0.01"></label>
-    <h5 class="dg-h"><span data-dgic="metro"></span>METRONOME</h5>
-    <label>BPM <input id="metBpm" type="number" min="30" max="300"></label>
-    <label>TAAL <select id="metTaal" title="Tabla taal ya simple click"><option value="click">CLICK</option><option value="teental">TEENTAAL 16</option><option value="kaherwa">KEHERWA 8</option><option value="dadra">DADRA 6</option><option value="rupak">RUPAK 7</option><option value="jhaptal">JHAPTAL 10</option><option value="ektal">EKTAAL 12</option></select></label>
-    <label>METRO VOL <input id="metVol" type="range" min="0" max="1" step="0.01" title="Metronome / tabla volume"></label>
-    <div id="taalVis" class="taalvis" hidden></div>
-    <details class="dg-more" id="dgMore"><summary><span data-dgic="settings"></span>MORE SOUND &amp; LOOK</summary><div class="dg-body">
-    <h5 class="dg-h"><span data-dgic="drone"></span>DRONE SOURCE</h5>
-    <label>DRONE <select id="tpSrc"><option value="real">TANPURA</option><option value="amb:reedorgan">SHRUTI BOX</option><option value="amb:warm">SOFT PAD</option><option value="amb:choir">AAH VOICE</option><option value="file">MY FILE</option></select></label>
-    <label class="btn sm">LOAD DRONE FILE<input type="file" id="tpFile" accept="audio/*" hidden></label>
-    <h5 class="dg-h"><span data-dgic="metro"></span>BEAT &amp; SOUND</h5>
-    <label>BEAT <select id="metSub" title="Subdivision">
-      <option value="0.5">HALF-TIME</option>
-      <option value="1">ORIGINAL</option>
-      <option value="2">DOUBLE</option>
-      <option value="3">TRIPLET</option>
-      <option value="4">QUAD</option>
-    </select></label>
-    <label>SOUND <select id="instSel"><option value="harmonium">HARMONIUM</option><option value="piano">GRAND PIANO</option><option value="epiano">E-PIANO</option><option value="synth">SOFT SYNTH</option></select> <span class="tag" id="instStat">...</span></label>
-    <label>SOUND VOL <input id="instVol" type="range" min="0" max="1" step="0.01" title="Volume of the instrument notes"></label>
-    <div class="knobrow" id="knobMaster"></div>
-    <h5 class="dg-h"><span data-dgic="eye"></span>APPEARANCE</h5>
-    <label>LANGUAGE <select id="dkLang" class="langSel"><option value="hi">HINGLISH</option><option value="en">ENGLISH</option></select></label>
-    <label>STYLE <select class="thStyle"></select></label>
-    <label>COLOUR <select class="thPal"></select></label>
-    <label>MODE <select class="thMode"></select></label>
-    </div></details>
+    <div class="ac-card">
+      <h5 class="dg-h"><span data-dgic="drone"></span>TANPURA</h5>
+      <div class="ac-row ac-2">
+        <label>SA <select id="saSel"></select></label>
+        <label>TAAR <select id="droneTune" title="First string of the tanpura"><option value="Pa">Pa</option><option value="Ma">Ma</option></select></label>
+      </div>
+      <label class="ac-sl">VOL <input id="droneVol" type="range" min="0" max="1" step="0.01"></label>
+    </div>
+    <div class="ac-card">
+      <h5 class="dg-h"><span data-dgic="metro"></span>METRONOME</h5>
+      <div class="ac-row ac-2">
+        <label>BPM <input id="metBpm" type="number" min="30" max="300"></label>
+        <label>TAAL <select id="metTaal" title="Tabla taal ya simple click"><option value="click">CLICK</option><option value="teental">TEENTAAL 16</option><option value="kaherwa">KEHERWA 8</option><option value="dadra">DADRA 6</option><option value="rupak">RUPAK 7</option><option value="jhaptal">JHAPTAL 10</option><option value="ektal">EKTAAL 12</option></select></label>
+      </div>
+      <label class="ac-sl">METRO VOL <input id="metVol" type="range" min="0" max="1" step="0.01" title="Metronome / tabla volume"></label>
+      <div id="taalVis" class="taalvis" hidden></div>
+    </div>
+    <div class="ac-card">
+      <h5 class="dg-h"><span data-dgic="settings"></span>SOUND &amp; DRONE</h5>
+      <div class="ac-row ac-2">
+        <label>DRONE <select id="tpSrc"><option value="real">TANPURA</option><option value="amb:reedorgan">SHRUTI BOX</option><option value="amb:warm">SOFT PAD</option><option value="amb:choir">AAH VOICE</option><option value="file">MY FILE</option></select></label>
+        <label class="btn sm ac-up">LOAD DRONE FILE<input type="file" id="tpFile" accept="audio/*" hidden></label>
+      </div>
+      <div class="ac-row ac-2">
+        <label>BEAT <select id="metSub" title="Subdivision">
+          <option value="0.5">HALF-TIME</option>
+          <option value="1">ORIGINAL</option>
+          <option value="2">DOUBLE</option>
+          <option value="3">TRIPLET</option>
+          <option value="4">QUAD</option>
+        </select></label>
+        <label>SOUND <select id="instSel"><option value="harmonium">HARMONIUM</option><option value="piano">GRAND PIANO</option><option value="epiano">E-PIANO</option><option value="synth">SOFT SYNTH</option></select> <span class="tag" id="instStat">...</span></label>
+      </div>
+      <label class="ac-sl">SOUND VOL <input id="instVol" type="range" min="0" max="1" step="0.01" title="Volume of the instrument notes"></label>
+      <div class="knobrow" id="knobMaster"></div>
+    </div>
+    <div class="ac-card">
+      <h5 class="dg-h"><span data-dgic="eye"></span>APPEARANCE</h5>
+      <div class="ac-row ac-2">
+        <label>LANGUAGE <select id="dkLang" class="langSel"><option value="hi">HINGLISH</option><option value="en">ENGLISH</option></select></label>
+        <label>STYLE <select class="thStyle"></select></label>
+        <label>COLOUR <select class="thPal"></select></label>
+        <label>MODE <select class="thMode"></select></label>
+      </div>
+    </div>
   </div>
   <div id="runbar" class="runbar" hidden></div>
 </header>
@@ -70,40 +85,40 @@
 <div id="toast" hidden></div>
 <div id="tracks" class="tracks"></div>
 
-<script src="core.js?v=179"></script>
-<script src="icons.js?v=179"></script>
-<script src="info.js?v=179"></script>
-<script src="audio.js?v=179"></script>
-<script src="tabla.js?v=179"></script>
-<script src="ui.js?v=179"></script>
-<script src="tools.js?v=179"></script>
-<script src="alankar.js?v=179"></script>
-<script src="ear.js?v=179"></script>
-<script src="song.js?v=179"></script>
-<script src="guide.js?v=179"></script>
-<script src="tracks.js?v=179"></script>
-<script src="config.js?v=179"></script>
-<script src="sync.js?v=179"></script>
-<script src="notes.js?v=179"></script>
-<script src="midi.js?v=179"></script>
-<script src="localfile.js?v=179"></script>
-<script src="look.js?v=179"></script>
-<script src="side.js?v=179"></script>
-<script src="knobs.js?v=179"></script>
-<script src="tipflow.js?v=179"></script>
-<script src="notesheet.js?v=179"></script>
-<script src="daysheet.js?v=179"></script>
-<script src="voiceclips.js?v=179"></script>
-<script src="sheet.js?v=179"></script>
-<script src="exedit.js?v=179"></script>
-<script src="countin.js?v=179"></script>
-<script src="chimes.js?v=179"></script>
-<script src="fx.js?v=179"></script>
-<script src="sfx.js?v=179"></script>
-<script src="tour.js?v=179"></script>
-<script src="audiosettings.js?v=179"></script>
-<script src="zen.js?v=179"></script>
-<script src="lang.js?v=179"></script>
+<script src="core.js?v=181"></script>
+<script src="icons.js?v=181"></script>
+<script src="info.js?v=181"></script>
+<script src="audio.js?v=181"></script>
+<script src="tabla.js?v=181"></script>
+<script src="ui.js?v=181"></script>
+<script src="tools.js?v=181"></script>
+<script src="alankar.js?v=181"></script>
+<script src="ear.js?v=181"></script>
+<script src="song.js?v=181"></script>
+<script src="guide.js?v=181"></script>
+<script src="tracks.js?v=181"></script>
+<script src="config.js?v=181"></script>
+<script src="sync.js?v=181"></script>
+<script src="notes.js?v=181"></script>
+<script src="midi.js?v=181"></script>
+<script src="localfile.js?v=181"></script>
+<script src="look.js?v=181"></script>
+<script src="side.js?v=181"></script>
+<script src="knobs.js?v=181"></script>
+<script src="tipflow.js?v=181"></script>
+<script src="notesheet.js?v=181"></script>
+<script src="daysheet.js?v=181"></script>
+<script src="voiceclips.js?v=181"></script>
+<script src="sheet.js?v=181"></script>
+<script src="exedit.js?v=181"></script>
+<script src="countin.js?v=181"></script>
+<script src="chimes.js?v=181"></script>
+<script src="fx.js?v=181"></script>
+<script src="sfx.js?v=181"></script>
+<script src="tour.js?v=181"></script>
+<script src="audiosettings.js?v=181"></script>
+<script src="zen.js?v=181"></script>
+<script src="lang.js?v=181"></script>
 <script>boot();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function () { });</script>
 </body>

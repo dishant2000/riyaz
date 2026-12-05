@@ -48,14 +48,30 @@ document.addEventListener('click', e => {
 }, true);
 /* seamless loop: blend the last X ms into the start and drop them, so the wrap point is continuous (no click, no little pulse) */
 function declickLoop(a, buf, ms) {
-  /* loop samples carry a fade-in/out (~20 ms near-silence) at both ends: looping them dips to zero each wrap.
-     Trim that, then crossfade the tail into the head so the seam is continuous. */
-  const sr = buf.sampleRate, T = Math.floor(sr * 0.03), N = buf.length;
+  /* loop samples carry encoder padding or fade-in/out (~20-60 ms) at both ends:
+     trim any near-silent edge padding, then crossfade the tail into the head so the seam is continuous. */
+  const sr = buf.sampleRate, N = buf.length;
   if (N < sr * 0.4) return buf;
-  const B = N - 2 * T, X = Math.max(8, Math.min(Math.floor(sr * ms / 1000), Math.floor(B / 4))), L = B - X;
+  let pk = 0;
+  for (let c = 0; c < buf.numberOfChannels; c++) {
+    const ch = buf.getChannelData(c);
+    for (let i = 0; i < N; i += 64) { const v = Math.abs(ch[i]); if (v > pk) pk = v; }
+  }
+  const T0 = Math.floor(sr * 0.03), Tmax = Math.min(Math.floor(sr * 0.14), Math.floor(N / 6)), thr = pk * 0.015;
+  const edge = dir => {
+    if (!pk) return T0;
+    for (let i = T0; i < Tmax; i++) {
+      const idx = dir > 0 ? i : N - 1 - i;
+      for (let c = 0; c < buf.numberOfChannels; c++) if (Math.abs(buf.getChannelData(c)[idx]) > thr) return i;
+    }
+    return T0;
+  };
+  const S = edge(1), E = edge(-1), B = N - S - E;
+  if (B < sr * 0.25) return buf;
+  const X = Math.max(8, Math.min(Math.floor(sr * ms / 1000), Math.floor(B / 4))), L = B - X;
   const nb = a.createBuffer(buf.numberOfChannels, L, sr);
   for (let c = 0; c < buf.numberOfChannels; c++) {
-    const s = buf.getChannelData(c).subarray(T, T + B), d = nb.getChannelData(c); d.set(s.subarray(0, L));
+    const s = buf.getChannelData(c).subarray(S, S + B), d = nb.getChannelData(c); d.set(s.subarray(0, L));
     for (let i = 0; i < X; i++) { const t = i / X * Math.PI / 2; d[i] = s[i] * Math.sin(t) + s[L + i] * Math.cos(t); }
   }
   return nb;
@@ -165,8 +181,8 @@ function glidePath(points, amp) {
 const DR = { on: false, gain: null, timer: null, next: 0, i: 0, src: null };
 const TP = { buf: null };
 function idbDo(mode, fn) { return new Promise((res, rej) => { const r = indexedDB.open('riyaz', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => { const tx = r.result.transaction('kv', mode), q = fn(tx.objectStore('kv')); tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error); }; r.onerror = () => rej(r.error); }); }
-async function tanpuraLoad(f) { const ab = await f.arrayBuffer(), copy = ab.slice(0); TP.buf = await ac().decodeAudioData(ab); try { await idbDo('readwrite', st => st.put({ name: f.name, data: copy }, 'tanpura')); } catch (e) { /* ignore */ } }
-async function tanpuraRestore() { try { const o = await idbDo('readonly', st => st.get('tanpura')); if (o && o.data) { TP.buf = await ac().decodeAudioData(o.data.slice(0)); return true; } } catch (e) { /* ignore */ } return false; }
+async function tanpuraLoad(f) { const ab = await f.arrayBuffer(), copy = ab.slice(0); TP.buf = declickLoop(ac(), await ac().decodeAudioData(ab), 50); try { await idbDo('readwrite', st => st.put({ name: f.name, data: copy }, 'tanpura')); } catch (e) { /* ignore */ } }
+async function tanpuraRestore() { try { const o = await idbDo('readonly', st => st.get('tanpura')); if (o && o.data) { TP.buf = declickLoop(ac(), await ac().decodeAudioData(o.data.slice(0)), 50); return true; } } catch (e) { /* ignore */ } return false; }
 const TUNE = { Pa: 0.75, Ma: 2 / 3 };
 function pluck(f, t, out) {
   const a = ac();
@@ -196,7 +212,7 @@ function loadPaKey(m) {
   TPR.pk = TPR.pk || {}; if (TPR.pk[m]) return TPR.pk[m]; const a = ac();
   return (TPR.pk[m] = fetch('samples/tanpura/Pa' + m + '.mp3').then(r => { if (!r.ok) throw new Error('x'); return r.arrayBuffer(); })
     .then(ab => new Promise((res, rej) => { try { a.decodeAudioData(ab, res, rej); } catch (e) { rej(e); } }))
-    .then(buf => { if (!TPR.bufs) return false; (TPR.bufs.Pa = TPR.bufs.Pa || []).push({ m: m, buf: buf }); TPR.bufs.Pa.sort((x, y) => x.m - y.m); return true; })
+    .then(buf => { if (!TPR.bufs) return false; try { buf = declickLoop(a, buf, 60); } catch (e) { /* keep raw */ } (TPR.bufs.Pa = TPR.bufs.Pa || []).push({ m: m, buf: buf }); TPR.bufs.Pa.sort((x, y) => x.m - y.m); return true; })
     .catch(() => { delete TPR.pk[m]; return false; }));
 }
 /* the tanpura loop has a 4-string pluck cycle, so its level swells and dips every few seconds; flatten that (circularly, so the loop stays seamless) */
@@ -220,7 +236,7 @@ function loadTanpuraReal() {
     const D = window.TANPURA; if (!D) return Promise.resolve(false);
     const jobs = []; TPR.bufs = {};
     ['Ma'].forEach(k => Object.keys(D[k] || {}).forEach(m => jobs.push(b64bufA(D[k][m]).then(ab => new Promise(r => {
-      try { a.decodeAudioData(ab, b => { if (k === 'Ma') { try { flattenLoop(b, 1.5); b = declickLoop(a, b, 24); } catch (e) { /* keep raw */ } } /* Pa = real recording, already seamless: keep its natural swell */ (TPR.bufs[k] = TPR.bufs[k] || []).push({ m: +m, buf: b }); r(); }, () => r()); } catch (e) { r(); }
+      try { a.decodeAudioData(ab, b => { if (k === 'Ma') { try { flattenLoop(b, 1.5); b = declickLoop(a, b, 50); } catch (e) { /* keep raw */ } } /* Pa = real recording, already seamless: keep its natural swell */ (TPR.bufs[k] = TPR.bufs[k] || []).push({ m: +m, buf: b }); r(); }, () => r()); } catch (e) { r(); }
     })).catch(() => {}))));
     jobs.push(loadPaKey(paKey(S.cfg.sa)));
     return Promise.all(jobs).then(() => { ['Pa', 'Ma'].forEach(k => TPR.bufs[k] && TPR.bufs[k].sort((x, y) => x.m - y.m)); const ok = !!(TPR.bufs.Pa && TPR.bufs.Pa.length); if (!ok) TPR.bufs = null; return ok; });
@@ -231,11 +247,18 @@ function loadTanpuraReal() {
   }).then(ok => { TPR.loading = null; return ok; }));
   return TPR.loading;
 }
+function droneFadeIn(sec) {
+  if (!DR.gain || !AC) return;
+  const t = AC.currentTime, tv = volCurve(S.cfg.drone.vol, 0.5) * 0.45;
+  DR.gain.gain.cancelScheduledValues(t);
+  DR.gain.gain.setValueAtTime(0.0001, t);
+  DR.gain.gain.linearRampToValueAtTime(tv, t + (sec || 0.45));
+}
 function tanpuraRealStart(gen) {
   const a = ac(), list = TPR.bufs[S.cfg.drone.tune] || TPR.bufs.Pa, sa = S.cfg.sa;
   let best = list[0]; for (const x of list) if (Math.abs(x.m - sa) < Math.abs(best.m - sa)) best = x;
   const s = a.createBufferSource(); s.buffer = best.buf; s.loop = true; s.playbackRate.value = Math.pow(2, (sa - best.m) / 12);
-  const pg = a.createGain(); pg.gain.value = (S.cfg.drone.tune === 'Ma' ? 0.5 : 1.4); const hs = a.createBiquadFilter(); hs.type = 'highshelf'; hs.frequency.value = 3000; hs.gain.value = -4; s.connect(pg); pg.connect(hs); hs.connect(DR.gain); s.start(); DR.src = s; DR.rootSa = sa; DR.on = true; syncDock();
+  const pg = a.createGain(); pg.gain.value = (S.cfg.drone.tune === 'Ma' ? 0.5 : 1.4); const hs = a.createBiquadFilter(); hs.type = 'highshelf'; hs.frequency.value = 3000; hs.gain.value = -4; s.connect(pg); pg.connect(hs); hs.connect(DR.gain); droneFadeIn(0.45); s.start(); DR.src = s; DR.rootSa = sa; DR.on = true; syncDock();
 }
 /* ---- ambient drone: warm synthesized pads (no loops, so no pulsing) as a Sa-Pa-Sa chord with slow movement + soft reverb ---- */
 const AMB = { warm: 'WARM PAD', choir: 'AAH CHOIR', strings: 'STRING PAD', organ: 'ORGAN DRONE', halo: 'HALO PAD', reedorgan: 'SHRUTI BOX' };
@@ -299,27 +322,27 @@ function ambStart(key) {
 function droneStart() {
   const a = ac(); droneStop(true);
   DR.gain = a.createGain(); DR.gain.connect(MASTER);
-  if (S.cfg.drone.amb && !S.cfg.drone.useFile) { DR.gain.gain.setValueAtTime(0.0001, a.currentTime); DR.gain.gain.setTargetAtTime(volCurve(S.cfg.drone.vol, 0.5) * 0.45, a.currentTime, 1.0); } else DR.gain.gain.value = volCurve(S.cfg.drone.vol, 0.5) * 0.45;
+  if (S.cfg.drone.amb && !S.cfg.drone.useFile) { DR.gain.gain.setValueAtTime(0.0001, a.currentTime); DR.gain.gain.setTargetAtTime(volCurve(S.cfg.drone.vol, 0.5) * 0.45, a.currentTime, 1.0); } else { DR.gain.gain.setValueAtTime(0.0001, a.currentTime); }
   if (S.cfg.drone.useFile && TP.buf) {
-    const s = a.createBufferSource(); s.buffer = TP.buf; s.loop = true; s.connect(DR.gain); s.start(); DR.src = s; DR.on = true; syncDock(); return;
+    const s = a.createBufferSource(); s.buffer = TP.buf; s.loop = true; s.connect(DR.gain); droneFadeIn(0.45); s.start(); DR.src = s; DR.on = true; syncDock(); return;
   }
   if (S.cfg.drone.amb && AMB[S.cfg.drone.amb]) { if (ambPlay(S.cfg.drone.amb)) return; ambStart(S.cfg.drone.amb); return; }
   if (S.cfg.drone.real) {
     const need = S.cfg.drone.tune === 'Pa' ? paKey(S.cfg.sa) : null;
     if (TPR.bufs && (need == null || paHave(need))) { tanpuraRealStart(); return; }
     DR.on = true; syncDock();
-    (TPR.bufs ? loadPaKey(need) : loadTanpuraReal()).then(ok => { if (!DR.on || DR.src || DR.timer) return; if (ok && S.cfg.drone.real) tanpuraRealStart(); else { DR.next = a.currentTime + 0.05; DR.i = 0; DR.timer = setInterval(droneTick, 120); droneTick(); } });
+    (TPR.bufs ? loadPaKey(need) : loadTanpuraReal()).then(ok => { if (!DR.on || DR.src || DR.timer) return; if (ok && S.cfg.drone.real) tanpuraRealStart(); else { droneFadeIn(0.45); DR.next = a.currentTime + 0.05; DR.i = 0; DR.timer = setInterval(droneTick, 120); droneTick(); } });
     return;
   }
-  DR.on = true; DR.next = a.currentTime + 0.05; DR.i = 0;
+  droneFadeIn(0.45); DR.on = true; DR.next = a.currentTime + 0.05; DR.i = 0;
   DR.timer = setInterval(droneTick, 120); droneTick(); syncDock();
 }
 function droneStop(quiet) {
   if (DR.timer) clearInterval(DR.timer); DR.timer = null;
   if (DR.gain && AC) {
-    const g = DR.gain;
-    const sl = !!DR.amb; try { g.gain.cancelScheduledValues(AC.currentTime); g.gain.setTargetAtTime(0, AC.currentTime, sl ? 0.5 : 0.08); } catch (e) { /* ignore */ }
-    setTimeout(() => { try { g.disconnect(); } catch (e) { /* ignore */ } }, sl ? 3200 : 700);
+    const g = DR.gain, sl = !!DR.amb, t = AC.currentTime, dur = sl ? 2.2 : 0.45;
+    try { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + dur); } catch (e) { /* ignore */ }
+    setTimeout(() => { try { g.disconnect(); } catch (e) { /* ignore */ } }, sl ? 2600 : 650);
   }
   if (DR.src) { try { DR.src.stop(AC.currentTime + 0.5); } catch (e) { /* ignore */ } DR.src = null; }
   if (DR.amb) { DR.amb.forEach(n => { try { n.stop(AC.currentTime + 3); } catch (e) { /* ignore */ } }); DR.amb = null; }

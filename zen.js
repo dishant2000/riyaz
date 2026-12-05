@@ -109,7 +109,7 @@
     }
     if (id === 'breath') {   // pick the pacer preset that matches the exercise now running
       const ex = curEx(), nm = ex.list[ex.i] ? ex.list[ex.i].name : '', k = ex.i + ':' + Run.i;
-      if (Z.lastEx !== k) { Z.lastEx = k; const pr = /anulom/i.test(nm) ? 'Anulom Vilom' : /vocal/i.test(nm) ? 'Vocal breath' : ''; const b = pr && Z.toolEl.querySelector('[data-p="' + pr + '"]'); if (b) b.click(); }
+      if (Z.lastEx !== k) { Z.lastEx = k; const pr = /anulom/i.test(nm) ? 'Anulom Vilom' : /vocal/i.test(nm) ? 'Vocal breath' : ''; const sel = pr && Z.toolEl.querySelector('#bpre'); if (sel) { sel.value = pr; sel.dispatchEvent(new Event('change')); } }
     }
   }
 
@@ -227,5 +227,5 @@
 
   /* entry points: the ZEN button on Today, and "Start in zen mode" in Settings > LOOK */
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#zenBtn'); if (b) { e.preventDefault(); Z.show(); } });
-  window.addEventListener('load', () => { setTimeout(() => { try { if (false && S.cfg.zenHome && !Z.open) Z.show(); /* zen disabled for now */ } catch (e) { /* ignore */ } }, 400); });
+  window.addEventListener('load', () => { setTimeout(() => { try { if (S.cfg.zenHome && !Z.open) Z.show(); } catch (e) { /* ignore */ } }, 400); });
 })();
