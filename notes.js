@@ -10,27 +10,30 @@ window.StageNote = (function () {
   function open(e, refresh) {
     e.se.notes = e.se.notes || {}; const n = e.n || (e.se.notes[e.id] = e.se.notes[e.id] || { feel: '', improve: '', next: '', rating: 0 }), back = document.createElement('div'); back.className = 'ts-back'; const node = document.createElement('div'); node.className = 'ts-sheet nb-ed'; node.setAttribute('role', 'dialog'); node.setAttribute('aria-modal', 'true');
     back.style.zIndex = '690'; node.style.zIndex = '700'; document.body.appendChild(back); document.body.appendChild(node); if (window.ToolSheet) ToolSheet.live.push(node, back);
-    const FEELS = ['Easy', 'Okay', 'Struggled', 'Voice tired', 'Best day'];
-    const has = w => (n.feel || '').toLowerCase().split(',').map(z => z.trim()).includes(w.toLowerCase());
     /* one markdown page per stage note, Notion-style: bullets continue on Enter, "[ ]" makes a checkbox */
     if (n.feel && !/^\s*(-|\[[ xX]\]|\d+\.)\s/m.test(n.feel)) n.feel = n.feel.split('\n').filter(l => l.trim()).map(l => '- ' + l.trim()).join('\n');
     if (n.improve) { n.feel = ((n.feel || '').trim() ? n.feel.trim() + '\n' : '') + '- Better: ' + n.improve; n.improve = ''; }
     const LBL = ['Tap to rate', 'Rough', 'Okay', 'Good', 'Really good', 'Perfect'];
     const draw = () => {
-      node.innerHTML = '<div class="nj-sh"><span class="nj-ic">' + ic(e.id) + '</span><div class="nj-st"><b>' + esc(stg(e.id).short) + '</b><small>' + fmtD(e.k) + (e.sn ? ' \u00B7 ' + esc(e.sn) : '') + '</small></div><span class="nb-saved" id="nSaved" aria-live="polite">Saved</span><button type="button" class="btn sm hot x-done" data-noic data-x="done" aria-label="Done" title="Done">' + ic('check') + '</button></div>' +
+      node.innerHTML = '<div class="nj-sh"><span class="nj-ic">' + ic(e.id) + '</span><div class="nj-st"><b>' + esc(stg(e.id).short) + '</b><small>' + fmtD(e.k) + (e.sn ? ' \u00B7 ' + esc(e.sn) : '') + '</small></div><span class="nb-saved" id="nSaved" aria-live="polite">Saved</span><button type="button" class="btn sm hot x-done" data-noic data-x="done" aria-label="Done" title="Done (Ctrl+Enter)">' + ic('check') + '</button></div>' +
         '<div class="nj-rate" role="group" aria-label="Rating">' + [1, 2, 3, 4, 5].map(i => '<button type="button" data-noic data-x="rate" data-v="' + i + '" class="' + (n.rating >= i ? 'on' : '') + '" aria-label="' + i + ' stars">\u2605</button>').join('') + '<small>' + LBL[n.rating || 0] + '</small></div>' +
-        '<div class="nj-tb" role="toolbar" aria-label="Format">' + [['b', '<b>B</b>', 'Bold'], ['i', '<i>I</i>', 'Italic'], ['ul', '\u2022 List', 'Bullet point'], ['ck', '\u2610 To-do', 'Checkbox']].map(t => '<button type="button" data-noic data-x="md" data-m="' + t[0] + '" title="' + t[2] + '">' + t[1] + '</button>').join('') + '</div>' +
+        '<div class="nj-tb" role="toolbar" aria-label="Format">' + [['b', '<b>B</b>', 'Bold (Ctrl+B)'], ['i', '<i>I</i>', 'Italic (Ctrl+I)'], ['ul', '\u2022 List', 'Bullet point'], ['ck', '\u2610 To-do', 'Checkbox']].map(t => '<button type="button" data-noic data-x="md" data-m="' + t[0] + '" title="' + t[2] + '">' + t[1] + '</button>').join('') + '</div>' +
         '<textarea class="nj-md" data-f="feel" rows="7" placeholder="How did it go? Start a line with - for a list, [ ] for a to-do.">' + esc(n.feel || '') + '</textarea>' +
         '<label class="nj-fix"><span>FIX NEXT TIME</span><textarea class="nj-md nj-md2" data-f="next" rows="3" placeholder="What to work on next time. Shows on your fix list.">' + esc(n.next || '') + '</textarea></label>' +
         '<button type="button" class="nb-del" data-noic data-x="del">Delete this note</button>';
     };
     const sv = () => { sessSync(S.days[e.k]); save(); };
     const close = () => { if (node._c) return; node._c = 1; node.classList.remove('on'); back.classList.remove('on'); setTimeout(() => { node.remove(); back.remove(); if (!hasNote(n) && e.se.notes[e.id] === n) delete e.se.notes[e.id]; sessSync(S.days[e.k]); save(); if (refresh) refresh(); }, 220); };
-    node.addEventListener('input', ev => { const f = ev.target.dataset && ev.target.dataset.f; if (!f) return; n[f] = f === 'feel' && /^\s*-?\s*$/.test(ev.target.value) ? '' : ev.target.value; if (f === 'next') n.fixed = false; sv(); const sd = $('#nSaved', node); if (sd) { sd.classList.add('on'); clearTimeout(sd._t); sd._t = setTimeout(() => sd.classList.remove('on'), 1200); } if (f === 'feel') node.querySelectorAll('[data-x=feel]').forEach(c => c.classList.toggle('on', has(c.dataset.w))); });
+    node.addEventListener('input', ev => { const f = ev.target.dataset && ev.target.dataset.f; if (!f) return; n[f] = f === 'feel' && /^\s*-?\s*$/.test(ev.target.value) ? '' : ev.target.value; if (f === 'next') n.fixed = false; sv(); const sd = $('#nSaved', node); if (sd) { sd.classList.add('on'); clearTimeout(sd._t); sd._t = setTimeout(() => sd.classList.remove('on'), 1200); } });
     const setTa = (ta, v, c) => { ta.value = v; ta.setSelectionRange(c, c); ta.dispatchEvent(new Event('input', { bubbles: true })); };
+    const wrapTa = (ta, w) => { const s0 = ta.selectionStart, s1 = ta.selectionEnd, v = ta.value, sel = v.slice(s0, s1); setTa(ta, v.slice(0, s0) + w + sel + w + v.slice(s1), sel ? s1 + 2 * w.length : s0 + w.length); };
     node.addEventListener('focusin', ev => { if (ev.target.classList && ev.target.classList.contains('nj-md')) node._ta = ev.target; });
     node.addEventListener('keydown', ev => {
-      const ta = ev.target; if (!ta.classList || !ta.classList.contains('nj-md') || ev.key !== 'Enter' || ev.shiftKey) return;
+      const ta = ev.target; if (!ta.classList || !ta.classList.contains('nj-md')) return;
+      if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); close(); return; }
+      if ((ev.ctrlKey || ev.metaKey) && (ev.key === 'b' || ev.key === 'B')) { ev.preventDefault(); wrapTa(ta, '**'); return; }
+      if ((ev.ctrlKey || ev.metaKey) && (ev.key === 'i' || ev.key === 'I')) { ev.preventDefault(); wrapTa(ta, '_'); return; }
+      if (ev.key !== 'Enter' || ev.shiftKey) return;
       const v = ta.value, p = ta.selectionStart, ls = v.lastIndexOf('\n', p - 1) + 1, line = v.slice(ls, p), m = line.match(/^(\s*)(- \[[ x]\] |\[[ x]\] |- |\d+\. )/);
       if (!m) return; ev.preventDefault();
       if (line.trim() === m[2].trim()) { setTa(ta, v.slice(0, ls) + v.slice(p), ls); return; }   /* empty bullet: end the list */
@@ -39,13 +42,12 @@ window.StageNote = (function () {
     });
     node.addEventListener('click', ev => {
       const b = ev.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x;
-      if (x === 'md') { const ta = node._ta && node.contains(node._ta) ? node._ta : node.querySelector('.nj-md'), s0 = ta.selectionStart, s1 = ta.selectionEnd, v = ta.value, sel = v.slice(s0, s1), m = b.dataset.m;
-        if (m === 'b' || m === 'i') { const w = m === 'b' ? '**' : '_'; setTa(ta, v.slice(0, s0) + w + sel + w + v.slice(s1), sel ? s1 + 2 * w.length : s0 + w.length); }
+      if (x === 'md') { const ta = node._ta && node.contains(node._ta) ? node._ta : node.querySelector('.nj-md'), s0 = ta.selectionStart, s1 = ta.selectionEnd, v = ta.value, m = b.dataset.m;
+        if (m === 'b' || m === 'i') wrapTa(ta, m === 'b' ? '**' : '_');
         else { const ls = v.lastIndexOf('\n', s0 - 1) + 1, mk = m === 'ul' ? '- ' : '[ ] ', line = v.slice(ls); const has = line.startsWith(mk); setTa(ta, has ? v.slice(0, ls) + line.slice(mk.length) : v.slice(0, ls) + mk + line, has ? s0 - mk.length : s0 + mk.length); }
         ta.focus(); return; }
       if (x === 'done') { close(); return; }
       if (x === 'rate') { n.rating = n.rating === +b.dataset.v ? 0 : +b.dataset.v; sv(); draw(); return; }
-      if (x === 'feel') { const w = b.dataset.w, a = (n.feel || '').split(',').map(z => z.trim()).filter(Boolean), i = a.findIndex(z => z.toLowerCase() === w.toLowerCase()); if (i >= 0) a.splice(i, 1); else a.push(w); n.feel = a.join(', '); sv(); draw(); return; }
       if (x === 'del') uiAsk('Delete this note?', { ok: 'DELETE', danger: 1 }).then(y => { if (y) { delete e.se.notes[e.id]; sv(); close(); } });
     });
     const esc2 = ev => { if (ev.key === 'Escape') { document.removeEventListener('keydown', esc2); close(); } }; document.addEventListener('keydown', esc2); back.onclick = () => { document.removeEventListener('keydown', esc2); close(); };
@@ -81,13 +83,15 @@ PAGES.notes = el => {
   function cover() {
     const all = riyazEntries(), qk = S.quick || [], sn = songNotes();
     const cnt = {}; all.forEach(e => cnt[e.k] = (cnt[e.k] || 0) + 1); qk.forEach(x => { const k = isoDay(x.t); cnt[k] = (cnt[k] || 0) + 1; }); sn.forEach(o => { const k = isoDay(o.x.t); cnt[k] = (cnt[k] || 0) + 1; });
-    const rated = all.filter(e => e.n.rating).slice(0, 10), avg = rated.length ? (rated.reduce((a, e) => a + e.n.rating, 0) / rated.length).toFixed(1) : '–';
     const day = i => isoDay(Date.now() - i * 864e5);
     let streak = 0, i0 = cnt[day(0)] ? 0 : 1; while (cnt[day(i0 + streak)]) streak++;
     const tot = all.length + qk.length;
-    const line = tot ? tot + (tot === 1 ? ' note' : ' notes') + (streak > 1 ? ' · ' + streak + '-day streak' : '') + (cnt[day(0)] ? ' · written today' : '') : 'Nothing written yet.';
+    const line = tot ? tot + (tot === 1 ? ' note' : ' notes') + (streak > 1 ? ' \u00B7 ' + streak + '-day streak' : '') + (cnt[day(0)] ? ' \u00B7 written today' : '') : 'Nothing written yet.';
     return '<section class="box nb-cover nb-lite"><div class="nb-hero"><div><h2>Journal</h2><p class="mut">' + line + '</p></div>' + (tot ? '<button class="btn sm" id="nExp" data-noic title="Download the whole journal as a text file" aria-label="Export">' + ic('download') + '</button>' : '') + '</div>' +
-      '<div class="nb-tabs" id="nSeg" role="tablist">' + [['riyaz', 'AFTER PRACTICE'], ['mine', 'MY NOTES']].map(t => '<button class="nb-tab' + (tab === t[0] ? ' on' : '') + '" role="tab" data-t="' + t[0] + '" data-noic>' + t[1] + '</button>').join('') + '</div></section>';
+      '<div class="nb-tabs" id="nSeg" role="tablist">' +
+      '<button class="nb-tab' + (tab === 'riyaz' ? ' on' : '') + '" role="tab" data-t="riyaz" data-noic>AFTER PRACTICE</button>' +
+      '<button class="nb-tab' + (tab === 'mine' ? ' on' : '') + '" role="tab" data-t="mine" data-noic>MY NOTES</button>' +
+      '</div></section>';
   }
   el.innerHTML = '<div id="nCover"></div><div id="nBody"></div>';
   const drawCover = () => { $('#nCover', el).innerHTML = cover(); $('#nSeg', el).onclick = e => { const b = e.target.closest('[data-t]'); if (b) setT(b.dataset.t); }; const x = $('#nExp', $('#nCover', el)); if (x) x.onclick = exportText; };
@@ -113,43 +117,59 @@ PAGES.notes = el => {
   const editSheet = e => StageNote.open(e, refresh);
 
   /* unsent text is kept as a draft, so leaving the page never loses a thought */
-  const PROMPTS = ['What felt easier than last week?', 'Which note was hardest to hold?', 'What would my teacher fix first?', 'One thing I am proud of today'];
-  let fixOpen = S.cfg.nbFix !== false;
   const dr = () => (S.cfg.nbDraft = S.cfg.nbDraft || {});
-  let dT = 0; const draft = (id, key) => { const t = $(id, el); if (!t) return; if (dr()[key]) t.value = dr()[key]; t.addEventListener('input', () => { dr()[key] = t.value; clearTimeout(dT); dT = setTimeout(save, 400); }); };
   const clearDraft = key => { delete dr()[key]; };
   const empty = what => '<p class="mut nb-none">' + what + '</p>';
   const searchBox = ph => '<div class="nb-search"><input id="nSearch" type="search" placeholder="' + ph + '" value="' + esc(q) + '" aria-label="Search"></div>';
-  const MANY = 6;
-  const keepSearch = fn => e => { q = e.target.value.trim().toLowerCase(); const pos = e.target.selectionStart; fn(); const n = $('#nSearch', el); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
+  const MANY = 2;
+  const keepSearch = fn => e => { q = e.target.value.toLowerCase(); const pos = e.target.selectionStart; fn(); const n = $('#nSearch', el); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
+  const toggleMdCk = (src, idx) => {
+    let n = 0;
+    return String(src || '').split('\n').map(line => {
+      const m = line.match(/^(\s*(?:[-*]\s+)?)\[([ xX])\](\s+.*)$/);
+      if (!m || !m[3].trim()) return line;
+      if (n++ !== idx) return line;
+      return m[1] + '[' + (m[2] === ' ' ? 'x' : ' ') + ']' + m[3];
+    }).join('\n');
+  };
 
   /* ---------------- RIYAZ JOURNAL ---------------- */
   function riyaz() {
-    const all = riyazEntries(), host = $('#nBody', el);
-    const fix = STAGES.map(s => { const e = all.find(x => x.id === s.id && x.n.next && !x.n.fixed); return e ? { s: s, e: e } : null; }).filter(Boolean);
-    const fixedCnt = all.filter(e => e.n.next && e.n.fixed).length;
-    const words = {}; all.forEach(e => (e.n.feel || '').split(',').map(w => w.trim().toLowerCase()).filter(w => w && w.length < 22).forEach(w => (words[w] = (words[w] || 0) + 1)));
-    const top = Object.keys(words).sort((a, b) => words[b] - words[a]).slice(0, 5);
-    const bySt = {}; all.forEach(e => { if (e.n.rating) { const o = bySt[e.id] = bySt[e.id] || { s: 0, c: 0 }; o.s += e.n.rating; o.c++; } });
-    const best = Object.keys(bySt).filter(k => bySt[k].c >= 2).sort((a, b) => bySt[b].s / bySt[b].c - bySt[a].s / bySt[a].c)[0];
-    const chips = [['all', 'ALL']].concat(STAGES.filter(s => all.some(e => e.id === s.id)).map(s => [s.id, s.short]));
-    const list = all.filter(e => (flt === 'all' || e.id === flt) && (!q || JSON.stringify(e.n).toLowerCase().includes(q) || (e.sn || '').toLowerCase().includes(q)));
+    const all = riyazEntries(), host = $('#nBody', el), qt = q.trim();
+    const fix = all.filter(e => e.n.next && !e.n.fixed);
+    if ((flt === 'fix' && !fix.length) || (flt !== 'all' && flt !== 'fix' && !all.some(e => e.id === flt))) flt = 'all';
+    const chips = [['all', 'ALL']].concat(fix.length ? [['fix', 'TO FIX (' + fix.length + ')']] : []).concat(STAGES.filter(s => all.some(e => e.id === s.id)).map(s => [s.id, s.short]));
+    const list = all.filter(e => (flt === 'all' || (flt === 'fix' ? e.n.next && !e.n.fixed : e.id === flt)) && (!qt || JSON.stringify(e.n).toLowerCase().includes(qt) || (e.sn || '').toLowerCase().includes(qt) || stg(e.id).short.toLowerCase().includes(qt)));
     const byDay = {}; list.forEach(e => (byDay[e.k] = byDay[e.k] || []).push(e));
     const pages = Object.keys(byDay).sort().reverse().map(k => {
       const es = byDay[k], tot = Math.round(daySecs(k) / 60);
       return '<article class="nj-day"><h4><b>' + fmtD(k) + '</b>' + (tot ? '<span class="mut">' + tot + ' min</span>' : '') + '</h4>' + es.map(e => { const n = e.n;
-        const fix = n.next ? '<div class="nj-fixc' + (n.fixed ? ' done' : '') + '"><span class="nj-fl">' + (n.fixed ? 'Fixed \u2713' : 'Fix next') + '</span><div class="md">' + mdLite(n.next) + '</div></div>' : '';
-        return '<div class="nj-e' + (n.fixed ? ' fx' : '') + '" data-e="' + k + '|' + e.se.id + '|' + e.id + '"><div class="nj-h"><span class="nj-ic">' + ic(e.id) + '</span><b>' + esc(stg(e.id).short) + '</b>' + stars(n.rating) + '<span class="nj-sp"></span><span class="nj-t mut">' + fmtT(e.t) + (e.secs ? ' \u00B7 ' + mins(e.secs) : '') + '</span><button class="nb-ib" data-ed="1" data-noic aria-label="Edit note">' + ic('edit') + '</button></div>' +
-          (n.feel ? '<div class="md nj-body">' + mdLite(n.feel) + '</div>' : '') + fix + '</div>'; }).join('') + '</article>';
+        const fixBox = n.next ? '<div class="nj-fixc' + (n.fixed ? ' done' : '') + '"><button type="button" class="nj-fl" data-tfx="1" data-noic title="Toggle fixed">' + (n.fixed ? 'Fixed \u2713' : 'Fix next') + '</button><div class="md">' + mdLite(n.next) + '</div></div>' : '';
+        return '<div class="nj-e' + (n.fixed ? ' fx' : '') + '" data-e="' + k + '|' + e.se.id + '|' + e.id + '"><div class="nj-h"><span class="nj-ic">' + ic(e.id) + '</span><b>' + esc(stg(e.id).short) + '</b>' + stars(n.rating) + '<span class="nj-sp"></span><span class="nj-t mut">' + fmtT(e.t) + (e.sn ? ' \u00B7 ' + esc(e.sn) : '') + (e.secs ? ' \u00B7 ' + mins(e.secs) : '') + '</span><button class="nb-ib" data-ed="1" data-noic aria-label="Edit note">' + ic('edit') + '</button></div>' +
+          (n.feel ? '<div class="md nj-body">' + mdLite(n.feel) + '</div>' : '') + fixBox + '</div>'; }).join('') + '</article>';
     }).join('');
     const tools = all.length > MANY;
     host.innerHTML =
-      (fix.length ? '<section class="box nb-fixlist"><h3>FIX NEXT TIME</h3><ul>' + fix.map(f => '<li>' + ic(f.s.id) + '<span><b>' + esc(f.s.short) + '</b> ' + esc(f.e.n.next) + '</span><button class="btn sm" data-fx="' + f.e.k + '|' + f.e.se.id + '|' + f.e.id + '" data-noic aria-label="Mark fixed">' + ic('check') + '</button></li>').join('') + '</ul></section>' : '') +
-      '<section class="box nb-book">' + (tools ? searchBox('Search') + (chips.length > 2 ? '<div class="nfilters">' + chips.map(c => '<button class="chip' + (flt === c[0] ? ' on' : '') + '" data-f="' + c[0] + '" data-noic>' + esc(c[1]) + '</button>').join('') + '</div>' : '') : '') +
+      (fix.length ? '<section class="box nb-fixlist"><h3>FIX NEXT TIME <span class="tag">' + fix.length + '</span></h3><ul>' + fix.slice(0, 8).map(f => {
+        const s = stg(f.id);
+        return '<li data-fxe="' + f.k + '|' + f.se.id + '|' + f.id + '">' + ic(s.id) + '<button type="button" class="nb-fxt" data-fop="1" data-noic><span><b>' + esc(s.short) + '</b> <small class="mut">\u00B7 ' + fmtD(f.k) + '</small></span><span class="nb-fxv">' + esc(f.n.next) + '</span></button><button class="btn sm" data-fx="' + f.k + '|' + f.se.id + '|' + f.id + '" data-noic aria-label="Mark fixed" title="Mark fixed">' + ic('check') + '</button></li>';
+      }).join('') + '</ul></section>' : '') +
+      '<section class="box nb-book">' + (tools ? searchBox('Search notes, stages, sessions\u2026') + (chips.length > 2 ? '<div class="nfilters">' + chips.map(c => '<button class="chip' + (flt === c[0] ? ' on' : '') + '" data-f="' + c[0] + '" data-noic>' + esc(c[1]) + '</button>').join('') + '</div>' : '') : '') +
       (list.length ? pages : (all.length ? empty('Nothing matches.') : empty('After each stage you can rate it and write one line. Those notes collect here, day by day.'))) + '</section>';
     host.onclick = ev => {
       const f = ev.target.closest('[data-f]'); if (f) { flt = f.dataset.f; riyaz(); return; }
       const fx = ev.target.closest('[data-fx]'); if (fx) { const p = fx.dataset.fx.split('|'), se = sessList(S.days[p[0]]).find(z => z.id === p[1]); if (se && se.notes[p[2]]) { se.notes[p[2]].fixed = true; sessSync(S.days[p[0]]); save(); toast('Marked done'); refresh(); } return; }
+      const fop = ev.target.closest('[data-fop]'); if (fop) { const en = fop.closest('[data-fxe]').dataset.fxe.split('|'), e = all.find(z => z.k === en[0] && z.se.id === en[1] && z.id === en[2]); if (e) editSheet(e); return; }
+      const tfx = ev.target.closest('[data-tfx]'); if (tfx) { const en = tfx.closest('[data-e]').dataset.e.split('|'), e = all.find(z => z.k === en[0] && z.se.id === en[1] && z.id === en[2]); if (e) { e.n.fixed = !e.n.fixed; sessSync(S.days[e.k]); save(); toast(e.n.fixed ? 'Marked fixed' : 'Moved back to Fix next'); refresh(); } return; }
+      const ck = ev.target.closest('.nj-e .md li.ck'); if (ck && !ev.target.closest('a')) {
+        const card = ck.closest('[data-e]'), en = card.dataset.e.split('|'), e = all.find(z => z.k === en[0] && z.se.id === en[1] && z.id === en[2]);
+        const box = ck.closest('.md'); if (e && box) {
+          const idx = Array.from(box.querySelectorAll('li.ck')).indexOf(ck), isFix = !!ck.closest('.nj-fixc');
+          if (isFix) e.n.next = toggleMdCk(e.n.next, idx); else e.n.feel = toggleMdCk(e.n.feel, idx);
+          sessSync(S.days[e.k]); save(); riyaz();
+        }
+        return;
+      }
       const ed = ev.target.closest('[data-ed]'); if (ed) { const en = ed.closest('[data-e]').dataset.e.split('|'), e = all.find(z => z.k === en[0] && z.se.id === en[1] && z.id === en[2]); if (e) editSheet(e); return; }
       if (ev.target.closest('#nExp')) exportText();
     };
@@ -175,7 +195,7 @@ PAGES.notes = el => {
     return t.innerHTML.replace(/\u200B/g, '').replace(/(<br>\s*)+$/, '').trim();
   }
   const rtText = html => { const d = document.createElement('div'); d.innerHTML = html; d.querySelectorAll('li,div,p,br,ul,ol').forEach(e => e.insertAdjacentText('afterend', '\n')); return d.textContent.replace(/\n{3,}/g, '\n\n').trim(); };
-  const RT_BTNS = [['b', '<b>B</b>', 'Bold'], ['i', '<i>I</i>', 'Italic'], ['u', '<u>U</u>', 'Underline'], ['hl', '<mark>H</mark>', 'Highlight'], ['ul', '\u2022', 'Bullet list'], ['ol', '1.', 'Numbered list'], ['ck', '\u2610', 'Checklist'], ['ln', '\u{1F517}', 'Link'], ['hr', '\u2014', 'Divider']];
+  const RT_BTNS = [['b', '<b>B</b>', 'Bold'], ['i', '<i>I</i>', 'Italic'], ['u', '<u>U</u>', 'Underline'], ['hl', '<mark>H</mark>', 'Highlight'], ['ul', ic('list'), 'Bullet list'], ['ol', '1.', 'Numbered list'], ['ck', '\u2610', 'Checklist'], ['ln', ic('link'), 'Link'], ['hr', '\u2014', 'Divider']];
   const rtBar = () => '<div class="rt-bar" role="toolbar" aria-label="Formatting">' + RT_BTNS.map(b => '<button type="button" class="rt-b" data-rt="' + b[0] + '" data-noic title="' + b[2] + '" aria-label="' + b[2] + '">' + b[1] + '</button>').join('') + '</div>';
   const hlOf = (n, ed) => { let e = n && (n.nodeType === 1 ? n : n.parentElement); while (e && e !== ed) { if (e.tagName === 'MARK') return e; const bg = e.style && e.style.backgroundColor; if (bg && bg !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(bg)) return e; e = e.parentElement; } return null; };
   function rtDo(cmd, ed) {
@@ -188,38 +208,111 @@ PAGES.notes = el => {
     else if (cmd === 'hr') ex('insertHorizontalRule');
     else if (cmd === 'ln') { const sel = getSelection(), r = sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null; uiPrompt('Link address', 'https://').then(u => { if (!u) return; if (!/^(https?:|mailto:)/i.test(u)) u = 'https://' + u; ed.focus(); if (r) { sel.removeAllRanges(); sel.addRange(r); } if (r && !r.collapsed) ex('createLink', u); else ex('insertHTML', '<a href="' + esc(u) + '">' + esc(u) + '</a>&nbsp;'); }); }
   }
-  const rtBind = (wrap, ed) => {
-    /* Enter never carries a highlight into the next line */
-    ed.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const sel = getSelection(); if (!sel.isCollapsed || !sel.anchorNode) return; const m = hlOf(sel.anchorNode, ed); if (!m) return; const r0 = document.createRange(); r0.selectNodeContents(m); r0.setStart(sel.anchorNode, sel.anchorOffset); if (r0.toString().replace(/\u200B/g, '').length) return; const t = document.createTextNode('\u200B'); m.after(t); const r = document.createRange(); r.setStart(t, 1); r.collapse(true); sel.removeAllRanges(); sel.addRange(r); }); wrap.querySelector('.rt-bar').addEventListener('mousedown', e => { if (e.target.closest('[data-rt]')) e.preventDefault(); }); wrap.querySelector('.rt-bar').addEventListener('click', e => { const b = e.target.closest('[data-rt]'); if (b) rtDo(b.dataset.rt, ed); }); };
+  const rtSync = (wrap, ed) => {
+    const bar = wrap.querySelector('.rt-bar'); if (!bar) return;
+    const st = c => { try { return document.queryCommandState(c); } catch (e) { return false; } };
+    const sel = getSelection(), n = sel && sel.anchorNode, inEd = n && ed.contains(n);
+    const el0 = inEd ? (n.nodeType === 1 ? n : n.parentElement) : null;
+    const inCk = !!(el0 && el0.closest('ul.nck'));
+    bar.querySelectorAll('[data-rt]').forEach(b => {
+      const k = b.dataset.rt;
+      const on = inEd && (k === 'b' ? st('bold') : k === 'i' ? st('italic') : k === 'u' ? st('underline') : k === 'hl' ? !!hlOf(n, ed) : k === 'ul' ? (st('insertUnorderedList') && !inCk) : k === 'ol' ? st('insertOrderedList') : k === 'ck' ? inCk : false);
+      b.classList.toggle('on', on);
+    });
+  };
+  const rtBind = (wrap, ed, onSave, onEsc) => {
+    /* Enter never carries a highlight into the next line; Space after "-", "1.", or "[ ]" starts a list */
+    ed.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && onSave) { e.preventDefault(); onSave(); return; }
+      if (e.key === 'Escape' && onEsc) { e.preventDefault(); onEsc(); return; }
+      if (e.key === ' ') {
+        const sel = getSelection();
+        if (sel && sel.isCollapsed && sel.anchorNode && sel.anchorNode.nodeType === 3) {
+          const tn = sel.anchorNode, pre = tn.textContent.slice(0, sel.anchorOffset);
+          if (/^(-|\*|1\.|\[\s?\])$/.test(pre) && !tn.parentElement.closest('li')) {
+            e.preventDefault();
+            const r = document.createRange(); r.setStart(tn, 0); r.setEnd(tn, sel.anchorOffset); sel.removeAllRanges(); sel.addRange(r);
+            try { document.execCommand('delete'); } catch (err) { tn.textContent = tn.textContent.slice(sel.anchorOffset); }
+            rtDo(pre === '1.' ? 'ol' : (pre[0] === '[' ? 'ck' : 'ul'), ed);
+            rtSync(wrap, ed);
+            return;
+          }
+        }
+      }
+      if (e.key !== 'Enter') return;
+      const sel = getSelection(); if (!sel.isCollapsed || !sel.anchorNode) return;
+      const m = hlOf(sel.anchorNode, ed); if (!m) return;
+      const r0 = document.createRange(); r0.selectNodeContents(m); r0.setStart(sel.anchorNode, sel.anchorOffset);
+      if (r0.toString().replace(/\u200B/g, '').length) return;
+      const t = document.createTextNode('\u200B'); m.after(t);
+      const r = document.createRange(); r.setStart(t, 1); r.collapse(true); sel.removeAllRanges(); sel.addRange(r);
+    });
+    const sync = () => rtSync(wrap, ed);
+    ed.addEventListener('keyup', sync); ed.addEventListener('mouseup', sync); ed.addEventListener('focus', sync);
+    wrap.querySelector('.rt-bar').addEventListener('mousedown', e => { if (e.target.closest('[data-rt]')) e.preventDefault(); });
+    wrap.querySelector('.rt-bar').addEventListener('click', e => { const b = e.target.closest('[data-rt]'); if (b) { rtDo(b.dataset.rt, ed); sync(); } });
+  };
   const noteHTML = x => x.html ? rtClean(x.html) : esc(x.text).replace(/\n/g, '<br>');
+  const ckStats = h => {
+    if (!h || !/class="nck"/.test(h)) return '';
+    const d = document.createElement('div'); d.innerHTML = h;
+    const all = d.querySelectorAll('ul.nck>li').length, dn = d.querySelectorAll('ul.nck>li.done').length;
+    return all ? '<span class="nj-ckp' + (dn === all ? ' ok' : '') + '">' + dn + '/' + all + '</span>' : '';
+  };
 
+  let newPin = false;
   function mine() {
-    const host = $('#nBody', el), L = quickList().filter(x => (flt === 'all' || x.cat === flt) && (!q || (x.text || '').toLowerCase().includes(q)));
-    const card = x => '<div class="nj-card' + (x.pin ? ' pin' : '') + '" data-q="' + x.id + '"><div class="nb-body rt">' + noteHTML(x) + '</div><div class="nj-m"><span class="mut">' + (x.cat && x.cat !== 'general' ? esc(catOf(x.cat)[1]) + ' · ' : '') + fmtD(isoDay(x.t)) + '</span><button class="nb-ib' + (x.pin ? ' on' : '') + '" data-pin="' + x.id + '" data-noic aria-label="' + (x.pin ? 'Unpin' : 'Pin') + '" aria-pressed="' + !!x.pin + '">' + ic('star') + '</button><button class="nb-ib" data-qe="' + x.id + '" data-noic aria-label="Edit note">' + ic('edit') + '</button><button class="nb-ib" data-qd="' + x.id + '" data-noic aria-label="Delete note">' + ic('x') + '</button></div></div>';
+    const host = $('#nBody', el), allQ = quickList(), qt = q.trim().toLowerCase();
+    const pinCnt = allQ.filter(x => x.pin).length;
+    if (flt === 'pin' && !pinCnt) flt = 'all';
+    const L = allQ.filter(x => (flt === 'all' || (flt === 'pin' ? x.pin : x.cat === flt)) && (!qt || (x.text || '').toLowerCase().includes(qt) || catOf(x.cat)[1].toLowerCase().includes(qt)));
+    const card = x => '<div class="nj-card' + (x.pin ? ' pin' : '') + '" data-q="' + x.id + '"><div class="nb-body rt">' + noteHTML(x) + '</div><div class="nj-m">' +
+      (x.cat && x.cat !== 'general' ? '<span class="nj-cat c-' + esc(x.cat) + '">' + esc(catOf(x.cat)[1]) + '</span>' : '') +
+      '<span class="mut">' + fmtD(isoDay(x.t)) + '</span>' + ckStats(x.html) + '<span class="nj-sp"></span>' +
+      '<button class="nb-ib' + (x.pin ? ' on' : '') + '" data-pin="' + x.id + '" data-noic aria-label="' + (x.pin ? 'Unpin' : 'Pin') + '" aria-pressed="' + !!x.pin + '" title="' + (x.pin ? 'Unpin' : 'Pin') + '">' + ic('star') + '</button>' +
+      '<button class="nb-ib" data-qe="' + x.id + '" data-noic aria-label="Edit note" title="Edit">' + ic('edit') + '</button>' +
+      '<button class="nb-ib" data-qd="' + x.id + '" data-noic aria-label="Delete note" title="Delete">' + ic('x') + '</button></div></div>';
     const pins = L.filter(x => x.pin), rest = L.filter(x => !x.pin);
-    const tools = (S.quick || []).length > MANY;
-    host.innerHTML = '<section class="box nb-book"><div class="rt-wrap" id="qnWrap">' + rtBar() + '<div class="rt-ed" id="qnEd" contenteditable="true" role="textbox" aria-multiline="true" aria-label="New note" data-ph="' + (cat === 'teacher' ? 'What did your teacher say?' : cat === 'idea' ? 'An idea to try…' : cat === 'todo' ? 'Something to remember…' : 'Write a note…') + '"></div></div>' +
-      '<div class="qn"><div class="nfilters" id="qnCat">' + CATS.map(c => '<button class="chip' + (cat === c[0] ? ' on' : '') + '" data-c="' + c[0] + '" data-noic>' + c[1] + '</button>').join('') + '</div><button class="btn hot" id="qnAdd" data-noic>ADD</button></div></section>' +
-      '<section class="box nb-book">' + (tools ? searchBox('Search my notes') + '<div class="nfilters">' + [['all', 'ALL']].concat(CATS.map(c => [c[0], c[1]])).map(c => '<button class="chip' + (flt === c[0] ? ' on' : '') + '" data-f="' + c[0] + '" data-noic>' + esc(c[1]) + '</button>').join('') + '</div>' : '') +
-      (L.length ? (pins.length ? '<div class="nb-cards">' + pins.map(card).join('') + '</div>' : '') + (rest.length ? '<div class="nb-cards">' + rest.map(card).join('') + '</div>' : '') : ((S.quick || []).length ? empty('Nothing matches.') : empty('What your teacher said, an idea, something to remember. Star the important ones to keep them on top.'))) + '</section>';
+    const tools = allQ.length > MANY;
+    const fChips = [['all', 'ALL']].concat(pinCnt ? [['pin', 'PINNED (' + pinCnt + ')']] : []).concat(CATS.map(c => [c[0], c[1]]));
+    host.innerHTML = '<section class="box nb-book"><div class="rt-wrap" id="qnWrap">' + rtBar() + '<div class="rt-ed" id="qnEd" contenteditable="true" role="textbox" aria-multiline="true" aria-label="New note" data-ph="' + (cat === 'teacher' ? 'What did your teacher say?' : cat === 'idea' ? 'An idea to try\u2026' : cat === 'todo' ? 'Something to remember\u2026' : 'Write a note\u2026 (- or [ ] for lists)') + '"></div></div>' +
+      '<div class="qn"><div class="nfilters" id="qnCat">' + CATS.map(c => '<button class="chip' + (cat === c[0] ? ' on' : '') + '" data-c="' + c[0] + '" data-noic>' + c[1] + '</button>').join('') + '</div><div class="qn-act"><button type="button" class="btn sm' + (newPin ? ' hot' : '') + '" id="qnPin" data-noic aria-pressed="' + newPin + '" title="Pin on top">' + ic('star') + '</button><button class="btn hot" id="qnAdd" data-noic>SAVE</button></div></div></section>' +
+      '<section class="box nb-book">' + (tools ? searchBox('Search my notes\u2026') + '<div class="nfilters">' + fChips.map(c => '<button class="chip' + (flt === c[0] ? ' on' : '') + '" data-f="' + c[0] + '" data-noic>' + esc(c[1]) + '</button>').join('') + '</div>' : '') +
+      (L.length ? (pins.length ? '<div class="nb-cards">' + pins.map(card).join('') + '</div>' : '') + (rest.length ? '<div class="nb-cards">' + rest.map(card).join('') + '</div>' : '') : (allQ.length ? empty('Nothing matches.') : empty('What your teacher said, an idea, something to remember. Star important ones to keep them on top.'))) + '</section>';
     const ed = $('#qnEd', el);
-    const add = () => { const html = rtClean(ed.innerHTML), tx = rtText(html); if (!tx && !/<hr/.test(html)) return; (S.quick = S.quick || []).unshift({ id: 'q' + Date.now().toString(36), t: Date.now(), stage: 'quick', cat: cat, text: tx, html: html }); clearDraft('mine'); save(); toast('Saved'); refresh(); };
+    const add = () => { const html = rtClean(ed.innerHTML), tx = rtText(html); if (!tx && !/<hr/.test(html)) { ed.focus(); return; } (S.quick = S.quick || []).unshift({ id: 'q' + Date.now().toString(36), t: Date.now(), stage: 'quick', cat: cat, text: tx, html: html, pin: newPin || undefined }); newPin = false; clearDraft('mine'); save(); toast('Saved'); refresh(); };
     if (dr().mine) ed.innerHTML = rtClean(dr().mine);
     let dT2 = 0; ed.addEventListener('input', () => { dr().mine = ed.innerHTML; clearTimeout(dT2); dT2 = setTimeout(save, 400); });
-    rtBind($('#qnWrap', el), ed); $('#qnAdd', el).onclick = add;
+    rtBind($('#qnWrap', el), ed, add); $('#qnAdd', el).onclick = add;
+    $('#qnPin', el).onclick = () => { newPin = !newPin; const pb = $('#qnPin', el); pb.classList.toggle('hot', newPin); pb.setAttribute('aria-pressed', String(newPin)); };
     const sr = $('#nSearch', el); if (sr) sr.oninput = keepSearch(mine);
     host.onclick = e => {
       if (e.target.closest('#nExp')) { exportText(); return; }
-      const pr = e.target.closest('[data-pr]'); if (pr) { const t = $('#qnTx', el); t.value = (t.value ? t.value + '\n' : '') + pr.dataset.pr + ' '; t.focus(); dr().mine = t.value; save(); return; }
       const c = e.target.closest('#qnCat [data-c]'); if (c) { cat = c.dataset.c; dr().mine = ed.innerHTML; mine(); return; }
       const f = e.target.closest('[data-f]'); if (f) { flt = f.dataset.f; mine(); return; }
       const pn = e.target.closest('[data-pin]'); if (pn) { const x = S.quick.find(z => z.id === pn.dataset.pin); if (x) { x.pin = !x.pin; save(); mine(); } return; }
       const qd = e.target.closest('[data-qd]'); if (qd) { uiAsk('Delete this note?', { ok: 'DELETE', danger: 1 }).then(y => { if (y) { S.quick = S.quick.filter(z => z.id !== qd.dataset.qd); save(); refresh(); } }); return; }
-      const li = e.target.closest('.nj-card ul.nck > li'); if (li && !e.target.closest('.editing')) { const cd = li.closest('[data-q]'), x = S.quick.find(z => z.id === cd.dataset.q); li.classList.toggle('done'); if (x) { x.html = rtClean(cd.querySelector('.nb-body').innerHTML); x.text = rtText(x.html); save(); } return; }
+      const ec = e.target.closest('.nj-ecats [data-ec]'); if (ec) { ec.closest('.nj-ecats').querySelectorAll('[data-ec]').forEach(b => b.classList.toggle('on', b === ec)); return; }
+      const qcn = e.target.closest('[data-qcancel]'); if (qcn) { mine(); return; }
+      const li = e.target.closest('.nj-card ul.nck > li'); if (li && !e.target.closest('.editing') && !e.target.closest('a')) { const cd = li.closest('[data-q]'), x = S.quick.find(z => z.id === cd.dataset.q); li.classList.toggle('done'); if (x) { x.html = rtClean(cd.querySelector('.nb-body').innerHTML); x.text = rtText(x.html); save(); mine(); } return; }
       const qe = e.target.closest('[data-qe]'); if (qe) { const x = S.quick.find(z => z.id === qe.dataset.qe), cd = qe.closest('.nj-card'); if (!x || !cd) return;
-        if (cd.classList.contains('editing')) { const ed2 = cd.querySelector('.rt-ed'), h = rtClean(ed2.innerHTML), t = rtText(h); if (t || /<hr/.test(h)) { x.html = h; x.text = t; } save(); mine(); return; }
-        cd.classList.add('editing'); const body = cd.querySelector('.nb-body'); const w = document.createElement('div'); w.className = 'rt-wrap'; w.innerHTML = rtBar() + '<div class="rt-ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Edit note">' + noteHTML(x) + '</div>'; body.replaceWith(w);
-        const ed2 = w.querySelector('.rt-ed'); rtBind(w, ed2); ed2.focus(); const r = document.createRange(); r.selectNodeContents(ed2); r.collapse(false); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); qe.innerHTML = ic('check'); qe.setAttribute('aria-label', 'Save note'); }
+        const saveEdit = () => {
+          const ed2 = cd.querySelector('.rt-ed'), h = rtClean(ed2.innerHTML), t = rtText(h), catOn = cd.querySelector('.nj-ecats .chip.on');
+          if (t || /<hr/.test(h)) { x.html = h; x.text = t; }
+          if (catOn) x.cat = catOn.dataset.ec;
+          save(); toast('Saved'); mine();
+        };
+        if (cd.classList.contains('editing')) { saveEdit(); return; }
+        cd.classList.add('editing');
+        const bodyEl = cd.querySelector('.nb-body'), metaEl = cd.querySelector('.nj-m');
+        const w = document.createElement('div'); w.className = 'rt-wrap'; w.innerHTML = rtBar() + '<div class="rt-ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Edit note">' + noteHTML(x) + '</div>';
+        const cats = document.createElement('div'); cats.className = 'nfilters nj-ecats';
+        cats.innerHTML = CATS.map(c2 => '<button type="button" class="chip' + ((x.cat || 'general') === c2[0] ? ' on' : '') + '" data-ec="' + c2[0] + '" data-noic>' + c2[1] + '</button>').join('');
+        bodyEl.replaceWith(w); w.after(cats);
+        metaEl.innerHTML = '<span class="nj-sp"></span><button type="button" class="btn sm" data-qcancel="1" data-noic>Cancel</button><button type="button" class="btn sm hot" data-qe="' + x.id + '" data-noic>' + ic('check') + ' SAVE</button>';
+        const ed2 = w.querySelector('.rt-ed'); rtBind(w, ed2, saveEdit, () => mine()); ed2.focus();
+        const r = document.createRange(); r.selectNodeContents(ed2); r.collapse(false); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r);
+      }
     };
   }
   function body(keep) { if (!keep) { flt = 'all'; } ({ riyaz: riyaz, mine: mine })[tab](); }

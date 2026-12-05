@@ -54,7 +54,7 @@ window.DaySheet = (function () {
     const draw = (keep, focusSt) => {
       const prevDlg = bk.querySelector('.ds'), dlgY = prevDlg ? prevDlg.scrollTop : 0;
       const L = list(), tot = L.reduce((a, se) => a + mins(se), 0);
-      bk.innerHTML = '<div class="box dlg ds" role="dialog" aria-modal="true"><div class="ds-h"><h3>' + esc(nm) + '</h3><span class="tag">' + tot + ' MIN</span><button type="button" class="btn sm hot x-done" data-ds="close" data-noic aria-label="Done" title="Done">' + ic('check') + '</button></div>' +
+      bk.innerHTML = '<div class="box dlg ds' + (only ? ' ds-one' : '') + '" role="dialog" aria-modal="true"><div class="ds-h"><h3>' + esc(nm) + '</h3><span class="tag">' + tot + ' MIN</span><button type="button" class="btn sm hot x-done" data-ds="close" data-noic aria-label="Done" title="Done">' + ic('check') + '</button></div>' +
         (L.length ? L.map(se => {
           const ids = STAGES.filter(st => (se.secs && se.secs[st.id] > 0) || hasNote(se.notes && se.notes[st.id])), rest = STAGES.filter(st => !ids.includes(st));
           const curSt = (keep === se.id && focusSt && ids.some(st => st.id === focusSt)) ? focusSt : (active[se.id] && ids.some(st => st.id === active[se.id]) ? active[se.id] : (ids[0] && ids[0].id));
@@ -64,7 +64,7 @@ window.DaySheet = (function () {
             (ids.length > 1 ? '<div class="ds-nav"><button type="button" class="btn sm ds-arr" data-ds="prev" data-noic aria-label="Previous stage" title="Previous stage">&#8249;</button>' +
               '<div class="ds-pills" role="tablist" aria-label="Stages">' + ids.map(st => {
                 const hasN = hasNote(se.notes && se.notes[st.id]), on = st.id === curSt;
-                return '<button type="button" class="ds-pill' + (on ? ' on' : '') + (hasN ? ' has' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-ds="go" data-st="' + st.id + '" data-noic>' +
+                return '<button type="button" class="chip ds-pill' + (on ? ' on' : '') + (hasN ? ' has' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-ds="go" data-st="' + st.id + '" data-noic>' +
                   '<span class="ds-pic">' + ic(st.id) + '</span><span>' + esc(st.short) + '</span>' + (hasN ? '<i class="ds-pdot" aria-hidden="true"></i>' : '') + '</button>';
               }).join('') + '</div>' +
               '<button type="button" class="btn sm ds-arr" data-ds="next" data-noic aria-label="Next stage" title="Next stage">&#8250;</button></div>' : '') +
@@ -74,11 +74,10 @@ window.DaySheet = (function () {
               return '<div class="ds-st ds-card" data-st="' + st.id + '"><div class="ds-ch"><span class="ds-cname"><span class="ds-cic">' + ic(st.id) + '</span><b>' + esc(st.short) + '</b></span>' +
                 '<span class="stp"><button type="button" class="btn sm" data-ds="m-" data-noic aria-label="Minus one minute">\u2212</button><input data-f="min" type="number" min="0" max="300" value="' + Math.round(((se.secs && se.secs[st.id]) || 0) / 60) + '" aria-label="Minutes"><button type="button" class="btn sm" data-ds="m+" data-noic aria-label="Plus one minute">+</button><i>min</i></span></div>' +
                 '<div class="ds-rate-row"><span class="ds-stars" role="group" aria-label="Rating">' + [1, 2, 3, 4, 5].map(r => '<button type="button" class="ds-star' + (rt >= r ? ' on' : '') + '" data-ds="rate" data-r="' + r + '" data-noic aria-label="' + r + ' stars">\u2605</button>').join('') + '</span><small class="ds-rlbl">' + LBL[rt] + '</small></div>' +
-                '<label class="ds-notel"><span>NOTES <small>· - list · [ ] to-do</small></span><textarea class="ds-md" data-n="feel" rows="5" placeholder="How did it go? Start a line with - for a list, [ ] for a to-do.">' + esc(n.feel || '') + '</textarea></label>' +
+                '<label class="ds-notel"><span>NOTES</span><textarea class="ds-md" data-n="feel" rows="5" placeholder="How did it go? Start a line with - for a list, [ ] for a to-do.">' + esc(n.feel || '') + '</textarea></label>' +
                 '<label class="ds-fixl"><span>FIX NEXT TIME</span><textarea class="ds-md" data-n="next" rows="2" placeholder="What to work on next time">' + esc(n.next || '') + '</textarea></label>' +
                 '<div class="ds-cfoot"><button type="button" class="ds-del ds-rmst" data-ds="rmst" data-noic>Remove stage</button></div></div>'; }).join('') + '</div>' : '<p class="mut ds-empty">Nothing logged yet. Add a stage below.</p>') +
-            (rest.length ? '<label class="ds-addsel"><select data-f="addst" aria-label="Add a stage"><option value="">+ Add a stage\u2026</option>' + rest.map(st => '<option value="' + st.id + '">' + esc(st.short) + '</option>').join('') + '</select></label>' : '') +
-            '<div class="ds-foot"><span class="mut">' + mins(se) + ' min</span><button type="button" class="ds-del" data-ds="del" data-noic>Delete</button></div></section>'; }).join('') : '<p class="mut ds-empty">No session this day.</p>') +
+            '<div class="ds-foot">' + (rest.length ? '<label class="ds-addsel"><select data-f="addst" aria-label="Add a stage"><option value="">+ Add a stage\u2026</option>' + rest.map(st => '<option value="' + st.id + '">' + esc(st.short) + '</option>').join('') + '</select></label>' : '<span class="mut">' + mins(se) + ' min</span>') + '<button type="button" class="ds-del" data-ds="del" data-noic>Delete session</button></div></section>'; }).join('') : '<p class="mut ds-empty">No session this day.</p>') +
         (only ? '' : '<button type="button" class="btn big ds-addbtn" data-ds="add" data-noic>+ ADD SESSION</button>') + '</div>';
       const dlg = bk.querySelector('.ds');
       if (dlg && dlgY) dlg.scrollTop = dlgY;

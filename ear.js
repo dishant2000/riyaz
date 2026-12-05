@@ -55,20 +55,23 @@ TOOLS.ear = box => {
     $('#e-stats', box).innerHTML = rows;
     const sd = box.querySelector('details.e-stats > summary'); if (sd) sd.firstChild.nodeValue = { sing: 'SING ACCURACY & STATS', phrase: 'LISTENING STATS', resolve: 'RESOLVE PRACTICE', find: 'FIND ACCURACY & STATS' }[E.mode] || 'STATS';
   }
-  function setMode(m) {
+  function setMode(m, keepOpen) {
     E.mode = m; save(); plStop(); pkStop();
     if (meterClean) { meterClean(); meterClean = null; }
     st.cur = null; st.locked = false; st.phrase = []; st.ans = []; st.done = false;
-    drawTop(); const nd = $('#e-det', box); if (nd) { nd.open = m === 'pocket' ? true : nd.open && false; const sm = nd.querySelector('summary span'); if (sm) sm.textContent = m === 'pocket' ? 'NOTES TO PLAY' : 'NOTES'; }
+    drawTop(); const nd = $('#e-det', box); if (nd) { if (!keepOpen) nd.open = m === 'pocket'; const sm = nd.querySelector('summary span'); if (sm) sm.textContent = m === 'pocket' ? 'NOTES TO PLAY' : 'NOTES'; }
     ({ find: bodyFind, phrase: bodyPhrase, resolve: bodyResolve, sing: bodySing, pocket: bodyPocket }[m])(); drawStats();
     const sdo = box.querySelector('details.e-stats'); if (sdo && m === 'sing') sdo.open = true;
   }
   $('#e-modes', box).onclick = e => { const b = e.target.closest('[data-mode]'); if (b) setMode(b.dataset.mode); };
-  $('#e-lvsel', box).onchange = e => { const i = +e.target.value; if (i < 0) return; E.set = LEVELS[i][1].slice(); save(); drawTop(); drawStats(); setMode(E.mode); };
+  $('#e-lvsel', box).onchange = e => { const i = +e.target.value; if (i < 0) return; E.set = LEVELS[i][1].slice(); save(); drawTop(); drawStats(); setMode(E.mode, true); };
   $('#e-set', box).onclick = e => {
     const b = e.target.closest('[data-s]'); if (!b) return; const s = +b.dataset.s, i = E.set.indexOf(s);
     if (i >= 0) { if (E.set.length <= 1) { toast('Kam se kam ek swara chahiye'); return; } E.set.splice(i, 1); } else E.set.push(s);
-    save(); drawTop(); drawStats(); if (E.mode === 'find' || E.mode === 'phrase') { const keep = E.mode; setMode(keep); } else if (E.mode === 'pocket') { const go = $('#p-go', box); if (go && !pk) { /* idle: nothing to do */ } }
+    save(); drawTop(); drawStats();
+    if (E.mode === 'find') { if (st.cur != null && E.set.indexOf(st.cur) < 0) st.cur = null; const fa = $('#f-ans', body); if (fa) fa.innerHTML = ansChips(); }
+    else if (E.mode === 'phrase') { const pa = $('#p-ans', body); if (pa) pa.innerHTML = ansChips(); }
+    else if (E.mode === 'sing') { if (st.tgt != null && E.set.indexOf(st.tgt) < 0) st.tgt = null; }
   };
   $('#e-stats', box).onclick = e => { if (e.target.id !== 'e-reset') return; const m = E.mode; uiAsk('Reset ' + (MODE_NAME[m] || '') + ' stats?', { ok: 'RESET', danger: 1 }).then(y => { if (!y) return;
     if (m === 'find') { E.stats = {}; E.findBest = 0; st.streak = 0; } else if (m === 'phrase') { E.pstats = {}; E.phr = { n: 0, p: 0 }; E.hist = []; } else if (m === 'resolve') E.res = { n: 0, by: {} }; else if (m === 'sing') { E.singBy = {}; E.sing = { c: 0, t: 0 }; }

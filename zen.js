@@ -109,7 +109,7 @@
     }
     if (id === 'breath') {   // pick the pacer preset that matches the exercise now running
       const ex = curEx(), nm = ex.list[ex.i] ? ex.list[ex.i].name : '', k = ex.i + ':' + Run.i;
-      if (Z.lastEx !== k) { Z.lastEx = k; const pr = /anulom/i.test(nm) ? 'Anulom Vilom' : /vocal/i.test(nm) ? 'Vocal breath' : ''; const b = pr && Z.toolEl.querySelector('[data-p="' + pr + '"]'); if (b) b.click(); }
+      if (Z.lastEx !== k) { Z.lastEx = k; const pr = /anulom/i.test(nm) ? 'Anulom Vilom' : /vocal/i.test(nm) ? 'Vocal breath' : ''; const sel = pr && Z.toolEl.querySelector('#bpre'); if (sel) { sel.value = pr; sel.dispatchEvent(new Event('change')); } }
     }
   }
 

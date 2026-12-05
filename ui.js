@@ -53,7 +53,8 @@ const VOLR = '#droneVol,#sfVol,#trVol,#metVol,#instVol';
 function volSync() {
   document.querySelectorAll(VOLR).forEach(r => {
     if (!r._vb) { const o = document.createElement('output'); o.className = 'vol-pct'; r._vb = o; r.after(o); }
-    const mn = +r.min || 0, mx = +r.max || 1; r._vb.textContent = Math.round((+r.value - mn) / (mx - mn) * 100) + '%';
+    const mn = +r.min || 0, mx = +r.max || 1, pct = ((+r.value - mn) / (mx - mn)) * 100;
+    r._vb.textContent = Math.round(pct) + '%'; r.style.setProperty('--vp', pct.toFixed(1) + '%');
   });
 }
 document.addEventListener('input', e => { if (e.target && e.target._vb) volSync(); });
@@ -178,8 +179,8 @@ function readableOnHot(v) {
 let _tv = [];
 function applyTheme(t) {
   if (t === 'gta') { t = 'vice~gta~dark'; S.cfg.theme = t; }
-  if (/^hollow~/.test(t || '')) { t = 'studio~gold~dark'; S.cfg.theme = t; }
-  if (!validTheme(t)) t = 'cream';
+  if (/^hollow~/.test(t || '')) { t = 'soft~led~dark'; S.cfg.theme = t; }
+  if (!validTheme(t)) t = 'soft~led~dark';
   const r = document.documentElement, q = parseTheme(t);
   _tv.forEach(k => r.style.removeProperty(k)); _tv = [];
   if (t.indexOf('~') > 0) { const v = themeVars(q.style, q.pal, q.mode); readableOnHot(v); for (const k in v) { r.style.setProperty(k, v[k]); _tv.push(k); } }
@@ -489,14 +490,24 @@ PAGES.today = el => {
     if (big) big.min = Math.max(1, big.min + diff);
   }
   function drawPlan() {
-    const R = S.cfg.routine; const total = R.filter(r => r.on).reduce((a, r) => a + (+r.min || 0), 0);
-    $('#plan').innerHTML = '<table class="plan">' + R.map((r, i) => {
-      const st = stageById(r.id);
-      return '<tr class="' + (r.on ? '' : 'off') + '"><td><input type="checkbox" aria-label="Include ' + stageById(r.id).short + ' in the routine" data-on="' + r.id + '" ' + (r.on ? 'checked' : '') + '></td>' +
-        '<td><b>' + st.n + '</b> ' + esc(st.short) + '</td>' +
-        '<td class="num"><span class="stp"><button class="btn sm" data-m="' + r.id + '" data-d="-1" aria-label="One minute less">−</button><input type="number" min="0" max="120" value="' + r.min + '" data-min="' + r.id + '" aria-label="' + stageById(r.id).short + ' minutes"><button class="btn sm" data-m="' + r.id + '" data-d="1" aria-label="One minute more">+</button><i>MIN</i></span></td>' +
-        '<td class="pa"><span class="pbtns"><span class="pmv"><button class="btn sm" data-mv="' + i + '" data-d="-1" aria-label="Move up">▲</button><button class="btn sm" data-mv="' + i + '" data-d="1" aria-label="Move down">▼</button></span><a class="btn sm" href="#' + r.id + '">OPEN</a></span></td></tr>';
-    }).join('') + '</table><div class="row"><span class="tag big">TOTAL ' + total + ' MIN</span><button class="btn" data-fit="30">FIT TO 30</button><button class="btn" data-fit="20">FIT TO 20</button><button class="btn" data-fit="10">LIGHT DAY (10)</button><button class="btn sm" data-reset="1">RESET DEFAULT</button></div>';
+    const R = S.cfg.routine, total = R.filter(r => r.on).reduce((a, r) => a + (+r.min || 0), 0);
+    const pre = [[30, '30 min'], [20, '20 min'], [10, '10 min light']];
+    const upIc = '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M3 10.5L8 5l5 5.5z"/></svg>';
+    const dnIc = '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M3 5.5L8 11l5-5.5z"/></svg>';
+    $('#plan').innerHTML =
+      '<div class="pl-bar"><div class="pl-pres" role="group" aria-label="Time presets"><span class="pl-lbl">PRESETS</span>' +
+      pre.map(p => '<button type="button" class="chip' + (total === p[0] ? ' on' : '') + '" data-fit="' + p[0] + '" data-noic>' + p[1] + '</button>').join('') +
+      '</div><button type="button" class="btn sm" data-reset="1" data-noic>RESET</button></div>' +
+      '<div class="pl-list">' + R.map((r, i) => {
+        const st = stageById(r.id);
+        return '<div class="pl-row' + (r.on ? '' : ' off') + '">' +
+          '<button type="button" class="pl-drag" data-drag="' + i + '" data-noic aria-label="Drag to reorder ' + esc(st.short) + '" title="Drag to reorder"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><circle cx="5" cy="3.5" r="1.2"/><circle cx="11" cy="3.5" r="1.2"/><circle cx="5" cy="8" r="1.2"/><circle cx="11" cy="8" r="1.2"/><circle cx="5" cy="12.5" r="1.2"/><circle cx="11" cy="12.5" r="1.2"/></svg></button>' +
+          '<label class="pl-chk"><input type="checkbox" aria-label="Include ' + esc(st.short) + ' in the routine" data-on="' + r.id + '" ' + (r.on ? 'checked' : '') + '></label>' +
+          '<a class="pl-name" href="#' + r.id + '" title="Open ' + esc(st.short) + '"><span class="pl-ic">' + ic(r.id) + '</span><b>' + esc(st.short) + '</b><span class="pl-go" aria-hidden="true">\u203A</span></a>' +
+          '<div class="pl-ctl">' +
+          '<span class="stp pl-stp"><input type="number" min="0" max="120" value="' + r.min + '" data-min="' + r.id + '" aria-label="' + esc(st.short) + ' minutes"><i>MIN</i><button type="button" class="btn sm pl-arr" data-m="' + r.id + '" data-d="-1" data-noic aria-label="One minute less">' + dnIc + '</button><button type="button" class="btn sm pl-arr" data-m="' + r.id + '" data-d="1" data-noic aria-label="One minute more">' + upIc + '</button></span>' +
+          '</div></div>';
+      }).join('') + '</div>';
     drawStats();
   }
   const hm2 = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
@@ -550,15 +561,28 @@ PAGES.today = el => {
   /* GitHub-style year grid: one column per week, one row per weekday; tap a day to see it */
   function drawHeat() {
     const hh = $('#heat'), today = new Date(); today.setHours(0, 0, 0, 0);
-    const avail = Math.max(220, (hh.clientWidth || (hh.parentElement && hh.parentElement.clientWidth) || 340) - 36);
-    const W = Math.max(12, Math.min(53, Math.floor((avail - 14) / 15)));
+    const cs = getComputedStyle(hh);
+    const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    const rawW = hh.clientWidth || (hh.parentElement && hh.parentElement.clientWidth) || 340;
+    const innerW = Math.max(190, rawW - padX);
+    const W = Math.max(12, Math.min(53, Math.floor((innerW - 27) / 15)));
     const endW = new Date(today); endW.setDate(endW.getDate() + (6 - (today.getDay() + 6) % 7) - hm * W * 7); /* Sunday that closes the last column */
     const start = new Date(endW); start.setDate(start.getDate() - W * 7 + 1);
-    const cells = [], mons = []; let tm = 0, days = 0, lastMon = -1;
+    const cells = [], mons = [], cap = hm === 0 ? today : endW; let tm = 0, days = 0, lastMon = -1, lastW = -9;
     for (let w = 0; w < W; w++) {
+      const wStart = new Date(start); wStart.setDate(start.getDate() + w * 7);
+      const wSun = new Date(start); wSun.setDate(start.getDate() + w * 7 + 6);
+      const wEnd = wSun > cap ? cap : wSun;
+      if (wEnd >= wStart) {
+        const cm = w === 0 ? wStart.getMonth() : wEnd.getMonth();
+        if (cm !== lastMon && (w === 0 || w - lastW >= 2)) {
+          const md = new Date(cm === wStart.getMonth() ? wStart : wEnd);
+          mons.push('<span' + (w === W - 1 ? ' class="end"' : '') + ' style="grid-column:' + (w + 1) + '">' + md.toLocaleDateString('en-IN', { month: 'short' }) + '</span>');
+          lastMon = cm; lastW = w;
+        }
+      }
       for (let r = 0; r < 7; r++) {
         const d = new Date(start); d.setDate(start.getDate() + w * 7 + r); const key = dkey(d), fut = d > today;
-        if (r === 0 && d.getMonth() !== lastMon && d.getDate() <= 7) { mons.push('<span style="grid-column:' + (w + 1) + '">' + d.toLocaleDateString('en-IN', { month: 'short' }) + '</span>'); lastMon = d.getMonth(); }
         const m = Math.round(daySecs(key) / 60), on = !fut && dayActive(key); if (on) { days++; tm += m; }
         const lv = !on ? 0 : m >= 25 ? 4 : m >= 15 ? 3 : m >= 5 ? 2 : 1;
         cells.push('<i ' + (fut ? '' : 'role="button" tabindex="0" data-k="' + key + '" ') + 'class="gh l' + lv + (fut ? ' fut' : '') + (key === k ? ' now' : '') + (key === sel ? ' sel' : '') + '" title="' + d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }) + ' \u00B7 ' + (on ? m + ' min' : 'no riyaz') + '"></i>');
@@ -566,9 +590,10 @@ PAGES.today = el => {
     }
     const rng = start.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ' \u2013 ' + (endW > today ? 'today' : endW.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }));
     hh.innerHTML = '<div class="cal-h"><button class="btn sm" data-mo="1" data-noic aria-label="Earlier">\u2039</button><b>' + rng + '</b><button class="btn sm" data-mo="-1" data-noic aria-label="Later"' + (hm === 0 ? ' disabled' : '') + '>\u203A</button></div>' +
-      '<div class="ghw"><div class="ghm" style="grid-template-columns:repeat(' + W + ',12px)">' + mons.join('') + '</div><div class="ghd"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div>' +
-      '<div class="ghg" style="grid-template-columns:repeat(' + W + ',12px)">' + cells.join('') + '</div></div>' +
+      '<div class="ghw"><div class="ghd-col" aria-hidden="true"><div class="ghd-top"></div><div class="ghd"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span></span></div></div>' +
+      '<div class="ghs"><div class="ghm" style="grid-template-columns:repeat(' + W + ',12px)">' + mons.join('') + '</div><div class="ghg" style="grid-template-columns:repeat(' + W + ',12px)">' + cells.join('') + '</div></div></div>' +
       '<div class="cal-s"><span>' + days + (days === 1 ? ' day' : ' days') + ' \u00B7 ' + tm + ' min</span><span class="ghl">Less <i class="gh l0"></i><i class="gh l1"></i><i class="gh l2"></i><i class="gh l3"></i><i class="gh l4"></i> More</span></div>';
+    const sc = hh.querySelector('.ghs'); if (sc) sc.scrollLeft = sc.scrollWidth;
     hh.onclick = e => { const mo = e.target.closest('[data-mo]'); if (mo && !mo.disabled) { hm = Math.max(0, hm + +mo.dataset.mo); drawHeat(); return; } const c = e.target.closest('[data-k]'); if (c) { sel = c.dataset.k; hh.querySelectorAll('.sel').forEach(n => n.classList.remove('sel')); c.classList.add('sel'); drawDay(); } };
     hh.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { const c = e.target.closest('[data-k]'); if (c) { e.preventDefault(); c.click(); } } };
   }
@@ -577,12 +602,62 @@ PAGES.today = el => {
   plan.onclick = e => {
     const R = S.cfg.routine; let b;
     if ((b = e.target.closest('[data-m]'))) { const r = R.find(x => x.id === b.dataset.m); r.min = clamp(r.min + (+b.dataset.d), 0, 120); }
-    else if ((b = e.target.closest('[data-mv]'))) { const i = +b.dataset.mv, j = i + (+b.dataset.d); if (j >= 0 && j < R.length) { const t = R[i]; R[i] = R[j]; R[j] = t; } }
     else if ((b = e.target.closest('[data-fit]'))) fit(+b.dataset.fit);
     else if ((b = e.target.closest('[data-reset]'))) { uiAsk('Reset the routine planner to the 30-minute default?', { ok: 'RESET', danger: 1 }).then(y => { if (y) { S.cfg.routine = STAGES.map(s => ({ id: s.id, on: s.id !== 'ear', min: s.min })); save(); drawPlan(); } }); return; }
     else return;
     save(); drawPlan();
   };
+  plan.onkeydown = e => {
+    const h = e.target.closest('.pl-drag'); if (!h || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    const R = S.cfg.routine, i = +h.dataset.drag, j = i + (e.key === 'ArrowDown' ? 1 : -1);
+    if (j < 0 || j >= R.length) return;
+    e.preventDefault(); const t = R[i]; R[i] = R[j]; R[j] = t; save(); drawPlan();
+    const nh = plan.querySelector('.pl-drag[data-drag="' + j + '"]'); if (nh) nh.focus();
+  };
+  let plDrag = null;
+  plan.addEventListener('pointerdown', e => {
+    const h = e.target.closest('.pl-drag'); if (!h || e.button > 0) return;
+    const row = h.closest('.pl-row'), list = plan.querySelector('.pl-list'); if (!row || !list) return;
+    e.preventDefault();
+    const rows = Array.from(list.querySelectorAll('.pl-row')), from = rows.indexOf(row); if (from < 0) return;
+    const rects = rows.map(r => r.getBoundingClientRect()), step = rects.length > 1 ? (rects[1].top - rects[0].top) : rects[0].height;
+    plDrag = { h, row, rows, from, to: from, y0: e.clientY, rects, step, id: e.pointerId };
+    list.classList.add('sorting'); row.classList.add('dragging');
+    try { h.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  });
+  plan.addEventListener('pointermove', e => {
+    if (!plDrag || e.pointerId !== plDrag.id) return;
+    const dy = e.clientY - plDrag.y0;
+    plDrag.row.style.transform = 'translateY(' + dy + 'px)';
+    const cy = plDrag.rects[plDrag.from].top + plDrag.rects[plDrag.from].height / 2 + dy;
+    let to = plDrag.from;
+    for (let i = 0; i < plDrag.rects.length; i++) {
+      const mid = plDrag.rects[i].top + plDrag.rects[i].height / 2;
+      if (i < plDrag.from && cy < mid) { to = i; break; }
+      if (i > plDrag.from && cy > mid) to = i;
+    }
+    plDrag.to = to;
+    plDrag.rows.forEach((r, i) => {
+      if (i === plDrag.from) return;
+      let sh = 0;
+      if (plDrag.from < to && i > plDrag.from && i <= to) sh = -plDrag.step;
+      else if (plDrag.from > to && i >= to && i < plDrag.from) sh = plDrag.step;
+      r.style.transform = sh ? 'translateY(' + sh + 'px)' : '';
+    });
+  });
+  const endPlDrag = e => {
+    if (!plDrag || (e.pointerId != null && e.pointerId !== plDrag.id)) return;
+    const d = plDrag; plDrag = null;
+    try { d.h.releasePointerCapture(d.id); } catch (err) { /* ignore */ }
+    const list = plan.querySelector('.pl-list'); if (list) list.classList.remove('sorting');
+    d.rows.forEach(r => { r.classList.remove('dragging'); r.style.transform = ''; });
+    if (d.to !== d.from) {
+      const R = S.cfg.routine, [it] = R.splice(d.from, 1); R.splice(d.to, 0, it);
+      save(); drawPlan();
+    }
+  };
+  plan.addEventListener('pointerup', endPlDrag);
+  plan.addEventListener('pointercancel', endPlDrag);
   plan.onchange = e => {
     const R = S.cfg.routine; let c;
     if ((c = e.target.closest('[data-on]'))) R.find(x => x.id === c.dataset.on).on = c.checked;
@@ -679,7 +754,7 @@ function stagePage(el, st) {
   } }
   const db = $('#doneBtn');
   const paint = () => { const x = !!D().done[st.id]; db.textContent = x ? '✔ AAJ HO GAYA' : '○ MARK DONE'; db.classList.toggle('on', x); };
-  db.onclick = () => { const dd = D(); dd.done[st.id] = !dd.done[st.id]; save(); paint(); if (dd.done[st.id] && window.fxCelebrate) { fxCelebrate(db); toast('Shabash! ' + st.short + ' done \u2714'); } };
+  db.onclick = () => { const dd = D(); dd.done[st.id] = !dd.done[st.id]; save(); paint(); if (dd.done[st.id]) { db.classList.remove('pop'); void db.offsetWidth; db.classList.add('pop'); if (window.fxCelebrate) fxCelebrate(db); toast('Shabash! ' + st.short + ' done \u2714'); } };
   paint();
   const tb = $('#toolBox'); tb.innerHTML = '<h3>TOOL</h3><div id="toolIn"></div>';
   el.classList.add('stagepg');

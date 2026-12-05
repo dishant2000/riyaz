@@ -151,14 +151,15 @@ TOOLS.breath = box => {
   const P = { 'Anulom Vilom': [4, 4, 4, 0], 'Vocal breath': [4, 0, 12, 0], 'Long exhale (S/F hiss)': [4, 0, 20, 0], 'Box 4-4-4-4': [4, 4, 4, 4], 'Pulse 1/sec': [0.5, 0, 0.5, 0] };
   box.innerHTML =
     '<h4>BREATH PACER</h4><div class="pacer" id="pcr"><div class="ptxt"><span class="pphase" id="pp">Ready</span><b class="pnum" id="pn"></b></div><div class="pbar"><i class="pfill2"></i></div><span id="pf" hidden></span></div>' +
-    '<div class="row">' + Object.keys(P).map(k => '<button class="btn sm" data-p="' + esc(k) + '">' + esc(k) + '</button>').join('') + '</div>' +
+    '<label class="fld" style="margin:8px 0 6px">EXERCISE <select id="bpre"><option value="">Custom (edit timings below)</option>' + Object.keys(P).map(k => '<option value="' + esc(k) + '">' + esc(k) + ' \u00B7 ' + P[k].join('-') + 's</option>').join('') + '</select></label>' +
     '<div class="num4"><label>IN <input id="bi" type="number" step="0.5" min="0" value="4"></label><label>HOLD <input id="bh" type="number" step="0.5" min="0" value="0"></label><label>OUT <input id="bo" type="number" step="0.5" min="0" value="8"></label><label>HOLD <input id="bh2" type="number" step="0.5" min="0" value="0"></label></div>' +
     '<div class="row">' +
     '<label><input type="checkbox" id="bc" checked> CUE BEEP</label><label><input type="checkbox" id="bv" ' + (S.cfg.breathVoice === false ? '' : 'checked') + '> VOICE</label><select class="vcSel" id="bvs" aria-label="Voice"></select></div>' +
     '<div class="row"><button class="btn hot" id="bs">START ▶</button><button class="btn" id="bre" hidden title="Restart the pacer with the new timings">\u21BB APPLY</button><span class="tag" id="bcnt">CYCLES 0</span></div><hr>' +
     '<h4>ONE-BREATH CHALLENGE</h4><p class="mut">Whole cycle, one breath.</p>' +
     '<div class="bigtime" id="sw">0.0s</div><div class="row"><button class="btn hot" id="ss">START ▶</button><button class="btn" id="srst" data-noic title="Reset the timer to zero" aria-label="Reset timer">\u21BA RESET</button><span class="tag" id="sbest" role="button" tabindex="0" title="Tap to clear your best">BEST ' + (S.best.breath || 0).toFixed(1) + 's</span><span class="tag" id="slast">LAST --</span></div>';
-  box.querySelector('.row').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; const v = P[b.dataset.p]; $('#bi', box).value = v[0]; $('#bh', box).value = v[1]; $('#bo', box).value = v[2]; $('#bh2', box).value = v[3]; if (run) { stopP(); startP(); } };
+  const preSel = $('#bpre', box);
+  preSel.onchange = () => { const v = P[preSel.value]; if (!v) return; $('#bi', box).value = v[0]; $('#bh', box).value = v[1]; $('#bo', box).value = v[2]; $('#bh2', box).value = v[3]; if (run) { stopP(); startP(); } };
   let run = null, swT = 0, swIv = 0;
   /* soft spoken cue for every phase, so you can read the tips while breathing */
   const bSay = nm => {
@@ -206,7 +207,7 @@ TOOLS.breath = box => {
   $('#bs', box).onclick = () => { if (run) stopP(); else startP(); };
   /* edits while the pacer runs do not interrupt it; APPLY lights up and restarts with the new values */
   $('#bre', box).onclick = () => { stopP(); startP(); };
-  box.querySelector('.num4').addEventListener('input', () => { if (run) $('#bre', box).classList.add('hot'); });
+  box.querySelector('.num4').addEventListener('input', () => { const cur = [+$('#bi', box).value, +$('#bh', box).value, +$('#bo', box).value, +$('#bh2', box).value]; preSel.value = Object.keys(P).find(k => P[k].every((n, i) => n === cur[i])) || ''; if (run) $('#bre', box).classList.add('hot'); });
   $('#bv', box).addEventListener('change', () => { if (run) $('#bre', box).classList.add('hot'); });
   let swT0 = 0;
   $('#ss', box).onclick = () => {
