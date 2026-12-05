@@ -246,10 +246,10 @@ TOOLS.sovt = box => {
   box.innerHTML =
     '<div id="svSet"><h4>TIMING</h4><div class="row"><label>GLIDE SPEED <select id="gs"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label><label>REF Sa LENGTH <select id="rl"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label></div></div>' +
     '<div class="sv-track" id="svT">' + list.map(e => '<details class="gcard" data-id="' + e.id + '" open><summary><b>' + esc(e.name) + '</b> ' + '</summary>' +
-      '<div class="sv-time"><span class="big" data-tv="' + e.id + '">' + fmt(e.sec || 30) + '</span></div><p>' + esc(e.how) + '</p>' + (e.tip ? '<p class="snip">TIP: ' + esc(e.tip) + '</p>' : '') +
-      '<div class="row sv-act"><button class="btn hot sm" data-tm="' + e.id + '">▶ TIMER</button><button class="btn sm" data-ps="' + e.id + '" data-noic hidden>❚❚ PAUSE</button>' +
-      (e.ref != null ? '<button class="btn sm" data-rf="' + e.ref + '" data-sec="' + Math.min(8, e.sec || 5) + '">♪ REF Sa</button>' : '') +
-      (e.glide ? '<button class="btn sm" data-gl="' + e.glide + '">~ GLIDE REF</button>' : '') + '</div></details>').join('') + '</div>' +
+      '<div class="sv2-top"><span class="sv2-time" data-tv="' + e.id + '">' + fmt(e.sec || 30) + '</span><div class="sv2-btns"><button class="btn hot" data-tm="' + e.id + '">▶ START</button><button class="btn" data-ps="' + e.id + '" data-noic hidden>❚❚ PAUSE</button>' +
+      (e.ref != null ? '<button class="btn" data-rf="' + e.ref + '" data-sec="' + Math.min(8, e.sec || 5) + '" title="Play Sa to sing along">♪ Sa</button>' : '') +
+      (e.glide ? '<button class="btn" data-gl="' + e.glide + '" title="Play the glide">~ GLIDE</button>' : '') + '</div></div>' +
+      '<p class="sv2-how">' + esc(e.how) + '</p>' + (e.tip ? '<p class="sv2-tip"><b>Tip</b> ' + esc(e.tip.replace(/^TIP:\s*/i, '')) + '</p>' : '') + '</details>').join('') + '</div>' +
     '<div class="sv-bar"><span class="sv-nav"><button class="btn sm" data-svn="-1" data-noic aria-label="Previous exercise">‹</button><b class="sv-pg">1 / 1</b><button class="btn sm" data-svn="1" data-noic aria-label="Next exercise">›</button></span><button class="btn sm sv-sil" data-g="s" data-noic>SILENCE</button></div>' +
     '<h4 class="sv-mh">LIVE PITCH METER (retest: Sa hold)</h4><div id="mt"></div>' +
     '<hr><h4>BEFORE → AFTER</h4><table class="plan ba"><tr class="ba-h"><td></td><td><b>BEFORE</b></td><td><b>AFTER</b></td><td><b>Δ</b></td></tr>' +
@@ -273,7 +273,7 @@ TOOLS.sovt = box => {
   const openEx = () => ExEdit.open('sovt', () => { ToolSheet.clear(); if (box._svc) box._svc(); TOOLS.sovt(box); }, picker);
   box.onchange = e => { const s = e.target.closest('[data-ba]'); if (!s) return; const p = s.dataset.ba.split('.'); d.sovt[p[0]][p[1]] = s.value ? +s.value : undefined; save(); upd(); };
   const tm = {};
-  const stopT = id => { if (window.TipFlow && TipFlow.sub && TipFlow.sub.id === id) TipFlow.sub = null; if (tm[id]) { clearInterval(tm[id].iv); delete tm[id]; } const e = S.ex.sovt.find(x => x.id === id); const v = box.querySelector('[data-tv="' + id + '"]'); if (v && e) v.textContent = fmt(e.sec || 30); const b = box.querySelector('[data-tm="' + id + '"]'); if (b) b.textContent = '▶ TIMER'; const pb = box.querySelector('[data-ps="' + id + '"]'); if (pb) { pb.hidden = true; pb.textContent = '❚❚ PAUSE'; } };
+  const stopT = id => { if (window.TipFlow && TipFlow.sub && TipFlow.sub.id === id) TipFlow.sub = null; if (tm[id]) { clearInterval(tm[id].iv); delete tm[id]; } const e = S.ex.sovt.find(x => x.id === id); const v = box.querySelector('[data-tv="' + id + '"]'); if (v && e) v.textContent = fmt(e.sec || 30); const b = box.querySelector('[data-tm="' + id + '"]'); if (b) b.textContent = '▶ START'; const pb = box.querySelector('[data-ps="' + id + '"]'); if (pb) { pb.hidden = true; pb.textContent = '❚❚ PAUSE'; } };
   box.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.g === 's') { killVoices(); return; }

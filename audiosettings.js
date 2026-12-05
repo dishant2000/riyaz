@@ -43,7 +43,8 @@
     show(cur);
 
     /* ---- backing tracks table: search, filter, sort, pagination ---- */
-    { const Q = el.querySelector('#tkQ'), FL = el.querySelector('#tkFilt'), SO = el.querySelector('#tkSort'), TB = el.querySelector('#tkTb'), PG = el.querySelector('#tkTPg'), RW = el.querySelector('#tkRows'), PP = el.querySelector('#tkPer');
+    {
+      const Q = el.querySelector('#tkQ'), FL = el.querySelector('#tkFilt'), SO = el.querySelector('#tkSort'), TB = el.querySelector('#tkTb'), PG = el.querySelector('#tkTPg'), RW = el.querySelector('#tkRows'), PP = el.querySelector('#tkPer');
       const opt = (sel, v) => { v = String(v); if (![...sel.options].some(o => o.value === v || o.text === v)) sel.add(new Option(v, v)); sel.value = v; };
       opt(RW, S.cfg.tkRows || 10); opt(PP, Math.max(3, Math.min(50, +S.cfg.tkPer || 6)));
       let page = 0;
@@ -60,7 +61,8 @@
         TB.innerHTML = rows.length ? rows.slice(page * per, page * per + per).map(x => '<tr class="' + (x.i === T.cur ? 'cur' : '') + '"><td class="n">' + (x.i + 1) + '</td><td class="t"><b>' + e2(x.t.title) + '</b><a class="u" href="https://youtu.be/' + e2(x.t.vid) + '" target="_blank" rel="noopener">youtu.be/' + e2(x.t.vid) + '</a></td><td class="a"><button class="btn sm" data-noic data-i="' + x.i + '" title="Play" aria-label="Play">\u25B6</button><button class="btn sm" data-noic data-ren="' + x.i + '" title="Edit name / link" aria-label="Edit">\u270E</button><button class="btn sm danger" data-noic data-del="' + x.i + '" title="Remove" aria-label="Remove">\u2715</button></td></tr>').join('') : '<tr><td colspan="3" class="mut">' + (T.list.length ? 'No tracks match.' : 'No saved tracks yet. Open TRACKS and press + ADD.') + '</td></tr>';
         PG.innerHTML = '<button class="btn sm" data-p="-1" data-noic ' + (page ? '' : 'disabled') + '>\u2039 PREV</button><span>' + (rows.length ? (page * per + 1) + '\u2013' + Math.min(rows.length, page * per + per) + ' of ' + rows.length : '0 tracks') + '</span><button class="btn sm" data-p="1" data-noic ' + (page < pages - 1 ? '' : 'disabled') + '>NEXT \u203A</button>';
       }
-      { const U = el.querySelector('#tkSUrl'), N = el.querySelector('#tkSName'), B = el.querySelector('#tkSAdd');
+      {
+        const U = el.querySelector('#tkSUrl'), N = el.querySelector('#tkSName'), B = el.querySelector('#tkSAdd');
         const add = async () => {
           const vid = typeof ytId === 'function' ? ytId(U.value) : null;
           if (!vid) { toast('That does not look like a YouTube link. Paste a youtu.be, watch?v= or shorts link.'); return; }
@@ -69,9 +71,11 @@
           T.list.push({ vid: vid, title: title || 'Track ' + (T.list.length + 1), t: Date.now() }); if (T.list.length === 1) T.cur = 0;
           U.value = ''; N.value = ''; B.disabled = false; save(); if (window.tkRender) tkRender(); page = 0; draw(); toast('Track added.');
         };
-        B.onclick = add; [U, N].forEach(x => { x.onkeydown = e => { if (e.key === 'Enter') add(); }; }); }
+        B.onclick = add;[U, N].forEach(x => { x.onkeydown = e => { if (e.key === 'Enter') add(); }; });
+      }
       PG.onclick = e => { const b = e.target.closest('[data-p]'); if (b && !b.disabled) { page += +b.dataset.p; draw(); } };
-      TB.onclick = tkListClick; window.tkSettingsRefresh = draw; draw(); }
+      TB.onclick = tkListClick; window.tkSettingsRefresh = draw; draw();
+    }
 
     /* ---- wiring ---- */
     const $$ = s => el.querySelector(s), U = AU();

@@ -53,7 +53,7 @@ PAGES.look = el => {
   const L = S.cfg.look, opt = (list, cur, fmt) => list.map(x => '<option value="' + x[0] + '"' + (String(x[0]) === String(cur) ? ' selected' : '') + '>' + esc(fmt ? fmt(x) : x[1]) + '</option>').join('');
   const gallery = () => {
     const q = parseTheme(S.cfg.theme), st = styleOf(q.style), md = S.cfg.mode || 'auto';
-    return palsFor(st.id).map(p => {
+    return PALS.map(p => {
       const id = resolveTheme(st.id, p[0], md), c = themeColors(id);
       const bgp = st.id === 'glass' ? 'radial-gradient(90px 70px at 20% 20%,' + c.b1 + ',transparent),radial-gradient(90px 70px at 85% 30%,' + c.b2 + ',transparent),radial-gradient(90px 70px at 60% 100%,' + c.b3 + ',transparent),' + c.bg : (LOOK_PREV[id] || c.bg);
       return '<button class="tcard sty-' + st.id + (q.pal === p[0] ? ' on' : '') + '" data-pal="' + p[0] + '" data-noic><div class="tprev" style="background:' + bgp + '"><div class="pc" style="background:' + (st.id === 'glass' ? 'rgba(255,255,255,.16)' : c.paper) + ';color:' + c.ink + '">Aa Sa Re Ga</div><span class="pill" style="background:' + c.hot + '">START</span></div><div class="tname">' + esc(p[1]) + '</div></button>';

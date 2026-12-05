@@ -13,7 +13,7 @@ window.ExEdit = {
     const missing = () => st.ex.filter(d0 => !list().some(e => e.name === d0.name));
     function draw() {
       const miss = missing();
-      node.innerHTML = '<div class="ts-h"><b>' + (pick ? esc(st.short) + ' EXERCISES' : 'EXERCISES · ' + esc(st.short)) + '</b><button type="button" class="btn sm hot" data-noic data-x="done">DONE</button></div>' +
+      node.innerHTML = '<div class="ts-h"><b>' + (pick ? esc(st.short) + ' EXERCISES' : 'EXERCISES · ' + esc(st.short)) + '</b><button type="button" class="btn sm hot x-done" data-noic data-x="done" aria-label="Done" title="Done">' + ic('check') + '</button></div>' +
         (pick ? '<p class="mut exe-sub">Tick the exercises for today\u2019s practice. Tap \u270E to change one.</p>' : '') + '<div class="exe-list">' + list().map(e => {
           const on = open.id === e.id;
           return '<div class="exe-it' + (on ? ' on' : '') + '"><div class="exe-top">' + (pick ? '<label class="exe-ck" aria-label="Include today"><input type="checkbox" data-pk="' + e.id + '"' + (pick.has(e.id) ? ' checked' : '') + '></label>' : '') + '<button type="button" class="exe-hd" data-noic data-x="tg" data-id="' + e.id + '"><b>' + esc(e.name) + '</b><small>' + secOf(e) + 's</small><span aria-hidden="true">' + (on ? '✕' : '✎') + '</span></button></div>' +

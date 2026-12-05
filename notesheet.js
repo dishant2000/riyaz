@@ -18,7 +18,7 @@ window.NoteSheet = (function () {
       '<div class="ns-rate" role="group" aria-label="Rating">' + [1, 2, 3, 4, 5].map(i => '<button type="button" data-noic data-ns="rate" data-v="' + i + '" class="' + (n.rating === i ? 'on' : '') + '" aria-pressed="' + (n.rating === i) + '">' + i + '</button>').join('') + '</div>' +
       '<div class="ns-chips">' + FEEL.map(f => '<button type="button" data-noic data-ns="chip" data-v="' + esc(f) + '" class="' + ((n.feel || '').toLowerCase().includes(f.toLowerCase()) ? 'on' : '') + '">' + esc(f) + '</button>').join('') + '</div>' +
       '<label class="ns-q"><span>FIX NEXT TIME</span><input data-ns="next" type="text" placeholder="One thing for tomorrow" value="' + esc(n.next) + '" maxlength="140"></label>' +
-      '<div class="ns-f"><small>Saved to today\'s notes</small><button class="btn sm hot" data-ns="done" type="button" data-noic>DONE \u2713</button></div>';
+      '<div class="ns-f"><small>Saved to today\'s notes</small><button class="btn sm hot x-done" data-ns="done" type="button" data-noic aria-label="Done" title="Done">' + ic('check') + '</button></div>';
   }
   function show(id) { const b = build(); paint(id); b.hidden = false; void b.offsetWidth; b.classList.add('on'); }
   function hide(refresh) {
