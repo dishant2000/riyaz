@@ -531,7 +531,8 @@ details.restore li{display:flex;gap:10px;align-items:center;justify-content:spac
 .btn.danger{background:var(--paper);color:var(--bad,#c0392b);border-color:var(--bad,#c0392b)}
 .al-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
 .al-actions .big{min-width:150px}
-.al-sec{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.al-sec{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.al-sec .btn.sm{min-width:36px;padding:0 10px}
 .al-groups{display:grid;gap:12px;margin:12px 0}
 .al-groups fieldset{border:1.5px solid var(--ink);border-radius:12px;padding:10px 12px;margin:0;min-width:0}
 .al-groups legend{font-family:var(--head);font-weight:800;letter-spacing:.05em;padding:0 8px;font-size:13px}
@@ -2972,9 +2973,8 @@ main.stagepg>#exBox{order:2}
 .ts-chips{flex-wrap:wrap;overflow:visible;gap:8px;flex:1;padding:0}
 .ts-chip{min-height:40px;padding:0 14px;font-size:12.5px;letter-spacing:.02em;text-transform:none;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .ts-gear{width:40px;height:40px;min-width:40px}
-.al-sec{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
-.al-sec .btn{width:100%;min-height:44px;margin:0;justify-content:center;white-space:nowrap;padding-left:8px;padding-right:8px}
-.al-actions>.al-sec{grid-template-columns:repeat(2,minmax(0,1fr))!important}.al-sec .btn{white-space:normal!important;line-height:1.15}
+.al-sec{display:flex!important;gap:8px;width:100%;margin-left:0}
+.al-sec .btn{min-height:44px;flex:1;justify-content:center}
 
 /* ===== v136: nothing jumps — slots for buttons/numbers that appear are reserved ===== */
 #bre[hidden]{display:inline-flex!important;visibility:hidden;pointer-events:none}

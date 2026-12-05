@@ -93,8 +93,8 @@ TOOLS.alankar = box => {
   const rangeOpts = (cur, from, to) => { const sc = THAATS[A.thaat][1]; let s = ''; for (let k = from; k <= to; k++) s += '<option value="' + k + '" ' + (+cur === k ? 'selected' : '') + '>' + esc(degLabel(k, sc)) + '</option>'; return s; };
   box.innerHTML =
     '<div class="al-actions"><button class="btn hot big" id="a-play">▶ PLAY</button><button class="btn hot" id="a-sur" title="New random alankar, then play">⚡ SURPRISE ME</button>' +
-    '<span class="al-sec"><button class="btn sm" id="a-rp" title="Random pattern numbers">🎲 RANDOM PATTERN</button><button class="btn sm" id="a-gen" title="Build the notation without playing">SHOW NOTATION</button><button class="btn sm" id="a-save">☆ SAVE THIS</button><button class="btn sm" id="a-mine" data-noic>★ MY SAVED <b id="a-cnt">0</b></button></span></div>' +
-    '<details class="al-saved" id="a-sv"><summary>★ MY SAVED ALANKARS <span class="tag" id="a-cnt2">0</span></summary><div class="saved" id="a-saved"></div></details>' +
+    '<span class="al-sec"><button class="btn sm" id="a-rp" title="Random pattern">🎲</button><button class="btn sm al-savebtn" id="a-save" title="Save this alankar">☆</button><button class="btn sm al-minebtn" id="a-mine" data-noic title="My saved alankars">★ <b id="a-cnt">0</b></button></span></div>' +
+    '<details class="al-saved" id="a-sv"><summary>MY SAVED ALANKARS <span class="tag" id="a-cnt2">0</span></summary><div class="saved" id="a-saved"></div></details>' +
     '<div class="al-thp" id="a-thp"></div><div class="info" id="a-info"></div><p class="al-tap">\u261D Tap a note to hear it, or hold and slide across them.</p><div class="notation" id="a-not"></div>' +
     '<div class="al-groups">' +
     '<fieldset><legend>1 · PATTERN</legend><div class="ctl">' +
@@ -223,7 +223,7 @@ TOOLS.alankar = box => {
   let _pt = 0;
   q('a-pat').oninput = e => { A.pat = e.target.value; save(); phint(); clearTimeout(_pt); _pt = setTimeout(() => { if (!playing && alive) { gen(); renderSaved(); } }, 300); };
   q('a-rp').onclick = () => { A.pat = randPattern(); if (!A.lockDir) A.dir = rnd(['asc', 'rev', 'desc', 'both', 'rev']); q('a-pat').value = A.pat; q('a-dir').value = A.dir; save(); gen(); };
-  q('a-gen').onclick = () => { gen(); };
+  // SHOW NOTATION button removed; gen() is called on every change
   // press a tile to hear it; keep the button down and slide across tiles to play them one after another (mouse or finger)
   { const nt = q('a-not'); let down = false, last = null, t0 = 0;
     const hit = t => { if (!t || t === last || !res || res.err || playing) return; const ev = res.events[+t.dataset.i]; if (!ev) return; last = t;
