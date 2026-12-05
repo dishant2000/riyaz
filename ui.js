@@ -474,8 +474,8 @@ PAGES.today = el => {
     '<h2>RIYAZ</h2><div class="stats" id="stats"></div>' +
     '<div class="row go-row"><button class="btn hot big" id="goBtn">START \u25B6</button><button class="btn" id="zenBtn" type="button">ZEN MODE</button><button class="btn" id="contBtn" type="button" hidden></button><button class="btn sm cont-x" id="contX" type="button" hidden title="This session is finished: stop offering CONTINUE" aria-label="Mark the paused session finished">Mark it finished \u2713</button><span id="goInfo" class="tag"></span></div><div class="sess-list" id="sessToday"></div></section>' +
     '<details class="box fold" id="planD"><summary><b>PLAN</b> <span id="planSum" class="mut"></span></summary><div id="plan"></div></details>' +
-    '<details class="box fold" id="heatD" open><summary><b>CALENDAR</b></summary><div id="heat"></div><div class="day-card" id="dayCard"></div></details>' +
-    '<details class="box fold" id="progD"><summary><b>PROGRESS</b> <span id="progSum" class="mut"></span></summary><div id="prog" class="prog"></div></details>';
+    '<details class="box fold" id="progD" open><summary><b>PROGRESS</b> <span id="progSum" class="mut"></span></summary><div id="prog" class="prog"></div></details>' +
+    '<details class="box fold" id="heatD" open><summary><b>CALENDAR</b></summary><div id="heat"></div><div class="day-card" id="dayCard"></div></details>';
 
   function drawStats() {
     let wk = 0; const d = new Date();
@@ -549,23 +549,30 @@ PAGES.today = el => {
     const nts = []; if (x) sessList(x).forEach(se => Object.keys(se.notes || {}).forEach(id => { const n = se.notes[id]; if (hasNote(n) && stageById(id)) nts.push('<div class="dn"><b>' + esc(stageById(id).short) + (n.rating ? ' \u00B7 ' + '\u2605'.repeat(n.rating) : '') + '</b> ' + esc([n.feel, n.improve, n.next].filter(Boolean).join(' \u2014 ')) + '</div>'); }));
     c.innerHTML = '<div class="sr-h"><b>' + new Date(sel + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase() + (sel === k ? ' \u00B7 TODAY' : '') + '</b><button class="btn sm hot" data-edit="1" data-noic>\u270E EDIT / ADD</button></div>' + sessRows(sel) + nts.join('');
   }
-  let hm = 0; /* months back from the current one */
+  let hm = 0; /* pages (screens of weeks) back from now */
+  /* GitHub-style year grid: one column per week, one row per weekday; tap a day to see it */
   function drawHeat() {
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    const first = new Date(today.getFullYear(), today.getMonth() - hm, 1), last = new Date(first.getFullYear(), first.getMonth() + 1, 0);
-    const cells = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => '<b class="hd">' + x + '</b>'), lead = (first.getDay() + 6) % 7;
-    for (let i = 0; i < lead; i++) cells.push('<b class="hd"></b>');
-    let tm = 0, days = 0;
-    for (let dn = 1; dn <= last.getDate(); dn++) {
-      const d = new Date(first.getFullYear(), first.getMonth(), dn), key = dkey(d), fut = d > today, x = S.days[key];
-      const m = Math.round(daySecs(key) / 60), on = dayActive(key), ns = x && x.sessions ? x.sessions.filter(se => Object.keys(se.secs || {}).length).length : 0;
-      if (on) days++; tm += m;
-      const lv = !on ? 0 : m >= 25 ? 4 : m >= 15 ? 3 : m >= 5 ? 2 : 1, a = [0, .3, .5, .75, 1][lv];
-      cells.push('<i ' + (fut ? '' : 'role="button" tabindex="0" data-k="' + key + '" ') + 'class="' + (fut ? 'fut ' : 'tap ') + (on ? 'act ' : '') + 'l' + lv + ' ' + (lv > 2 ? 'hi ' : '') + (key === k ? 'now ' : '') + (key === sel ? 'sel' : '') + '"' + (ns > 1 ? ' data-n="' + ns + '"' : '') + ' style="--a:' + a.toFixed(2) + '" title="' + key + ' \u00B7 ' + (on ? m + ' min' : 'no riyaz') + '">' + dn + '</i>');
+    const hh = $('#heat'), today = new Date(); today.setHours(0, 0, 0, 0);
+    const avail = Math.max(220, (hh.clientWidth || (hh.parentElement && hh.parentElement.clientWidth) || 340) - 36);
+    const W = Math.max(12, Math.min(53, Math.floor((avail - 14) / 15)));
+    const endW = new Date(today); endW.setDate(endW.getDate() + (6 - (today.getDay() + 6) % 7) - hm * W * 7); /* Sunday that closes the last column */
+    const start = new Date(endW); start.setDate(start.getDate() - W * 7 + 1);
+    const cells = [], mons = []; let tm = 0, days = 0, lastMon = -1;
+    for (let w = 0; w < W; w++) {
+      for (let r = 0; r < 7; r++) {
+        const d = new Date(start); d.setDate(start.getDate() + w * 7 + r); const key = dkey(d), fut = d > today;
+        if (r === 0 && d.getMonth() !== lastMon && d.getDate() <= 7) { mons.push('<span style="grid-column:' + (w + 1) + '">' + d.toLocaleDateString('en-IN', { month: 'short' }) + '</span>'); lastMon = d.getMonth(); }
+        const m = Math.round(daySecs(key) / 60), on = !fut && dayActive(key); if (on) { days++; tm += m; }
+        const lv = !on ? 0 : m >= 25 ? 4 : m >= 15 ? 3 : m >= 5 ? 2 : 1;
+        cells.push('<i ' + (fut ? '' : 'role="button" tabindex="0" data-k="' + key + '" ') + 'class="gh l' + lv + (fut ? ' fut' : '') + (key === k ? ' now' : '') + (key === sel ? ' sel' : '') + '" title="' + d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }) + ' \u00B7 ' + (on ? m + ' min' : 'no riyaz') + '"></i>');
+      }
     }
-    $('#heat').innerHTML = '<div class="cal-h"><button class="btn sm" data-mo="1" data-noic aria-label="Previous month">\u2039</button><b>' + first.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }).toUpperCase() + '</b><button class="btn sm" data-mo="-1" data-noic aria-label="Next month"' + (hm === 0 ? ' disabled' : '') + '>\u203A</button></div>' +
-      '<div class="heat">' + cells.join('') + '</div><div class="cal-s"><span>' + days + (days === 1 ? ' day' : ' days') + '</span><span>' + tm + ' min</span></div>';
-    const hh = $('#heat'); hh.onclick = e => { const mo = e.target.closest('[data-mo]'); if (mo && !mo.disabled) { hm = Math.max(0, hm + +mo.dataset.mo); drawHeat(); return; } const c = e.target.closest('[data-k]'); if (c) { sel = c.dataset.k; hh.querySelectorAll('.sel').forEach(n => n.classList.remove('sel')); c.classList.add('sel'); drawDay(); } };
+    const rng = start.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ' \u2013 ' + (endW > today ? 'today' : endW.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }));
+    hh.innerHTML = '<div class="cal-h"><button class="btn sm" data-mo="1" data-noic aria-label="Earlier">\u2039</button><b>' + rng + '</b><button class="btn sm" data-mo="-1" data-noic aria-label="Later"' + (hm === 0 ? ' disabled' : '') + '>\u203A</button></div>' +
+      '<div class="ghw"><div class="ghm" style="grid-template-columns:repeat(' + W + ',12px)">' + mons.join('') + '</div><div class="ghd"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div>' +
+      '<div class="ghg" style="grid-template-columns:repeat(' + W + ',12px)">' + cells.join('') + '</div></div>' +
+      '<div class="cal-s"><span>' + days + (days === 1 ? ' day' : ' days') + ' \u00B7 ' + tm + ' min</span><span class="ghl">Less <i class="gh l0"></i><i class="gh l1"></i><i class="gh l2"></i><i class="gh l3"></i><i class="gh l4"></i> More</span></div>';
+    hh.onclick = e => { const mo = e.target.closest('[data-mo]'); if (mo && !mo.disabled) { hm = Math.max(0, hm + +mo.dataset.mo); drawHeat(); return; } const c = e.target.closest('[data-k]'); if (c) { sel = c.dataset.k; hh.querySelectorAll('.sel').forEach(n => n.classList.remove('sel')); c.classList.add('sel'); drawDay(); } };
     hh.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { const c = e.target.closest('[data-k]'); if (c) { e.preventDefault(); c.click(); } } };
   }
   function dayEdit(key) { DaySheet.open(key); }
