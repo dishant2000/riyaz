@@ -3539,9 +3539,10 @@ body:has(#dock.open)::after{content:"";position:fixed;inset:0;z-index:45;backgro
 /* v166: tall fader knobs (Studio) get room so they never sit on the label */
 html[data-style="studio"] input[type=range]{margin-top:14px!important;margin-bottom:12px!important}
 #a-not{touch-action:none;user-select:none;-webkit-user-select:none;overflow:auto;scrollbar-width:none}#a-not::-webkit-scrollbar{display:none}#a-not .nt{cursor:pointer}
-.al-not-wrap{position:relative}
-.al-scroll-track{position:absolute;right:2px;top:6px;bottom:6px;width:4px;background:rgba(128,128,128,.15);border-radius:99px;z-index:2}
-.al-scroll-thumb{position:absolute;left:0;right:0;top:0;min-height:28px;background:var(--line,rgba(128,128,128,.5));border-radius:99px;cursor:grab;touch-action:none}
+.al-not-wrap{position:relative;padding-right:28px}
+.al-scroll-track{position:absolute;right:0;top:0;bottom:0;width:24px;background:rgba(128,128,128,.1);border-radius:0 8px 8px 0;z-index:2;display:flex;align-items:flex-start}
+.al-scroll-thumb{position:absolute;left:4px;right:4px;top:0;min-height:44px;background:var(--line,rgba(128,128,128,.45));border-radius:99px;cursor:grab;touch-action:none;transition:background .15s}
+.al-scroll-thumb:active{background:var(--hot,#e05);cursor:grabbing}
 /* v168: Studio sheets and popups keep the hardware look: small square-ish corners everywhere */
 html[data-style="studio"] .ts-sheet,html[data-style="studio"] .dlg,html[data-style="studio"] .ts-sheet :is(.al-phint,details,fieldset,.btn,.chip,.info,.box,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]),select),html[data-style="studio"] .dlg :is(.btn,.chip,details,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,.sesc){border-radius:4px!important}
 html[data-style="studio"] :is(.sr,.pbar,.gcard,.al-saved,.fb,.sgp,.st-i,.rt-wrap,.gstep,.sg-more input,.nb-tabs,.pacer,.mstat,.rb-menu button){border-radius:4px!important}
