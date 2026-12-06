@@ -2204,7 +2204,7 @@ html[data-style="studio"] .ns-chips button.on{background:#e9e9ea;color:#17191b}
 /* v101 tool settings: chips on the page, one dialog (bottom sheet on phones, centred card on desktop) */
 .ts-bar{display:flex;align-items:center;gap:8px;margin:0 0 12px}
 .ts-gear{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line,rgba(128,128,128,.5));background:transparent;color:inherit;font-size:18px;cursor:pointer}
-.ts-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0;padding:2px 0}.ts-chips::-webkit-scrollbar{display:none}
+.ts-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1;padding:2px 0;touch-action:pan-x;-webkit-overflow-scrolling:touch}.ts-chips::-webkit-scrollbar{display:none}
 .ts-chip{flex:none;min-height:36px;white-space:nowrap}
 .ts-sheet .ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;align-items:end}
 .ts-sheet .ctl>label.chkl,.ts-sheet .ctl>.al-phint,.ts-sheet .ctl>label:has(input[type=text]),.ts-sheet .ctl>label:has(#a-lib),.ts-sheet .ctl>label.tempo,.ts-sheet .ctl>label:has(#a-thaat){grid-column:1/-1}
@@ -2975,8 +2975,8 @@ main.stagepg>#exBox{order:2}
 
 /* ===== v134: tool setting pills — all visible, tidy, thumb-sized ===== */
 .ts-bar{align-items:flex-start;gap:10px}
-.ts-chips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:8px;flex:1;padding:2px 0}.ts-chips::-webkit-scrollbar{display:none}
-.ts-chip{min-height:40px;padding:0 14px;font-size:12.5px;letter-spacing:.02em;text-transform:none;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ts-chips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x;scrollbar-width:none;gap:8px;flex:1;padding:2px 0}.ts-chips::-webkit-scrollbar{display:none}
+.ts-chip{min-height:40px;padding:0 14px;font-size:12.5px;letter-spacing:.02em;text-transform:none;font-weight:600;flex:none;white-space:nowrap}
 .ts-gear{width:40px;height:40px;min-width:40px}
 .al-sec{display:flex!important;gap:8px;width:100%;margin-left:0}
 .al-sec .btn{min-height:44px;flex:1;justify-content:center}
