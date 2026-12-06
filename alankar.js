@@ -95,7 +95,7 @@ TOOLS.alankar = box => {
     '<div class="al-actions"><button class="btn hot big" id="a-play">▶ PLAY</button><button class="btn hot" id="a-sur" title="New random alankar, then play">⚡ SURPRISE ME</button>' +
     '<span class="al-sec"><button class="btn sm" id="a-rp" title="Random pattern">🎲</button><button class="btn sm al-savebtn" id="a-save" title="Save this alankar">☆</button><button class="btn sm al-minebtn" id="a-mine" data-noic title="My saved alankars">★ <b id="a-cnt">0</b></button></span></div>' +
     '<details class="al-saved" id="a-sv"><summary>MY SAVED ALANKARS <span class="tag" id="a-cnt2">0</span></summary><div class="saved" id="a-saved"></div></details>' +
-    '<div class="al-thp" id="a-thp"></div><div class="info" id="a-info"></div><p class="al-tap">\u261D Tap a note to hear it, or hold and slide across them.</p><div class="notation" id="a-not"></div>' +
+    '<div class="al-thp" id="a-thp"></div><div class="info" id="a-info"></div><p class="al-tap">\u261D Tap a note to hear it, or hold and slide across them.</p><div class="al-not-wrap"><div class="notation" id="a-not"></div><div class="al-scroll-track"><div class="al-scroll-thumb" id="a-sthumb"></div></div></div>' +
     '<div class="al-groups">' +
     '<fieldset><legend>1 · PATTERN</legend><div class="ctl">' +
     '<label>THAAT / SCALE<select id="a-thaat">' + optObj(THAATS, A.thaat, v => v[0]) + '</select><small class="al-thn" id="a-thn"></small></label>' +
@@ -147,12 +147,28 @@ TOOLS.alankar = box => {
     q('a-info').textContent = 'PATTERN ' + A.pat + ' · ' + DIRS[A.dir] + ' · RHYTHM ' + (A.rhythm === 'mix' ? 'MIX' : RHY[A.rhythm][0]) + ' · ' + DYNS[A.dyn] + ' · ' + res.events.length + ' NOTES · ' + res.total.toFixed(1) + ' BEATS · ' + fmt(sec) + ' @ ' + A.bpm + ' BPM';
   }
   function chip(e) { return '<span class="nt" title="Tap to hear this note" data-i="' + e.i + '" style="min-width:' + (30 + e.dur * 28) + 'px"><b>' + esc(e.label) + '</b><i>' + durTxt(e.dur) + '</i><u>' + e.dyn + '</u></span>'; }
+  function syncThumb() {
+    const nt = q('a-not'), th = q('a-sthumb'); if (!nt || !th) return;
+    const ratio = nt.scrollHeight > nt.clientHeight ? nt.clientHeight / nt.scrollHeight : 1;
+    const track = nt.parentElement ? nt.parentElement.querySelector('.al-scroll-track') : null;
+    if (track) track.style.display = ratio >= 1 ? 'none' : '';
+    if (ratio >= 1) return;
+    th.style.height = Math.max(28, ratio * (nt.clientHeight - 12)) + 'px';
+    th.style.top = (nt.scrollTop / nt.scrollHeight * (nt.clientHeight - 12)) + 'px';
+  }
   function gen() {
     res = composeAl(A); info();
     if (res.err) { q('a-not').innerHTML = ''; return false; }
     q('a-not').innerHTML = res.groups.map(g => '<div class="grp">' + g.notes.map(chip).join('') + '</div>').join('') + (res.endEv ? '<div class="grp">' + chip(res.endEv) + '</div>' : '');
-    return true;
+    setTimeout(syncThumb, 50); return true;
   }
+  { const nt = q('a-not'), th = q('a-sthumb'); if (nt && th) {
+    nt.addEventListener('scroll', syncThumb);
+    let dy0, st0;
+    th.addEventListener('pointerdown', e => { dy0 = e.clientY; st0 = nt.scrollTop; th.setPointerCapture(e.pointerId); e.preventDefault(); });
+    th.addEventListener('pointermove', e => { if (dy0 == null) return; const ratio = nt.scrollHeight / nt.clientHeight; nt.scrollTop = st0 + (e.clientY - dy0) * ratio; syncThumb(); });
+    th.addEventListener('pointerup', () => { dy0 = null; });
+  } }
   function highlight(e) {
     $$('.nt.on', box).forEach(n => n.classList.remove('on'));
     const el = box.querySelector('.nt[data-i="' + e.i + '"]'); if (el) { el.classList.add('on'); const c = q('a-not'); const r = el.getBoundingClientRect(), cr = c.getBoundingClientRect(); if (r.bottom > cr.bottom || r.top < cr.top) el.scrollIntoView({ block: 'nearest' }); }
