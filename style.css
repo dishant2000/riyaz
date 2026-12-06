@@ -132,7 +132,7 @@ canvas.trace{width:100%;height:160px;border:4px solid var(--ink);background:var(
 .ctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 14px;margin:8px 0}
 .ctl label{font-weight:700;display:block}
 .ctl select,.ctl input[type=text],.ctl input[type=number]{display:block;width:100%;margin-top:3px}
-.notation{border:4px solid var(--ink);padding:10px;background:var(--bg);display:flex;flex-wrap:wrap;gap:12px 14px;max-height:420px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line,rgba(128,128,128,.4)) transparent}
+.notation{border:4px solid var(--ink);padding:10px;background:var(--bg);display:flex;flex-wrap:wrap;gap:12px 14px;max-height:200px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line,rgba(128,128,128,.4)) transparent}
 .notation::-webkit-scrollbar{width:4px}
 .notation::-webkit-scrollbar-thumb{background:var(--line,rgba(128,128,128,.4));border-radius:99px}
 .grp{display:flex;gap:3px;border-bottom:5px solid var(--ink);padding-bottom:2px}
@@ -332,7 +332,7 @@ ul.credits{padding-left:18px}ul.credits li{margin:6px 0}
   table.plan tr{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;border-bottom:1px dashed var(--line);padding:8px 0}
   table.plan td{border:0;padding:0;width:auto}
   .days{grid-template-columns:1fr}
-  .notation{max-height:300px}
+  .notation{max-height:200px}
   .gstep{padding:10px}
   .gn{width:34px;height:34px}
 }
