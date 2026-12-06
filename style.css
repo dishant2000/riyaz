@@ -2975,7 +2975,7 @@ main.stagepg>#exBox{order:2}
 
 /* ===== v134: tool setting pills — all visible, tidy, thumb-sized ===== */
 .ts-bar{align-items:flex-start;gap:10px}
-.ts-chips{flex-wrap:wrap;overflow:visible;gap:8px;flex:1;padding:0}
+.ts-chips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:8px;flex:1;padding:2px 0}.ts-chips::-webkit-scrollbar{display:none}
 .ts-chip{min-height:40px;padding:0 14px;font-size:12.5px;letter-spacing:.02em;text-transform:none;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .ts-gear{width:40px;height:40px;min-width:40px}
 .al-sec{display:flex!important;gap:8px;width:100%;margin-left:0}

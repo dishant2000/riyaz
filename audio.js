@@ -189,10 +189,11 @@ function pluck(f, t, out) {
   const o1 = a.createOscillator(), o2 = a.createOscillator(), g = a.createGain(), lp = a.createBiquadFilter();
   const o3 = a.createOscillator(); o3.type = 'triangle'; o3.frequency.value = f * 2; const g3 = a.createGain(); g3.gain.value = 0.35; o3.connect(g3); g3.connect(lp);
   o1.type = o2.type = 'sawtooth'; o1.frequency.value = f; o2.frequency.value = f; o2.detune.value = 5; o1.detune.value = -3;
-  lp.type = 'lowpass'; lp.Q.value = 3.5;
-  lp.frequency.setValueAtTime(f * 9, t); lp.frequency.exponentialRampToValueAtTime(f * 2.2, t + 2.5);
+  lp.type = 'lowpass'; lp.Q.value = 2.2;
+  lp.frequency.setValueAtTime(f * 5, t); lp.frequency.exponentialRampToValueAtTime(f * 2.0, t + 2.5);
+  const hs2 = a.createBiquadFilter(); hs2.type = 'highshelf'; hs2.frequency.value = 3500; hs2.gain.value = -9;
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.2, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 5.5);
-  o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(out);
+  o1.connect(lp); o2.connect(lp); lp.connect(hs2); hs2.connect(g); g.connect(out);
   o1.start(t); o2.start(t); o3.start(t); o1.stop(t + 5.6); o2.stop(t + 5.6); o3.stop(t + 5.6);
 }
 function droneTick() {
@@ -258,7 +259,10 @@ function tanpuraRealStart(gen) {
   const a = ac(), list = TPR.bufs[S.cfg.drone.tune] || TPR.bufs.Pa, sa = S.cfg.sa;
   let best = list[0]; for (const x of list) if (Math.abs(x.m - sa) < Math.abs(best.m - sa)) best = x;
   const s = a.createBufferSource(); s.buffer = best.buf; s.loop = true; s.playbackRate.value = Math.pow(2, (sa - best.m) / 12);
-  const pg = a.createGain(); pg.gain.value = (S.cfg.drone.tune === 'Ma' ? 0.5 : 1.4); const hs = a.createBiquadFilter(); hs.type = 'highshelf'; hs.frequency.value = 3000; hs.gain.value = -4; s.connect(pg); pg.connect(hs); hs.connect(DR.gain); droneFadeIn(0.45); s.start(); DR.src = s; DR.rootSa = sa; DR.on = true; syncDock();
+  const pg = a.createGain(); pg.gain.value = (S.cfg.drone.tune === 'Ma' ? 0.5 : 1.4);
+  const hs = a.createBiquadFilter(); hs.type = 'highshelf'; hs.frequency.value = 2800; hs.gain.value = -9;
+  const hs2 = a.createBiquadFilter(); hs2.type = 'highshelf'; hs2.frequency.value = 6000; hs2.gain.value = -6;
+  s.connect(pg); pg.connect(hs); hs.connect(hs2); hs2.connect(DR.gain); droneFadeIn(0.45); s.start(); DR.src = s; DR.rootSa = sa; DR.on = true; syncDock();
 }
 /* ---- ambient drone: warm synthesized pads (no loops, so no pulsing) as a Sa-Pa-Sa chord with slow movement + soft reverb ---- */
 const AMB = { warm: 'WARM PAD', choir: 'AAH CHOIR', strings: 'STRING PAD', organ: 'ORGAN DRONE', halo: 'HALO PAD', reedorgan: 'SHRUTI BOX' };

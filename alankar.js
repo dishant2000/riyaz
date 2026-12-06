@@ -87,7 +87,7 @@ function composeAl(o) {
 }
 
 TOOLS.alankar = box => {
-  const A = S.alank; if (!A.dirBoth) { A.dirBoth = 1; if (A.dir === 'asc') A.dir = 'both'; } if (A.link == null) A.link = false; if (A.link || !A.bpm) A.bpm = S.cfg.metro.bpm; let res = null, playing = false, alive = true;
+  const A = S.alank; if (!A.dirBoth) { A.dirBoth = 1; if (A.dir === 'asc') A.dir = 'both'; } if (A.link == null) A.link = false; if (A.link || !A.bpm) A.bpm = S.cfg.metro.bpm; if (A.loop == null) A.loop = true; if (!A.groups) A.groups = 3; let res = null, playing = false, alive = true;
   const degLabel = (k, sc) => { const oct = Math.floor(k / 7), r = ((k % 7) + 7) % 7; return (oct < 0 ? '.' : '') + SW[sc[r]].n + (oct > 0 ? "'".repeat(oct) : '') + '  (' + k + ')'; };
   const optObj = (o, cur, pick) => Object.keys(o).map(k => '<option value="' + k + '" ' + (String(cur) === k ? 'selected' : '') + '>' + esc(pick ? pick(o[k]) : o[k]) + '</option>').join('');
   const rangeOpts = (cur, from, to) => { const sc = THAATS[A.thaat][1]; let s = ''; for (let k = from; k <= to; k++) s += '<option value="' + k + '" ' + (+cur === k ? 'selected' : '') + '>' + esc(degLabel(k, sc)) + '</option>'; return s; };
@@ -104,6 +104,7 @@ TOOLS.alankar = box => {
     '<div class="al-phint" id="a-phint" aria-live="polite"></div>' +
     '<label>PATTERN LIBRARY<select id="a-lib"><option value="">— choose —</option>' + PAT_LIB.map(p => '<option>' + p + '</option>').join('') + '</select></label>' +
     '<label>DIRECTION<select id="a-dir">' + optObj(DIRS, A.dir) + '</select></label>' +
+    '<label>ROUNDS (how many octave groups)<select id="a-groups">' + [1,2,3,4,5].map(n => '<option value="' + n + '"' + (+A.groups === n ? ' selected' : '') + '>' + n + (n === 1 ? ' round (Sa to Pa)' : n === 3 ? ' rounds (default · 2 octaves)' : ' rounds') + '</option>').join('') + '</select></label>' +
     '<label class="chkl"><input type="checkbox" id="a-lockdir" ' + (A.lockDir ? 'checked' : '') + '><span>KEEP MY DIRECTION<small>RANDOM PATTERN / SURPRISE ME will not change it.</small></span></label></div></fieldset>' +
     '<details class="al-more" id="a-more"' + (A.more ? ' open' : '') + '><summary><span class="am-t">\u2699 FEEL &amp; PLAYBACK</span><span class="am-s" id="a-ms"></span></summary>' +
     '<fieldset><legend>2 · FEEL</legend><div class="ctl">' +
@@ -174,7 +175,7 @@ TOOLS.alankar = box => {
   const restoreMet = () => { if (prevBpm != null) { S.cfg.metro.bpm = prevBpm; const mb = $('#metBpm'); if (mb) mb.value = prevBpm; prevBpm = null; save(); beatNote(); } };
   function stop() { restoreMet(); playing = false; plStop(); $$('.nt.on', box).forEach(n => n.classList.remove('on')); setBtns(); }
   function syncUI() {
-    q('a-lockdir').checked = !!A.lockDir; q('a-thaat').value = A.thaat; fillRange(); q('a-pat').value = A.pat; q('a-dir').value = A.dir; q('a-rhythm').value = A.rhythm; q('a-dyn').value = A.dyn; q('a-rest').value = A.rest;
+    q('a-lockdir').checked = !!A.lockDir; q('a-thaat').value = A.thaat; fillRange(); q('a-pat').value = A.pat; q('a-dir').value = A.dir; if (q('a-groups')) q('a-groups').value = A.groups; q('a-rhythm').value = A.rhythm; q('a-dyn').value = A.dyn; q('a-rest').value = A.rest;
     q('a-bpm').value = A.bpm; q('a-bpmv').textContent = A.bpm; phint(); renderSaved(); moreSum();
   }
   function randomize() {
@@ -211,7 +212,7 @@ TOOLS.alankar = box => {
     else if (id === 'a-pat') A.pat = t.value;
     else if (id === 'a-lib') { if (t.value) { A.pat = t.value; q('a-pat').value = t.value; t.value = ''; } }
     else if (id === 'a-dir') A.dir = t.value; else if (id === 'a-rhythm') A.rhythm = t.value; else if (id === 'a-dyn') A.dyn = t.value; else if (id === 'a-rest') A.rest = t.value;
-    else if (id === 'a-loop') A.loop = t.checked; else if (id === 'a-gap') A.gap = +t.value; else if (id === 'a-auto') A.auto = t.checked; else if (id === 'a-hold') A.hold = t.checked;
+    else if (id === 'a-loop') A.loop = t.checked; else if (id === 'a-gap') A.gap = +t.value; else if (id === 'a-auto') A.auto = t.checked; else if (id === 'a-hold') A.hold = t.checked; else if (id === 'a-groups') { A.groups = +t.value; A.hi = A.lo + A.groups * 7; fillRange(); }
     save(); phint(); renderSaved(); moreSum(); if (playing) info(); else gen();
   };
   q('a-bpm').oninput = e => { num('bpm', e.target); if (A.link) { S.cfg.metro.bpm = A.bpm; const mb = $('#metBpm'); if (mb) mb.value = A.bpm; } else if (MT.on && playing) { S.cfg.metro.bpm = A.bpm; const mb = $('#metBpm'); if (mb) mb.value = A.bpm; } q('a-bpmv').textContent = A.bpm; info(); beatNote(); moreSum(); tnote(); };
