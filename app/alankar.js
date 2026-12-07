@@ -27,11 +27,13 @@ function parsePat(txt) {
   const n = (String(txt).match(/-?\d+/g) || []).map(Number).filter(x => x !== 0).map(x => x > 0 ? x - 1 : x);
   return n.length >= 2 ? n : null;
 }
-function randPattern() {
-  const L = rnd([3, 3, 4, 4, 5]); const o = [0]; let cur = 0, guard = 0;
-  while (o.length < L && guard++ < 200) {
+function randPattern(len) {
+  const L = (+len >= 2 && +len <= 8) ? +len : rnd([3, 3, 4, 4, 5]);
+  const maxHi = Math.max(4, L);
+  const o = [0]; let cur = 0, guard = 0;
+  while (o.length < L && guard++ < 250) {
     const nx = cur + rnd([-2, -1, 1, 1, 2, 2]);
-    if (nx < -1 || nx > 4 || nx === cur) continue;
+    if (nx < -1 || nx > maxHi || nx === cur) continue;
     o.push(nx); cur = nx;
   }
   const m = Math.min.apply(null, o); return o.map(x => x - m + 1).join(' ');
@@ -103,6 +105,7 @@ TOOLS.alankar = box => {
     '<label>PATTERN<input type="text" id="a-pat" placeholder="1 2 3  (1 = start note)" value="' + esc(A.pat) + '" inputmode="text" autocomplete="off"></label>' +
     '<div class="al-phint" id="a-phint" aria-live="polite"></div>' +
     '<label>PATTERN LIBRARY<select id="a-lib"><option value="">— choose —</option>' + PAT_LIB.map(p => '<option>' + p + '</option>').join('') + '</select></label>' +
+    '<label>RANDOM PATTERN LENGTH<select id="a-plen">' + [[0,'Random (3–5 notes)'],[3,'3 notes'],[4,'4 notes'],[5,'5 notes'],[6,'6 notes'],[7,'7 notes'],[8,'8 notes']].map(x => '<option value="' + x[0] + '"' + ((+A.patLen || 0) === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' +
     '<label>DIRECTION<select id="a-dir">' + optObj(DIRS, A.dir) + '</select></label>' +
     '<label>ROUNDS (how many octave groups)<select id="a-groups">' + [1,2,3,4,5].map(n => '<option value="' + n + '"' + (+A.groups === n ? ' selected' : '') + '>' + n + (n === 1 ? ' round (Sa to Pa)' : n === 3 ? ' rounds (default · 2 octaves)' : ' rounds') + '</option>').join('') + '</select></label>' +
     '<label class="chkl"><input type="checkbox" id="a-lockdir" ' + (A.lockDir ? 'checked' : '') + '><span>KEEP MY DIRECTION<small>RANDOM PATTERN / SURPRISE ME will not change it.</small></span></label></div></fieldset>' +
@@ -195,7 +198,7 @@ TOOLS.alankar = box => {
     q('a-bpm').value = A.bpm; q('a-bpmv').textContent = A.bpm; phint(); renderSaved(); moreSum();
   }
   function randomize() {
-    A.pat = randPattern(); if (!A.lockDir) A.dir = rnd(['asc', 'rev', 'desc', 'both', 'rev']); A.rhythm = rnd(['mix', 'mix'].concat(Object.keys(RHY))); A.dyn = rnd(Object.keys(DYNS)); A.rest = rnd(['0', '0', '0.5', '1']);
+    A.pat = randPattern(A.patLen); if (!A.lockDir) A.dir = rnd(['asc', 'rev', 'desc', 'both', 'rev']); A.rhythm = rnd(['mix', 'mix'].concat(Object.keys(RHY))); A.dyn = rnd(Object.keys(DYNS)); A.rest = rnd(['0', '0', '0.5', '1']);
     save(); syncUI();
   }
   const savedName = x => x.pat + ' \u00B7 ' + DIRS[x.dir].split(' ')[0] + ' \u00B7 ' + (x.rhythm === 'mix' ? 'MIX' : RHY[x.rhythm][0].split(' ')[0]) + ' \u00B7 ' + x.bpm + ' BPM';
@@ -226,6 +229,7 @@ TOOLS.alankar = box => {
     else if (id === 'a-lo') { A.lo = +t.value; if (A.hi <= A.lo) { A.hi = A.lo + 7; } fillRange(); }
     else if (id === 'a-hi') { A.hi = +t.value; if (A.lo >= A.hi) { A.lo = A.hi - 7; } fillRange(); }
     else if (id === 'a-pat') A.pat = t.value;
+    else if (id === 'a-plen') A.patLen = +t.value || 0;
     else if (id === 'a-lib') { if (t.value) { A.pat = t.value; q('a-pat').value = t.value; t.value = ''; } }
     else if (id === 'a-dir') A.dir = t.value; else if (id === 'a-rhythm') A.rhythm = t.value; else if (id === 'a-dyn') A.dyn = t.value; else if (id === 'a-rest') A.rest = t.value;
     else if (id === 'a-loop') A.loop = t.checked; else if (id === 'a-gap') A.gap = +t.value; else if (id === 'a-auto') A.auto = t.checked; else if (id === 'a-hold') A.hold = t.checked; else if (id === 'a-groups') { A.groups = +t.value; A.hi = A.lo + A.groups * 7; fillRange(); }
@@ -239,7 +243,7 @@ TOOLS.alankar = box => {
   q('a-lockdir').onchange = e => { A.lockDir = e.target.checked; save(); };
   let _pt = 0;
   q('a-pat').oninput = e => { A.pat = e.target.value; save(); phint(); clearTimeout(_pt); _pt = setTimeout(() => { if (!playing && alive) { gen(); renderSaved(); } }, 300); };
-  q('a-rp').onclick = () => { A.pat = randPattern(); if (!A.lockDir) A.dir = rnd(['asc', 'rev', 'desc', 'both', 'rev']); q('a-pat').value = A.pat; q('a-dir').value = A.dir; save(); gen(); };
+  q('a-rp').onclick = () => { A.pat = randPattern(A.patLen); if (!A.lockDir) A.dir = rnd(['asc', 'rev', 'desc', 'both', 'rev']); q('a-pat').value = A.pat; q('a-dir').value = A.dir; save(); gen(); };
   // SHOW NOTATION button removed; gen() is called on every change
   // press a tile to hear it; keep the button down and slide across tiles to play them one after another (mouse or finger)
   { const nt = q('a-not'); let down = false, last = null, t0 = 0;

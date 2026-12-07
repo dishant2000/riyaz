@@ -31,6 +31,7 @@ function foldBoxes(root) {
 function setTab(id, push) {
   if (id === 'data') id = 'settings';
   if (!PAGES[id]) id = 'today';
+  stageTimerStop(true);
   if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
   if (window.ToolSheet) ToolSheet.clear();
   TAB = id;
@@ -756,6 +757,21 @@ function noteBlock(box, st) {
     const b = e.target.closest('[data-rate]'); if (!b) return; n.rating = n.rating === +b.dataset.rate ? 0 : +b.dataset.rate; sessSync(d); save(); noteBlock(box, st);
   };
 }
+const StageTimer = { id: null, iv: null, at: 0 };
+function stageTimerStop(silent) {
+  if (!StageTimer.iv) return;
+  clearInterval(StageTimer.iv); StageTimer.iv = null;
+  const s = Math.floor((Date.now() - StageTimer.at) / 1000);
+  const id = StageTimer.id;
+  StageTimer.id = null; StageTimer.at = 0;
+  if (s > 0 && id) logSecs(id, s);
+  const btn = $('#stTimerBtn'), hd = $('#hdLog');
+  if (btn) { btn.textContent = '\u25B6 TIMER'; btn.classList.remove('on'); }
+  if (hd && id) hd.textContent = fmt(D().secs[id] || 0);
+  if (!silent && s >= 5) toast('+' + fmt(s) + ' saved to Today');
+}
+window.addEventListener('beforeunload', () => stageTimerStop(true));
+
 function stagePage(el, st) {
   const isLearn = st.id === 'learn';
   if (isLearn) {
@@ -771,7 +787,7 @@ function stagePage(el, st) {
   el.innerHTML =
     '<section class="box hero head"><div class="kicker">STEP ' + st.n + ' / ' + riyazCount + '</div><h2>' + esc(st.short) + '</h2>' +
     '<div class="stats"><div><b>' + (r && r.on ? r.min : 0) + '</b><span>PLAN MIN</span></div><div><b id="hdLog">' + fmt(d.secs[st.id] || 0) + '</b><span>TODAY</span></div></div>' +
-    '<div class="row"><button class="btn hot" id="doneBtn"></button></div></section>' +
+    '<div class="row"><button class="btn hot" id="doneBtn"></button><button class="btn" id="stTimerBtn" type="button" data-noic>\u25B6 TIMER</button></div></section>' +
     '<section class="box" id="toolBox"></section>' +
     (st.id === 'sovt' || st.id === 'song' ? '' : '<section class="ex-fold" id="exBox"><button class="ex-open" id="exOpen" aria-expanded="false" data-noic></button><div class="box" id="exIn" hidden></div></section>');
   { const eb = $('#exBox', el); if (eb) {   // your exercises for this stage: hidden until you open them
@@ -783,6 +799,24 @@ function stagePage(el, st) {
   const paint = () => { const x = !!D().done[st.id]; db.textContent = x ? '✔ AAJ HO GAYA' : '○ MARK DONE'; db.classList.toggle('on', x); };
   db.onclick = () => { const dd = D(); dd.done[st.id] = !dd.done[st.id]; save(); paint(); if (dd.done[st.id]) { db.classList.remove('pop'); void db.offsetWidth; db.classList.add('pop'); if (window.fxCelebrate) fxCelebrate(db); toast('Shabash! ' + st.short + ' done \u2714'); } };
   paint();
+  const stb = $('#stTimerBtn');
+  if (stb) {
+    if (Run.on) { stb.disabled = true; stb.textContent = 'IN ROUTINE'; }
+    stb.onclick = () => {
+      if (Run.on) return;
+      if (StageTimer.iv && StageTimer.id === st.id) { stageTimerStop(false); return; }
+      stageTimerStop(true);
+      StageTimer.id = st.id; StageTimer.at = Date.now();
+      stb.textContent = '\u25A0 STOP TIMER'; stb.classList.add('on');
+      StageTimer.iv = setInterval(() => {
+        if (!StageTimer.iv || StageTimer.id !== st.id) return;
+        const elap = Math.floor((Date.now() - StageTimer.at) / 1000);
+        if (elap >= 10) { logSecs(st.id, elap); StageTimer.at = Date.now(); }
+        const hd = $('#hdLog');
+        if (hd) hd.textContent = fmt((D().secs[st.id] || 0) + Math.floor((Date.now() - StageTimer.at) / 1000));
+      }, 1000);
+    };
+  }
   const tb = $('#toolBox'); tb.innerHTML = '<h3>TOOL</h3><div id="toolIn"></div>';
   el.classList.add('stagepg');
   const fn = TOOLS[st.id];

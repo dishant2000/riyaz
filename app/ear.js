@@ -20,7 +20,7 @@ TOOLS.ear = box => {
   const MODE_HELP = { find: 'Ek note bajega. Feel karo aur sahi sur chuno.', phrase: 'Chhota phrase sunke sahi order me sur chuno.', resolve: 'Tension wala sur sunke batao wo kahan resolve hoga.', sing: 'Target sur bina suney gao, phir mic se check karo.', pocket: 'Phone jeb me rakho. Note bajega, thodi der baad awaaz batayegi.' };
   const GROUPS = [['STABLE', ['stable', 'restful']], ['PULLING', ['pull']], ['KOMAL / TIVRA', ['komal', 'tivra']]];
   const saLbl = () => (typeof midiName === 'function' ? midiName(S.cfg.sa) + ' · ' + Math.round(midiHz(S.cfg.sa)) + 'Hz' : 'Sa');
-  box.innerHTML = '<div class="seg" id="e-modes" role="tablist"></div><p class="mut e-help" id="e-help"></p>' +
+  box.innerHTML = '<div class="lrn-tabs" id="e-modes" role="tablist"></div><p class="mut e-help" id="e-help"></p>' +
     '<div class="lrn-scale-note" style="margin-bottom:8px"><span>Scale (Sa): <b id="earSaLbl">' + esc(saLbl()) + '</b> · change in Audio Settings</span><button type="button" class="btn sm lrn-sa-btn" id="earGoAudio" data-noic>⚙ Scale</button></div>' +
     '<details class="e-set" id="e-det"><summary><span>NOTES</span><b id="e-sum"></b></summary><div class="e-lvrow"><select id="e-lvsel" aria-label="Level"></select></div><div class="chips" id="e-set"></div></details>' +
     '<div id="e-body"></div><details class="e-stats"><summary>ACCURACY &amp; STATS</summary><div id="e-stats"></div></details>';
@@ -37,7 +37,7 @@ TOOLS.ear = box => {
   const stat = s => E.stats[s] || (E.stats[s] = { c: 0, t: 0 });
 
   function drawTop() {
-    $('#e-modes', box).innerHTML = MODES.map(m => '<button class="btn ' + (E.mode === m[0] ? 'on' : '') + '" data-mode="' + m[0] + '" role="tab" data-noic aria-label="' + m[1] + '">' + ic(MIC[m[0]]) + '<span class="lb">' + m[1] + '</span></button>').join('');
+    $('#e-modes', box).innerHTML = MODES.map(m => '<button class="lrn-tab ' + (E.mode === m[0] ? 'on' : '') + '" data-mode="' + m[0] + '" role="tab" data-noic aria-label="' + m[1] + '">' + ic(MIC[m[0]]) + '<span class="lb">' + m[1] + '</span></button>').join('');
     $('#e-help', box).textContent = MODE_HELP[E.mode] || '';
     const cur = LEVELS.findIndex(l => l[1].length === E.set.length && l[1].every(s => E.set.indexOf(s) >= 0));
     $('#e-lvsel', box).innerHTML = LEVELS.map((l, i) => '<option value="' + i + '"' + (i === cur ? ' selected' : '') + '>' + l[0] + '</option>').join('') + (cur < 0 ? '<option selected value="-1">Custom</option>' : '');
@@ -74,7 +74,7 @@ TOOLS.ear = box => {
     E.mode = m; save(); plStop(); pkStop();
     if (meterClean) { meterClean(); meterClean = null; }
     st.cur = null; st.locked = false; st.phrase = []; st.ans = []; st.done = false;
-    drawTop(); const nd = $('#e-det', box); if (nd) { if (!keepOpen) nd.open = m === 'pocket'; const sm = nd.querySelector('summary span'); if (sm) sm.textContent = m === 'pocket' ? 'NOTES TO PLAY' : 'NOTES'; }
+    drawTop(); const nd = $('#e-det', box); if (nd) { if (!keepOpen) nd.open = false; const sm = nd.querySelector('summary span'); if (sm) sm.textContent = m === 'pocket' ? 'NOTES TO PLAY' : 'NOTES'; }
     ({ find: bodyFind, phrase: bodyPhrase, resolve: bodyResolve, sing: bodySing, pocket: bodyPocket }[m])(); drawStats();
     const sdo = box.querySelector('details.e-stats'); if (sdo && m === 'sing') sdo.open = true;
   }
@@ -253,7 +253,7 @@ TOOLS.ear = box => {
   }
 
   /* ---- POCKET: a note plays, a while later a voice says which note it was ---- */
-  let pk = null;
+  let pk = null, pkLast = null;
   const pkSayTTS = (s, done) => {
     const w = SW[s];
     try {
@@ -269,27 +269,96 @@ TOOLS.ear = box => {
       const pre = w.k === 'komal' ? (useHi ? '\u0915\u094B\u092E\u0932 ' : 'komal ') : w.k === 'tivra' ? (useHi ? '\u0924\u0940\u0935\u094D\u0930 ' : 'teevra ') : '';
       const u = new SpeechSynthesisUtterance(pre + (useHi ? HI[s] : LA[s]));
       if (pv) { u.voice = pv; u.lang = lang(pv) || 'en-IN'; } else u.lang = 'en-IN';
-      u.rate = 0.75; u.volume = 0.8; u.pitch = 0.95; /* soft, not harsh */
+      u.rate = 0.78; u.volume = 0.85; u.pitch = 0.95; /* soft, not harsh */
       let fin = false; const end = () => { if (fin) return; fin = true; clearTimeout(tm); done(); };
       const tm = setTimeout(end, 4500);
       u.onend = u.onerror = end; try { ss.cancel(); } catch (e) { /* ignore */ } ss.speak(u);
     } catch (x) { done(); }
   };
-  const pkSay = (s, done) => { VoiceClips.play(VoiceClips.names[s]).then(ok => { if (!ok) toast('Voice clips could not load'); done(); }); };
+  const pkSay = (s, done) => {
+    if (E.pocket && E.pocket.ans === 'off') { done(); return; }
+    if (E.pocket && E.pocket.ans === 'num' && window.VoiceClips) {
+      VoiceClips.play(VoiceClips.names[s]).then(ok => { if (!ok) pkSayTTS(s, done); else done(); });
+    } else pkSayTTS(s, done);
+  };
+  const pkSaySeq = (arr, i, done) => {
+    if (!pk || !pk.run) return;
+    if (E.pocket && E.pocket.ans === 'off') { done(); return; }
+    if (i >= arr.length) { done(); return; }
+    pkSay(arr[i], () => {
+      if (!pk || !pk.run) return;
+      if (i + 1 < arr.length) pk.timers.push(setTimeout(() => pkSaySeq(arr, i + 1, done), 220));
+      else done();
+    });
+  };
   function pkStop() {
     if (!pk) return; pk.run = false; pk.timers.forEach(clearTimeout);
     try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* ignore */ }
     if (window.VoiceClips) VoiceClips.stop();
+    plStop();
     try { pk.lock && pk.lock.release(); } catch (e) { /* ignore */ }
     pk = null; const go = $('#p-go', box); if (go) { go.textContent = '▶ START POCKET'; go.classList.remove('on'); const s = $('#p-st', box); if (s) s.textContent = 'Stopped'; }
   }
   function bodyPocket() {
-    E.pocket = E.pocket || { gap: 5 };
-    body.innerHTML = '<div class="pkx"><div class="row"><label>WAIT BEFORE VOICE <select id="p-gap">' + [3, 5, 8, 12].map(g => '<option value="' + g + '"' + (E.pocket.gap === g ? ' selected' : '') + '>' + g + ' s</option>').join('') + '</select></label><label>VOICE <select id="p-voice"></select></label></div>' +
-      '<button class="btn hot big" id="p-go">▶ START POCKET</button><div class="pk-st" id="p-st">Ready</div></div>';
-    $('#p-gap', body).onchange = e => { E.pocket.gap = +e.target.value; save(); };
-    const fillVoices = () => { const sel = $('#p-voice', body); if (sel) { sel.classList.add('vcSel'); VoiceClips.bind(sel); } };
+    E.pocket = Object.assign({ type: 'note', ans: 'num', gap: 5 }, E.pocket || {});
+    const isPhr = E.pocket.type === 'phrase', isNum = E.pocket.ans === 'num', isOff = E.pocket.ans === 'off';
+    const sumTxt = () => (E.pocket.gap || 5) + 's · ' + (isOff ? 'Silent' : isNum ? 'Numbers' : 'Swaras') + (E.pocket.type === 'phrase' ? ' · ' + E.len + ' notes · ' + E.ms + 'ms' : '');
+    const updSum = () => { const s = $('#pk-sum', body); if (s) s.textContent = sumTxt(); };
+    body.innerHTML = '<div class="pkx">' +
+      '<div class="lrn-tabs" id="pk-type" role="tablist" style="border-bottom:0;padding-bottom:0">' +
+        '<button type="button" class="lrn-tab' + (!isPhr ? ' on' : '') + '" data-pktype="note" data-noic>' + ic('ear') + '<span>SINGLE NOTE</span></button>' +
+        '<button type="button" class="lrn-tab' + (isPhr ? ' on' : '') + '" data-pktype="phrase" data-noic>' + ic('list') + '<span>PHRASE</span></button>' +
+      '</div>' +
+      '<div class="row"><button class="btn hot big" id="p-go">▶ START POCKET</button><button class="btn" id="p-rep" data-noic>↻ REPEAT</button></div>' +
+      '<div class="pk-st" id="p-st">Ready</div>' +
+      '<details class="e-opts" id="pk-opts"><summary><span style="display:inline-flex;align-items:center;gap:6px">' + ic('settings') + ' OPTIONS · <span id="pk-sum">' + esc(sumTxt()) + '</span></span></summary>' +
+        '<div class="al-groups" style="margin-top:8px">' +
+          '<fieldset><legend>1 · VOICE &amp; TIMING</legend><div class="ctl">' +
+            '<label>WAIT BEFORE VOICE (SECONDS)<input type="number" id="p-gap" min="1" max="60" step="1" value="' + (E.pocket.gap || 5) + '"></label>' +
+            '<label>ANSWER AS<select id="p-anstype"><option value="swar"' + (!isNum && !isOff ? ' selected' : '') + '>Swaras (Sa, Re, komal Re...)</option><option value="num"' + (isNum ? ' selected' : '') + '>Numbers (1, 2, flat 2...)</option><option value="off"' + (isOff ? ' selected' : '') + '>Off (Silent · text only)</option></select></label>' +
+            (isOff ? '' : '<label>VOICE<select id="p-voice"></select></label>') +
+          '</div></fieldset>' +
+          (isPhr ? '<fieldset><legend>2 · PHRASE SETTINGS</legend><div class="ctl">' +
+            '<label>LENGTH<select id="pk-len">' + [3, 4, 5, 6].map(n => '<option value="' + n + '"' + (E.len === n ? ' selected' : '') + '>' + n + ' notes</option>').join('') + '</select></label>' +
+            octSelHtml('pk-oct') +
+            '<label class="tempo"><span class="tl2">SPEED <b id="pk-msv">' + E.ms + '</b> ms/note</span><input type="range" id="pk-ms" min="150" max="1200" step="10" value="' + E.ms + '"></label>' +
+            '<label class="chkl"><input type="checkbox" id="pk-sa" ' + (E.startSa ? 'checked' : '') + '><span>START ON Sa<small>First note of each phrase starts on Sa.</small></span></label>' +
+          '</div></fieldset>' : '') +
+        '</div>' +
+      '</details>' +
+    '</div>';
+    $('#pk-type', body).onclick = e => {
+      const b = e.target.closest('[data-pktype]'); if (!b || b.dataset.pktype === E.pocket.type) return;
+      pkStop(); E.pocket.type = b.dataset.pktype; save(); bodyPocket();
+    };
+    const gapEl = $('#p-gap', body);
+    gapEl.onchange = gapEl.oninput = e => { const v = Math.max(1, Math.min(60, Math.round(+e.target.value) || 5)); E.pocket.gap = v; save(); updSum(); };
+    $('#p-anstype', body).onchange = e => { E.pocket.ans = e.target.value; save(); bodyPocket(); const po = $('#pk-opts', body); if (po) po.open = true; };
+    if (isPhr) {
+      $('#pk-len', body).onchange = e => { E.len = +e.target.value; save(); updSum(); };
+      $('#pk-oct', body).onchange = e => { E.octMode = e.target.value; E.octave = E.octMode !== '1'; save(); };
+      $('#pk-sa', body).onchange = e => { E.startSa = e.target.checked; save(); };
+      $('#pk-ms', body).oninput = e => { E.ms = +e.target.value; $('#pk-msv', body).textContent = E.ms; save(); updSum(); };
+    }
+    const fillVoices = () => {
+      const sel = $('#p-voice', body); if (!sel) return;
+      if (E.pocket.ans === 'num' && window.VoiceClips) { sel.classList.add('vcSel'); VoiceClips.bind(sel); }
+      else {
+        sel.classList.remove('vcSel');
+        const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+        const list = vs.filter(v => /^(hi|en)/i.test((v.lang || '').replace('_', '-')));
+        sel.innerHTML = '<option value="">Auto (Hindi / Indian)</option>' + list.map(v => '<option value="' + esc(v.name) + '"' + (E.pocket.voice === v.name ? ' selected' : '') + '>' + esc(v.name + ' (' + v.lang + ')') + '</option>').join('');
+        sel.onchange = () => { E.pocket.voice = sel.value; save(); };
+      }
+    };
     fillVoices();
+    if (!isNum && !isOff && window.speechSynthesis && speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = fillVoices;
+    $('#p-rep', body).onclick = () => {
+      if (!pkLast) { toast('Pehle ek note ya phrase chalao'); return; }
+      ac(); plStop();
+      if (pkLast.type === 'phrase') plPlay(pkLast.phr.map((s, i) => ({ semi: s + (pkLast.offs[i] || 0), beat: i, dur: 1, amp: 0.22 })), 60000 / Math.max(150, +E.ms || 700), {});
+      else refTone(pkLast.s, 2.2);
+    };
     $('#p-go', body).onclick = () => {
       if (pk) { pkStop(); return; }
       ac(); if (window.VoiceClips) VoiceClips.preload(); pk = { run: true, timers: [], last: -1, lock: null }; const go = $('#p-go', body); go.textContent = '■ STOP'; go.classList.add('on');
@@ -297,12 +366,30 @@ TOOLS.ear = box => {
       const say = t => { const s = $('#p-st', body); if (s) s.textContent = t; };
       const at = (fn, ms) => { if (pk) pk.timers.push(setTimeout(() => { if (pk && pk.run) fn(); }, ms)); };
       const step = first => {
-        if (!pk || !pk.run) return; const set = E.set; let s, g = 0;
-        /* the first round always starts on Sa (1st degree), so the ear is anchored */
-        if (first) s = set.includes(0) ? 0 : set[0]; else do { s = rnd(set); } while (set.length > 1 && s === pk.last && g++ < 30);
-        pk.last = s;
-        say('♪ Kaunsa sur?'); refTone(s, 2.2);
-        at(() => { say(SW[s].n); pkSay(s, () => at(step, 2200)); }, (E.pocket.gap || 5) * 1000);
+        if (!pk || !pk.run) return; const set = E.set;
+        if (E.pocket.type === 'phrase') {
+          const pool = octPool(), len = Math.max(2, +E.len || 3), ms = Math.max(150, +E.ms || 700);
+          const phr = [], offs = [];
+          for (let i = 0; i < len; i++) {
+            let s, g = 0;
+            if (i === 0 && (first || E.startSa) && set.indexOf(0) >= 0) s = 0;
+            else do { s = rnd(set); } while (set.length > 1 && s === phr[i - 1] && g++ < 30);
+            phr.push(s);
+            offs.push(i === 0 && (first || E.startSa) && s === 0 ? 0 : rnd(pool));
+          }
+          pkLast = { type: 'phrase', phr: phr, offs: offs };
+          say('♪ Suno... (' + len + ' swar)');
+          plPlay(phr.map((s, i) => ({ semi: s + offs[i], beat: i, dur: 1, amp: 0.22 })), 60000 / ms, {});
+          const playMs = len * ms + 280;
+          at(() => { say(phr.map(s => SW[s].n).join(' · ')); pkSaySeq(phr, 0, () => at(() => step(false), 2200)); }, playMs + (E.pocket.gap || 5) * 1000);
+        } else {
+          let s, g = 0;
+          /* the first round always starts on Sa (1st degree), so the ear is anchored */
+          if (first) s = set.includes(0) ? 0 : set[0]; else do { s = rnd(set); } while (set.length > 1 && s === pk.last && g++ < 30);
+          pk.last = s; pkLast = { type: 'note', s: s };
+          say('♪ Kaunsa sur?'); refTone(s, 2.2);
+          at(() => { say(SW[s].n); pkSay(s, () => at(() => step(false), 2200)); }, (E.pocket.gap || 5) * 1000);
+        }
       };
       say('Starting in 1 s'); at(() => step(true), 1000);
     };
