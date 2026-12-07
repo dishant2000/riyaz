@@ -10,6 +10,7 @@ const ICONS = {
   guide: '<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>',
   tips: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',
   notes: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  learn: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
   data: '<path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.5a4.2 4.2 0 0 1-.5 8.5z"/>',
   play: '<path d="M7 4l13 8-13 8z"/>',
   pause: '<path d="M8 5v14M16 5v14"/>',
@@ -69,7 +70,7 @@ const IC_HEAD = [
   [/^TODAY\u2019S RIYAZ|^TODAY/, 'today'], [/BREATH|PRANAYAMA/, 'breath'], [/STABLE|HOLD YOUR/, 'stable'], [/SOVT/, 'sovt'],
   [/ALANKAR/, 'alankar'], [/EAR TRAINING/, 'ear'], [/SONG|SWARAMALA/, 'song'], [/^NOTES|NOTES LOG|LEKHA/, 'notes'],
   [/TIPS|SOURCES/, 'tips'], [/KEEP IN MIND/, 'tips'], [/THEMES|FONTS/, 'look'], [/^SETTINGS|DATA &|GOOGLE DRIVE|CREDITS|CLEAR|APPEARANCE|CUSTOMI/, 'settings'], [/GUIDE|HABIT|ROZ KA|PEHLA HAFTA|HAR TAB|PHONE ME|ATAK/, 'guide'],
-  [/ROUTINE/, 'timer'], [/EXERCISES/, 'list'], [/STATUS|PICHLE 5/, 'flag'], [/AUDIO BAR/, 'settings']
+  [/ROUTINE/, 'timer'], [/EXERCISES/, 'list'], [/STATUS|PICHLE 5/, 'flag'], [/AUDIO BAR/, 'settings'], [/MUSIC THEORY|LEARN/, 'learn']
 ];
 function icDecorate(root) {
   (root || document).querySelectorAll('button,.btn,h2,h3,summary').forEach(el => {
