@@ -1,5 +1,5 @@
 'use strict';
-const APP_VER = 'v199 · 7 Dec 2026';
+const APP_VER = 'v200 · 7 Dec 2026';
 /* ============ helpers ============ */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -341,7 +341,7 @@ function sessNote(id, d) { const se = sessCur(d); return se.notes[id] || (se.not
 const sessLabel = (se, i) => se.name || ('Session ' + (i + 1));
 function logSecs(id, s) {
   const d = D(); s = Math.max(0, Math.round(s)); d.secs[id] = (d.secs[id] || 0) + s;
-  if (s) { const se = sessCur(d); se.secs[id] = (se.secs[id] || 0) + s; }
+  if (s) { let se = sessCur(d); if (se.complete) se = sessNew(d); se.secs[id] = (se.secs[id] || 0) + s; }
   save();
 }
 function download(name, text, type) {

@@ -787,7 +787,7 @@ function stagePage(el, st) {
   el.innerHTML =
     '<section class="box hero head"><div class="kicker">STEP ' + st.n + ' / ' + riyazCount + '</div><h2>' + esc(st.short) + '</h2>' +
     '<div class="stats"><div><b>' + (r && r.on ? r.min : 0) + '</b><span>PLAN MIN</span></div><div><b id="hdLog">' + fmt(d.secs[st.id] || 0) + '</b><span>TODAY</span></div></div>' +
-    '<div class="row"><button class="btn hot" id="doneBtn"></button><button class="btn" id="stTimerBtn" type="button" data-noic>\u25B6 TIMER</button><button class="btn sm" id="stTimerAdd" type="button" data-noic title="Add 5 minutes to Today">+5m</button><button class="btn sm" id="stTimerRst" type="button" data-noic title="Reset today timer"' + ((d.secs[st.id] || 0) > 0 ? '' : ' hidden') + '>\u21BA RESET</button></div></section>' +
+    '<div class="row"><button class="btn hot" id="doneBtn"></button><button class="btn" id="stTimerBtn" type="button" data-noic>\u25B6 TIMER</button><button class="btn sm" id="stTimerRst" type="button" data-noic title="Reset today timer"' + ((d.secs[st.id] || 0) > 0 ? '' : ' hidden') + '>\u21BA RESET</button><button class="btn sm" id="stTimerOpt" type="button" data-noic title="Quick add or save to session">\u2699 LOG</button></div></section>' +
     '<section class="box" id="toolBox"></section>' +
     (st.id === 'sovt' || st.id === 'song' ? '' : '<section class="ex-fold" id="exBox"><button class="ex-open" id="exOpen" aria-expanded="false" data-noic></button><div class="box" id="exIn" hidden></div></section>');
   { const eb = $('#exBox', el); if (eb) {   // your exercises for this stage: hidden until you open them
@@ -799,7 +799,7 @@ function stagePage(el, st) {
   const paint = () => { const x = !!D().done[st.id]; db.textContent = x ? '✔ AAJ HO GAYA' : '○ MARK DONE'; db.classList.toggle('on', x); };
   db.onclick = () => { const dd = D(); dd.done[st.id] = !dd.done[st.id]; save(); paint(); if (dd.done[st.id]) { db.classList.remove('pop'); void db.offsetWidth; db.classList.add('pop'); if (window.fxCelebrate) fxCelebrate(db); toast('Shabash! ' + st.short + ' done \u2714'); } };
   paint();
-  const stb = $('#stTimerBtn'), stAdd = $('#stTimerAdd'), stRst = $('#stTimerRst');
+  const stb = $('#stTimerBtn'), stOpt = $('#stTimerOpt'), stRst = $('#stTimerRst');
   const syncRst = () => { if (stRst) stRst.hidden = !(StageTimer.iv && StageTimer.id === st.id) && !(D().secs[st.id] > 0); };
   if (stb) {
     if (Run.on) { stb.disabled = true; stb.textContent = 'IN ROUTINE'; }
@@ -808,7 +808,7 @@ function stagePage(el, st) {
       if (StageTimer.iv && StageTimer.id === st.id) { stageTimerStop(false); syncRst(); return; }
       stageTimerStop(true);
       StageTimer.id = st.id; StageTimer.at = Date.now();
-      stb.textContent = '\u25A0 STOP TIMER'; stb.classList.add('on');
+      stb.textContent = '\u25A0 STOP'; stb.classList.add('on');
       syncRst();
       StageTimer.iv = setInterval(() => {
         if (!StageTimer.iv || StageTimer.id !== st.id) return;
@@ -819,12 +819,6 @@ function stagePage(el, st) {
       }, 1000);
     };
   }
-  if (stAdd) stAdd.onclick = () => {
-    logSecs(st.id, 300);
-    const hd = $('#hdLog'); if (hd) hd.textContent = fmt((D().secs[st.id] || 0) + (StageTimer.iv && StageTimer.id === st.id ? Math.floor((Date.now() - StageTimer.at) / 1000) : 0));
-    syncRst();
-    toast('+5 min logged to Today');
-  };
   if (stRst) stRst.onclick = async () => {
     if (!(await uiAsk('Reset today\'s timer for ' + st.short + ' to 00:00?', { ok: 'RESET', danger: 1 }))) return;
     if (StageTimer.iv && StageTimer.id === st.id) { clearInterval(StageTimer.iv); StageTimer.iv = null; StageTimer.id = null; StageTimer.at = 0; if (stb) { stb.textContent = '\u25B6 TIMER'; stb.classList.remove('on'); } }
@@ -835,6 +829,105 @@ function stagePage(el, st) {
     syncRst();
     toast('Timer reset');
   };
+  function openSaveTimingModal(st) {
+    if (StageTimer.iv && StageTimer.id === st.id) stageTimerStop(true);
+    const todayKey = dkey();
+    const bk = document.createElement('div'); bk.className = 'dlg-back'; bk.id = 'ssDlg';
+    let selDate = todayKey, selMode = (sessCur(D()) || {}).id || '__new__';
+    const renderModal = () => {
+      const fromDay = D(), fromSe = sessCur(fromDay);
+      const amt = (fromSe && fromSe.secs && fromSe.secs[st.id]) || 0;
+      const totToday = fromDay.secs[st.id] || 0;
+      const targetDay = D(selDate), list = sessList(targetDay);
+      if (selMode !== '__new__' && !list.some(x => x.id === selMode)) selMode = list.length ? list[list.length - 1].id : '__new__';
+      bk.innerHTML = '<div class="box dlg" role="dialog" aria-modal="true" style="max-width:420px;width:92vw;text-align:left">' +
+        '<h3>' + esc(st.short) + ' · ' + fmt(totToday) + ' TODAY</h3>' +
+        '<div class="row" style="gap:6px;margin:8px 0"><span class="mut" style="font-size:11px;text-transform:uppercase;letter-spacing:.05em">Quick Add:</span>' +
+          '<button type="button" class="btn sm" data-qadd="60" data-noic>+1m</button>' +
+          '<button type="button" class="btn sm" data-qadd="300" data-noic>+5m</button>' +
+          '<button type="button" class="btn sm" data-qadd="600" data-noic>+10m</button>' +
+        '</div>' +
+        (amt > 0 ? '<label class="fld">SAVE TO DAY<input type="date" id="ssDate" value="' + esc(selDate) + '" max="' + esc(todayKey) + '"></label>' +
+          '<div class="fld" style="margin-top:8px"><span>SAVE TO SESSION (' + fmt(amt) + ')</span><div id="ssList" style="display:flex;flex-direction:column;gap:6px;margin-top:4px">' +
+            list.map((se, i) => {
+              const m = Math.round(Object.values(se.secs || {}).reduce((a, v) => a + (v || 0), 0) / 60);
+              const cur = se.id === selMode;
+              return '<button type="button" class="btn sm ' + (cur ? 'hot' : '') + '" data-ssid="' + esc(se.id) + '" data-noic style="justify-content:space-between;text-align:left">' +
+                '<span>' + esc(sessLabel(se, i)) + (se.id === fromSe.id && selDate === todayKey ? ' (Current)' : '') + '</span>' +
+                '<small>' + m + ' min' + (se.complete ? ' · ✔' : '') + '</small></button>';
+            }).join('') +
+            '<button type="button" class="btn sm ' + (selMode === '__new__' ? 'hot' : '') + '" data-ssid="__new__" data-noic style="justify-content:flex-start">+ Create New Session</button>' +
+          '</div></div>' +
+          (selMode === '__new__' ? '<label class="fld" style="margin-top:8px">SESSION NAME (optional)<input type="text" id="ssName" placeholder="e.g. Morning Riyaz" maxlength="60"></label>' : '')
+          : '<p class="mut" style="margin:6px 0">Start the timer or tap +1m / +5m / +10m above to log time to a session.</p>') +
+        '<div class="row dlg-btns" style="margin-top:12px;justify-content:space-between;flex-wrap:wrap">' +
+          (totToday > 0 ? '<button type="button" class="btn sm danger" id="ssRst" data-noic>\u21BA Reset Today</button>' : '<span></span>') +
+          '<div class="row" style="gap:6px">' +
+            (amt > 0 ? '<button type="button" class="btn hot" id="ssOk" data-noic>SAVE SESSION</button>' : '') +
+            '<button type="button" class="btn" id="ssNo" data-noic>CLOSE</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+      bk.querySelectorAll('[data-qadd]').forEach(b => {
+        b.onclick = () => {
+          logSecs(st.id, +b.dataset.qadd);
+          const hd = $('#hdLog'); if (hd) hd.textContent = fmt(D().secs[st.id] || 0);
+          syncRst();
+          renderModal();
+        };
+      });
+      const dt = $('#ssDate', bk);
+      if (dt) dt.onchange = () => { if (dt.value) { selDate = dt.value; selMode = '__pick__'; renderModal(); } };
+      bk.querySelectorAll('[data-ssid]').forEach(b => {
+        b.onclick = () => { selMode = b.dataset.ssid; renderModal(); };
+      });
+      $('#ssNo', bk).onclick = close;
+      const rstB = $('#ssRst', bk);
+      if (rstB) rstB.onclick = async () => {
+        if (!(await uiAsk('Reset today\'s timer for ' + st.short + ' to 00:00?', { ok: 'RESET', danger: 1 }))) return;
+        const dd = D(); dd.secs[st.id] = 0;
+        sessList(dd).forEach(se => { if (se.secs && se.secs[st.id]) se.secs[st.id] = 0; });
+        save();
+        const hd = $('#hdLog'); if (hd) hd.textContent = fmt(0);
+        toast('Timer reset');
+        syncRst();
+        renderModal();
+      };
+      const okB = $('#ssOk', bk);
+      if (okB) okB.onclick = () => {
+        const tDay = D(selDate);
+        let tSe = null, tLabel = '';
+        if (selMode === '__new__') {
+          const nm = ($('#ssName', bk) && $('#ssName', bk).value || '').trim();
+          tSe = sessNew(tDay, nm);
+          tLabel = sessLabel(tSe, sessList(tDay).length - 1);
+        } else {
+          const tList = sessList(tDay), idx = tList.findIndex(x => x.id === selMode);
+          tSe = idx >= 0 ? tList[idx] : sessNew(tDay, '');
+          tLabel = sessLabel(tSe, Math.max(0, idx));
+        }
+        if (tSe.id !== fromSe.id || selDate !== todayKey) {
+          fromSe.secs[st.id] = 0;
+          sessSync(fromDay);
+          tSe.secs[st.id] = (tSe.secs[st.id] || 0) + amt;
+        }
+        tSe.complete = true;
+        sessSync(tDay);
+        save();
+        const hd = $('#hdLog'); if (hd) hd.textContent = fmt(D().secs[st.id] || 0);
+        syncRst();
+        close();
+        toast('Saved ' + fmt(amt) + ' to ' + tLabel + (selDate !== todayKey ? ' (' + selDate + ')' : '') + ' \u2714');
+      };
+    };
+    const close = () => { document.removeEventListener('keydown', onKey, true); bk.classList.add('out'); setTimeout(() => bk.remove(), 170); };
+    const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+    document.addEventListener('keydown', onKey, true);
+    bk.onclick = e => { if (e.target === bk) close(); };
+    document.body.appendChild(bk);
+    renderModal();
+  }
+  if (stOpt) stOpt.onclick = () => openSaveTimingModal(st);
   const tb = $('#toolBox'); tb.innerHTML = '<h3>TOOL</h3><div id="toolIn"></div>';
   el.classList.add('stagepg');
   const fn = TOOLS[st.id];

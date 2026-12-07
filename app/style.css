@@ -4117,3 +4117,10 @@ details[open] .lrn-genre-sum::before{transform:rotate(90deg)}
 .lrn-scale-note span{opacity:.8;line-height:1.35}
 .lrn-scale-note b{color:var(--hot)}
 .lrn-sa-btn{min-height:28px!important;padding:0 10px!important;font-size:11px!important;white-space:nowrap;flex:none}
+/* Hero top bar & Today session cards: crisp adaptive contrast */
+.hero.head .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hero.head .btn:not(.hot){background:color-mix(in srgb,currentColor 10%,transparent)!important;color:inherit!important;border:1px solid color-mix(in srgb,currentColor 24%,transparent)!important;box-shadow:none!important}
+.hero.head .btn:not(.hot):hover{background:color-mix(in srgb,currentColor 18%,transparent)!important}
+.hero.head .btn.on{background:var(--hot)!important;color:var(--on-hot,#fff)!important;border-color:var(--hot)!important}
+.today-hero .sess-list .sr{background:color-mix(in srgb,currentColor 8%,transparent);border:1px solid color-mix(in srgb,currentColor 16%,transparent);color:inherit}
+.today-hero .sess-list .sr-t,.today-hero .sess-list .sr-s{color:inherit;opacity:.76}
