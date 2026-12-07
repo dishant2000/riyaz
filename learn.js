@@ -552,7 +552,8 @@
       const a = ac ? ac() : null; if (!a) return;
       const r = rhyCur, step = 60 / rhyBpm;
       if (rhyNext < a.currentTime - 0.15) rhyNext = a.currentTime + 0.02;
-      while (rhyNext < a.currentTime + 0.1) {
+      const ahead = document.hidden ? 1.2 : 0.12;
+      while (rhyNext < a.currentTime + ahead) {
         const b = rhyBeat;
         const isSam = b === r.sam, isAccent = r.accents.includes(b), isKhali = (r.khalis || []).includes(b);
         const vol = isSam ? 0.62 : isAccent ? 0.42 : isKhali ? 0.14 : 0.24;

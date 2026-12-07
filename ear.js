@@ -125,7 +125,7 @@ TOOLS.ear = box => {
 
   /* ---- FAST PHRASE ---- */
   function bodyPhrase() {
-    body.innerHTML = '<div class="row"><label>LENGTH <select id="p-len">' + [3, 4, 5, 6].map(n => '<option ' + (E.len === n ? 'selected' : '') + '>' + n + '</option>').join('') + '</select></label>' +
+    body.innerHTML = '<div class="row"><label>LENGTH <select id="p-len">' + [2, 3, 4, 5, 6].map(n => '<option ' + (E.len === n ? 'selected' : '') + '>' + n + '</option>').join('') + '</select></label>' +
       octSelHtml('p-oct') +
       '<label>SPEED <b id="p-msv">' + E.ms + '</b> ms/note <input type="range" id="p-ms" min="150" max="1200" step="10" value="' + E.ms + '"></label>' +
       '<label><input type="checkbox" id="p-ad" ' + (E.adapt ? 'checked' : '') + '> AUTO SPEED (90%↑ tez, 60%↓ dheema)</label><label><input type="checkbox" id="p-sa" ' + (E.startSa ? 'checked' : '') + '> START ON Sa</label></div>' +
@@ -297,7 +297,11 @@ TOOLS.ear = box => {
     if (window.VoiceClips) VoiceClips.stop();
     plStop();
     try { pk.lock && pk.lock.release(); } catch (e) { /* ignore */ }
-    pk = null; const go = $('#p-go', box); if (go) { go.textContent = '▶ START POCKET'; go.classList.remove('on'); const s = $('#p-st', box); if (s) s.textContent = 'Stopped'; }
+    pk = null;
+    const go = $('#p-go', box), pa = $('#p-pause', box);
+    if (go) { go.textContent = '▶ START POCKET'; go.classList.remove('on'); }
+    if (pa) { pa.hidden = true; pa.textContent = '⏸ PAUSE'; pa.classList.remove('on'); }
+    const s = $('#p-st', box); if (s) s.textContent = 'Stopped';
   }
   function bodyPocket() {
     E.pocket = Object.assign({ type: 'note', ans: 'num', gap: 5 }, E.pocket || {});
@@ -309,7 +313,7 @@ TOOLS.ear = box => {
         '<button type="button" class="lrn-tab' + (!isPhr ? ' on' : '') + '" data-pktype="note" data-noic>' + ic('ear') + '<span>SINGLE NOTE</span></button>' +
         '<button type="button" class="lrn-tab' + (isPhr ? ' on' : '') + '" data-pktype="phrase" data-noic>' + ic('list') + '<span>PHRASE</span></button>' +
       '</div>' +
-      '<div class="row"><button class="btn hot big" id="p-go">▶ START POCKET</button><button class="btn" id="p-rep" data-noic>↻ REPEAT</button></div>' +
+      '<div class="row"><button class="btn hot big" id="p-go">▶ START POCKET</button><button class="btn" id="p-pause" hidden data-noic>⏸ PAUSE</button><button class="btn" id="p-rep" data-noic>↻ REPEAT</button></div>' +
       '<div class="pk-st" id="p-st">Ready</div>' +
       '<details class="e-opts" id="pk-opts"><summary><span style="display:inline-flex;align-items:center;gap:6px">' + ic('settings') + ' OPTIONS · <span id="pk-sum">' + esc(sumTxt()) + '</span></span></summary>' +
         '<div class="al-groups" style="margin-top:8px">' +
@@ -320,7 +324,7 @@ TOOLS.ear = box => {
             (isOff ? '' : '<label>VOICE<select id="p-voice"></select></label>') +
           '</div></fieldset>' +
           (isPhr ? '<fieldset><legend>2 · PHRASE SETTINGS</legend><div class="ctl">' +
-            '<label>LENGTH<select id="pk-len">' + [3, 4, 5, 6].map(n => '<option value="' + n + '"' + (E.len === n ? ' selected' : '') + '>' + n + ' notes</option>').join('') + '</select></label>' +
+            '<label>LENGTH<select id="pk-len">' + [2, 3, 4, 5, 6].map(n => '<option value="' + n + '"' + (E.len === n ? ' selected' : '') + '>' + n + ' notes</option>').join('') + '</select></label>' +
             '<label class="tempo"><span class="tl2">SPEED <b id="pk-msv">' + E.ms + '</b> ms/note</span><input type="range" id="pk-ms" min="150" max="1200" step="10" value="' + E.ms + '"></label>' +
             '<label class="chkl"><input type="checkbox" id="pk-sa" ' + (E.startSa ? 'checked' : '') + '><span>START ON Sa<small>First note of each phrase starts on Sa.</small></span></label>' +
           '</div></fieldset>' : '') +
@@ -359,14 +363,46 @@ TOOLS.ear = box => {
       if (pkLast.type === 'phrase') plPlay(pkLast.phr.map((s, i) => ({ semi: s + (pkLast.offs[i] || 0), beat: i, dur: 1, amp: 0.22 })), 60000 / Math.max(150, +E.ms || 700), {});
       else refTone(pkLast.s + (pkLast.oct || 0), 2.2);
     };
+    let pkStepFn = null;
+    $('#p-pause', body).onclick = () => {
+      if (!pk) return;
+      const pa = $('#p-pause', body), s = $('#p-st', body);
+      if (pk.paused) {
+        pk.paused = false;
+        if (pa) { pa.textContent = '⏸ PAUSE'; pa.classList.remove('on'); }
+        if (pkStepFn) pkStepFn(false);
+      } else {
+        pk.paused = true;
+        pk.timers.forEach(clearTimeout); pk.timers = [];
+        try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+        if (window.VoiceClips) VoiceClips.stop();
+        plStop();
+        if (pa) { pa.textContent = '▶ RESUME'; pa.classList.add('on'); }
+        if (s) s.textContent = 'Paused';
+      }
+    };
     $('#p-go', body).onclick = () => {
       if (pk) { pkStop(); return; }
-      ac(); if (window.VoiceClips) VoiceClips.preload(); pk = { run: true, timers: [], last: -1, lock: null }; const go = $('#p-go', body); go.textContent = '■ STOP'; go.classList.add('on');
+      ac(); if (window.VoiceClips) VoiceClips.preload(); pk = { run: true, paused: false, timers: [], last: -1, lock: null };
+      const go = $('#p-go', body), pa = $('#p-pause', body);
+      go.textContent = '■ STOP'; go.classList.add('on');
+      if (pa) { pa.hidden = false; pa.textContent = '⏸ PAUSE'; pa.classList.remove('on'); }
       try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (pk) pk.lock = l; else l.release(); }).catch(() => {}); } catch (e) { /* ignore */ }
       const say = t => { const s = $('#p-st', body); if (s) s.textContent = t; };
-      const at = (fn, ms) => { if (pk) pk.timers.push(setTimeout(() => { if (pk && pk.run) fn(); }, ms)); };
+      const at = (fn, ms) => { if (pk && !pk.paused) pk.timers.push(setTimeout(() => { if (pk && pk.run && !pk.paused) fn(); }, ms)); };
+      const waitGap = (prefix, sec, done) => {
+        let left = Math.max(1, Math.round(sec));
+        const tick = () => {
+          if (!pk || !pk.run || pk.paused) return;
+          say(prefix + ' · ' + left + 's');
+          if (left <= 0) { done(); return; }
+          left--;
+          at(tick, 1000);
+        };
+        tick();
+      };
       const step = first => {
-        if (!pk || !pk.run) return; const set = E.set;
+        if (!pk || !pk.run || pk.paused) return; const set = E.set;
         if (E.pocket.type === 'phrase') {
           const pool = octPool(), len = Math.max(2, +E.len || 3), ms = Math.max(150, +E.ms || 700);
           const phr = [], offs = [];
@@ -380,18 +416,25 @@ TOOLS.ear = box => {
           pkLast = { type: 'phrase', phr: phr, offs: offs };
           say('♪ Suno... (' + len + ' swar)');
           plPlay(phr.map((s, i) => ({ semi: s + offs[i], beat: i, dur: 1, amp: 0.22 })), 60000 / ms, {});
-          const playMs = len * ms + 280;
-          at(() => { say(phr.map(s => SW[s].n).join(' · ')); pkSaySeq(phr, 0, () => at(() => step(false), 2200)); }, playMs + (E.pocket.gap || 5) * 1000);
+          const playMs = len * ms + 250;
+          at(() => waitGap('♪ Suno... (' + len + ' swar)', E.pocket.gap || 5, () => {
+            say(phr.map(s => SW[s].n).join(' · '));
+            pkSaySeq(phr, 0, () => at(() => step(false), 2200));
+          }), playMs);
         } else {
           let s, g = 0;
           /* the first round always starts on Sa (1st degree), so the ear is anchored */
           if (first) s = set.includes(0) ? 0 : set[0]; else do { s = rnd(set); } while (set.length > 1 && s === pk.last && g++ < 30);
           const oct = first ? 0 : rnd(octPool());
           pk.last = s; pkLast = { type: 'note', s: s, oct: oct };
-          say('♪ Kaunsa sur?'); refTone(s + oct, 2.2);
-          at(() => { say(SW[s].n); pkSay(s, () => at(() => step(false), 2200)); }, (E.pocket.gap || 5) * 1000);
+          refTone(s + oct, 2.2);
+          waitGap('♪ Kaunsa sur?', E.pocket.gap || 5, () => {
+            say(SW[s].n);
+            pkSay(s, () => at(() => step(false), 2200));
+          });
         }
       };
+      pkStepFn = step;
       say('Starting in 1 s'); at(() => step(true), 1000);
     };
     drawStats();

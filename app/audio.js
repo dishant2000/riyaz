@@ -9,7 +9,8 @@ async function micStream(extra) { const c = Object.assign(micConstraints(), extr
 function applySink() { try { const u = AU(); if (AC && AC.setSinkId && u.outDev) AC.setSinkId(u.outDev === 'default' ? '' : u.outDev).catch(() => { }); } catch (e) { /* ignore */ } }
 function ac() {
   if (!AC) {
-    AC = new (window.AudioContext || window.webkitAudioContext)();
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    try { AC = new Ctx({ latencyHint: 'playback' }); } catch (e) { AC = new Ctx(); }
     MASTER = AC.createGain(); MASTER.gain.value = 0.9; NOTEBUS = AC.createGain(); NOTEBUS.connect(MASTER);
     const comp = AC.createDynamicsCompressor(); 
     /* the MASTER knob sits AFTER the compressor, otherwise the compressor flattens the knob and it seems to do little */
@@ -18,6 +19,8 @@ function ac() {
     AC.onstatechange = () => { if (AC.state !== 'running') { const go = () => { ['pointerdown', 'touchend', 'keydown'].forEach(t => removeEventListener(t, go, true)); try { AC.resume(); } catch (e) { /* ignore */ } }; ['pointerdown', 'touchend', 'keydown'].forEach(t => addEventListener(t, go, true)); } };
     MASTER.connect(comp); comp.connect(OUTVOL); OUTVOL.connect(lim); lim.connect(AC.destination); applySink();
     if (typeof applyVols === 'function') applyVols();
+    try { if ('mediaSession' in navigator && !navigator.mediaSession.metadata) navigator.mediaSession.metadata = new MediaMetadata({ title: 'Riyaz Trainer', artist: 'Tanpura & Practice' }); } catch (e) { /* ignore */ }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && AC && AC.state !== 'running') { try { AC.resume(); } catch (e) {} } });
   }
   if (AC.state !== 'running') { try { AC.resume(); } catch (e) { /* ignore */ } }   /* iOS reports 'interrupted' (not 'suspended') after a video / track starts */
   return AC;
@@ -217,8 +220,10 @@ function pluck(f, t, out) {
   o1.start(t); o2.start(t); o3.start(t); o1.stop(t + 5.6); o2.stop(t + 5.6); o3.stop(t + 5.6);
 }
 function droneTick() {
-  const a = AC; if (!DR.gain) return;
-  while (DR.next < a.currentTime + 0.4) {
+  const a = AC; if (!DR.gain || !a) return;
+  if (DR.next < a.currentTime - 0.05) DR.next = a.currentTime + 0.05;
+  const ahead = document.hidden ? 2.5 : 0.6;
+  while (DR.next < a.currentTime + ahead) {
     const sa = saFreq();
     const f = [sa * TUNE[S.cfg.drone.tune], sa, sa, sa / 2][DR.i % 4];
     pluck(f, DR.next, DR.gain); DR.i++; DR.next += 1.15;
