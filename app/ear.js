@@ -315,12 +315,12 @@ TOOLS.ear = box => {
         '<div class="al-groups" style="margin-top:8px">' +
           '<fieldset><legend>1 · VOICE &amp; TIMING</legend><div class="ctl">' +
             '<label>WAIT BEFORE VOICE (SECONDS)<input type="number" id="p-gap" min="1" max="60" step="1" value="' + (E.pocket.gap || 5) + '"></label>' +
+            octSelHtml('pk-oct') +
             '<label>ANSWER AS<select id="p-anstype"><option value="swar"' + (!isNum && !isOff ? ' selected' : '') + '>Swaras (Sa, Re, komal Re...)</option><option value="num"' + (isNum ? ' selected' : '') + '>Numbers (1, 2, flat 2...)</option><option value="off"' + (isOff ? ' selected' : '') + '>Off (Silent · text only)</option></select></label>' +
             (isOff ? '' : '<label>VOICE<select id="p-voice"></select></label>') +
           '</div></fieldset>' +
           (isPhr ? '<fieldset><legend>2 · PHRASE SETTINGS</legend><div class="ctl">' +
             '<label>LENGTH<select id="pk-len">' + [3, 4, 5, 6].map(n => '<option value="' + n + '"' + (E.len === n ? ' selected' : '') + '>' + n + ' notes</option>').join('') + '</select></label>' +
-            octSelHtml('pk-oct') +
             '<label class="tempo"><span class="tl2">SPEED <b id="pk-msv">' + E.ms + '</b> ms/note</span><input type="range" id="pk-ms" min="150" max="1200" step="10" value="' + E.ms + '"></label>' +
             '<label class="chkl"><input type="checkbox" id="pk-sa" ' + (E.startSa ? 'checked' : '') + '><span>START ON Sa<small>First note of each phrase starts on Sa.</small></span></label>' +
           '</div></fieldset>' : '') +
@@ -334,9 +334,9 @@ TOOLS.ear = box => {
     const gapEl = $('#p-gap', body);
     gapEl.onchange = gapEl.oninput = e => { const v = Math.max(1, Math.min(60, Math.round(+e.target.value) || 5)); E.pocket.gap = v; save(); updSum(); };
     $('#p-anstype', body).onchange = e => { E.pocket.ans = e.target.value; save(); bodyPocket(); const po = $('#pk-opts', body); if (po) po.open = true; };
+    $('#pk-oct', body).onchange = e => { E.octMode = e.target.value; E.octave = E.octMode !== '1'; save(); };
     if (isPhr) {
       $('#pk-len', body).onchange = e => { E.len = +e.target.value; save(); updSum(); };
-      $('#pk-oct', body).onchange = e => { E.octMode = e.target.value; E.octave = E.octMode !== '1'; save(); };
       $('#pk-sa', body).onchange = e => { E.startSa = e.target.checked; save(); };
       $('#pk-ms', body).oninput = e => { E.ms = +e.target.value; $('#pk-msv', body).textContent = E.ms; save(); updSum(); };
     }
@@ -357,7 +357,7 @@ TOOLS.ear = box => {
       if (!pkLast) { toast('Pehle ek note ya phrase chalao'); return; }
       ac(); plStop();
       if (pkLast.type === 'phrase') plPlay(pkLast.phr.map((s, i) => ({ semi: s + (pkLast.offs[i] || 0), beat: i, dur: 1, amp: 0.22 })), 60000 / Math.max(150, +E.ms || 700), {});
-      else refTone(pkLast.s, 2.2);
+      else refTone(pkLast.s + (pkLast.oct || 0), 2.2);
     };
     $('#p-go', body).onclick = () => {
       if (pk) { pkStop(); return; }
@@ -386,8 +386,9 @@ TOOLS.ear = box => {
           let s, g = 0;
           /* the first round always starts on Sa (1st degree), so the ear is anchored */
           if (first) s = set.includes(0) ? 0 : set[0]; else do { s = rnd(set); } while (set.length > 1 && s === pk.last && g++ < 30);
-          pk.last = s; pkLast = { type: 'note', s: s };
-          say('♪ Kaunsa sur?'); refTone(s, 2.2);
+          const oct = first ? 0 : rnd(octPool());
+          pk.last = s; pkLast = { type: 'note', s: s, oct: oct };
+          say('♪ Kaunsa sur?'); refTone(s + oct, 2.2);
           at(() => { say(SW[s].n); pkSay(s, () => at(() => step(false), 2200)); }, (E.pocket.gap || 5) * 1000);
         }
       };
