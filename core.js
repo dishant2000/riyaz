@@ -1,5 +1,5 @@
 'use strict';
-const APP_VER = 'v180 · 5 Dec 2026';
+const APP_VER = 'v196 · 7 Dec 2026';
 /* ============ helpers ============ */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -30,7 +30,17 @@ const SW = [
   { s: 11, n: 'Ni', k: 'pull', feel: "PULLING · desperate to resolve to Sa' (leading tone)." }
 ];
 // unstable swara -> where it wants to resolve (semitone)
-const TEND = { 2: { to: 0, txt: 'Re → Sa (ya Ga)' }, 5: { to: 4, txt: 'Ma → Ga (ya Pa)' }, 9: { to: 7, txt: 'Dha → Pa' }, 11: { to: 12, txt: "Ni → Sa'" } };
+const TEND = {
+  1:  { to: 0,  txt: "Re♭ → Sa",        grp: 'komal', feel: 'Yearning, dark grief — like falling into shadow', raag: 'Bhairav, Todi, Marwa' },
+  2:  { to: 0,  txt: "Re → Sa (ya Ga)", grp: 'pull',  feel: 'Restless, wants to settle — neither here nor there', raag: 'Bilawal, Yaman, Bhimpalasi' },
+  3:  { to: 4,  txt: "Ga♭ → Ga",        grp: 'komal', feel: 'Tender sadness, longing — the minor third ache', raag: 'Kafi, Bhairavi, Darbari' },
+  5:  { to: 4,  txt: "Ma → Ga (ya Pa)", grp: 'pull',  feel: 'Suspended, floating — needs to land somewhere', raag: 'Bilawal, Bhairavi, most raags' },
+  6:  { to: 7,  txt: "Ma♯ → Pa",        grp: 'tivra', feel: 'Bright, urgent, electric — sharp push toward Pa', raag: 'Yaman, Kalyan, Yaman Kalyan' },
+  8:  { to: 7,  txt: "Dha♭ → Pa",       grp: 'komal', feel: 'Heavy, aching, bowed — sinks back to Pa', raag: 'Bhairav, Bhairavi, Darbari Kanada' },
+  9:  { to: 7,  txt: "Dha → Pa",        grp: 'pull',  feel: 'Smooth pull downward — gravity toward Pa', raag: 'Bilawal, Yaman, Khamaj' },
+  10: { to: 12, txt: "Ni♭ → Sa'",       grp: 'komal', feel: 'Open, wistful — a gentle lean toward home', raag: 'Khamaj, Bhairavi, Kafi' },
+  11: { to: 12, txt: "Ni → Sa'",        grp: 'pull',  feel: 'Intense pull — the classic leading tone, must resolve up', raag: 'Bilawal, Yaman, Bhairav' }
+};
 // name of any semitone (negative = mandra '.', >=12 = taar "'")
 const swName = s => { const r = Math.round(s); const p = ((r % 12) + 12) % 12; return SW[p].n + (r < 0 ? '.' : r >= 12 ? "'" : ''); };
 
@@ -138,6 +148,18 @@ const STAGES = [
       'Saans ki jagah pehle se mark karo.',
       'Last 2 din expression: dynamics, meend, bhaav.'
     ]
+  },
+  {
+    id: 'learn', n: 7, short: 'LEARN', name: 'Music Theory', min: 0,
+    goal: 'Note feel, chords, functions, progressions and genres — the grammar of music',
+    ex: [
+      { name: 'Note Feel & Resolution', min: 0, desc: 'Every swara\'s emotional colour and where it wants to resolve.' },
+      { name: 'Chords', min: 0, desc: 'Triads, 7ths, 9ths — hear and feel each type.' },
+      { name: 'Chord Functions', min: 0, desc: 'Tonic, subdominant, dominant, secondary dominant.' },
+      { name: 'Progressions', min: 0, desc: 'Common patterns across genres — hear them in context.' },
+      { name: 'Genres', min: 0, desc: 'Hindustani, Carnatic, Blues, Jazz, Pop, Rock, Folk, Funk.' }
+    ],
+    focus: []
   }
 ];
 const stageById = id => STAGES.find(s => s.id === id);
@@ -224,11 +246,11 @@ function defaults() {
   return {
     v: 4,
     cfg: {
-      sa: 50, inst: 'harmonium', theme: 'studio~gold~dark', mode: 'dark', drone: { vol: 0.5, tune: 'Pa', useFile: false, file: '', real: true }, lf: { on: false, auto: true, last: 0 }, look: { head: 'theme', body: 'theme', size: 1, motion: 'subtle' }, sync: { clientId: '', auto: false, consented: false, last: 0, lastRemote: 0 }, metro: { bpm: 80, sub: '1', bar: 4, taal: 'click' }, midi: { sound: true, answer: true, id: '' }, inv: false,
-      routine: STAGES.map(s => ({ id: s.id, on: s.id !== 'ear', min: s.min }))
+      sa: 50, inst: 'harmonium', theme: 'soft~led~dark', mode: 'dark', drone: { vol: 0.5, tune: 'Pa', useFile: false, file: '', real: true }, lf: { on: false, auto: true, last: 0 }, look: { head: 'theme', body: 'theme', size: 1, motion: 'subtle' }, sync: { clientId: '', auto: false, consented: false, last: 0, lastRemote: 0 }, metro: { bpm: 80, sub: '1', bar: 4, taal: 'click' }, midi: { sound: true, answer: true, id: '' }, inv: false,
+      routine: STAGES.filter(s => s.id !== 'learn').map(s => ({ id: s.id, on: s.id !== 'ear', min: s.min }))
     },
     ex: {}, focus: {}, days: {}, best: { breath: 0 },
-    alank: { thaat: 'bilawal', lo: 0, hi: 7, pat: '1 2 3', dir: 'both', rhythm: 'even', dyn: 'flat', rest: '0', bpm: 80, click: true, loop: false, gap: 1, auto: false, hold: true, saved: [] },
+    alank: { thaat: 'bilawal', lo: 0, hi: 7, pat: '1 2 3', dir: 'both', rhythm: 'even', dyn: 'flat', rest: '0', bpm: 80, click: true, loop: true, gap: 1, auto: false, hold: true, groups: 3, saved: [] },
     ear: { set: [0, 2, 4, 5, 7, 9, 11], stats: {}, sing: { c: 0, t: 0 }, ms: 700, len: 3, adapt: true, hist: [], octave: false, auto: true, mode: 'find', startSa: false },
     song: { cur: null, items: {} },
     tips: {}, quick: [], tracks: { list: [], cur: 0, loop: 'off', vol: 80, rate: 1 }
@@ -255,12 +277,14 @@ function load() {
   if (s.cfg.inv) { s.cfg.theme = 'night'; s.cfg.inv = false; }
   if (!j || (j.v || 1) < 5) { s.cfg.theme = 'studio~gold~dark'; s.cfg.mode = 'dark'; }   // v5: STUDIO rack is the new default look
   if (j && (j.v || 1) < 6 && s.cfg.theme === 'studio~amber~dark') s.cfg.theme = 'studio~gold~dark';   // v6: STUDIO + GOLD is the default
-  s.v = 6;
+  if (!j || ((j.v || 1) < 8 && (s.cfg.theme === 'studio~gold~dark' || s.cfg.theme === 'soft-ink'))) { s.cfg.theme = 'soft~led~dark'; s.cfg.mode = 'dark'; }   // v8: BENTO + LED RED Dark is the default look
+  s.v = 8;
   STAGES.forEach(st => {
     if (!Array.isArray(s.ex[st.id])) s.ex[st.id] = copyEx(st);
     if (!Array.isArray(s.focus[st.id])) s.focus[st.id] = st.focus.slice();
-    if (!s.cfg.routine.some(r => r.id === st.id)) s.cfg.routine.push({ id: st.id, on: st.id !== 'ear', min: st.min });
+    if (st.id !== 'learn' && !s.cfg.routine.some(r => r.id === st.id)) s.cfg.routine.push({ id: st.id, on: st.id !== 'ear', min: st.min });
   });
+  s.cfg.routine = s.cfg.routine.filter(r => r.id !== 'learn');
   return s;
 }
 /* perceptual volume: below the 'normal' setting the gain falls ~2.2 power so the first half of every slider is audible (a linear gain feels dead until ~50%) */

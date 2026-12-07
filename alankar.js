@@ -93,9 +93,9 @@ TOOLS.alankar = box => {
   const rangeOpts = (cur, from, to) => { const sc = THAATS[A.thaat][1]; let s = ''; for (let k = from; k <= to; k++) s += '<option value="' + k + '" ' + (+cur === k ? 'selected' : '') + '>' + esc(degLabel(k, sc)) + '</option>'; return s; };
   box.innerHTML =
     '<div class="al-actions"><button class="btn hot big" id="a-play">▶ PLAY</button><button class="btn hot" id="a-sur" title="New random alankar, then play">⚡ SURPRISE ME</button>' +
-    '<span class="al-sec"><button class="btn sm" id="a-rp" title="Random pattern numbers">🎲 RANDOM PATTERN</button><button class="btn sm" id="a-gen" title="Build the notation without playing">SHOW NOTATION</button><button class="btn sm" id="a-save">☆ SAVE THIS</button><button class="btn sm" id="a-mine" data-noic>★ MY SAVED <b id="a-cnt">0</b></button></span></div>' +
-    '<details class="al-saved" id="a-sv"><summary>★ MY SAVED ALANKARS <span class="tag" id="a-cnt2">0</span></summary><div class="saved" id="a-saved"></div></details>' +
-    '<div class="al-thp" id="a-thp"></div><div class="info" id="a-info"></div><p class="al-tap">\u261D Tap a note to hear it, or hold and slide across them.</p><div class="notation" id="a-not"></div>' +
+    '<span class="al-sec"><button class="btn sm" id="a-rp" title="Random pattern">🎲</button><button class="btn sm al-savebtn" id="a-save" title="Save this alankar">☆</button><button class="btn sm al-minebtn" id="a-mine" data-noic title="My saved alankars">★ <b id="a-cnt">0</b></button></span></div>' +
+    '<details class="al-saved" id="a-sv"><summary>MY SAVED ALANKARS <span class="tag" id="a-cnt2">0</span></summary><div class="saved" id="a-saved"></div></details>' +
+    '<div class="al-thp" id="a-thp"></div><div class="info al-meta" id="a-info"></div><p class="al-tap">Tap or slide a tile to hear.</p><div class="notation" id="a-not"></div>' +
     '<div class="al-groups">' +
     '<fieldset><legend>1 · PATTERN</legend><div class="ctl">' +
     '<label>THAAT / SCALE<select id="a-thaat">' + optObj(THAATS, A.thaat, v => v[0]) + '</select><small class="al-thn" id="a-thn"></small></label>' +
@@ -125,10 +125,10 @@ TOOLS.alankar = box => {
   { const g = box.querySelector('.al-groups'); const m = box.querySelector('#a-more'); if (m) m.open = true;
     if (g) ToolSheet.mount(box, g, { title: 'ALANKAR SETTINGS', chips: [
       { t: () => (THAATS[A.thaat] ? THAATS[A.thaat][0].split(' ')[0] : 'Scale'), f: 'a-thaat' },
-      { t: () => 'Pattern ' + A.pat, f: 'a-pat' },
+      { t: () => 'Pat ' + A.pat, f: 'a-pat' },
       { t: () => A.bpm + ' BPM', f: 'a-bpm' },
-      { t: () => ({ asc: 'Up', rev: 'Up reversed', desc: 'Down', both: 'Up + down' }[A.dir] || 'Direction'), f: 'a-dir' },
-      { t: () => (A.loop ? 'Loop on' : 'Loop off'), f: 'a-loop' }] }); }
+      { t: () => ({ asc: 'Up', rev: 'Reverse', desc: 'Down', both: 'Up + Down' }[A.dir] || 'Dir'), f: 'a-dir' },
+      { t: () => (A.loop ? 'Loop' : 'No loop'), f: 'a-loop' }] }); }
   function fillRange() {
     q('a-lo').innerHTML = rangeOpts(A.lo, -7, 13); q('a-hi').innerHTML = rangeOpts(A.hi, -6, 14);
   }
@@ -143,7 +143,7 @@ TOOLS.alankar = box => {
     if (!res) { q('a-info').textContent = ''; return; }
     if (res.err) { q('a-info').textContent = '⚠ ' + res.err; return; }
     const sec = res.total * 60 / A.bpm;
-    q('a-info').textContent = 'PATTERN ' + A.pat + ' · ' + DIRS[A.dir] + ' · RHYTHM ' + (A.rhythm === 'mix' ? 'MIX' : RHY[A.rhythm][0]) + ' · ' + DYNS[A.dyn] + ' · ' + res.events.length + ' NOTES · ' + res.total.toFixed(1) + ' BEATS · ' + fmt(sec) + ' @ ' + A.bpm + ' BPM';
+    q('a-info').textContent = res.events.length + ' notes \u00B7 ' + res.total.toFixed(1) + ' beats \u00B7 ' + fmt(sec) + ' \u00B7 ' + (A.rhythm === 'mix' ? 'Mix' : RHY[A.rhythm][0].split(' \u00B7 ')[0]) + ' \u00B7 ' + (DYNS[A.dyn] || '').split(' ')[0];
   }
   function chip(e) { return '<span class="nt" title="Tap to hear this note" data-i="' + e.i + '" style="min-width:' + (30 + e.dur * 28) + 'px"><b>' + esc(e.label) + '</b><i>' + durTxt(e.dur) + '</i><u>' + e.dyn + '</u></span>'; }
   function gen() {
@@ -223,7 +223,7 @@ TOOLS.alankar = box => {
   let _pt = 0;
   q('a-pat').oninput = e => { A.pat = e.target.value; save(); phint(); clearTimeout(_pt); _pt = setTimeout(() => { if (!playing && alive) { gen(); renderSaved(); } }, 300); };
   q('a-rp').onclick = () => { A.pat = randPattern(); if (!A.lockDir) A.dir = rnd(['asc', 'rev', 'desc', 'both', 'rev']); q('a-pat').value = A.pat; q('a-dir').value = A.dir; save(); gen(); };
-  q('a-gen').onclick = () => { gen(); };
+  // SHOW NOTATION button removed; gen() is called on every change
   // press a tile to hear it; keep the button down and slide across tiles to play them one after another (mouse or finger)
   { const nt = q('a-not'); let down = false, last = null, t0 = 0;
     const hit = t => { if (!t || t === last || !res || res.err || playing) return; const ev = res.events[+t.dataset.i]; if (!ev) return; last = t;

@@ -1,2 +1,6 @@
 node_modules/
 .DS_Store
+
+app/samples
+app/chime
+app/voice

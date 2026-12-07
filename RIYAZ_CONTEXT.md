@@ -1,0 +1,228 @@
+# Riyaz Trainer — Agent Context File
+*Use this to onboard a new Claude agent when continuing this project. LAST UPDATED: v196 · 7 Dec 2026*
+
+---
+
+## Project Identity
+
+**Riyaz Trainer** — Indian classical singing practice PWA  
+**Live URL:** https://dishant2000.github.io/riyaz/  
+**Local dev:** http://localhost:8000 (run `python -m http.server 8000` from app dir)  
+**App path on D: drive:** `D:\cluade-projects\riyaz-trainer\app\`  
+**GitHub repo:** `dishant2000/riyaz` — branch `main` deploys to GitHub Pages  
+**Branch for LAYA feature (not merged):** `laya-tool`
+
+---
+
+## Standing Rules (NEVER break these)
+
+1. **Deploy to D: drive after every change** — use `device_commit_files` with `/mnt/user-data/outputs/`
+2. **Push to GitHub only when user says "publish"** — `git push origin main` from repo root
+3. **Calm, zen UX** — minimal text, no clutter, no emojis in UI
+4. **Everything left-aligned**
+5. **Test on phone (390×844) and desktop**
+6. **Service worker version** — bump `riyaz-vNNN` in `sw.js` on every deploy to trigger UPDATE APP banner
+7. **APP_VER** in `core.js` shown in ABOUT — keep in sync with sw.js version
+
+---
+
+## Current Version
+
+**v196 · 7 Dec 2026**  
+`sw.js`: `const V='riyaz-v196';`  
+`core.js`: `const APP_VER = 'v196 · 7 Dec 2026';`
+
+---
+
+## Architecture
+
+```
+app/
+  index.html       — loads all scripts in order
+  core.js          — global state (S, STAGES, SW, TEND, TIPS), save/load, APP_VER
+  audio.js         — WebAudio: drone, pluck, tone(), semiFreq(), saFreq(), ac()
+  style.css        — all styles, single file
+  sw.js            — service worker, FILES array, version key
+  tools.js         — TOOLS.breath, TOOLS.stable, TOOLS.sovt (inline in tools.js)
+  alankar.js       — TOOLS.alankar
+  ear.js           — TOOLS.ear (5 modes: FIND, PHRASE, RESOLVE, SING, POCKET)
+  song.js          — TOOLS.song
+  guide.js         — TOOLS.guide
+  learn.js         — TOOLS.learn (NEW in v194) — 5 tabs
+  ui.js            — renders stages, calls TOOLS[st.id](box)
+  ...many more
+```
+
+### Key Global State
+
+```js
+S.cfg.sa          // Sa MIDI note (default 60 = C4)
+S.alank           // alankar state: { loop, groups, hi, lo, bpm, ... }
+S.ear             // ear training state: { set, mode, stats, ms, ... }
+saFreq()          // Hz of current Sa
+semiFreq(n)       // Hz of Sa + n semitones
+tone(freq, t, dur, vol)  // play a soft synth note
+ac()              // get AudioContext
+```
+
+### TOOLS Pattern
+
+```js
+TOOLS.myTool = box => {
+  // render into box.innerHTML
+  // return cleanup fn: () => { /* stop timers, audio */ }
+};
+```
+
+### STAGES Array (core.js)
+
+Each stage has: `{ id, n, short, name, min, goal, ex[], focus[] }`  
+Stages in order: breath(1), stable(2), sovt(3), alankar(4), ear(5), song(6), learn(7)  
+ui.js calls: `TOOLS[stage.id](box)` — so naming must match exactly.
+
+---
+
+## Key Data Structures
+
+### SW array (12 swaras, index = semitone from Sa)
+```js
+SW[0]  = { s:0,  n:'Sa',   k:'stable',  feel:'...' }
+SW[1]  = { s:1,  n:'Re♭',  k:'komal',   feel:'...' }
+// etc up to SW[11]
+```
+
+### TEND object (unstable note resolution map)
+```js
+TEND = {
+  1: { to:0, txt:"Re♭ → Sa", grp:'komal', feel:'...', raag:'...' },
+  2: { to:0, txt:"Re → Sa (ya Ga)", grp:'pull', feel:'...', raag:'...' },
+  3: { to:4, txt:"Ga♭ → Ga", grp:'komal', feel:'...', raag:'...' },
+  5: { to:4, txt:"Ma → Ga (ya Pa)", grp:'pull', feel:'...', raag:'...' },
+  6: { to:7, txt:"Ma♯ → Pa", grp:'tivra', feel:'...', raag:'...' },
+  8: { to:7, txt:"Dha♭ → Pa", grp:'komal', feel:'...', raag:'...' },
+  9: { to:7, txt:"Dha → Pa", grp:'pull', feel:'...', raag:'...' },
+  10:{ to:12,txt:"Ni♭ → Sa'", grp:'komal', feel:'...', raag:'...' },
+  11:{ to:12,txt:"Ni → Sa'", grp:'pull', feel:'...', raag:'...' }
+}
+```
+
+---
+
+## LEARN Section (v196)
+
+**File:** `learn.js` — PURE THEORY ONLY. No exercise targets, no routine, no "how to practice".  
+**7 tabs:** NOTES · CHORDS · FUNCTIONS · PROGRESSIONS · CHORD LAB · RHYTHM · GENRES
+
+- **Kid-friendly WHAT / WHY intro card** (`.lrn-intro`) at top of every tab + emoji-free 3-state status pills (`New` / `Learning` / `Got it`, backward-compatible with old `lrn_feel_*` values).
+- **NOTES** — grouped: Home & Anchor / Gentle Pulls / Soft-Sad (Komal) / Bright Lift (Tivra) with Octave switcher (`Lower · Mandra / Middle · Madhya / Upper · Taar`), Play button, and common ragas.
+- **CHORDS** — split into **Core Chords (6)** upfront + **Colour & Jazz Chords (11)** inside collapsible `<details class="lrn-more">`, showing Whole/Half step (`W` / `H`) jumps + stack intervals (`M3 + m3`) + formula (`R · M3 · P5`).
+- **FUNCTIONS** — 6 story roles (`Home`, `Out for a Walk`, `Cliffhanger`, `Parallel / Borrowed`, `Secondary Dominants`, `Deceptive & Loop Turns`), Indian/key parallels, and multiple playable demo pills (`.lrn-demo-btn`) with accurate `getChordIv` voicings.
+- **PROGRESSIONS** — live chord-pill highlighting during playback + plain-English "Why it works".
+- **CHORD LAB (`tab 4`)** — starts with a clean 4-slot empty bar grid (`.lrn-lab-slots`, expandable up to 8 via `+ Add bar`); clicking a filled slot auditions that chord while `×` removes only that slot, `↩ Undo` / `Clear` sit in the header, and `LAB_NEXT` highlights `Good next` chord pads below (`LAB_PALETTE` in `Home / Move / Tension / Plot Twist`). Includes `LAB_PRESETS` moods, live emotional journey arc (`labArc`), Loop + Slow/Medium/Fast speed, synced with `S.cfg.inst`.
+- **RHYTHM** — 19 patterns with Category filter chips (`All / Hindustani / Carnatic / Western / Grooves`), WebAudio lookahead scheduler (`rhySched` on `AC.currentTime`), live BPM slider (`40–360`) + `±10` + presets (`60/90/120/180/240/300`), clap/count guide, accurate Sam (`2000Hz`/`0.62`), Tali (`1400Hz`/`0.42`), Khali (`800Hz`/`0.14`, hollow `.khali` dot), and normal beats (`800Hz`/`0.24`).
+- **Playback & Sound** — `tone(freq, t, dur, vol, instOver)` in `audio.js` supports `warmpiano` (layered `BUF.piano` + `BUF.warmpad`), `softpiano` (`BUF.piano` with 900Hz felt lowpass), `warmpad`, `strings`, `vibes`, `epiano`, `harmonium`, etc., plus `killVoices(fade)` for smooth legato transitions. Audio Settings (`#instSel` in `index.html` & `ui.js`) exposes these warm instruments and `LEARN` (`learn.js`) syncs two-way with `S.cfg.inst`, awaits `loadInst()` before playback, adds a soft bass-octave root (`playVoiced`) + 80ms crossfade release, and shows a live `Scale (Sa)` banner (`.lrn-scale-note`) with `⚙ Sound & Scale` shortcut across `LEARN` pitch tabs (`NOTES`, `CHORDS`, `FUNCTIONS`, `PROGRESSIONS`, `CHORD LAB`) and `EAR TRAINING` (`#earGoAudio`).
+- **Hinglish & English (`app/lang.js`)** — `lang.js` is now bidirectional: `lang === 'en'` runs `EN` (Hinglish → English), while `lang === 'hi'` runs `HI_EXACT` + `HI` + `RX_HI` (English → Hinglish across `LEARN`, `CHORD LAB`, `EAR` octave/scale labels, and `TODAY` concept spotlight).
+- **GENRES** — 8 genres with clickable **Era Timeline** (`.lrn-tl`) at top + History, What, Why, How, Feel, and Listen inside each collapsible genre card.
+- **Search (`#lrnSearch`)** — live multi-word search (updating `#lrnList` without losing focus) on `CHORDS`, `PROGRESSIONS`, `RHYTHM`, and `GENRES`.
+- **TODAY Spotlight (`LearnDaily`)** — `PAGES.today` renders `#learnSpot` (`CONCEPT TO KNOW`) with 1 rotating concept + `↻ NEXT` + `OPEN IN LEARN ›` deep-linking via `LearnDaily.jump(tab, cardId)` into that exact tab & card. `#exBox` hidden on `learn` stage.
+
+---
+
+## Audio Notes
+
+### Default Sa
+`sa: 50` in `defaults()` = MIDI 50 = D3 = 146.8 Hz. This IS the correct code default. User's browser may have a different saved Sa from their localStorage — that's expected behavior, not a bug.
+
+### Drone (tanpura)
+- `tanpuraRealStart()` — plays looped recording, re-pitched per key
+- EQ: dual highshelf cut at 2800Hz (-9dB) and 6000Hz (-6dB) — removes harshness
+
+### Pluck (alankar note playback)
+- `pluck(semi, t)` — lowpass starts at `f*5`, ramps to `f*2.0` over 2.5s + highshelf -9dB at 3500Hz
+
+### Tone (ear training / learn)
+- `tone(freq, t, dur, vol)` — soft synth, sine + harmonics, lowpass filtered
+
+---
+
+## Alankar Tool (key details)
+
+- State: `S.alank = { loop, groups, hi, lo, bpm, dir, pat, ... }`
+- Migration at top of TOOLS.alankar: `if (A.loop == null) A.loop = true; if (!A.groups) A.groups = 3;`
+- ROUNDS selector (1-5 octave groups) added
+- Notation scroll: `.al-not-wrap` with custom JS scroll thumb (`.al-scroll-thumb`) — 24px wide fader-style
+- `#a-not` must keep `touch-action:none` — drag on notes plays them
+
+---
+
+## Ear Training Tool (key details)
+
+- 5 modes: FIND / PHRASE / RESOLVE / SING / POCKET
+- Multi-octave selector (`E.octMode`: `1 Octave`, `2 Octaves Mid+High`, `2 Octaves Low+Mid`, `3 Octaves Low·Mid·High`) in FIND & PHRASE (backward-compatible with `E.octave`)
+- RESOLVE section shows all 9 unstable swaras grouped by PULLING / KOMAL / TIVRA
+- Each resolve card shows: play buttons, feel text, raag associations
+- CSS: `.rs-card`, `.rs-feel`, `.rs-feel-txt`, `.rs-raag`
+
+---
+
+## Common Gotchas
+
+1. **sw.js FILES array** — add new `.js` files here or they won't cache offline
+2. **index.html** — add `<script src="newfile.js?v=NNN">` in correct order (after `tools.js`, before `tracks.js`)
+3. **device_commit_files path** — use `/mnt/user-data/outputs/` NOT `/mnt/user-data/uploads/`
+4. **device_commit_files needs mtimeMs** — stage device file first to get mtimeMs, then commit with `expectedMtimeMs`
+5. **`#a-not` div** — never add `flex-wrap:nowrap` or `overflow-x:auto` here — breaks drag-to-play
+6. **git push** — only when user explicitly says "publish". Use `git push origin main` from repo dir.
+7. **GitHub Pages delay** — 2-3 min after push. Use `gh run list` to check CI status.
+8. **serve.bat** — must cd into `app\` subfolder, NOT repo root (fixed in prior session)
+9. **laya-tool branch** — has extra stage id `'laya'` in some saved routines. `ui.js` now filters unknown stages via `stageById(r.id)` before `.map()` to avoid TypeError
+10. **LEARN section** — pure music theory only. No exercise targets, no routine integration.
+
+---
+
+## Git Workflow
+
+```bash
+# Working copy is at:
+D:\cluade-projects\riyaz-trainer\
+
+# After user says "publish":
+cd D:\cluade-projects\riyaz-trainer
+git add -A
+git commit -m "vNNN: description"
+git push origin main
+```
+
+---
+
+## CSS Architecture Notes
+
+- Single `style.css` file, ~3600+ lines
+- CSS variables: `--ink`, `--paper`, `--hot` (#e05 red-pink), `--line` (border color)
+- Themes: `html[data-style]` — soft / brutal / terminal / vice
+- Mobile-first, breakpoints at 720px and 380px
+- `.seg` = horizontal tab/button strip (flex, overflow-x:auto, no scrollbar)
+- `.btn.on` = active/selected state
+- `.chip.sel` = selected chip, `.chip.off` = unselected
+
+---
+
+## Session History Summary
+
+| Version | Key Change |
+|---------|-----------|
+| v183 | UI contrast fixes |
+| v185-188 | Alankar chip strip scroll (resolved: kept original wrap behavior) |
+| v188 | Fixed #a-not drag-to-play (reverted flex-nowrap) |
+| v189-190 | Custom scroll thumb for notation |
+| v191 | Drone EQ — pluck + tanpura highshelf cuts |
+| v192 | Ear training RESOLVE — komal/tivra notes with feel + raag |
+| v193 | TEND expanded to all 9 unstable notes |
+| v194 | LEARN section (learn.js) — 5 tabs; icons.js: 'learn' book icon added; serve.bat fix; app\ folder populated; ui.js TypeError fix for laya-tool branch routine |
+| v195 | LEARN: +RHYTHM tab (19 patterns, animated beat grid); Genres → collapsible details; feel rating bars on all cards; pure theory (no exercises) |
+| v196 | LEARN UX overhaul for beginners/kids: WHAT/WHY intro cards, Core vs Colour chords split, Play on Functions, Rhythm category+BPM controls, Genre Era Timeline + History/What/Why/How, emoji-free status pills, TODAY spotlight card (`#learnSpot`) redirecting to exact Learn card |
+
+---
+
+*File updated: 7 Dec 2026 by Claude Sonnet 4.6*  
+*Session: https://claude.ai/code/session_015UokCUYRAC52oVEpnb2dku*

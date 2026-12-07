@@ -38,22 +38,24 @@
 /* VOLUME HUD: every volume change shows a small level pill and plays a tiny blip whose pitch follows the level, so you hear and see how far up/down you went */
 window.VolHUD = (function () {
   let el, t = 0, lastBlip = 0, lastPct = -1;
-  const mk = () => { el = document.createElement('div'); el.id = 'volHud'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); el.innerHTML = '<output></output><b></b><span class="vh-tip"></span>'; document.body.appendChild(el); };
+  const mk = () => { el = document.createElement('div'); el.id = 'volHud'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); el.innerHTML = '<b></b><output></output><span class="vh-tip"></span>'; document.body.appendChild(el); };
   function blip(v) { try { if (!AC || AC.state !== 'running' || !MASTER) return; const n = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = 330 * Math.pow(2, v * 1.2); g.gain.setValueAtTime(0.0001, n); g.gain.linearRampToValueAtTime(0.16, n + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, n + 0.12); o.connect(g); g.connect(MASTER); o.start(n); o.stop(n + 0.14); } catch (e) { /* ignore */ } }
-  /* a small bubble that sits just above the control and rides along with the thumb / knob while you drag */
+  /* a compact pill that sits above the slider/knob, or flips cleanly below top-bar controls */
   function place(a, v) {
-    const W = window.innerWidth; let x = W / 2, y = window.innerHeight - 100;
+    const W = window.innerWidth; let x = W / 2, top = window.innerHeight - 100, bot = top;
     if (a && a.getBoundingClientRect) {
-      const r = a.getBoundingClientRect(); y = r.top;
+      const r = a.getBoundingClientRect(); top = r.top; bot = r.bottom;
       if (a.tagName === 'INPUT' && a.type === 'range') { const pad = 10; x = r.left + pad + v * Math.max(0, r.width - 2 * pad); }
-      else { const k = a.querySelector && a.querySelector('.k3'); const kr = k ? k.getBoundingClientRect() : r; x = kr.left + kr.width / 2; y = kr.top; }
+      else { const k = a.querySelector && a.querySelector('.k3'); const kr = k ? k.getBoundingClientRect() : r; x = kr.left + kr.width / 2; top = kr.top; bot = kr.bottom; }
     }
-    const half = 34, cx = Math.max(half + 6, Math.min(W - half - 6, x));
-    el.style.left = cx + 'px'; el.style.top = Math.max(46, y - 8) + 'px'; el.style.setProperty('--tip', (x - cx) + 'px');
+    const down = top < 56, hw = Math.max(42, (el.offsetWidth || 92) / 2), cx = Math.max(hw + 8, Math.min(W - hw - 8, x));
+    const maxTip = Math.max(0, hw - 14), tip = Math.max(-maxTip, Math.min(maxTip, x - cx));
+    el.classList.toggle('flip', down);
+    el.style.left = cx + 'px'; el.style.top = (down ? (bot + 8) : Math.max(8, top - 8)) + 'px'; el.style.setProperty('--tip', tip + 'px');
   }
   function show(label, v, quiet, anchor) {
     if (!el) mk(); const pct = Math.round(v * 100);
-    el.querySelector('b').textContent = label; el.querySelector('output').textContent = pct;
+    el.querySelector('b').textContent = label; el.querySelector('output').textContent = pct + '%';
     place(anchor || null, v);
     el.classList.toggle('lo', pct === 0); el.classList.toggle('mid', pct >= 65 && pct <= 75); el.classList.add('on'); clearTimeout(t); t = setTimeout(() => el.classList.remove('on'), 1000);
     const now = performance.now(); if (!quiet && now - lastBlip > 140 && pct !== lastPct) { lastBlip = now; blip(v); } lastPct = pct;

@@ -2,7 +2,16 @@
 /* ============ 5 · EAR TRAINING ============ */
 TOOLS.ear = box => {
   const E = S.ear;
-  const st = { cur: null, oct: 0, locked: false, last: -1, streak: 0, phrase: [], ans: [], done: false, tgt: null, rs: null };
+  const st = { cur: null, oct: 0, locked: false, last: -1, streak: 0, phrase: [], phraseOff: [], ans: [], done: false, tgt: null, rs: null };
+  if (!E.octMode) { E.octMode = E.octave ? '3' : '1'; }
+  const OCT_OPTS = [
+    ['1', '1 Octave (Middle)'],
+    ['2u', '2 Octaves (Mid + High)'],
+    ['2l', '2 Octaves (Low + Mid)'],
+    ['3', '3 Octaves (Low · Mid · High)']
+  ];
+  const octPool = () => ({ '1': [0], '2u': [0, 12], '2l': [-12, 0], '3': [-12, 0, 12] }[E.octMode] || [0]);
+  const octSelHtml = id => '<label>OCTAVES <select id="' + id + '">' + OCT_OPTS.map(o => '<option value="' + o[0] + '"' + (E.octMode === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>';
   let alive = true, meterClean = null; const timers = [];
   const later = (fn, ms) => { timers.push(setTimeout(() => { if (alive) fn(); }, ms)); };
   const LEVELS = [['1 · STABLE (Sa Ga Pa)', [0, 4, 7]], ['2 · + RE MA', [0, 2, 4, 5, 7]], ['3 · ALL 7', [0, 2, 4, 5, 7, 9, 11]], ['4 · ALL 12', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]]];
@@ -10,9 +19,15 @@ TOOLS.ear = box => {
   const MODES = [['find', 'FIND'], ['phrase', 'PHRASE'], ['resolve', 'RESOLVE'], ['sing', 'SING'], ['pocket', 'POCKET']];
   const MODE_HELP = { find: 'Ek note bajega. Feel karo aur sahi sur chuno.', phrase: 'Chhota phrase sunke sahi order me sur chuno.', resolve: 'Tension wala sur sunke batao wo kahan resolve hoga.', sing: 'Target sur bina suney gao, phir mic se check karo.', pocket: 'Phone jeb me rakho. Note bajega, thodi der baad awaaz batayegi.' };
   const GROUPS = [['STABLE', ['stable', 'restful']], ['PULLING', ['pull']], ['KOMAL / TIVRA', ['komal', 'tivra']]];
+  const saLbl = () => (typeof midiName === 'function' ? midiName(S.cfg.sa) + ' · ' + Math.round(midiHz(S.cfg.sa)) + 'Hz' : 'Sa');
   box.innerHTML = '<div class="seg" id="e-modes" role="tablist"></div><p class="mut e-help" id="e-help"></p>' +
+    '<div class="lrn-scale-note" style="margin-bottom:8px"><span>Scale (Sa): <b id="earSaLbl">' + esc(saLbl()) + '</b> · change in Audio Settings</span><button type="button" class="btn sm lrn-sa-btn" id="earGoAudio" data-noic>⚙ Scale</button></div>' +
     '<details class="e-set" id="e-det"><summary><span>NOTES</span><b id="e-sum"></b></summary><div class="e-lvrow"><select id="e-lvsel" aria-label="Level"></select></div><div class="chips" id="e-set"></div></details>' +
     '<div id="e-body"></div><details class="e-stats"><summary>ACCURACY &amp; STATS</summary><div id="e-stats"></div></details>';
+  const goAudio = $('#earGoAudio', box);
+  if (goAudio) goAudio.onclick = () => { const dk = $('#dock'), tg = $('#dockTog'); const open = (dk && dk.classList.contains('open')) || document.body.classList.contains('sbr'); if (!open && tg) tg.click(); const sa = $('#saSel'); if (sa) setTimeout(() => { try { sa.focus(); } catch (e) {} }, 120); };
+  const onEarSa = e => { if (e.target && e.target.id === 'saSel') { const el = $('#earSaLbl', box); if (el) el.textContent = saLbl(); } };
+  document.addEventListener('change', onEarSa);
   const body = $('#e-body', box);
   const sorted = () => E.set.slice().sort((a, b) => a - b);
   const ansChips = () => GROUPS.map(g => {
@@ -55,20 +70,23 @@ TOOLS.ear = box => {
     $('#e-stats', box).innerHTML = rows;
     const sd = box.querySelector('details.e-stats > summary'); if (sd) sd.firstChild.nodeValue = { sing: 'SING ACCURACY & STATS', phrase: 'LISTENING STATS', resolve: 'RESOLVE PRACTICE', find: 'FIND ACCURACY & STATS' }[E.mode] || 'STATS';
   }
-  function setMode(m) {
+  function setMode(m, keepOpen) {
     E.mode = m; save(); plStop(); pkStop();
     if (meterClean) { meterClean(); meterClean = null; }
     st.cur = null; st.locked = false; st.phrase = []; st.ans = []; st.done = false;
-    drawTop(); const nd = $('#e-det', box); if (nd) { nd.open = m === 'pocket' ? true : nd.open && false; const sm = nd.querySelector('summary span'); if (sm) sm.textContent = m === 'pocket' ? 'NOTES TO PLAY' : 'NOTES'; }
+    drawTop(); const nd = $('#e-det', box); if (nd) { if (!keepOpen) nd.open = m === 'pocket'; const sm = nd.querySelector('summary span'); if (sm) sm.textContent = m === 'pocket' ? 'NOTES TO PLAY' : 'NOTES'; }
     ({ find: bodyFind, phrase: bodyPhrase, resolve: bodyResolve, sing: bodySing, pocket: bodyPocket }[m])(); drawStats();
     const sdo = box.querySelector('details.e-stats'); if (sdo && m === 'sing') sdo.open = true;
   }
   $('#e-modes', box).onclick = e => { const b = e.target.closest('[data-mode]'); if (b) setMode(b.dataset.mode); };
-  $('#e-lvsel', box).onchange = e => { const i = +e.target.value; if (i < 0) return; E.set = LEVELS[i][1].slice(); save(); drawTop(); drawStats(); setMode(E.mode); };
+  $('#e-lvsel', box).onchange = e => { const i = +e.target.value; if (i < 0) return; E.set = LEVELS[i][1].slice(); save(); drawTop(); drawStats(); setMode(E.mode, true); };
   $('#e-set', box).onclick = e => {
     const b = e.target.closest('[data-s]'); if (!b) return; const s = +b.dataset.s, i = E.set.indexOf(s);
     if (i >= 0) { if (E.set.length <= 1) { toast('Kam se kam ek swara chahiye'); return; } E.set.splice(i, 1); } else E.set.push(s);
-    save(); drawTop(); drawStats(); if (E.mode === 'find' || E.mode === 'phrase') { const keep = E.mode; setMode(keep); } else if (E.mode === 'pocket') { const go = $('#p-go', box); if (go && !pk) { /* idle: nothing to do */ } }
+    save(); drawTop(); drawStats();
+    if (E.mode === 'find') { if (st.cur != null && E.set.indexOf(st.cur) < 0) st.cur = null; const fa = $('#f-ans', body); if (fa) fa.innerHTML = ansChips(); }
+    else if (E.mode === 'phrase') { const pa = $('#p-ans', body); if (pa) pa.innerHTML = ansChips(); }
+    else if (E.mode === 'sing') { if (st.tgt != null && E.set.indexOf(st.tgt) < 0) st.tgt = null; }
   };
   $('#e-stats', box).onclick = e => { if (e.target.id !== 'e-reset') return; const m = E.mode; uiAsk('Reset ' + (MODE_NAME[m] || '') + ' stats?', { ok: 'RESET', danger: 1 }).then(y => { if (!y) return;
     if (m === 'find') { E.stats = {}; E.findBest = 0; st.streak = 0; } else if (m === 'phrase') { E.pstats = {}; E.phr = { n: 0, p: 0 }; E.hist = []; } else if (m === 'resolve') E.res = { n: 0, by: {} }; else if (m === 'sing') { E.singBy = {}; E.sing = { c: 0, t: 0 }; }
@@ -77,20 +95,20 @@ TOOLS.ear = box => {
   /* ---- FIND THE SUR ---- */
   function bodyFind() {
     body.innerHTML = '<div class="row"><button class="btn hot" id="f-next">▶ NEXT NOTE</button><button class="btn" id="f-rep">↻ REPEAT</button><button class="btn" id="f-sa">PLAY Sa</button>' +
-      '</div><details class="e-opts"><summary>OPTIONS</summary><label><input type="checkbox" id="f-auto" ' + (E.auto ? 'checked' : '') + '> AUTO-NEXT (when correct)</label><label><input type="checkbox" id="f-oct" ' + (E.octave ? 'checked' : '') + '> RANDOM OCTAVE</label></details>' +
+      '</div><details class="e-opts"><summary>OPTIONS</summary><label><input type="checkbox" id="f-auto" ' + (E.auto ? 'checked' : '') + '> AUTO-NEXT (when correct)</label>' + octSelHtml('f-oct') + '</details>' +
       '<div id="f-fb" class="fb q">"NEXT NOTE" DABAO. FIR FEEL KARO: STABLE YA PULLING?</div><div id="f-ans">' + ansChips() + '</div>';
     body.onclick = e => {
       const id = e.target.id, a = e.target.closest('[data-a]');
       if (a) answer(+a.dataset.a); else if (id === 'f-next') newNote(); else if (id === 'f-rep') playCur(); else if (id === 'f-sa') { plStop(); refTone(0, 2); }
     };
-    body.onchange = e => { if (e.target.id === 'f-auto') E.auto = e.target.checked; if (e.target.id === 'f-oct') E.octave = e.target.checked; save(); };
+    body.onchange = e => { if (e.target.id === 'f-auto') E.auto = e.target.checked; if (e.target.id === 'f-oct') { E.octMode = e.target.value; E.octave = E.octMode !== '1'; } save(); };
     drawStats();
   }
   function playCur() { if (st.cur == null) return; plStop(); refTone(st.cur + st.oct, 1.6); }
   function newNote() {
     ac(); const set = E.set; let s, g = 0;
     do { s = rnd(set); } while (set.length > 1 && s === st.last && g++ < 30);
-    st.last = s; st.cur = s; st.oct = E.octave ? rnd([-12, 0, 0, 12]) : 0; st.locked = false;
+    st.last = s; st.cur = s; st.oct = rnd(octPool()); st.locked = false;
     const fb = $('#f-fb', body); fb.className = 'fb q'; fb.textContent = 'KAUNSA SWAR?'; playCur();
   }
   function answer(a) {
@@ -108,6 +126,7 @@ TOOLS.ear = box => {
   /* ---- FAST PHRASE ---- */
   function bodyPhrase() {
     body.innerHTML = '<div class="row"><label>LENGTH <select id="p-len">' + [3, 4, 5, 6].map(n => '<option ' + (E.len === n ? 'selected' : '') + '>' + n + '</option>').join('') + '</select></label>' +
+      octSelHtml('p-oct') +
       '<label>SPEED <b id="p-msv">' + E.ms + '</b> ms/note <input type="range" id="p-ms" min="150" max="1200" step="10" value="' + E.ms + '"></label>' +
       '<label><input type="checkbox" id="p-ad" ' + (E.adapt ? 'checked' : '') + '> AUTO SPEED (90%↑ tez, 60%↓ dheema)</label><label><input type="checkbox" id="p-sa" ' + (E.startSa ? 'checked' : '') + '> START ON Sa</label></div>' +
       '<div class="row"><button class="btn hot" id="p-new">▶ NEW PHRASE</button><button class="btn" id="p-rep">↻ REPLAY</button><button class="btn" id="p-slow">🐢 SLOW ×2</button><button class="btn" id="p-clr">⌫ CLEAR</button></div>' +
@@ -119,7 +138,7 @@ TOOLS.ear = box => {
     };
     body.onchange = e => {
       const id = e.target.id;
-      if (id === 'p-len') E.len = +e.target.value; else if (id === 'p-ad') E.adapt = e.target.checked; else if (id === 'p-sa') E.startSa = e.target.checked;
+      if (id === 'p-len') E.len = +e.target.value; else if (id === 'p-oct') { E.octMode = e.target.value; E.octave = E.octMode !== '1'; } else if (id === 'p-ad') E.adapt = e.target.checked; else if (id === 'p-sa') E.startSa = e.target.checked;
       save();
     };
     $('#p-ms', body).oninput = e => { E.ms = +e.target.value; E.hist = []; $('#p-msv', body).textContent = E.ms; save(); };
@@ -136,14 +155,15 @@ TOOLS.ear = box => {
     }
     el.innerHTML = h || '<span class="mut">— no phrase yet —</span>';
   }
-  function playPhrase(mul) { if (!st.phrase.length) return; plPlay(st.phrase.map((s, i) => ({ semi: s, beat: i, dur: 1, amp: 0.22 })), 60000 / (E.ms / mul), {}); }
+  function playPhrase(mul) { if (!st.phrase.length) return; plPlay(st.phrase.map((s, i) => ({ semi: s + ((st.phraseOff && st.phraseOff[i]) || 0), beat: i, dur: 1, amp: 0.22 })), 60000 / (E.ms / mul), {}); }
   function newPhrase() {
-    ac(); const set = E.set; st.phrase = [];
+    ac(); const set = E.set, pool = octPool(); st.phrase = []; st.phraseOff = [];
     for (let i = 0; i < E.len; i++) {
       let s, g = 0;
       if (i === 0 && E.startSa && set.indexOf(0) >= 0) s = 0;
       else do { s = rnd(set); } while (set.length > 1 && s === st.phrase[i - 1] && g++ < 30);
       st.phrase.push(s);
+      st.phraseOff.push(i === 0 && E.startSa && s === 0 ? 0 : rnd(pool));
     }
     st.ans = []; st.done = false; const fb = $('#p-fb', body); fb.className = 'fb q'; fb.textContent = 'SUNO... FIR ' + E.len + ' SWAR TAP KARO.';
     drawSlots(); playPhrase(1);
@@ -171,8 +191,14 @@ TOOLS.ear = box => {
 
   /* ---- RESOLVE DRILL ---- */
   function bodyResolve() {
+    const tendGroups = [['PULLING (Shuddha)', 'pull'], ['KOMAL', 'komal'], ['TIVRA', 'tivra']];
     body.innerHTML = '<p>An unstable swara does not rest; it wants to "fall" onto a stable swara. <b>Sing first, then identify by ear only.</b></p>' +
-      Object.keys(TEND).map(s => '<div class="row"><b class="big" style="min-width:170px">' + TEND[s].txt + '</b><button class="btn" data-rs="' + s + '" data-m="pull">' + SW[s].n + ' ALONE</button><button class="btn" data-rs="' + s + '" data-m="res">' + swName(TEND[s].to) + ' ALONE</button><button class="btn hot" data-rs="' + s + '" data-m="both">▶ BOTH</button></div>').join('') +
+      tendGroups.map(([label, grp]) => {
+        const notes = Object.keys(TEND).filter(k => TEND[k].grp === grp);
+        if (!notes.length) return '';
+        return '<h4 style="margin:12px 0 4px;opacity:.7;font-size:12px;letter-spacing:.08em">' + label + '</h4>' +
+          notes.map(s => '<div class="rs-card"><div class="row"><b class="big" style="min-width:140px">' + TEND[s].txt + '</b><button class="btn" data-rs="' + s + '" data-m="pull">' + SW[s].n + '</button><button class="btn" data-rs="' + s + '" data-m="res">' + swName(TEND[s].to) + '</button><button class="btn hot" data-rs="' + s + '" data-m="both">▶</button></div><div class="rs-feel"><span class="rs-feel-txt">' + esc(TEND[s].feel) + '</span><span class="rs-raag">' + esc(TEND[s].raag) + '</span></div></div>').join('');
+      }).join('') +
       '<hr><h4>BLIND TEST</h4><p>Only an unstable note will play. You sing its resolution. Then REVEAL.</p><div class="row"><button class="btn hot" id="r-blind">🎲 PLAY RANDOM PULL NOTE</button><button class="btn" id="r-rev">🔊 REVEAL</button></div><div id="r-fb" class="fb q">...</div>';
     body.onclick = e => {
       const b = e.target.closest('[data-rs]');
