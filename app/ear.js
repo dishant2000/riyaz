@@ -21,7 +21,7 @@ TOOLS.ear = box => {
   const GROUPS = [['STABLE', ['stable', 'restful']], ['PULLING', ['pull']], ['KOMAL / TIVRA', ['komal', 'tivra']]];
   const saLbl = () => (typeof midiName === 'function' ? midiName(S.cfg.sa) + ' · ' + Math.round(midiHz(S.cfg.sa)) + 'Hz' : 'Sa');
   box.innerHTML = '<div class="lrn-tabs" id="e-modes" role="tablist"></div><p class="mut e-help" id="e-help"></p>' +
-    '<div class="lrn-scale-note" style="margin-bottom:8px"><span>Scale (Sa): <b id="earSaLbl">' + esc(saLbl()) + '</b> · change in Audio Settings</span><button type="button" class="btn sm lrn-sa-btn" id="earGoAudio" data-noic>⚙ Scale</button></div>' +
+    '<div class="lrn-scale-note" style="margin-bottom:8px"><span>Scale (Sa): <b id="earSaLbl">' + esc(saLbl()) + '</b> · change in Audio Settings</span><button type="button" class="btn sm lrn-sa-btn" id="earGoAudio" data-noic>' + ic('settings') + '<span>Scale</span></button></div>' +
     '<details class="e-set" id="e-det"><summary><span>NOTES</span><b id="e-sum"></b></summary><div class="e-lvrow"><select id="e-lvsel" aria-label="Level"></select></div><div class="chips" id="e-set"></div></details>' +
     '<div id="e-body"></div><details class="e-stats"><summary>ACCURACY &amp; STATS</summary><div id="e-stats"></div></details>';
   const goAudio = $('#earGoAudio', box);
@@ -299,8 +299,8 @@ TOOLS.ear = box => {
     try { pk.lock && pk.lock.release(); } catch (e) { /* ignore */ }
     pk = null;
     const go = $('#p-go', box), pa = $('#p-pause', box);
-    if (go) { go.textContent = '▶ START POCKET'; go.classList.remove('on'); }
-    if (pa) { pa.hidden = true; pa.textContent = '⏸ PAUSE'; pa.classList.remove('on'); }
+    if (go) { go.innerHTML = ic('play') + '<span>START POCKET</span>'; go.classList.remove('on'); }
+    if (pa) { pa.hidden = true; pa.innerHTML = ic('pause') + '<span>PAUSE</span>'; pa.classList.remove('on'); }
     const s = $('#p-st', box); if (s) s.textContent = 'Stopped';
   }
   function bodyPocket() {
@@ -313,7 +313,7 @@ TOOLS.ear = box => {
         '<button type="button" class="lrn-tab' + (!isPhr ? ' on' : '') + '" data-pktype="note" data-noic>' + ic('ear') + '<span>SINGLE NOTE</span></button>' +
         '<button type="button" class="lrn-tab' + (isPhr ? ' on' : '') + '" data-pktype="phrase" data-noic>' + ic('list') + '<span>PHRASE</span></button>' +
       '</div>' +
-      '<div class="row"><button class="btn hot big" id="p-go">▶ START POCKET</button><button class="btn" id="p-pause" hidden data-noic>⏸ PAUSE</button><button class="btn" id="p-rep" data-noic>↻ REPEAT</button></div>' +
+      '<div class="row"><button class="btn hot big" id="p-go" data-noic>' + ic('play') + '<span>START POCKET</span></button><button class="btn" id="p-pause" hidden data-noic>' + ic('pause') + '<span>PAUSE</span></button><button class="btn" id="p-rep" data-noic>' + ic('sync') + '<span>REPEAT</span></button></div>' +
       '<div class="pk-st" id="p-st">Ready</div>' +
       '<details class="e-opts" id="pk-opts"><summary><span style="display:inline-flex;align-items:center;gap:6px">' + ic('settings') + ' OPTIONS · <span id="pk-sum">' + esc(sumTxt()) + '</span></span></summary>' +
         '<div class="al-groups" style="margin-top:8px">' +
@@ -369,7 +369,7 @@ TOOLS.ear = box => {
       const pa = $('#p-pause', body), s = $('#p-st', body);
       if (pk.paused) {
         pk.paused = false;
-        if (pa) { pa.textContent = '⏸ PAUSE'; pa.classList.remove('on'); }
+        if (pa) { pa.innerHTML = ic('pause') + '<span>PAUSE</span>'; pa.classList.remove('on'); }
         if (pkStepFn) pkStepFn(false);
       } else {
         pk.paused = true;
@@ -377,7 +377,7 @@ TOOLS.ear = box => {
         try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* ignore */ }
         if (window.VoiceClips) VoiceClips.stop();
         plStop();
-        if (pa) { pa.textContent = '▶ RESUME'; pa.classList.add('on'); }
+        if (pa) { pa.innerHTML = ic('play') + '<span>RESUME</span>'; pa.classList.add('on'); }
         if (s) s.textContent = 'Paused';
       }
     };
@@ -385,8 +385,8 @@ TOOLS.ear = box => {
       if (pk) { pkStop(); return; }
       ac(); if (window.VoiceClips) VoiceClips.preload(); pk = { run: true, paused: false, timers: [], last: -1, lock: null };
       const go = $('#p-go', body), pa = $('#p-pause', body);
-      go.textContent = '■ STOP'; go.classList.add('on');
-      if (pa) { pa.hidden = false; pa.textContent = '⏸ PAUSE'; pa.classList.remove('on'); }
+      go.innerHTML = ic('stop') + '<span>STOP</span>'; go.classList.add('on');
+      if (pa) { pa.hidden = false; pa.innerHTML = ic('pause') + '<span>PAUSE</span>'; pa.classList.remove('on'); }
       try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (pk) pk.lock = l; else l.release(); }).catch(() => {}); } catch (e) { /* ignore */ }
       const say = t => { const s = $('#p-st', body); if (s) s.textContent = t; };
       const at = (fn, ms) => { if (pk && !pk.paused) pk.timers.push(setTimeout(() => { if (pk && pk.run && !pk.paused) fn(); }, ms)); };

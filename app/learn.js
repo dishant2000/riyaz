@@ -498,7 +498,7 @@
           '</div>' +
           '<div class="lrn-scale-note">' +
             '<span>Scale (Sa) &amp; Sound follow Audio Settings</span>' +
-            '<button type="button" class="btn sm lrn-sa-btn" id="lrnGoAudio" data-noic>⚙ Audio Settings</button>' +
+            '<button type="button" class="btn sm lrn-sa-btn" id="lrnGoAudio" data-noic>' + ic('settings') + '<span>Audio Settings</span></button>' +
           '</div>' +
         '</div>' : '') +
         (showGuide ? introBox(tab) : '');
@@ -992,7 +992,7 @@
       return '<div class="lrn-lab-top">' +
         '<div class="lrn-lab-hd"><span class="kicker">YOUR PROGRESSION (' + filled.length + '/8)</span>' +
           '<div class="lrn-lab-mini">' +
-            '<button type="button" class="btn sm" id="lrnLabUndo" data-noic' + (labHist.length ? '' : ' disabled') + '>\u21A9 Undo</button>' +
+            '<button type="button" class="btn sm" id="lrnLabUndo" data-noic' + (labHist.length ? '' : ' disabled') + '>' + ic('prev') + '<span>Undo</span></button>' +
             '<button type="button" class="btn sm" id="lrnLabClr" data-noic' + (filled.length ? '' : ' disabled') + '>Clear</button>' +
           '</div>' +
         '</div>' +
@@ -1021,7 +1021,7 @@
             '<option value="6"' + (genLen===6?' selected':'') + '>6 bars</option>' +
             '<option value="8"' + (genLen===8?' selected':'') + '>8 bars</option>' +
           '</select>' +
-          '<button type="button" class="btn sm hot" id="lrnGenBtn" data-noic>\u21BB Randomize &amp; Play</button>' +
+          '<button type="button" class="btn sm hot" id="lrnGenBtn" data-noic>' + ic('dice') + '<span>Randomize &amp; Play</span></button>' +
         '</div>' +
         '<div class="lrn-lab-slots">' + grid + '</div>' +
         '<div class="lrn-hint lrn-lab-arc">' + labArc(filled) + '</div>' +
@@ -1049,7 +1049,7 @@
           '<div class="lrn-cust-row">' + CUST_IVS.map(x => '<button type="button" class="chip' + (custIvs.includes(x.iv) ? ' on' : '') + '" data-civ="' + x.iv + '" data-noic>' + esc(x.l) + '</button>').join('') + '</div>' +
           (det ? '<div class="lrn-cust-prev">' +
             '<div class="lrn-cust-meta"><b>' + esc(fmtSym(det.sym)) + '</b><span class="lrn-slot-fn">' + esc(det.desc) + '</span><span>' + esc(det.feel) + '</span>' + (swTxt ? '<span class="lrn-sym">' + esc(swTxt) + '</span>' : '') + '</div>' +
-            '<div class="lrn-cust-act"><button type="button" class="btn sm" id="lrnCustHear" data-noic>\u25B6 Hear</button><button type="button" class="btn sm hot" id="lrnCustAdd" data-noic>+ Add to Progression</button><button type="button" class="btn sm" id="lrnCustClr" data-noic>Clear</button></div>' +
+            '<div class="lrn-cust-act"><button type="button" class="btn sm" id="lrnCustHear" data-noic>' + ic('play') + '<span>Hear</span></button><button type="button" class="btn sm hot" id="lrnCustAdd" data-noic>' + ic('plus') + '<span>Add to Progression</span></button><button type="button" class="btn sm" id="lrnCustClr" data-noic>Clear</button></div>' +
           '</div>' : '<div class="lrn-cust-empty mut">Empty — pick a root &amp; shape or intervals above to see notation &amp; feel.</div>') +
         '</div>' +
       '</details>';

@@ -766,7 +766,7 @@ function stageTimerStop(silent) {
   StageTimer.id = null; StageTimer.at = 0;
   if (s > 0 && id) logSecs(id, s);
   const btn = $('#stTimerBtn'), hd = $('#hdLog');
-  if (btn) { btn.textContent = '\u25B6 TIMER'; btn.classList.remove('on'); }
+  if (btn) { btn.innerHTML = ic('timer') + '<span>TIMER</span>'; btn.classList.remove('on'); }
   if (hd && id) hd.textContent = fmt(D().secs[id] || 0);
   if (!silent && s >= 5) toast('+' + fmt(s) + ' saved to Today');
 }
@@ -787,7 +787,7 @@ function stagePage(el, st) {
   el.innerHTML =
     '<section class="box hero head"><div class="kicker">STEP ' + st.n + ' / ' + riyazCount + '</div><h2>' + esc(st.short) + '</h2>' +
     '<div class="stats"><div><b>' + (r && r.on ? r.min : 0) + '</b><span>PLAN MIN</span></div><div><b id="hdLog">' + fmt(d.secs[st.id] || 0) + '</b><span>TODAY</span></div></div>' +
-    '<div class="row"><button class="btn hot" id="doneBtn"></button><button class="btn" id="stTimerBtn" type="button" data-noic>\u25B6 TIMER</button><button class="btn sm" id="stTimerRst" type="button" data-noic title="Reset today timer"' + ((d.secs[st.id] || 0) > 0 ? '' : ' hidden') + '>\u21BA RESET</button><button class="btn sm" id="stTimerOpt" type="button" data-noic title="Quick add or save to session">\u2699 LOG</button></div></section>' +
+    '<div class="row"><button class="btn hot" id="doneBtn"></button><button class="btn" id="stTimerBtn" type="button" data-noic>' + ic('timer') + '<span>TIMER</span></button><button class="btn sm" id="stTimerRst" type="button" data-noic title="Reset today timer"' + ((d.secs[st.id] || 0) > 0 ? '' : ' hidden') + '>' + ic('sync') + '<span>RESET</span></button><button class="btn sm" id="stTimerOpt" type="button" data-noic title="Quick add or save to session">' + ic('settings') + '<span>LOG</span></button></div></section>' +
     '<section class="box" id="toolBox"></section>' +
     (st.id === 'sovt' || st.id === 'song' ? '' : '<section class="ex-fold" id="exBox"><button class="ex-open" id="exOpen" aria-expanded="false" data-noic></button><div class="box" id="exIn" hidden></div></section>');
   { const eb = $('#exBox', el); if (eb) {   // your exercises for this stage: hidden until you open them
@@ -808,7 +808,7 @@ function stagePage(el, st) {
       if (StageTimer.iv && StageTimer.id === st.id) { stageTimerStop(false); syncRst(); return; }
       stageTimerStop(true);
       StageTimer.id = st.id; StageTimer.at = Date.now();
-      stb.textContent = '\u25A0 STOP'; stb.classList.add('on');
+      stb.innerHTML = ic('stop') + '<span>STOP</span>'; stb.classList.add('on');
       syncRst();
       StageTimer.iv = setInterval(() => {
         if (!StageTimer.iv || StageTimer.id !== st.id) return;
@@ -821,7 +821,7 @@ function stagePage(el, st) {
   }
   if (stRst) stRst.onclick = async () => {
     if (!(await uiAsk('Reset today\'s timer for ' + st.short + ' to 00:00?', { ok: 'RESET', danger: 1 }))) return;
-    if (StageTimer.iv && StageTimer.id === st.id) { clearInterval(StageTimer.iv); StageTimer.iv = null; StageTimer.id = null; StageTimer.at = 0; if (stb) { stb.textContent = '\u25B6 TIMER'; stb.classList.remove('on'); } }
+    if (StageTimer.iv && StageTimer.id === st.id) { clearInterval(StageTimer.iv); StageTimer.iv = null; StageTimer.id = null; StageTimer.at = 0; if (stb) { stb.innerHTML = ic('timer') + '<span>TIMER</span>'; stb.classList.remove('on'); } }
     const dd = D(); dd.secs[st.id] = 0;
     sessList(dd).forEach(se => { if (se.secs && se.secs[st.id]) se.secs[st.id] = 0; });
     save();
