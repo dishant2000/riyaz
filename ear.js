@@ -174,8 +174,14 @@ TOOLS.ear = box => {
 
   /* ---- RESOLVE DRILL ---- */
   function bodyResolve() {
+    const tendGroups = [['PULLING (Shuddha)', 'pull'], ['KOMAL', 'komal'], ['TIVRA', 'tivra']];
     body.innerHTML = '<p>An unstable swara does not rest; it wants to "fall" onto a stable swara. <b>Sing first, then identify by ear only.</b></p>' +
-      Object.keys(TEND).map(s => '<div class="row"><b class="big" style="min-width:170px">' + TEND[s].txt + '</b><button class="btn" data-rs="' + s + '" data-m="pull">' + SW[s].n + ' ALONE</button><button class="btn" data-rs="' + s + '" data-m="res">' + swName(TEND[s].to) + ' ALONE</button><button class="btn hot" data-rs="' + s + '" data-m="both">▶ BOTH</button></div>').join('') +
+      tendGroups.map(([label, grp]) => {
+        const notes = Object.keys(TEND).filter(k => TEND[k].grp === grp);
+        if (!notes.length) return '';
+        return '<h4 style="margin:12px 0 4px;opacity:.7;font-size:12px;letter-spacing:.08em">' + label + '</h4>' +
+          notes.map(s => '<div class="row"><b class="big" style="min-width:170px">' + TEND[s].txt + '</b><button class="btn" data-rs="' + s + '" data-m="pull">' + SW[s].n + ' ALONE</button><button class="btn" data-rs="' + s + '" data-m="res">' + swName(TEND[s].to) + ' ALONE</button><button class="btn hot" data-rs="' + s + '" data-m="both">▶ BOTH</button></div>').join('');
+      }).join('') +
       '<hr><h4>BLIND TEST</h4><p>Only an unstable note will play. You sing its resolution. Then REVEAL.</p><div class="row"><button class="btn hot" id="r-blind">🎲 PLAY RANDOM PULL NOTE</button><button class="btn" id="r-rev">🔊 REVEAL</button></div><div id="r-fb" class="fb q">...</div>';
     body.onclick = e => {
       const b = e.target.closest('[data-rs]');

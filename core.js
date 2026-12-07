@@ -1,5 +1,5 @@
 'use strict';
-const APP_VER = 'v191 · 6 Dec 2026';
+const APP_VER = 'v192 · 7 Dec 2026';
 /* ============ helpers ============ */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -30,7 +30,17 @@ const SW = [
   { s: 11, n: 'Ni', k: 'pull', feel: "PULLING · desperate to resolve to Sa' (leading tone)." }
 ];
 // unstable swara -> where it wants to resolve (semitone)
-const TEND = { 2: { to: 0, txt: 'Re → Sa (ya Ga)' }, 5: { to: 4, txt: 'Ma → Ga (ya Pa)' }, 9: { to: 7, txt: 'Dha → Pa' }, 11: { to: 12, txt: "Ni → Sa'" } };
+const TEND = {
+  1: { to: 0,  txt: 'Re♭ → Sa',         grp: 'komal' },
+  2: { to: 0,  txt: 'Re → Sa (ya Ga)',   grp: 'pull'  },
+  3: { to: 4,  txt: 'Ga♭ → Ga (ya Sa)', grp: 'komal' },
+  5: { to: 4,  txt: 'Ma → Ga (ya Pa)',   grp: 'pull'  },
+  6: { to: 7,  txt: 'Ma♯ → Pa',         grp: 'tivra' },
+  8: { to: 7,  txt: 'Dha♭ → Pa',        grp: 'komal' },
+  9: { to: 7,  txt: 'Dha → Pa',          grp: 'pull'  },
+  10: { to: 12, txt: 'Ni♭ → Sa\'',      grp: 'komal' },
+  11: { to: 12, txt: "Ni → Sa'",         grp: 'pull'  }
+};
 // name of any semitone (negative = mandra '.', >=12 = taar "'")
 const swName = s => { const r = Math.round(s); const p = ((r % 12) + 12) % 12; return SW[p].n + (r < 0 ? '.' : r >= 12 ? "'" : ''); };
 
