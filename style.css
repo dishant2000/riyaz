@@ -3539,6 +3539,10 @@ body:has(#dock.open)::after{content:"";position:fixed;inset:0;z-index:45;backgro
 /* v166: tall fader knobs (Studio) get room so they never sit on the label */
 html[data-style="studio"] input[type=range]{margin-top:14px!important;margin-bottom:12px!important}
 #a-not{touch-action:none;user-select:none;-webkit-user-select:none;overflow:auto;scrollbar-width:none}#a-not::-webkit-scrollbar{display:none}#a-not .nt{cursor:pointer}
+.rs-card{border:1px solid var(--line,rgba(128,128,128,.25));border-radius:10px;padding:8px 10px;margin:4px 0}
+.rs-feel{margin-top:5px;display:flex;flex-direction:column;gap:2px}
+.rs-feel-txt{font-size:13px;opacity:.85;font-style:italic}
+.rs-raag{font-size:11px;opacity:.5;letter-spacing:.04em;text-transform:uppercase}
 .al-not-wrap{position:relative;padding-right:28px}
 .al-scroll-track{position:absolute;right:0;top:0;bottom:0;width:24px;background:rgba(128,128,128,.1);border-radius:0 8px 8px 0;z-index:2;display:flex;align-items:flex-start}
 .al-scroll-thumb{position:absolute;left:4px;right:4px;top:0;min-height:44px;background:var(--line,rgba(128,128,128,.45));border-radius:99px;cursor:grab;touch-action:none;transition:background .15s}

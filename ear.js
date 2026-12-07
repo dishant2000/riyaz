@@ -180,7 +180,7 @@ TOOLS.ear = box => {
         const notes = Object.keys(TEND).filter(k => TEND[k].grp === grp);
         if (!notes.length) return '';
         return '<h4 style="margin:12px 0 4px;opacity:.7;font-size:12px;letter-spacing:.08em">' + label + '</h4>' +
-          notes.map(s => '<div class="row"><b class="big" style="min-width:170px">' + TEND[s].txt + '</b><button class="btn" data-rs="' + s + '" data-m="pull">' + SW[s].n + ' ALONE</button><button class="btn" data-rs="' + s + '" data-m="res">' + swName(TEND[s].to) + ' ALONE</button><button class="btn hot" data-rs="' + s + '" data-m="both">▶ BOTH</button></div>').join('');
+          notes.map(s => '<div class="rs-card"><div class="row"><b class="big" style="min-width:140px">' + TEND[s].txt + '</b><button class="btn" data-rs="' + s + '" data-m="pull">' + SW[s].n + '</button><button class="btn" data-rs="' + s + '" data-m="res">' + swName(TEND[s].to) + '</button><button class="btn hot" data-rs="' + s + '" data-m="both">▶</button></div><div class="rs-feel"><span class="rs-feel-txt">' + esc(TEND[s].feel) + '</span><span class="rs-raag">' + esc(TEND[s].raag) + '</span></div></div>').join('');
       }).join('') +
       '<hr><h4>BLIND TEST</h4><p>Only an unstable note will play. You sing its resolution. Then REVEAL.</p><div class="row"><button class="btn hot" id="r-blind">🎲 PLAY RANDOM PULL NOTE</button><button class="btn" id="r-rev">🔊 REVEAL</button></div><div id="r-fb" class="fb q">...</div>';
     body.onclick = e => {

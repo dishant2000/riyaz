@@ -1,5 +1,5 @@
 'use strict';
-const APP_VER = 'v192 · 7 Dec 2026';
+const APP_VER = 'v193 · 7 Dec 2026';
 /* ============ helpers ============ */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -31,15 +31,15 @@ const SW = [
 ];
 // unstable swara -> where it wants to resolve (semitone)
 const TEND = {
-  1: { to: 0,  txt: 'Re♭ → Sa',         grp: 'komal' },
-  2: { to: 0,  txt: 'Re → Sa (ya Ga)',   grp: 'pull'  },
-  3: { to: 4,  txt: 'Ga♭ → Ga (ya Sa)', grp: 'komal' },
-  5: { to: 4,  txt: 'Ma → Ga (ya Pa)',   grp: 'pull'  },
-  6: { to: 7,  txt: 'Ma♯ → Pa',         grp: 'tivra' },
-  8: { to: 7,  txt: 'Dha♭ → Pa',        grp: 'komal' },
-  9: { to: 7,  txt: 'Dha → Pa',          grp: 'pull'  },
-  10: { to: 12, txt: 'Ni♭ → Sa\'',      grp: 'komal' },
-  11: { to: 12, txt: "Ni → Sa'",         grp: 'pull'  }
+  1:  { to: 0,  txt: "Re♭ → Sa",        grp: 'komal', feel: 'Yearning, dark grief — like falling into shadow', raag: 'Bhairav, Todi, Marwa' },
+  2:  { to: 0,  txt: "Re → Sa (ya Ga)", grp: 'pull',  feel: 'Restless, wants to settle — neither here nor there', raag: 'Bilawal, Yaman, Bhimpalasi' },
+  3:  { to: 4,  txt: "Ga♭ → Ga",        grp: 'komal', feel: 'Tender sadness, longing — the minor third ache', raag: 'Kafi, Bhairavi, Darbari' },
+  5:  { to: 4,  txt: "Ma → Ga (ya Pa)", grp: 'pull',  feel: 'Suspended, floating — needs to land somewhere', raag: 'Bilawal, Bhairavi, most raags' },
+  6:  { to: 7,  txt: "Ma♯ → Pa",        grp: 'tivra', feel: 'Bright, urgent, electric — sharp push toward Pa', raag: 'Yaman, Kalyan, Yaman Kalyan' },
+  8:  { to: 7,  txt: "Dha♭ → Pa",       grp: 'komal', feel: 'Heavy, aching, bowed — sinks back to Pa', raag: 'Bhairav, Bhairavi, Darbari Kanada' },
+  9:  { to: 7,  txt: "Dha → Pa",        grp: 'pull',  feel: 'Smooth pull downward — gravity toward Pa', raag: 'Bilawal, Yaman, Khamaj' },
+  10: { to: 12, txt: "Ni♭ → Sa'",       grp: 'komal', feel: 'Open, wistful — a gentle lean toward home', raag: 'Khamaj, Bhairavi, Kafi' },
+  11: { to: 12, txt: "Ni → Sa'",        grp: 'pull',  feel: 'Intense pull — the classic leading tone, must resolve up', raag: 'Bilawal, Yaman, Bhairav' }
 };
 // name of any semitone (negative = mandra '.', >=12 = taar "'")
 const swName = s => { const r = Math.round(s); const p = ((r % 12) + 12) % 12; return SW[p].n + (r < 0 ? '.' : r >= 12 ? "'" : ''); };
