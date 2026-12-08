@@ -4124,3 +4124,13 @@ details[open] .lrn-genre-sum::before{transform:rotate(90deg)}
 .hero.head .btn.on{background:var(--hot)!important;color:var(--on-hot,#fff)!important;border-color:var(--hot)!important}
 .today-hero .sess-list .sr{background:color-mix(in srgb,currentColor 8%,transparent);border:1px solid color-mix(in srgb,currentColor 16%,transparent);color:inherit}
 .today-hero .sess-list .sr-t,.today-hero .sess-list .sr-s{color:inherit;opacity:.76}
+/* LEARN -> VOCAL panels & YouTube links */
+.lrn-voc-fold{margin-bottom:8px}
+.lrn-voc-list{display:flex;flex-direction:column;gap:8px;padding-top:4px}
+.lrn-vrow{padding:9px 10px;border-radius:8px;border:1px solid var(--line,rgba(128,128,128,.2));background:color-mix(in srgb,var(--ink) 3%,var(--paper));display:flex;flex-direction:column;gap:4px;text-align:left}
+.lrn-vtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lrn-vtop b{font-size:13px}
+.lrn-vact{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px}
+.lrn-yt{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;border:1px solid var(--hot);background:color-mix(in srgb,var(--hot) 12%,transparent);color:var(--hot);font-size:11.5px;font-weight:700;text-decoration:none}
+.lrn-yt svg{width:13px;height:13px;flex:none}
+.lrn-yt:hover{background:var(--hot);color:var(--on-hot,#fff)}

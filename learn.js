@@ -1,7 +1,7 @@
 'use strict';
 /* ============ 7 · LEARN — Friendly Music Theory & History ============ */
 (function () {
-  const TABS = ['NOTES', 'CHORDS', 'FUNCTIONS', 'PROGRESSIONS', 'CHORD LAB', 'RHYTHM', 'GENRES'];
+  const TABS = ['NOTES', 'CHORDS', 'FUNCTIONS', 'PROGRESSIONS', 'CHORD LAB', 'RHYTHM', 'GENRES', 'VOCAL'];
 
   const INTRO = [
     { what: 'Music uses 12 notes (swaras) in a loop. Sa is always Home.', why: 'Some notes feel completely rested at Home, while others pull gently back toward Sa like a magnet.' },
@@ -10,7 +10,8 @@
     { what: 'A progression is a repeating path of chords.', why: 'Millions of songs — from Bollywood and Pop to Blues and Jazz — reuse these exact same paths.' },
     { what: 'Tap chords by how they FEEL to build your own chord story.', why: 'You do not need to memorise rules — hear the mood shift step by step as you experiment.' },
     { what: 'Rhythm slices time into an even pulse grouped around Beat 1 (Sam).', why: 'Feel where Beat 1 lands and you lock in with any tabla player or drummer instantly.' },
-    { what: 'Every style of music grew out of a real place, time, and human story.', why: 'Knowing the era and "secret trick" of each genre makes listening way deeper.' }
+    { what: 'Every style of music grew out of a real place, time, and human story.', why: 'Knowing the era and "secret trick" of each genre makes listening way deeper.' },
+    { what: 'Daily vocal routine, register diagnosis, arpeggio patterns, technique videos & throat care.', why: 'Smart warmups, hydration & pacing unlock high notes and distortion safely without straining.' }
   ];
 
   const CHORDS = [
@@ -202,6 +203,49 @@
     { cat:'Grooves',    name:'Son Clave',    beats:8,  pattern:[3,3,2], labels:['1 . .','4 . .','7 .'], feel:'The backbone of Salsa & Afro-Cuban dance music.', count:'3-side + 2-side', sam:0, accents:[3,6], khalis:[], vibhag:[0,3,6] },
     { cat:'Grooves',    name:'Rumba 16',     beats:16, pattern:[3,3,3,3,2,2], labels:['1 2 3','4 5 6','7 8 9','10 11 12','13 14','15 16'], feel:'Long 16-step hypnotic dance pulse.', count:'3+3+3+3+2+2', sam:0, accents:[3,6,9,12,14], khalis:[], vibhag:[0,3,6,9,12,14] },
     { cat:'Grooves',    name:'Additive 5+7', beats:12, pattern:[5,7], labels:['1 2 3 4 5','6 7 8 9 10 11 12'], feel:'12 beats split unevenly as 5 + 7 — hypnotic folk & fusion pulse.', count:'5 + 7', sam:0, accents:[5], khalis:[], vibhag:[0,5] }
+  ];
+
+  const VOCAL_PANELS = [
+    { open:1, title:'Daily Vocal Flow & Warmup / Cooldown', sub:'Morning to night pacing', items:[
+      { t:'1 · Wake Up & Hydrate', d:'Drink 300–500 ml water right after waking up.' },
+      { t:'2 · Breathing Warmups', d:'Gentle breath control & rib expansion before any sound.', url:'https://youtu.be/lNhnpCsoGdQ?si=Q71mGySY6BdG2MBI', lbl:'Watch Warmup' },
+      { t:'3 · Humming + Sirens with Tanpura', d:'Pick your comfortable key (C, A, A#, D...) and hum smoothly, then add gentle vocal sirens.', url:'https://youtu.be/gvgFhc3znTk?si=EZIp0_OitM3owzXk', lbl:'Tanpura Track' },
+      { t:'4 · Rest Window', d:'Give 2–3 hours of quiet / silence before heavy singing.' },
+      { t:'5 · Higher Songs Warmup', d:'Use before singing high-range songs in noon / afternoon / evening.', url:'https://youtu.be/z_EYyWesCKQ?si=tbItYjbhDMkt1g5p', lbl:'High-Range Warmup' },
+      { t:'6 · Sing / Scream Pacing', d:'1–2 min singing/screaming → 5 min break + hydration + silence → repeat. Extend only if zero pain & complete comfort.' },
+      { t:'7 · Vocal Cooldowns', d:'Always wind down after heavy singing so cords reset smoothly.', url:'https://youtu.be/nS8OWDWD0MA?si=U2jh4giciGsuiReX', lbl:'Watch Cooldown' }
+    ]},
+    { open:0, title:'Voice Diagnosis & Register Check', sub:'Check readiness before pushing', items:[
+      { t:'Soft Hum Readiness Test', d:'Hum low to high (skipping a few notes) at the lowest volume possible. If it breaks or disappears at a spot, your voice is not prepared yet and needs rest.' },
+      { t:'Register Test', d:'Echo effect — test smooth connection across chest, mix, and head.' },
+      { t:'Approaches When Going Higher', d:'Use Yawning (open throat / relaxed larynx) or Crying (clean edge / cord closure) to ease upper notes.' }
+    ]},
+    { open:0, title:'Vocal Patterns & Mixed Voice', sub:'Playable exercises + guide', items:[
+      { t:'Pattern 1 · 1–3–5–8–5–3–1', d:'Lip rolls / Humming (3 segments across your range), Mums, Googs, and Lip rolls with sirens.', seq:[0,4,7,12,7,4,0], seqLbl:'Hear Pattern 1' },
+      { t:'Pattern 2 · 1–3–5–8–8–8–8–5–3–1', d:'Top-note sustain on Mums, Googs, Nae, Buh, Boop.', seq:[0,4,7,12,12,12,12,7,4,0], seqLbl:'Hear Pattern 2' },
+      { t:'Mixed Voice Exercise', d:'Only do the exercise till 6 min 15 sec of the video.', note:'Till 6:15', url:'https://youtu.be/POy09B_r-34?si=qJoal3fwooVWEYPQ', lbl:'Mixed Voice (0:00–6:15)' }
+    ]},
+    { open:0, title:'Techniques & Style Library', sub:'6 curated YouTube lessons', items:[
+      { t:'Riffs & Runs', d:'Full agility & run-building playlist.', url:'https://youtube.com/playlist?list=PLjumkJUG-60JprRB-mAee6T25PUhtoJ-9&si=D0HIgyLggqsiYKw8', lbl:'Open Playlist' },
+      { t:'3rd Octave Power Development', d:'Building strength & resonance in upper octaves.', url:'https://youtu.be/9FaINJ7OzRY?si=daqfTqcU1mKNPTKp', lbl:'Watch Lesson' },
+      { t:'Vibrato', d:'Free, natural pitch oscillation.', url:'https://youtu.be/6pcwq2usV7Y?si=ubVdZFGap2ET3Rkc', lbl:'Watch Lesson' },
+      { t:'Yodeling', d:'Clean register flip & agility.', url:'https://youtu.be/icVNYjXa2XA?si=S3Pl-cqxKigsunv2', lbl:'Watch Lesson' },
+      { t:'Staccato', d:'Crisp, bouncy onset control.', url:'https://youtu.be/razzBeBLDG4?si=rXZhGmvxyk_9ap8S', lbl:'Watch Lesson' },
+      { t:'Belting', d:'Strong, healthy chest-mix projection.', url:'https://youtu.be/PVjiKRfKpPI?si=xih-bpQCRGtArmXz', lbl:'Watch Lesson' }
+    ]},
+    { open:0, title:'Distortion Methods (Low Effort)', sub:'4 methods + placement cues', items:[
+      { t:'Method 1 · Creek Warmup', d:'Creek warmup with gentle slides (best in the morning).' },
+      { t:'Method 2 · Creek + Air', d:'Add air to creek — chase a low-volume gurgling sensation.' },
+      { t:'Method 3 · Bridge Break', d:'Break the vocal bridge and lead smoothly into creek + air.' },
+      { t:'Method 4 · Clean Break', d:'Break a clean note and lead into creek + air.' },
+      { t:'Vowel Modification & Fallback', d:'Once slight distortion engages, amplify with Ya-Ya-Ya or Ou-Ou. If creek feels stuck, chase a Dog Growl sensation and lead with a low-mid bark.' },
+      { t:'Support & Recovery Rules', d:'Stay slightly nasal (forward placement), keep solid breath support, and avoid heavy clean singing on distortion days.' }
+    ]},
+    { open:0, title:'Throat Remedies & Care', sub:'Hydration & soothing recovery', items:[
+      { t:'Daily Hydration', d:'Water (room temp) & warm water throughout the day.' },
+      { t:'Steam & Soothing Drinks', d:'Steam inhalation · Warm water with honey · Warm water with ginger (or green tea with ginger).' },
+      { t:'Warm Salt Water Gargle', d:'Only if voice feels hoarse or throat hurts — gargle 6–7 times throughout the day.' }
+    ]}
   ];
 
   const GENRES = [
@@ -475,7 +519,7 @@
     function instBar() {
       const c = curInst();
       const cLbl = (typeof INST !== 'undefined' && INST[c] && INST[c].label) ? INST[c].label : c.toUpperCase();
-      const hasAudio = tab < 5;
+      const hasAudio = tab < 5 || tab === 7;
       const cocts = [[-1, 'Lower · Left Hand'], [0, 'Middle'], [1, 'Upper']];
       const nots = [['jazz', 'Jazz (II- · Δ7)'], ['roman', 'Standard (ii · m7)']];
       const coctLbl = chordOct < 0 ? 'Left Hand' : chordOct > 0 ? 'Upper' : 'Middle';
@@ -1115,8 +1159,54 @@
       return searchBar('Search genres, eras, artists...') + timeline + '<div class="lrn-sec" id="lrnList">' + genreListHtml() + '</div>';
     }
 
+    async function playSeq(semis, btn) {
+      stopPlay();
+      setOn(btn);
+      const instId = curInst();
+      await ensureInst(instId);
+      if (!alive || !btn.classList.contains('on')) return;
+      const a = ac ? ac() : null; if (!a) { stopPlay(); return; }
+      const stepMs = 420;
+      playing = { stop: () => { if (typeof killVoices === 'function') killVoices(0.06); } };
+      semis.forEach((s, i) => {
+        later(() => {
+          if (!alive || !playing) return;
+          tone(semiFreq(s), a.currentTime + 0.02, 0.48, 0.22, instId);
+        }, i * stepMs);
+      });
+      later(() => { stopPlay(); }, semis.length * stepMs + 280);
+    }
+    function vocalListHtml() {
+      const openAll = !!q.trim();
+      const panels = VOCAL_PANELS.map((p, pi) => {
+        const items = p.items.filter(it => matchQ([p.title, p.sub, it.t, it.d, it.note || ''].join(' ')));
+        return { p, pi, items };
+      }).filter(x => x.items.length);
+      if (!panels.length) return '<p class="mut">No vocal notes match "' + esc(q.trim()) + '".</p>';
+      return panels.map(({ p, pi, items }) =>
+        '<details class="lrn-more lrn-voc-fold"' + ((openAll || p.open) ? ' open' : '') + '>' +
+          '<summary><b>' + esc(p.title) + '</b><span>' + esc(p.sub) + '</span></summary>' +
+          '<div class="lrn-voc-list">' +
+            items.map(it =>
+              '<div class="lrn-vrow">' +
+                '<div class="lrn-vtop"><b>' + esc(it.t) + '</b>' + (it.note ? '<span class="lrn-era">' + esc(it.note) + '</span>' : '') + '</div>' +
+                '<div class="lrn-feel">' + esc(it.d) + '</div>' +
+                (it.url || it.seq ? '<div class="lrn-vact">' +
+                  (it.seq ? '<button type="button" class="lrn-demo-btn" data-vseq="' + esc(it.seq.join(',')) + '" data-noic>' + ic('play') + '<span>' + esc(it.seqLbl || 'Hear Pattern') + '</span></button>' : '') +
+                  (it.url ? '<a class="lrn-yt" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + ic('tracks') + '<span>' + esc(it.lbl || 'Watch Video') + '</span></a>' : '') +
+                '</div>' : '') +
+              '</div>'
+            ).join('') +
+          '</div>' +
+        '</details>'
+      ).join('');
+    }
+    function renderVocal() {
+      return searchBar('Search vocal warmups, vibrato, belting, distortion, pattern...') + '<div class="lrn-sec" id="lrnList">' + vocalListHtml() + '</div>';
+    }
+
     function draw() {
-      const renderers = [renderNotes, renderChords, renderFunctions, renderProgressions, renderLab, renderRhythm, renderGenres];
+      const renderers = [renderNotes, renderChords, renderFunctions, renderProgressions, renderLab, renderRhythm, renderGenres, renderVocal];
       box.innerHTML =
         '<div class="lrn-tabs" id="lrn-tabs" role="tablist">' +
           TABS.map((t, i) => '<button type="button" class="lrn-tab' + (i === tab ? ' on' : '') + '" data-tab="' + i + '" role="tab" data-noic>' + t + '</button>').join('') +
@@ -1147,6 +1237,7 @@
       else if (tab === 3) lst.innerHTML = progListHtml();
       else if (tab === 5) lst.innerHTML = rhyListHtml();
       else if (tab === 6) lst.innerHTML = genreListHtml();
+      else if (tab === 7) lst.innerHTML = vocalListHtml();
     }
 
     function bindEvents() {
@@ -1328,6 +1419,13 @@
         const gj = e.target.closest('[data-gjump]');
         if (gj) { focusCard(gj.dataset.gjump); return; }
 
+        const vs = e.target.closest('[data-vseq]');
+        if (vs) {
+          if (vs.classList.contains('on')) { stopPlay(); return; }
+          const semis = vs.dataset.vseq.split(',').map(Number);
+          if (semis.length) playSeq(semis, vs);
+          return;
+        }
         const fd = e.target.closest('[data-fdemo]');
         if (fd) {
           if (fd.classList.contains('on')) { stopPlay(); return; }
