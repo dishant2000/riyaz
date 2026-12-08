@@ -79,22 +79,13 @@ function lfAfterSave() {
 }
 const _lfPrev = syncAfterSave;
 syncAfterSave = function () { _lfPrev(); lfAfterSave(); };
-/* restore the remembered file on startup; a first tap anywhere re-grants permission if needed */
+/* restore the remembered file on startup; silently sync if permission persists, otherwise show 1-tap banner without hijacking random clicks */
 (async function lfInit() {
   if (!lfSupported() || !(S.cfg.lf && S.cfg.lf.on)) return;
   try {
     const h = await lfGet(); if (!h) return; LF.h = h; LF.name = h.name;
     if ((await lfPerm(false)) === 'granted') { await lfSync(false); }
-    else {
-      lfUi();
-      /* browsers (esp. phones / iPad) forget the permission on every reload: the first tap anywhere asks for it again, one tap and it is connected */
-      const again = async () => {
-        document.removeEventListener('click', again, true);
-        if (!LF.h || LF.perm === 'granted') return;
-        const p = await lfPerm(true); if (p === 'granted') await lfSync(false); lfUi();
-      };
-      document.addEventListener('click', again, true);
-    }
+    else { lfUi(); }
   } catch (e) { console.warn('lf init', e); }
 })();
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignore */ }

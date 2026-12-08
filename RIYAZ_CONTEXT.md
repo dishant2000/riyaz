@@ -1,5 +1,5 @@
 # Riyaz Trainer — Agent Context File
-*Use this to onboard a new Claude agent when continuing this project. LAST UPDATED: v196 · 7 Dec 2026*
+*Use this to onboard a new Claude agent when continuing this project. LAST UPDATED: v205 · 8 Dec 2026*
 
 ---
 
@@ -28,9 +28,14 @@
 
 ## Current Version
 
-**v196 · 7 Dec 2026**  
-`sw.js`: `const V='riyaz-v196';`  
-`core.js`: `const APP_VER = 'v196 · 7 Dec 2026';`
+**v205 · 8 Dec 2026**  
+`sw.js`: `const V='riyaz-v205';`  
+`core.js`: `const APP_VER = 'v205 · 8 Dec 2026';`
+
+### Two copies of the code — keep them identical
+Git tracks the **repo root** (`D:\cluade-projects\riyaz-trainer\*.js`) — that is what GitHub Pages serves.
+`app\` is the local dev copy (`serve.bat` serves it). After every change, write the file to BOTH places.
+(v205 found `app\tools.js` stale vs root — fixed by copying root → app.)
 
 ---
 
@@ -111,7 +116,9 @@ TEND = {
 ## LEARN Section (v196)
 
 **File:** `learn.js` — PURE THEORY ONLY. No exercise targets, no routine, no "how to practice".  
-**7 tabs:** NOTES · CHORDS · FUNCTIONS · PROGRESSIONS · CHORD LAB · RHYTHM · GENRES
+**7 tabs (v205):** NOTES · CHORDS · FUNCTIONS · PROGRESSIONS · RHYTHM · GENRES · VOCAL  
+**CHORD LAB is its own sidebar page since v205** — `learn.js` exposes `mountLearn(box, soloLab)`; `TOOLS.learn = mountLearn(box,false)`, `TOOLS.chordlab = mountLearn(box,true)`, and it splices `{id:'chordlab', label:'CHORD LAB'}` into `TABS` right after `learn` + defines `PAGES.chordlab`. Tab indices: RHYTHM=4, GENRES=5, VOCAL=6 (LearnDaily deep links use these). Lab has BPM input (30–240, ±10, `labMs = 60000/bpm`), Legato/Staccato toggle (`labArt`), extended custom intervals (Oct, 11, #11, 13) + presets `13th`, `All 7`, chips show swara names.  
+*(Notes below about CHORD LAB as "tab 4" are pre-v205 history.)*
 
 - **Kid-friendly WHAT / WHY intro card** (`.lrn-intro`) at top of every tab + emoji-free 3-state status pills (`New` / `Learning` / `Got it`, backward-compatible with old `lrn_feel_*` values).
 - **NOTES** — grouped: Home & Anchor / Gentle Pulls / Soft-Sad (Komal) / Bright Lift (Tivra) with Octave switcher (`Lower · Mandra / Middle · Madhya / Upper · Taar`), Play button, and common ragas.
@@ -220,9 +227,18 @@ git push origin main
 | v193 | TEND expanded to all 9 unstable notes |
 | v194 | LEARN section (learn.js) — 5 tabs; icons.js: 'learn' book icon added; serve.bat fix; app\ folder populated; ui.js TypeError fix for laya-tool branch routine |
 | v195 | LEARN: +RHYTHM tab (19 patterns, animated beat grid); Genres → collapsible details; feel rating bars on all cards; pure theory (no exercises) |
+| v197 | icons.js LEARN sidebar icon + cache-bust |
+| v198 | Alankar random length, Ear Pocket Phrase + Swaras/Off + Repeat, per-stage Timer |
+| v199 | Per-stage timer +5m and reset |
+| v200 | Clean LOG popup (day/session picker), adaptive hero contrast |
+| v201 | Pocket mode Octave range (Single Note + Phrase) |
+| v202 | Android background crackle fix + Pocket Pause/Countdown |
+| v203 | Unified stroke SVG icons (Timer, Pocket, Chord Lab) |
+| v204 | LEARN → VOCAL tab (warmups, diagnosis, patterns, distortion, remedies, videos) |
+| v205 | CHORD LAB as own sidebar page (BPM, Legato/Staccato, 11/13 ext.); SONG big upgrade (Thaat/Scale, Mandra/Madhya, Sing View/Edit, Word/Letter+Notes layouts, transition symbols, Focus mode, shortcuts + help, MIDI input snap-to-scale, import/export); click-free audio envelopes + 3.4kHz NOTEBUS lowpass; MIDI smooth note-off (`window.onMidiNote` hook); stage hero minimize (`S.cfg.miniHero`); warmer soft theme; Google token persisted (`rz_gauth`), no reconnect modal on reload (dismissable thin bar only); app\tools.js synced to root |
 | v196 | LEARN UX overhaul for beginners/kids: WHAT/WHY intro cards, Core vs Colour chords split, Play on Functions, Rhythm category+BPM controls, Genre Era Timeline + History/What/Why/How, emoji-free status pills, TODAY spotlight card (`#learnSpot`) redirecting to exact Learn card |
 
 ---
 
-*File updated: 7 Dec 2026 by Claude Sonnet 4.6*  
-*Session: https://claude.ai/code/session_015UokCUYRAC52oVEpnb2dku*
+*File updated: 8 Dec 2026 by Claude Opus 5.5*  
+*Session: https://claude.ai/code/session_015UokCSsWKMfkSc9mFrmxZS*

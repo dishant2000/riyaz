@@ -1,7 +1,17 @@
 'use strict';
 /* ============ OPTIONAL GOOGLE DRIVE SYNC (appDataFolder) + CREDITS ============ */
 const SY = { tok: null, exp: 0, fileId: null, busy: false, timer: 0, client: null };
-const SY_FILE = 'riyaz-trainer.json', SY_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+const SY_FILE = 'riyaz-trainer.json', SY_SCOPE = 'https://www.googleapis.com/auth/drive.appdata', SY_AUTH_KEY = 'rz_gauth';
+try {
+  const ga = JSON.parse(localStorage.getItem(SY_AUTH_KEY) || 'null');
+  if (ga && ga.tok && ga.exp && Date.now() < ga.exp) { SY.tok = ga.tok; SY.exp = ga.exp; SY.fileId = ga.fileId || null; }
+} catch (e) { /* ignore */ }
+function sySaveTok() {
+  try {
+    if (SY.tok && SY.exp) localStorage.setItem(SY_AUTH_KEY, JSON.stringify({ tok: SY.tok, exp: SY.exp, fileId: SY.fileId || null }));
+    else localStorage.removeItem(SY_AUTH_KEY);
+  } catch (e) { /* ignore */ }
+}
 const clone = o => JSON.parse(JSON.stringify(o));
 function syMsg(t, bad) { const e = $('#syMsg'); if (e) { e.textContent = t; e.className = 'info ' + (bad ? 'bad' : ''); } }
 function loadGIS() {
@@ -19,7 +29,7 @@ function syConnect() {
   return new Promise((res, rej) => {
     SY.client = google.accounts.oauth2.initTokenClient({
       client_id: id, scope: SY_SCOPE,
-      callback: r => { if (r.error) { rej(new Error(r.error_description || r.error)); return; } SY.tok = r.access_token; SY.exp = Date.now() + ((r.expires_in || 3600) - 60) * 1000; S.cfg.sync.consented = true; save(); res(); },
+      callback: r => { if (r.error) { rej(new Error(r.error_description || r.error)); return; } SY.tok = r.access_token; SY.exp = Date.now() + ((r.expires_in || 3600) - 60) * 1000; sySaveTok(); S.cfg.sync.consented = true; delete S.cfg.sync.err; save(); res(); },
       error_callback: e => rej(new Error('Google popup: ' + (e.type || 'band ho gaya')))
     });
     SY.client.requestAccessToken({ prompt: S.cfg.sync.consented ? '' : 'consent' });
@@ -30,14 +40,14 @@ async function syEnsure() { if (!syOk()) await syConnect(); }
 async function dapi(url, opt) {
   await syEnsure();
   const r = await fetch(url, Object.assign({}, opt, { headers: Object.assign({ Authorization: 'Bearer ' + SY.tok }, opt && opt.headers) }));
-  if (r.status === 401) SY.tok = null;
+  if (r.status === 401) { SY.tok = null; sySaveTok(); }
   if (!r.ok) throw new Error('Drive error ' + r.status + ': ' + (await r.text()).slice(0, 140));
   return r;
 }
 async function findFile() {
   if (SY.fileId) return SY.fileId;
   const r = await dapi('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id)&q=' + encodeURIComponent("name='" + SY_FILE + "'"));
-  const j = await r.json(); SY.fileId = j.files && j.files[0] ? j.files[0].id : null; return SY.fileId;
+  const j = await r.json(); SY.fileId = j.files && j.files[0] ? j.files[0].id : null; if (SY.fileId) sySaveTok(); return SY.fileId;
 }
 async function pullRemote() { const id = await findFile(); if (!id) return null; return await (await dapi('https://www.googleapis.com/drive/v3/files/' + id + '?alt=media')).json(); }
 async function pushRemote(obj) {
@@ -156,7 +166,8 @@ PAGES.data = el => {
   const id = $('#syId', el); id.value = S.cfg.sync.clientId || ''; id.onchange = () => { S.cfg.sync.clientId = id.value.trim(); SY.fileId = null; save(); };
   $('#syLast', el).textContent = fmtAgo(S.cfg.sync.last);
   const au = $('#syAuto', el); au.checked = !!S.cfg.sync.auto; au.onchange = () => { S.cfg.sync.auto = au.checked; save(); };
-  if (window.RIYAZ_GOOGLE_CLIENT_ID) { const f = id.closest('label'); if (f) f.hidden = true; const dt = $('#syncBox details', el); if (dt) dt.hidden = true; $('#syMsg', el).textContent = 'Client ID already set in config.js. Bas CONNECT GOOGLE dabao.'; }
+  if (window.RIYAZ_GOOGLE_CLIENT_ID) { const f = id.closest('label'); if (f) f.hidden = true; const dt = $('#syncBox details', el); if (dt) dt.hidden = true; $('#syMsg', el).textContent = syOk() ? 'Google connected (active). Auto Sync ready.' : 'Client ID already set in config.js. Bas CONNECT GOOGLE dabao.'; }
+  else if (syOk()) { $('#syMsg', el).textContent = 'Google connected (active).'; }
   loadGIS().catch(() => { });
   const run = (label, fn) => async () => {
     if (SY.busy) return; SY.busy = true; syMsg(label + '...');
@@ -168,7 +179,7 @@ PAGES.data = el => {
   $('#syNow', el).onclick = run('Sync ho raha hai', syncNow);
   $('#syUp', el).onclick = () => { uiAsk('Drive data will be overwritten by this device\u2019s data. Continue?', { ok: 'UPLOAD' }).then(y => { if (y) run('Upload ho raha hai', syncUpload)(); }); };
   $('#syDown', el).onclick = () => { uiAsk('This device\u2019s data will be overwritten by the Drive data. Continue?', { ok: 'DOWNLOAD' }).then(y => { if (y) run('Download ho raha hai', syncDownload)(); }); };
-  $('#syOff', el).onclick = () => { try { if (SY.tok && window.google) google.accounts.oauth2.revoke(SY.tok, () => { }); } catch (e) { /* ignore */ } SY.tok = null; S.cfg.sync.consented = false; S.cfg.sync.auto = false; au.checked = false; save(); syMsg('Disconnect ho gaya.'); };
+  $('#syOff', el).onclick = () => { try { if (SY.tok && window.google) google.accounts.oauth2.revoke(SY.tok, () => { }); } catch (e) { /* ignore */ } SY.tok = null; SY.exp = 0; SY.fileId = null; sySaveTok(); S.cfg.sync.consented = false; S.cfg.sync.auto = false; au.checked = false; save(); syMsg('Disconnect ho gaya.'); };
   el.insertAdjacentHTML('beforeend',
     '<section class="box"><h3>CREDITS (SOUNDS)</h3><ul class="credits">' +
     '<li><b>Grand piano:</b> Splendid Grand Piano (Alexander Holm), public domain, via <a href="https://github.com/sfzinstruments/SplendidGrandPiano" target="_blank" rel="noopener">sfzinstruments</a> and <a href="https://github.com/danigb/samples" target="_blank" rel="noopener">danigb/samples</a>.</li>' +
@@ -178,44 +189,32 @@ PAGES.data = el => {
   return clean;
 };
 
-/* on app open: if sync was set up but is not running right now, tell the user (once per session) */
-setTimeout(async () => {
-  try {
-    const c = S.cfg.sync; if (!(c.consented || c.auto) || syOk() || sessionStorage.getItem('rzSyAsk')) return;
-    if (!(c.clientId || window.RIYAZ_GOOGLE_CLIENT_ID) || !location.protocol.startsWith('http')) return;
-    sessionStorage.setItem('rzSyAsk', '1');
-    const why = c.err ? 'Last problem: ' + c.err.m : 'Google is not signed in, so nothing is being backed up or synced.';
-    const yes = await uiAsk('Sync is OFF right now. ' + why + ' Your data is safe on this device. Reconnect now?', { title: 'SYNC IS OFF', ok: 'RECONNECT' });
-    if (!yes) return;
-    await loadGIS(); await syConnect(); delete S.cfg.sync.err; save(); toast('Sync reconnected.');
-  } catch (e) { toast('Could not reconnect: ' + (e.message || e)); }
-}, 3500);
-
-/* ---- on every app open: if auto sync / local file save is set up but not running, say so right away (with a one-tap fix) ---- */
+/* silent auto-pull/status on startup; no blocking reconnect modal on every reload */
+/* ---- subtle top bar ONLY if sync / file needs 1-tap attention ---- */
 (function () {
   const bar = document.createElement('div'); bar.id = 'syBar'; bar.className = 'sybar'; bar.hidden = true; bar.setAttribute('role', 'alert');
   const main = document.getElementById('main'); main.parentNode.insertBefore(bar, main);
   function issues() {
     const o = [];
     const sy = S.cfg.sync || {};
-    if ((sy.auto || sy.err) && !syOk()) o.push({ k: 'g', t: 'Google Drive sync is PAUSED' + (sy.err ? ' (' + sy.err.m + ')' : ' – Google sign-in is not active in this session') + '. Your changes are saved only on this device until you reconnect.', b: 'RECONNECT SYNC' });
-    if (typeof LF !== 'undefined' && S.cfg.lf && S.cfg.lf.on && LF.h && LF.perm !== 'granted') o.push({ k: 'f', t: 'Local file save is PAUSED – the browser needs your permission again for “' + LF.name + '”.', b: 'ALLOW ACCESS' });
+    if ((sy.auto || sy.err) && !syOk() && !sessionStorage.getItem('rzSyBarOff')) o.push({ k: 'g', t: 'Google Drive session expired — tap to reconnect.', b: 'RECONNECT' });
+    if (typeof LF !== 'undefined' && S.cfg.lf && S.cfg.lf.on && LF.h && LF.perm !== 'granted' && !sessionStorage.getItem('rzLfBarOff')) o.push({ k: 'f', t: 'File “' + LF.name + '” needs 1-tap permission after browser restart.', b: 'ALLOW ACCESS' });
     return o;
   }
   function show() {
     const o = issues(); if (!o.length || SY.barOff) { bar.hidden = true; return; }
-    bar.innerHTML = o.map((x, i) => '<div class="syrow"><span class="syic">⚠</span><span class="syt">' + esc(x.t) + '</span><button class="btn sm hot" data-k="' + x.k + '" data-noic>' + x.b + '</button>' + (i === 0 ? '<button class="btn sm sx" id="syX" aria-label="Dismiss" data-noic>✕</button>' : '') + '</div>').join('');
+    bar.innerHTML = o.map((x, i) => '<div class="syrow"><span class="syic">' + ic('sync') + '</span><span class="syt">' + esc(x.t) + '</span><button class="btn sm hot" data-k="' + x.k + '" data-noic>' + x.b + '</button>' + (i === 0 ? '<button class="btn sm sx" id="syX" aria-label="Dismiss" data-noic>✕</button>' : '') + '</div>').join('');
     bar.hidden = false;
   }
   bar.onclick = async e => {
-    if (e.target.id === 'syX') { SY.barOff = 1; bar.hidden = true; return; }
+    if (e.target.id === 'syX') { SY.barOff = 1; try { sessionStorage.setItem('rzSyBarOff', '1'); sessionStorage.setItem('rzLfBarOff', '1'); } catch (x) {} bar.hidden = true; return; }
     const b = e.target.closest('[data-k]'); if (!b) return; b.disabled = true;
     try {
-      if (b.dataset.k === 'g') { await syConnect(); delete S.cfg.sync.err; toast(await syncNow()); }
+      if (b.dataset.k === 'g') { await loadGIS(); await syConnect(); delete S.cfg.sync.err; toast(await syncNow()); }
       else { if ((await lfPerm(true)) === 'granted') { await lfSync(false); lfUi(); toast('Local file save is ON again.'); } }
     } catch (err) { toast('Could not reconnect: ' + (err && err.message || err)); }
     b.disabled = false; show();
   };
-  setTimeout(show, 1800); setTimeout(show, 5000);
-  const _sb = syBad; syBad = function (m) { _sb(m); SY.barOff = 0; show(); };
+  setTimeout(show, 2200); setTimeout(show, 6000);
+  const _sb = syBad; syBad = function (m) { _sb(m); SY.barOff = 0; try { sessionStorage.removeItem('rzSyBarOff'); } catch (x) {} show(); };
 })();

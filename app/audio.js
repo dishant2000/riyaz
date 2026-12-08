@@ -11,7 +11,9 @@ function ac() {
   if (!AC) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     try { AC = new Ctx({ latencyHint: 'playback' }); } catch (e) { AC = new Ctx(); }
-    MASTER = AC.createGain(); MASTER.gain.value = 0.9; NOTEBUS = AC.createGain(); NOTEBUS.connect(MASTER);
+    MASTER = AC.createGain(); MASTER.gain.value = 0.9; NOTEBUS = AC.createGain();
+    const noteLp = AC.createBiquadFilter(); noteLp.type = 'lowpass'; noteLp.frequency.value = 3400; noteLp.Q.value = 0.45;
+    NOTEBUS.connect(noteLp); noteLp.connect(MASTER);
     const comp = AC.createDynamicsCompressor(); 
     /* the MASTER knob sits AFTER the compressor, otherwise the compressor flattens the knob and it seems to do little */
     OUTVOL = AC.createGain(); const lim = AC.createDynamicsCompressor(); lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.1;
@@ -107,13 +109,20 @@ function loadInst0(name) {
 }
 function sampTone(freq, t, dur, vol, I, B) {
   const a = ac(), m = 69 + 12 * Math.log2(freq / 440);
+  t = Math.max(t, a.currentTime + 0.006);
+  dur = Math.max(0.05, dur);
   let best = B.list[0]; for (const x of B.list) if (Math.abs(x.m - m) < Math.abs(best.m - m)) best = x;
-  const src = a.createBufferSource(), g = a.createGain(), v = vol * I.gain, rel = Math.min(I.rel, dur / 2.2), atk = I.atk || 0.02;
+  const src = a.createBufferSource(), g = a.createGain(), v = vol * I.gain;
+  const atk = Math.min(Math.max(0.015, I.atk || 0.018), dur * 0.35);
+  const rel = Math.min(Math.max(0.025, I.rel), dur * 0.48);
+  const relAt = Math.max(t + atk, t + dur - rel);
   src.buffer = best.buf; src.playbackRate.value = Math.pow(2, (m - best.m) / 12);
   if (B.loop) { src.loop = true; src.loopStart = 0; src.loopEnd = best.buf.duration; }
-  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + atk);
-  g.gain.setValueAtTime(v, Math.max(t + atk, t + dur - rel)); g.gain.linearRampToValueAtTime(0.0001, t + dur);
-  if (I.lp) { const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.max(I.lp, freq * 2.5); lp.Q.value = 0.5; src.connect(lp); lp.connect(g); } else src.connect(g);
+  g.gain.value = 0;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + atk);
+  if (relAt > t + atk + 0.001) g.gain.setValueAtTime(v, relAt);
+  g.gain.linearRampToValueAtTime(0, t + dur);
+  if (I.lp) { const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(3200, Math.max(I.lp, freq * 2.2)); lp.Q.value = 0.45; src.connect(lp); lp.connect(g); } else src.connect(g);
   g.connect(NOTEBUS); src.start(t); src.stop(t + dur + 0.05);
   const vo = { g: g, o1: src, o2: { stop: function () { } } }; VOICES.add(vo);
   src.onended = () => { VOICES.delete(vo); try { g.disconnect(); } catch (e) { /* ignore */ } };
@@ -125,6 +134,8 @@ const VOICES = new Set();
 const SOFT_PIANO = { label: 'SOFT PIANO', gain: 2.35, rel: 0.55, lp: 900, atk: 0.018 };
 function tone(freq, t, dur, vol, instOver) {
   const a = ac(); vol = vol == null ? 0.2 : vol;
+  t = Math.max(t, a.currentTime + 0.006);
+  dur = Math.max(0.05, dur);
   const nm = instOver || S.cfg.inst;
   if (nm === 'warmpiano') {
     if (BUF.warmpad) sampTone(freq, t, dur, vol * 0.42, INST.warmpad, BUF.warmpad);
@@ -138,29 +149,37 @@ function tone(freq, t, dur, vol, instOver) {
   o1.frequency.value = freq; o2.frequency.value = freq * 2; o3.frequency.value = freq * 3.01; o2.detune.value = 3;
   g2.gain.value = 0.32; g3.gain.value = 0.1;
   f.type = 'lowpass'; f.frequency.value = Math.min(freq * 5, 3200); f.Q.value = 0.5;
-  const atk = Math.min(0.012, dur / 4), rel = Math.min(0.14, dur / 2.5), hold = vol * 0.62;
-  g.gain.setValueAtTime(0.0001, t);
+  const atk = Math.min(0.018, dur * 0.25), rel = Math.min(0.14, dur * 0.45), hold = vol * 0.62;
+  const relAt = Math.max(t + atk + 0.002, t + dur - rel);
+  const decayAt = Math.min(relAt, t + atk + Math.min(0.45, dur * 0.4));
+  g.gain.value = 0;
+  g.gain.setValueAtTime(0, t);
   g.gain.linearRampToValueAtTime(vol, t + atk);
-  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, hold), t + Math.min(0.6, dur * 0.7));
-  g.gain.setValueAtTime(Math.max(0.0002, hold), Math.max(t + atk + 0.01, t + dur - rel));
-  g.gain.linearRampToValueAtTime(0.0001, t + dur);
+  if (decayAt > t + atk + 0.002) {
+    g.gain.linearRampToValueAtTime(hold, decayAt);
+    if (relAt > decayAt + 0.002) g.gain.setValueAtTime(hold, relAt);
+  } else if (relAt > t + atk + 0.002) {
+    g.gain.setValueAtTime(vol, relAt);
+  }
+  g.gain.linearRampToValueAtTime(0, t + dur);
   o1.connect(f); o2.connect(g2); g2.connect(f); o3.connect(g3); g3.connect(f); f.connect(g); g.connect(NOTEBUS);
-  [o1, o2, o3].forEach(o => { o.start(t); o.stop(t + dur + 0.03); });
-  const v = { g, o1, o2 }; VOICES.add(v);
+  [o1, o2, o3].forEach(o => { o.start(t); o.stop(t + dur + 0.04); });
+  const v = { g, o1, o2, o3 }; VOICES.add(v);
   o1.onended = () => { VOICES.delete(v); try { g.disconnect(); f.disconnect(); g2.disconnect(); g3.disconnect(); } catch (e) { /* ignore */ } };
   return v;
 }
 function killVoices(fade) {
   if (!AC) return;
-  const n = AC.currentTime, dur = fade || 0.035, end = n + dur + 0.03;
+  const n = AC.currentTime + 0.004, dur = Math.max(0.025, fade || 0.035), end = n + dur + 0.03;
   VOICES.forEach(v => {
     try {
       const p = v.g.gain;
       if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(n);
-      else { p.cancelScheduledValues(n); p.setValueAtTime(Math.max(0.0001, p.value), n); }
-      p.linearRampToValueAtTime(0.00001, n + dur);
+      else { p.cancelScheduledValues(n); p.setValueAtTime(p.value, n); }
+      p.linearRampToValueAtTime(0, n + dur);
       v.o1.stop(end);
-      v.o2.stop(end);
+      v.o2 && v.o2.stop && v.o2.stop(end);
+      v.o3 && v.o3.stop && v.o3.stop(end);
     } catch (e) { /* ignore */ }
   });
   VOICES.clear();

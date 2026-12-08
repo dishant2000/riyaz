@@ -47,11 +47,18 @@ function midiOn(n, vel) {
     const a = ac(); try { if (MIDI.held[n]) midiOff(n); MIDI.held[n] = tone(midiHz(n), a.currentTime + 0.005, 8, 0.25 * Math.max(0.3, vel / 127)); } catch (er) { /* ignore */ }
   }
   if (S.cfg.midi.answer) midiAnswer(n);
+  if (typeof window.onMidiNote === 'function') window.onMidiNote(n, vel);
   midiPill();
 }
 function midiOff(n) {
   const v = MIDI.held[n]; delete MIDI.held[n]; if (!v || !AC) return;
-  const t = AC.currentTime; try { v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0.0001, t, 0.06); v.o1.stop(t + 0.4); v.o2 && v.o2.stop && v.o2.stop(t + 0.4); } catch (er) { /* ignore */ }
+  const t = AC.currentTime + 0.004, p = v.g.gain;
+  try {
+    if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t);
+    else { p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); }
+    p.linearRampToValueAtTime(0, t + 0.045);
+    v.o1.stop(t + 0.06); v.o2 && v.o2.stop && v.o2.stop(t + 0.06); v.o3 && v.o3.stop && v.o3.stop(t + 0.06);
+  } catch (er) { /* ignore */ }
 }
 /* EAR TRAINING: a key (relative to SA) presses the matching swara chip */
 function midiAnswer(n) {

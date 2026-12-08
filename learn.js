@@ -1,14 +1,14 @@
 'use strict';
 /* ============ 7 · LEARN — Friendly Music Theory & History ============ */
 (function () {
-  const TABS = ['NOTES', 'CHORDS', 'FUNCTIONS', 'PROGRESSIONS', 'CHORD LAB', 'RHYTHM', 'GENRES', 'VOCAL'];
+  const LRN_TABS = ['NOTES', 'CHORDS', 'FUNCTIONS', 'PROGRESSIONS', 'RHYTHM', 'GENRES', 'VOCAL'];
+  const LAB_INTRO = { what: 'Tap chords by how they FEEL to build your own chord story.', why: 'You do not need to memorise rules — hear the mood shift step by step as you experiment.' };
 
   const INTRO = [
     { what: 'Music uses 12 notes (swaras) in a loop. Sa is always Home.', why: 'Some notes feel completely rested at Home, while others pull gently back toward Sa like a magnet.' },
     { what: 'A chord is 3 or more notes played together (measured in W = Whole steps, H = Half steps).', why: 'Mixing notes is like mixing colours — it turns one note into a mood: happy, sad, tense, or dreamy.' },
     { what: 'Chords play story roles: staying Home, going for a Walk, or a Cliffhanger.', why: 'Once you hear these 3 roles, you can guess where almost any song wants to go next.' },
     { what: 'A progression is a repeating path of chords.', why: 'Millions of songs — from Bollywood and Pop to Blues and Jazz — reuse these exact same paths.' },
-    { what: 'Tap chords by how they FEEL to build your own chord story.', why: 'You do not need to memorise rules — hear the mood shift step by step as you experiment.' },
     { what: 'Rhythm slices time into an even pulse grouped around Beat 1 (Sam).', why: 'Feel where Beat 1 lands and you lock in with any tabla player or drummer instantly.' },
     { what: 'Every style of music grew out of a real place, time, and human story.', why: 'Knowing the era and "secret trick" of each genre makes listening way deeper.' },
     { what: 'Daily vocal routine, register diagnosis, arpeggio patterns, technique videos & throat care.', why: 'Smart warmups, hydration & pacing unlock high notes and distortion safely without straining.' }
@@ -354,11 +354,11 @@
       title: p.name + ' (' + p.genre + ')', summary: p.feel, why: p.why
     }));
     RHYTHMS.slice(0, 8).forEach((r, i) => out.push({
-      tab: 5, tabName: 'RHYTHM', type: 'rhy', idx: i, cardId: 'lrn-rhy-' + i,
+      tab: 4, tabName: 'RHYTHM', type: 'rhy', idx: i, cardId: 'lrn-rhy-' + i,
       title: r.name + ' · ' + r.beats + ' beats', summary: r.feel, why: 'Count: ' + r.count
     }));
     GENRES.forEach((g, i) => out.push({
-      tab: 6, tabName: 'GENRES', type: 'genre', idx: i, cardId: 'gen-' + i,
+      tab: 5, tabName: 'GENRES', type: 'genre', idx: i, cardId: 'gen-' + i,
       title: g.name + ' (' + g.era + ')', summary: g.feel, why: g.history
     }));
     return out;
@@ -378,7 +378,7 @@
   };
 
   /* ---- main tool ---- */
-  TOOLS.learn = box => {
+  function mountLearn(box, soloLab) {
     let alive = true;
     const timers = [];
     const later = (fn, ms) => { timers.push(setTimeout(() => { if (alive) fn(); }, ms)); };
@@ -395,6 +395,7 @@
     let labHist = [];
     let labLoop = false;
     let labMs = 1100;
+    let labArt = 'legato';
     let genMood = 'any';
     let genGenre = 'any';
     let genLen = 4;
@@ -519,12 +520,12 @@
     function instBar() {
       const c = curInst();
       const cLbl = (typeof INST !== 'undefined' && INST[c] && INST[c].label) ? INST[c].label : c.toUpperCase();
-      const hasAudio = tab < 5 || tab === 7;
+      const hasAudio = soloLab || tab < 4 || tab === 6;
       const cocts = [[-1, 'Lower · Left Hand'], [0, 'Middle'], [1, 'Upper']];
       const nots = [['jazz', 'Jazz (II- · Δ7)'], ['roman', 'Standard (ii · m7)']];
       const coctLbl = chordOct < 0 ? 'Left Hand' : chordOct > 0 ? 'Upper' : 'Middle';
       return '<div class="lrn-util">' +
-          (hasAudio ? '<button type="button" class="lrn-util-pill' + (showAudio ? ' on' : '') + '" id="lrnAudioTog" data-noic>Sa: <b id="lrnSaLbl">' + esc(saLabel()) + '</b> · <span id="lrnInstTag">' + esc(cLbl) + '</span>' + (tab > 0 ? ' · <span id="lrnCoctTag">' + coctLbl + '</span>' : '') + ' ▾</button>' : '') +
+          (hasAudio ? '<button type="button" class="lrn-util-pill' + (showAudio ? ' on' : '') + '" id="lrnAudioTog" data-noic>Sa: <b id="lrnSaLbl">' + esc(saLabel()) + '</b> · <span id="lrnInstTag">' + esc(cLbl) + '</span>' + (soloLab || tab > 0 ? ' · <span id="lrnCoctTag">' + coctLbl + '</span>' : '') + ' ▾</button>' : '') +
           '<button type="button" class="lrn-util-pill' + (showGuide ? ' on' : '') + '" id="lrnGuideTog" data-noic>? What &amp; Why</button>' +
         '</div>' +
         (hasAudio && showAudio ? '<div class="lrn-audio-pop">' +
@@ -549,11 +550,11 @@
     }
 
     function playVoiced(ivs, t, dur, baseVol, instId) {
-      const v = baseVol / Math.sqrt(Math.max(1, ivs.length));
+      const v = (baseVol * 0.84) / Math.sqrt(Math.max(1, ivs.length));
       const shift = chordOct * 12;
-      const bassGain = chordOct < 0 ? 0.35 : 0.45;
+      const bassGain = chordOct < 0 ? 0.3 : 0.38;
       if (ivs.length >= 3) tone(semiFreq((ivs[0] % 12) + shift - 12), t, dur, v * bassGain, instId);
-      ivs.forEach((iv, idx) => tone(semiFreq(iv + shift), t + idx * 0.016, dur, v, instId));
+      ivs.forEach((iv, idx) => tone(semiFreq(iv + shift), t + idx * 0.022, Math.max(0.18, dur - idx * 0.022), v, instId));
     }
 
     async function playChord(ivs, btn) {
@@ -576,15 +577,14 @@
       await ensureInst(instId);
       if (!alive || !btn.classList.contains('on')) return;
       const a = ac ? ac() : null; if (!a) { stopPlay(); return; }
-      const beatMs = 1200, dur = 1.28;
+      const beatMs = 1200, dur = 1.36;
       const pills = cardEl ? [...cardEl.querySelectorAll('.lrn-chord-pill')] : [];
       playing = { stop: () => { if (typeof killVoices === 'function') killVoices(0.08); } };
       chords.forEach((sym, ci) => {
         later(() => {
           if (!alive || !playing) return;
-          if (typeof killVoices === 'function') killVoices(0.09);
           const t = a.currentTime + 0.025, iv = getChordIv(sym);
-          playVoiced(iv, t, dur, 0.23, curInst());
+          playVoiced(iv, t, dur, 0.22, curInst());
           pills.forEach((p, pi) => p.classList.toggle('active', pi === ci));
         }, ci * beatMs);
       });
@@ -632,7 +632,7 @@
     }
 
     function introBox(i) {
-      const x = INTRO[i]; if (!x) return '';
+      const x = soloLab ? LAB_INTRO : INTRO[i]; if (!x) return '';
       return '<div class="lrn-intro"><div class="lrn-in-w"><b>WHAT</b><span>' + esc(x.what) + '</span></div><div class="lrn-in-w"><b>WHY</b><span>' + esc(x.why) + '</span></div></div>';
     }
 
@@ -840,12 +840,13 @@
     const CUST_IVS = [
       { iv:0, l:'R' }, { iv:1, l:'m2' }, { iv:2, l:'M2' }, { iv:3, l:'m3' }, { iv:4, l:'M3' },
       { iv:5, l:'P4' }, { iv:6, l:'d5' }, { iv:7, l:'P5' }, { iv:8, l:'m6' }, { iv:9, l:'M6' },
-      { iv:10, l:'m7' }, { iv:11, l:'M7' }, { iv:14, l:'9' }
+      { iv:10, l:'m7' }, { iv:11, l:'M7' }, { iv:12, l:'Oct' }, { iv:14, l:'9' }, { iv:17, l:'11' }, { iv:18, l:'#11' }, { iv:21, l:'13' }
     ];
     const CUST_SHAPES = [
       { l:'Major', ivs:[0,4,7] }, { l:'Minor', ivs:[0,3,7] }, { l:'Sus2', ivs:[0,2,7] }, { l:'Sus4', ivs:[0,5,7] },
       { l:'Dim', ivs:[0,3,6] }, { l:'Aug', ivs:[0,4,8] }, { l:'Maj7', ivs:[0,4,7,11] }, { l:'m7', ivs:[0,3,7,10] },
-      { l:'7', ivs:[0,4,7,10] }, { l:'m7♭5', ivs:[0,3,6,10] }, { l:'add9', ivs:[0,4,7,14] }, { l:'9', ivs:[0,4,7,10,14] }
+      { l:'7', ivs:[0,4,7,10] }, { l:'m7♭5', ivs:[0,3,6,10] }, { l:'add9', ivs:[0,4,7,14] }, { l:'9', ivs:[0,4,7,10,14] },
+      { l:'13th', ivs:[0,4,7,10,14,21] }, { l:'All 7', ivs:[0,2,4,5,7,9,11] }
     ];
     const IN_SCALE_PC = new Set([0, 2, 4, 5, 7, 9, 11]);
     function detectCustomChord(rootSemi, ivs) {
@@ -870,7 +871,8 @@
         '0,3,7,14':   ['m(add9)','Minor add9',   'Deep, aching beauty'],
         '0,4,7,10,14':['9',     'Dom 9th',       'Soulful, funky groove'],
         '0,3,7,10,14':['m9',    'Minor 9th',     'Velvety late-night mood'],
-        '0,4,7,11,14':['maj9',  'Major 9th',     'Peaceful, wide luxury']
+        '0,4,7,11,14':['maj9',  'Major 9th',     'Peaceful, wide luxury'],
+        '0,2,4,5,7,9,11':['7n', 'All 7 Notes',   'Full 7-note scale cluster']
       };
       const degUp = CUST_ROOTS[rootSemi % 12] || 'I';
       const degLo = degUp.toLowerCase();
@@ -878,9 +880,9 @@
       let suf = '', qual = 'Custom', feel = 'Custom voicing';
       if (hit) { suf = hit[0]; qual = hit[1]; feel = hit[2]; }
       else {
-        const has3 = sorted.includes(4), hasm3 = sorted.includes(3), has7 = sorted.includes(10), hasM7 = sorted.includes(11), has9 = sorted.includes(14);
-        qual = has3 ? (has7 ? 'Dom' : hasM7 ? 'Maj7+' : 'Major+') : hasm3 ? 'Minor+' : 'Custom';
-        suf = (hasm3 ? 'm' : '') + (hasM7 ? 'maj7' : has7 ? '7' : '') + (has9 ? 'add9' : '') + '*';
+        const has3 = sorted.includes(4), hasm3 = sorted.includes(3), has7 = sorted.includes(10), hasM7 = sorted.includes(11), has9 = sorted.includes(14), has13 = sorted.includes(21);
+        qual = sorted.length >= 6 ? sorted.length + '-Note' : has3 ? (has7 ? 'Dom' : hasM7 ? 'Maj7+' : 'Major+') : hasm3 ? 'Minor+' : 'Custom';
+        suf = (hasm3 ? 'm' : '') + (has13 ? '13' : hasM7 ? 'maj7' : has7 ? '7' : '') + (has9 && !has13 ? 'add9' : '') + '*';
         feel = sorted.length <= 2 ? 'Open interval' : 'Rich custom colour';
       }
       const isMinorType = (key === '0,3,7' || key === '0,3,7,10' || key === '0,3,7,14' || key === '0,3,7,10,14' || key === '0,3,6' || key === '0,3,6,10' || key === '0,3,6,9' || /^Minor/.test(qual));
@@ -1072,7 +1074,8 @@
         '<div class="lrn-lab-act">' +
           '<button type="button" class="btn sm hot lrn-play" id="lrnLabPlay" data-lplay="1" data-noic' + (filled.length ? '' : ' disabled') + '>' + ic('play') + '<span>PLAY (' + filled.length + ')</span></button>' +
           '<button type="button" class="chip' + (labLoop ? ' on' : '') + '" id="lrnLabLoop" data-noic>Loop</button>' +
-          '<button type="button" class="chip" id="lrnLabSpd" data-noic>' + (labMs > 1250 ? 'Slow' : labMs < 900 ? 'Fast' : 'Medium') + '</button>' +
+          '<span class="sg-bpm-ctl" title="Tempo (BPM)"><button type="button" class="btn sm" data-lbpm="-10" data-noic>−</button><input type="number" id="lrnLabBpm" min="30" max="240" step="5" value="' + Math.max(30, Math.min(240, Math.round(60000 / labMs))) + '" aria-label="Chord Lab Tempo BPM"><span class="sg-bpm-u">BPM</span><button type="button" class="btn sm" data-lbpm="10" data-noic>+</button></span>' +
+          '<button type="button" class="chip' + (labArt === 'legato' ? ' on' : '') + '" id="lrnLabArt" data-noic title="Toggle Legato / Staccato chord switching">' + (labArt === 'legato' ? 'Legato' : 'Staccato') + '</button>' +
         '</div>' +
       '</div>';
     }
@@ -1090,7 +1093,11 @@
             const on = custIvs.length && [...new Set(custIvs)].sort((a,b)=>a-b).join(',') === sh.ivs.join(',');
             return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-cshape="' + si + '" data-noic>' + esc(sh.l) + '</button>';
           }).join('') + '</div>' +
-          '<div class="lrn-cust-row">' + CUST_IVS.map(x => '<button type="button" class="chip' + (custIvs.includes(x.iv) ? ' on' : '') + '" data-civ="' + x.iv + '" data-noic>' + esc(x.l) + '</button>').join('') + '</div>' +
+          '<div class="lrn-cust-row">' + CUST_IVS.map(x => {
+            const sn = ((custRoot + x.iv) % 12 + 12) % 12;
+            const sw = (typeof SW !== 'undefined' && SW[sn]) ? SW[sn].n : '';
+            return '<button type="button" class="chip' + (custIvs.includes(x.iv) ? ' on' : '') + '" data-civ="' + x.iv + '" data-noic title="' + esc((sw ? sw + ' · ' : '') + x.l) + '">' + (sw ? esc(sw) + ' <small style="opacity:.65">' + esc(x.l) + '</small>' : esc(x.l)) + '</button>';
+          }).join('') + '</div>' +
           (det ? '<div class="lrn-cust-prev">' +
             '<div class="lrn-cust-meta"><b>' + esc(fmtSym(det.sym)) + '</b><span class="lrn-slot-fn">' + esc(det.desc) + '</span><span>' + esc(det.feel) + '</span>' + (swTxt ? '<span class="lrn-sym">' + esc(swTxt) + '</span>' : '') + '</div>' +
             '<div class="lrn-cust-act"><button type="button" class="btn sm" id="lrnCustHear" data-noic>' + ic('play') + '<span>Hear</span></button><button type="button" class="btn sm hot" id="lrnCustAdd" data-noic>' + ic('plus') + '<span>Add to Progression</span></button><button type="button" class="btn sm" id="lrnCustClr" data-noic>Clear</button></div>' +
@@ -1135,12 +1142,12 @@
       playing = { stop: () => { if (typeof killVoices === 'function') killVoices(0.08); } };
       const runCycle = () => {
         if (!alive || !playing) return;
+        const chordDur = labArt === 'legato' ? (labMs / 1000) * 1.15 : Math.max(0.24, (labMs / 1000) * 0.58);
         seq.forEach((sym, ci) => {
           later(() => {
             if (!alive || !playing) return;
-            if (typeof killVoices === 'function') killVoices(0.09);
             const t = a.currentTime + 0.025, iv = getChordIv(sym);
-            playVoiced(iv, t, (labMs / 1000) * 1.06, 0.23, curInst());
+            playVoiced(iv, t, chordDur, 0.22, curInst());
             pills.forEach((p, pi) => p.classList.toggle('active', pi === ci));
           }, ci * labMs);
         });
@@ -1206,13 +1213,13 @@
     }
 
     function draw() {
-      const renderers = [renderNotes, renderChords, renderFunctions, renderProgressions, renderLab, renderRhythm, renderGenres, renderVocal];
-      box.innerHTML =
+      const renderers = [renderNotes, renderChords, renderFunctions, renderProgressions, renderRhythm, renderGenres, renderVocal];
+      box.innerHTML = (soloLab ? '' :
         '<div class="lrn-tabs" id="lrn-tabs" role="tablist">' +
-          TABS.map((t, i) => '<button type="button" class="lrn-tab' + (i === tab ? ' on' : '') + '" data-tab="' + i + '" role="tab" data-noic>' + t + '</button>').join('') +
-        '</div>' +
+          LRN_TABS.map((t, i) => '<button type="button" class="lrn-tab' + (i === tab ? ' on' : '') + '" data-tab="' + i + '" role="tab" data-noic>' + t + '</button>').join('') +
+        '</div>') +
         instBar() +
-        '<div id="lrn-body">' + renderers[tab]() + '</div>';
+        '<div id="lrn-body">' + (soloLab ? renderLab() : renderers[tab]()) + '</div>';
       bindEvents();
     }
 
@@ -1235,9 +1242,9 @@
       if (tab === 0) lst.innerHTML = notesListHtml();
       else if (tab === 1) lst.innerHTML = chordListHtml();
       else if (tab === 3) lst.innerHTML = progListHtml();
-      else if (tab === 5) lst.innerHTML = rhyListHtml();
-      else if (tab === 6) lst.innerHTML = genreListHtml();
-      else if (tab === 7) lst.innerHTML = vocalListHtml();
+      else if (tab === 4) lst.innerHTML = rhyListHtml();
+      else if (tab === 5) lst.innerHTML = genreListHtml();
+      else if (tab === 6) lst.innerHTML = vocalListHtml();
     }
 
     function bindEvents() {
@@ -1294,6 +1301,12 @@
         const cb = body.querySelector('#lrnCustBox'); if (cb) { const tmp = document.createElement('div'); tmp.innerHTML = labCustomHtml(); cb.replaceWith(tmp.firstChild); }
       };
 
+      body.addEventListener('input', e => {
+        if (e.target && e.target.id === 'lrnLabBpm') {
+          const b = Math.max(30, Math.min(240, Math.round(+e.target.value) || 55));
+          labMs = Math.round(60000 / b);
+        }
+      });
       body.addEventListener('toggle', e => {
         const d = e.target;
         if (d.id === 'lrnCustBox') custOpen = d.open;
@@ -1404,7 +1417,15 @@
         if (lpre) { const p = LAB_PRESETS[+lpre.dataset.lpre]; if (p) { labPushHist(); labSeq = p.seq.slice(); labTarget = labNextEmpty(); updateLabBoard(); const pb = body.querySelector('#lrnLabPlay'); if (pb) playLab(pb); } return; }
         if (e.target.closest('#lrnLabPlay')) { const pb = body.querySelector('#lrnLabPlay'); if (pb.classList.contains('on')) stopPlay(); else playLab(pb); return; }
         if (e.target.closest('#lrnLabLoop')) { labLoop = !labLoop; const lb = body.querySelector('#lrnLabLoop'); if (lb) lb.classList.toggle('on', labLoop); return; }
-        if (e.target.closest('#lrnLabSpd')) { labMs = labMs > 1250 ? 1100 : labMs < 900 ? 1450 : 760; const sb = body.querySelector('#lrnLabSpd'); if (sb) sb.textContent = labMs > 1250 ? 'Slow' : labMs < 900 ? 'Fast' : 'Medium'; return; }
+        const lb = e.target.closest('[data-lbpm]');
+        if (lb) {
+          const cur = Math.max(30, Math.min(240, Math.round(60000 / labMs)));
+          const nxt = Math.max(30, Math.min(240, cur + (+lb.dataset.lbpm)));
+          labMs = Math.round(60000 / nxt);
+          const inp = body.querySelector('#lrnLabBpm'); if (inp) inp.value = nxt;
+          return;
+        }
+        if (e.target.closest('#lrnLabArt')) { labArt = labArt === 'legato' ? 'staccato' : 'legato'; const ab = body.querySelector('#lrnLabArt'); if (ab) { ab.textContent = labArt === 'legato' ? 'Legato' : 'Staccato'; ab.classList.toggle('on', labArt === 'legato'); } return; }
         if (e.target.closest('#lrnLabUndo')) { if (labHist.length) { stopPlay(); labSeq = labHist.pop(); labTarget = labNextEmpty(); updateLabBoard(); } return; }
         if (e.target.closest('#lrnLabClr')) { stopPlay(); labPushHist(); labSeq = []; labTarget = 0; updateLabBoard(); return; }
 
@@ -1483,7 +1504,7 @@
     };
     document.addEventListener('change', onSaChg);
 
-    if (window._learnTarget) {
+    if (window._learnTarget && !soloLab) {
       const jt = window._learnTarget; window._learnTarget = null;
       tab = jt.tab || 0;
       draw();
@@ -1498,5 +1519,18 @@
       timers.forEach(clearTimeout);
       stopPlay();
     };
-  };
+  }
+  TOOLS.learn = box => mountLearn(box, false);
+  TOOLS.chordlab = box => mountLearn(box, true);
+  if (typeof ICONS !== 'undefined') ICONS.chordlab = '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v10M12 4v10M16 4v10M3 14h18"/>';
+  if (typeof TABS !== 'undefined' && typeof PAGES !== 'undefined') {
+    const lIdx = TABS.findIndex(t => t.id === 'learn');
+    const nIdx = TABS.findIndex(t => t.id === 'notes');
+    const insAt = lIdx >= 0 ? lIdx + 1 : (nIdx >= 0 ? nIdx : TABS.length);
+    TABS.splice(insAt, 0, { id: 'chordlab', label: 'CHORD LAB' });
+    PAGES.chordlab = el => {
+      el.innerHTML = '<div class="box"><div id="clabBox"></div></div>';
+      return TOOLS.chordlab(document.getElementById('clabBox'));
+    };
+  }
 })();

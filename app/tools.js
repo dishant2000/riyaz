@@ -252,10 +252,10 @@ TOOLS.sovt = box => {
       (e.glide ? '<button class="btn" data-gl="' + e.glide + '" title="Play the glide">~ GLIDE</button>' : '') + '</div></div>' +
       '<p class="sv2-how">' + esc(e.how) + '</p>' + (e.tip ? '<p class="sv2-tip"><b>Tip</b> ' + esc(e.tip.replace(/^TIP:\s*/i, '')) + '</p>' : '') + '</details>').join('') + '</div>' +
     '<div class="sv-bar"><span class="sv-nav"><button class="btn sm" data-svn="-1" data-noic aria-label="Previous exercise">‹</button><b class="sv-pg">1 / 1</b><button class="btn sm" data-svn="1" data-noic aria-label="Next exercise">›</button></span><button class="btn sm sv-sil" data-g="s" data-noic>SILENCE</button></div>' +
-    '<h4 class="sv-mh">LIVE PITCH METER (retest: Sa hold)</h4><div id="mt"></div>' +
+    '<hr class="sv-hr"><h4 class="sv-mh">LIVE PITCH METER <small>retest: Sa hold</small></h4><div id="mt"></div>' +
     '<hr><h4>BEFORE → AFTER</h4><table class="plan ba"><tr class="ba-h"><td></td><td><b>BEFORE</b></td><td><b>AFTER</b></td><td><b>Δ</b></td></tr>' +
     MET.map(m => '<tr><td>' + m[1] + '</td><td data-c="BEFORE"><select data-ba="b.' + m[0] + '" aria-label="' + esc(m[1]) + ' before">' + opt(d.sovt.b[m[0]]) + '</select></td><td data-c="AFTER"><select data-ba="a.' + m[0] + '" aria-label="' + esc(m[1]) + ' after">' + opt(d.sovt.a[m[0]]) + '</select></td><td data-c="CHANGE" class="ba-d" id="dl-' + m[0] + '">-</td></tr>').join('') + '</table>';
-  let shM = null; { const st = $('#svSet', box); if (st) shM = ToolSheet.mount(box, st, { title: 'SOVT EXERCISES', chips: [{ t: () => 'Exercises ' + (pick.size || list.length) + ' of ' + list.length, fn: () => openEx() }, { t: () => 'Glide ' + $('#gs').value + 's', f: 'gs' }, { t: () => 'Ref Sa ' + $('#rl').value + 's', f: 'rl' }] }); }
+  let shM = null; { const st = $('#svSet', box); if (st) shM = ToolSheet.mount(box, st, { title: 'SOVT EXERCISES', chips: [{ t: () => (pick.size || list.length) + '/' + list.length + ' picked', fn: () => openEx() }, { t: () => 'Glide ' + $('#gs').value + 's', f: 'gs' }, { t: () => 'Sa ' + $('#rl').value + 's', f: 'rl' }] }); }
   const track = $('#svT', box), view = () => 'one';
   const vis = () => [...track.querySelectorAll('details.gcard:not(.sv-hide)')];
   const pg = () => { const v = vis(), w = track.clientWidth || 1, i = view() === 'one' ? Math.min(v.length - 1, Math.round(track.scrollLeft / w)) : 0; const el = $('.sv-pg', box); if (el) el.textContent = (v.length ? i + 1 : 0) + ' / ' + v.length; return i; };

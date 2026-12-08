@@ -153,7 +153,8 @@ function themeVars(style, pal, mode) {
     if (dk) Object.assign(v, { '--bg': hsl(h, mono ? 5 : 22, 7), '--paper': hsl(h, mono ? 5 : 20, 12), '--ink': hsl(h, mono ? 5 : 40, 93), '--on': hsl(h, 22, 7), '--on-hot': hsl(h, 22, 7), '--hot2': hsl(h, 30, 22), '--blue': hot, '--mut': hsl(h, 12, 66), '--soft': 'rgba(0,0,0,.35)', '--line': 'rgba(255,255,255,.14)', '--grid': 'rgba(255,255,255,.03)' });
     else Object.assign(v, { '--bg': hsl(h, mono ? 6 : 50, 94), '--paper': '#fff', '--ink': ink(16, 38), '--on': '#fff', '--hot2': hsl(h, mono ? 6 : 85, 91), '--blue': blue, '--mut': hsl(h, 14, 40) });
   } else if (style === 'paper') {
-    Object.assign(v, { '--head': 'Georgia,"Times New Roman",serif', '--body': 'Georgia,"Times New Roman",serif', '--bg': '#efe6d2', '--paper': '#fffcf3', '--ink': '#2e2a26', '--on': '#fffcf3', '--hot': hsl(h, 55, 46), '--hot2': '#ecd9a0', '--blue': '#356a9c', '--mut': '#7a6f60', '--soft': 'rgba(60,45,20,.12)', '--line': 'rgba(46,42,38,.3)', '--grid': 'rgba(46,42,38,.03)' });
+    const extraWarm = (pal === 'amber' || pal === 'gold' || pal === 'night' || pal === 'peach');
+    Object.assign(v, { '--head': 'Georgia,"Times New Roman",serif', '--body': 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', '--bg': extraWarm ? '#d1c0a2' : '#d9ccb4', '--paper': extraWarm ? '#e2d3b8' : '#e8dec8', '--ink': '#2b241d', '--on': '#efe6d4', '--on-hot': '#f7f0e2', '--hot': hsl(h, 46, 40), '--hot2': '#d8c8aa', '--blue': '#365f85', '--mut': '#685b4d', '--soft': 'rgba(43,36,29,.08)', '--line': 'rgba(43,36,29,.18)', '--grid': 'rgba(43,36,29,.025)' });
     v['--heat'] = v['--hot'];
   } else if (dk) {
     Object.assign(v, { '--bg': hsl(h, mono ? 5 : 30, 9), '--paper': hsl(h, mono ? 5 : 25, 14), '--ink': hsl(h, mono ? 5 : 30, 90), '--on': hsl(h, 30, 9), '--mut': hsl(h, 14, 66), '--grid': 'rgba(255,255,255,.03)', '--soft': 'rgba(0,0,0,.35)', '--line': 'rgba(255,255,255,.3)' });
@@ -785,9 +786,12 @@ function stagePage(el, st) {
   const riyazCount = STAGES.filter(s => s.id !== 'learn').length;
   let wk = 0; { const t0 = new Date(); for (let i = 0; i < 7; i++) { const x = new Date(t0); x.setDate(t0.getDate() - i); const dd = S.days[dkey(x)]; if (dd && dd.secs) wk += (dd.secs[st.id] || 0); } wk = Math.round(wk / 60); }
   el.innerHTML =
-    '<section class="box hero head"><div class="kicker">STEP ' + st.n + ' / ' + riyazCount + '</div><h2>' + esc(st.short) + '</h2>' +
-    '<div class="stats"><div><b>' + (r && r.on ? r.min : 0) + '</b><span>PLAN MIN</span></div><div><b id="hdLog">' + fmt(d.secs[st.id] || 0) + '</b><span>TODAY</span></div></div>' +
-    '<div class="row"><button class="btn hot" id="doneBtn"></button><button class="btn" id="stTimerBtn" type="button" data-noic>' + ic('timer') + '<span>TIMER</span></button><button class="btn sm" id="stTimerRst" type="button" data-noic title="Reset today timer"' + ((d.secs[st.id] || 0) > 0 ? '' : ' hidden') + '>' + ic('sync') + '<span>RESET</span></button><button class="btn sm" id="stTimerOpt" type="button" data-noic title="Quick add or save to session">' + ic('settings') + '<span>LOG</span></button></div></section>' +
+    '<section class="box hero head' + (S.cfg.miniHero ? ' mini' : '') + '" id="stHero">' +
+      '<div class="hd-top"><div class="kicker">STEP ' + st.n + ' / ' + riyazCount + '</div><button type="button" class="btn sm hd-mini-btn" id="hdMini" data-noic title="Minimize / Expand">' + (S.cfg.miniHero ? '\u25BE' : '\u25B4') + '</button></div>' +
+      '<h2>' + esc(st.short) + '</h2>' +
+      '<div class="stats"><div><b>' + (r && r.on ? r.min : 0) + '</b><span>PLAN MIN</span></div><div><b id="hdLog">' + fmt(d.secs[st.id] || 0) + '</b><span>TODAY</span></div></div>' +
+      '<div class="row"><button class="btn hot" id="doneBtn"></button><button class="btn" id="stTimerBtn" type="button" data-noic>' + ic('timer') + '<span>TIMER</span></button><button class="btn sm" id="stTimerRst" type="button" data-noic title="Reset today timer"' + ((d.secs[st.id] || 0) > 0 ? '' : ' hidden') + '>' + ic('sync') + '<span>RESET</span></button><button class="btn sm" id="stTimerOpt" type="button" data-noic title="Quick add or save to session">' + ic('settings') + '<span>LOG</span></button></div>' +
+    '</section>' +
     '<section class="box" id="toolBox"></section>' +
     (st.id === 'sovt' || st.id === 'song' ? '' : '<section class="ex-fold" id="exBox"><button class="ex-open" id="exOpen" aria-expanded="false" data-noic></button><div class="box" id="exIn" hidden></div></section>');
   { const eb = $('#exBox', el); if (eb) {   // your exercises for this stage: hidden until you open them
@@ -799,7 +803,12 @@ function stagePage(el, st) {
   const paint = () => { const x = !!D().done[st.id]; db.textContent = x ? '✔ AAJ HO GAYA' : '○ MARK DONE'; db.classList.toggle('on', x); };
   db.onclick = () => { const dd = D(); dd.done[st.id] = !dd.done[st.id]; save(); paint(); if (dd.done[st.id]) { db.classList.remove('pop'); void db.offsetWidth; db.classList.add('pop'); if (window.fxCelebrate) fxCelebrate(db); toast('Shabash! ' + st.short + ' done \u2714'); } };
   paint();
-  const stb = $('#stTimerBtn'), stOpt = $('#stTimerOpt'), stRst = $('#stTimerRst');
+  const stb = $('#stTimerBtn'), stOpt = $('#stTimerOpt'), stRst = $('#stTimerRst'), hdMini = $('#hdMini'), stHero = $('#stHero');
+  if (hdMini && stHero) hdMini.onclick = () => {
+    S.cfg.miniHero = !S.cfg.miniHero; save();
+    stHero.classList.toggle('mini', !!S.cfg.miniHero);
+    hdMini.textContent = S.cfg.miniHero ? '\u25BE' : '\u25B4';
+  };
   const syncRst = () => { if (stRst) stRst.hidden = !(StageTimer.iv && StageTimer.id === st.id) && !(D().secs[st.id] > 0); };
   if (stb) {
     if (Run.on) { stb.disabled = true; stb.textContent = 'IN ROUTINE'; }
