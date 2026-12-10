@@ -4268,3 +4268,8 @@ html body .logo span.logo-word{font-family:'Teko',system-ui,sans-serif;font-weig
 .anat-m span{font-size:11px;color:var(--mut);font-weight:600}
 .anat-m.on{background:var(--hot);border-color:var(--hot);color:var(--on-hot,#fff)}
 .anat-m.on span{color:inherit;opacity:.85}
+/* LEARN → ELEMENTS: jump bar to each panel */
+.lrn-jump{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 10px}
+.lrn-jump::-webkit-scrollbar{display:none}
+.lrn-jump .chip{flex:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.lrn-jump .chip svg{width:14px;height:14px}

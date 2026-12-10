@@ -36,14 +36,14 @@
 
   /* ---- ELEMENTS tab: music as a language + the 10 elements ---- */
   const ELEM_PANELS = [
-    { open:1, title:'Music Is a Language', sub:'Learn it the way you learned to speak', items:[
+    { open:0, short:'Language', title:'Music Is a Language', sub:'Learn it the way you learned to speak', items:[
       { t:'Ingest, do not just study', d:'Nobody learns their mother tongue from a grammar book. You heard fluent speakers all day and it sank in. Music works the same way: listen a lot to people who already speak it well.' },
       { t:'Jam with experts from day one', d:'A baby talks with fluent adults from the start, and nobody stops them to correct every word. Play and sing along with recordings, the tanpura and better musicians, even as a beginner.' },
       { t:'Mistakes are part of talking', d:'Nobody says every word perfectly. A note you did not plan is not a failure. Keep the conversation going.' },
       { t:'Theory comes later', d:'Grammar is useful once you can already talk. Music theory is the same: helpful, but not a gate you must pass before you are allowed to play.' },
       { t:'Where this comes from', note:'Book', d:'Victor Wooten, "The Music Lesson" (2006), and his talk "Music as a Language".' }
     ]},
-    { open:1, elems:1, title:'The 10 Elements', sub:'Music = talking · one analogy each', items:[
+    { open:1, short:'10 Elements', elems:1, title:'The 10 Elements', sub:'Music = talking · one analogy each', items:[
       { t:'1 · Notes', d:'What you play: which swaras, in which order. In speech these are the words. Right notes alone are like right words with no expression yet.' },
       { t:'2 · Articulation', d:'How each note starts and ends, and how long it lasts (duration): legato (joined, smooth), staccato (short, separate), accents, slides and bends, open vs closed tabla strokes. In speech this is pronunciation. More in "Articulation: The Life of a Note" below.' },
       { t:'3 · Technique', d:'Physical control: breath, posture, fingers, and the speed and accuracy that riyaz builds. In speech this is control of your tongue. It is a tool, not the goal.' },
@@ -55,7 +55,16 @@
       { t:'9 · Space', d:'What you do NOT play: rests, silence, gaps. It gives the listener a breath and makes the next note land harder. In speech this is the pause before a punchline. What you leave out matters as much as what you play.' },
       { t:'10 · Listening', d:'The most important one. Hear yourself (tone, timing, dynamics), hear others (react and give space in a jugalbandi), and listen to lots of music, because feel, tone and phrasing come from there. In speech: a good talker also listens.' }
     ]},
-    { open:0, title:'Articulation: The Life of a Note', sub:'The Music Lesson · Measure Three', items:[
+    { open:0, short:'No Wrong Notes', book:1, title:'No Wrong Notes', sub:'The Music Lesson · Measure Two (Notes)', items: NO_WRONG.concat([
+      { t:'Lost and found', d:'Michael quotes the old hymn "Amazing Grace": "I once was lost, but now am found; was blind, but now I see." In the hymn a lost person is brought home. A "wrong" note is never really lost either: one half step and you are home. The real problem is the fear, not the note.' },
+      { t:'The happy accident', d:'Listen before you judge. The note you landed on by accident may sound better than the one you meant to play. Some of the best phrases started as mistakes that someone chose to keep.' },
+      { t:'You can change the past', d:'A mistake has already happened, but what it means is decided by your next note. Repeat it on purpose and resolve it, and the "error" becomes an idea. The same is true outside music.' },
+      { t:'Right notes can sound wrong', d:'Use one "right" note too much and it gets boring or even annoying. A note is not right or wrong by itself. How and when you use it decides.' },
+      { t:'Notes are alive', d:'Players who only know theory spend their time telling notes where to go. Each note already has a direction it wants to move in. Listen to it instead of ordering it around.' },
+      { t:'The player, not the notes', d:'At the end of the chapter Michael plays every note on the bass, all 12, up and down, and none of them sound bad. Victor admits it is because Michael is playing them. The notes were the same; the confidence, listening and intention behind them made the difference. That is the whole lesson.' },
+      { t:'Try it on the tanpura', note:'Exercise', d:'Put on Sa. Sing any random note, then slide a half step up or down to the nearest note of the raag. Repeat the same move 3 or 4 times. Notice how the "wrong" note slowly starts to sound like tension you chose, not a mistake. That pull is meend.', seq:[1,0,1,0,1,0], seqLbl:'Hear out → in' }
+    ]) },
+    { open:0, short:'Articulation', book:1, title:'Articulation: The Life of a Note', sub:'The Music Lesson · Measure Three', items:[
       { t:'Same notes, different life', d:'Play the same notes short and sharp, then long and joined. The pitch did not change, yet they feel like different notes, sometimes even a different pitch. How a note starts, how long it lasts and how it ends changes how the ear hears it.', demos:[
         { seq:[0,4,7,4,0], lbl:'Short & sharp', dur:0.14, step:330 },
         { seq:[0,4,7,4,0], lbl:'Long & joined', dur:0.95, step:640 }
@@ -71,12 +80,29 @@
       { t:'Breathe with the music', note:'Exercise', d:'Put on a song and take one breath with each note the bass or singer plays. Then sing along and breathe with your own notes: a longer note means a longer breath. Do it at least twice. It starts to feel like meditation, and you end up learning the song without trying.', demos:[
         { seq:[0,2,4,2,0], lbl:'Breathe along', dur:2.4, step:2800 }
       ]},
-      { t:'Listen to what you dislike', d:'"I hate this genre" says more about how you listen than about the music. Pick a style you find boring and follow only one thing, like where each note ends. You will hear skill you missed, and you may even start to enjoy it.' },
-      { t:'Notes are footprints', d:'Every step leaves a track and every note leaves a piece of you. A good tracker reads an animal\'s speed, direction and mood from its tracks: groups of four mean running, groups of two mean walking, just like four vs two notes in a bar. A good listener reads a player\'s mood from their notes the same way.' },
-      { t:'Tune your ear to one thing', d:'Think of the colour blue and every blue thing in the room jumps out. Ears work the same way. Listen to a song once for only the bass, once for only the note endings, once for only the breaths, and each layer appears.' },
-      { t:'Groove before key', d:'Before deciding where the notes go (the key), know why you are playing (the groove, the purpose). The why comes first, the where comes second.' }
+      { t:'Listen to what you dislike', d:'"I hate this genre" says more about how you listen than about the music. Pick a style you find boring and follow only one thing, like where each note ends. You will hear skill you missed, and you may even start to enjoy it.' }
     ]},
-    { open:0, title:'Notes Are Just One Part', sub:'Why "music theory" is mostly note theory', items:[
+    { open:0, short:'The Mounds', book:1, title:'The Mounds: Spirit & Beauty', sub:'The Music Lesson · end of Measure Three', items:[
+      { t:'The scene', note:'Story', d:'Michael takes Victor up a hill above a river. On the other side are old Native American mounds: one big mound about 20 feet high with 13 smaller ones around it. From the hill they look like little bumps. Michael says: those are notes.' },
+      { t:'Zoom out first', d:'From far away you see all the mounds as one shape, the way you can get a feel for a whole song or raag before the details. Then you walk closer to read each note. Listen to the whole first, then zoom in.' },
+      { t:'Notes are footprints', d:'Every step leaves a track and every note leaves a piece of you. A good tracker can read an animal\'s speed, direction and mood from its tracks. A good listener can read a player the same way.' },
+      { t:'The key is the big mound', d:'Standing on the big mound, you see the small ones placed in a horseshoe around it. They are there to support it. A key or raag works like that: the other notes exist to point at Sa and make it feel like home.', seq:[0,2,0,-1,0,4,2,0], seqLbl:'Hear notes circling Sa' },
+      { t:'Groove before key: why before where', d:'Before the mounds were placed, the builders needed a reason. The reason (why) is the groove; the placement (where) is the key. In music, know why you are playing, the feeling and the purpose, before you choose the notes.' },
+      { t:'Stop hunting, start receiving', d:'Victor tries hard to find the answer and gets nothing. Michael says he hunts for answers the same way he hunts for notes, and tells him to let go of the need to be in charge. Then he tricks him: "Tomorrow we build a mound like this in your back yard." Victor blurts out "Why?" and that one word was the answer. He still did not see it, because he expected something cleverer. Letting go of control means dropping your picture of what the answer should look like, so you can notice it when it shows up.' },
+      { t:'Prepare, then let go', d:'Letting go is not doing nothing. Do the riyaz, the theory and the breath work. Then, while you sing, stop searching and start listening. Squeezing for a high note tightens the throat; forcing yourself to be in tune makes the voice stiff. Listening to the tanpura lets the voice settle by itself.' },
+      { t:'Sa two ways', note:'Exercise', d:'With the tanpura on, first sing Sa three times while trying hard to hit it perfectly. Notice your body. Then close your eyes, take two slow breaths, just listen, and let the voice drift onto Sa when it wants to. Three times. Compare which one locked in faster and which felt lighter. Most people find the second one.' },
+      { t:'Tune your ear to one thing', d:'Michael parts the grass to show one deer track. Once Victor knows what to look for, tracks appear all over the mound, the way every blue thing in a room jumps out once you think "blue". Ears work the same way: listen to a song once for only the bass, once for only the note endings, once for only the breaths.' },
+      { t:'Tracks are sheet music', d:'Michael lays a stick next to each hoof print: the print becomes the note head, the stick the stem, and the ground becomes sheet music. Groups of four prints mean the deer was running, groups of two mean walking, like four or two notes in a bar. A sharp, clean print means a short, quick step. The edges even show where the deer was about to turn, the way articulation shows a player\'s intention.' },
+      { t:'Music is a window into a person', d:'You can often hear when a player is sad, happy or nervous. Like tracks, notes carry the state of whoever made them. When you sing, your state is in the sound too.' },
+      { t:'Spirit: felt but not seen', d:'There is no food or water on top of the mound, and animals do not like being out in the open, yet the deer keep coming. Something draws them that we cannot see. What we sense but cannot see is called spirit. Music is the same: you cannot see it, yet everyone feels it. "Spiritual" here does not mean religion. It means the real thing you can only feel.' },
+      { t:'Play without being watched', d:'Michael takes off his boots and runs around the mound on all fours like an animal, happy as a puppy in snow. Victor wants to join but is too embarrassed and walks. Being self-conscious blocks you from the part of music that is play.' },
+      { t:'Beauty is felt, not proved', d:'Victor asks for proof that the place is spiritual. Michael answers that proof is only someone\'s point of view; what matters is what you learned. Victor saw beauty from four views: from the hill, standing on the mound, in the tracks, and with his eyes closed. The feeling was the same every time, so how can it be wrong? Nobody can measure or touch beauty itself, only things that carry it. It lives in you, and you put it into whatever you choose. Music works the same way: it is not in the notes on paper but in the player and the listener.' },
+      { t:'Many become one', d:'Michael quotes two old writers. Coleridge: "The beautiful is that in which the many, still seen as many, become one." Like 13 mounds and one big one forming one place, or many separate notes that keep their own colour and still become one song or raag. And Keats: "Beauty is truth, truth beauty." An honest note is a beautiful note.' },
+      { t:'A place you choose', d:'Michael never says the mound is more spiritual than anywhere else. It is spiritual because people chose to see it that way. Your riyaz corner, your tanpura and your Sa become special the same way: by how you treat them.' },
+      { t:'In one line', note:'Summary', d:'Every note is a footprint of who you are. Know why you sing before what you sing, stop hunting and listen, and remember that the beauty is not in the notes but in you.' },
+      { t:'Where this comes from', note:'Book', d:'Victor Wooten, "The Music Lesson" (2006), end of Measure Three (Articulation/Duration). Retold here in our own words.' }
+    ]},
+    { open:0, short:'Notes = 1 of 10', title:'Notes Are Just One Part', sub:'Why "music theory" is mostly note theory', items:[
       { t:'Music theory = note theory', d:'Scales, chords, keys, modes, thaats and harmony all live inside the Notes element. That is 1 out of 10.' },
       { t:'12 notes = 12 words', d:'Trying to say everything with notes alone is like speaking a language with only 12 words. You run out fast. The variety comes from the other nine elements.' },
       { t:'Groove lives elsewhere', d:'Groove is built from rhythm, feel, dynamics, articulation and space, not from which note you pick.' },
@@ -1295,9 +1321,9 @@
         return { p, pi, items };
       }).filter(x => x.items.length);
       if (!panels.length) return '<p class="mut">' + esc(emptyMsg) + ' "' + esc(q.trim()) + '".</p>';
-      return panels.map(({ p, items }) =>
-        '<details class="lrn-more lrn-voc-fold"' + ((openAll || p.open) ? ' open' : '') + '>' +
-          '<summary><b>' + esc(p.title) + '</b><span>' + esc(p.sub) + '</span></summary>' +
+      return panels.map(({ p, pi, items }) =>
+        '<details class="lrn-more lrn-voc-fold" data-pi="' + pi + '"' + ((openAll || p.open) ? ' open' : '') + '>' +
+          '<summary><b>' + esc(p.title) + '</b><span>' + esc(p.sub) + ' · ' + items.length + '</span></summary>' +
           '<div class="lrn-voc-list">' +
             items.map(({ it, ii }) => p.elems ? lrnRow(it, 'lrn-el-' + ii, feelBar('elem', ii)) : lrnRow(it)).join('') +
           '</div>' +
@@ -1310,7 +1336,9 @@
     }
     function elemListHtml() { return panelListHtml(ELEM_PANELS, 'Nothing matches'); }
     function renderElements() {
-      return searchBar('Search elements: feel, space, tone, language...') + '<div class="lrn-sec" id="lrnList">' + elemListHtml() + '</div>';
+      return searchBar('Search elements, the book, mounds, beauty...') +
+        '<div class="lrn-jump" role="navigation" aria-label="Jump to a section">' + ELEM_PANELS.map((p, i) => '<button type="button" class="chip" data-ejump="' + i + '" data-noic>' + (p.book ? ic('learn') : '') + '<span>' + esc(p.short || p.title) + '</span></button>').join('') + '</div>' +
+        '<div class="lrn-sec" id="lrnList">' + elemListHtml() + '</div>';
     }
 
     /* ANATOMY has two halves: VOICE (throat & mouth) and BREATH (lungs, ribs, diaphragm) */
@@ -1454,6 +1482,16 @@
       });
 
       body.addEventListener('click', e => {
+        const ej = e.target.closest('[data-ejump]');
+        if (ej) {
+          const d = box.querySelector('#lrnList details[data-pi="' + ej.dataset.ejump + '"]');
+          if (!d) { q = ''; draw(); return; }
+          box.querySelectorAll('#lrnList details[data-pi]').forEach(x => { if (x !== d) x.open = false; });
+          d.open = true;
+          const dock = document.getElementById('dock'), off = dock ? dock.offsetHeight + 8 : 8;
+          window.scrollTo({ top: Math.max(0, d.getBoundingClientRect().top + scrollY - off), behavior: 'smooth' });
+          return;
+        }
         const am = e.target.closest('[data-am]');
         if (am) { if (am.dataset.am !== anatMode) setAnatMode(am.dataset.am); return; }
         const an = e.target.closest('[data-anat]');
