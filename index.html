@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SURLOK</title>
+<script>window._tvQ=[];window.trackView=function(p){if(location.hostname!=='dishant2000.github.io')return;if(!window._tvReady||!window.goatcounter||!goatcounter.count){if(_tvQ.indexOf(p)<0)_tvQ.push(p);return;}try{goatcounter.count({path:p,title:p.slice(1)});}catch(e){}};</script>
 <link rel="stylesheet" href="style.css?v=217">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg?v=4" type="image/svg+xml">
@@ -85,19 +86,19 @@
 <div id="toast" hidden></div>
 <div id="tracks" class="tracks"></div>
 
-<script src="core.js?v=219"></script>
+<script src="core.js?v=220"></script>
 <script src="icons.js?v=205"></script>
 <script src="info.js?v=181"></script>
 <script src="audio.js?v=213"></script>
 <script src="tabla.js?v=181"></script>
-<script src="ui.js?v=215"></script>
+<script src="ui.js?v=220"></script>
 <script src="tools.js?v=205"></script>
 <script src="alankar.js?v=198"></script>
 <script src="ear.js?v=203"></script>
 <script src="song.js?v=205"></script>
 <script src="guide.js?v=181"></script>
 <script src="anatomy.js?v=218"></script>
-<script src="learn.js?v=212"></script>
+<script src="learn.js?v=220"></script>
 <script src="tracks.js?v=181"></script>
 <script src="config.js?v=181"></script>
 <script src="sync.js?v=213"></script>
@@ -123,7 +124,9 @@
 <script src="lang.js?v=209"></script>
 <script>boot();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function () { });</script>
-<!-- Cloudflare Web Analytics (free, cookieless). Loads only on the live site so local testing isn't counted. -->
-<script>if(location.hostname==='dishant2000.github.io'){var cfb=document.createElement('script');cfb.defer=true;cfb.src='https://static.cloudflareinsights.com/beacon.min.js';cfb.setAttribute('data-cf-beacon','{"token": "4d702e4ebcf642b3a0b1eaf31cae9233"}');document.body.appendChild(cfb);}</script>
+<!-- Analytics (free, cookieless), live site only so local testing isn't counted.
+     Cloudflare = visitors/countries/devices. GoatCounter (surlok.goatcounter.com) = which tab/section is used, via trackView(). -->
+<script>if(location.hostname==='dishant2000.github.io'){var cfb=document.createElement('script');cfb.defer=true;cfb.src='https://static.cloudflareinsights.com/beacon.min.js';cfb.setAttribute('data-cf-beacon','{"token": "4d702e4ebcf642b3a0b1eaf31cae9233"}');document.body.appendChild(cfb);
+window.goatcounter={no_onload:true};var gcs=document.createElement('script');gcs.async=true;gcs.src='https://gc.zgo.at/count.js';gcs.setAttribute('data-goatcounter','https://surlok.goatcounter.com/count');gcs.onload=function(){window._tvReady=1;(window._tvQ||[]).splice(0).forEach(window.trackView);};document.body.appendChild(gcs);}</script>
 </body>
 </html>

@@ -1357,6 +1357,7 @@
         const btn = e.target.closest('[data-tab]');
         if (!btn) return;
         tab = +btn.dataset.tab;
+        if (window.trackView) trackView('/learn/' + String(LRN_TABS[tab]).toLowerCase());
         q = '';
         stopPlay();
         draw();

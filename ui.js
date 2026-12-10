@@ -36,6 +36,7 @@ function setTab(id, push) {
   if (window.ToolSheet) ToolSheet.clear();
   TAB = id;
   if (push !== false && location.hash.slice(1) !== id) location.hash = id;
+  if (window.trackView) trackView('/' + id);
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id));
   { const t = TABS.find(x => x.id === id), pt = $('#pageTitle'); if (pt && t) pt.textContent = t.label.replace(/^\d\s/, ''); }
   main.innerHTML = ''; main.classList.remove('stagepg');
