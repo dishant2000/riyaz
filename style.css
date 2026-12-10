@@ -4254,3 +4254,9 @@ html body .logo span.logo-word{font-family:'Teko',system-ui,sans-serif;font-weig
 .logo .logo-ic.ic-lt{display:none}
 .logo.logo-lt .logo-ic.ic-lt{display:inline-block}
 .logo.logo-lt .logo-ic.ic-dk{display:none}
+/* phones: show the Surlok icon (no wordmark) right before the page title, so the brand is on every screen (v216) */
+@media(max-width:720px){
+  html body .dock .dock-row .logo{display:inline-flex;align-items:center;flex:none;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 0 2px!important}
+  html body .dock .logo .logo-word{display:none}
+  html body .dock .logo .logo-ic{width:30px;height:30px;border-radius:8px;margin:0}
+}
