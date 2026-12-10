@@ -1313,8 +1313,27 @@
       return searchBar('Search elements: feel, space, tone, language...') + '<div class="lrn-sec" id="lrnList">' + elemListHtml() + '</div>';
     }
 
+    /* ANATOMY has two halves: VOICE (throat & mouth) and BREATH (lungs, ribs, diaphragm) */
+    let anatMode = (() => { try { return localStorage.getItem('rz_anat_mode') === 'breath' ? 'breath' : 'voice'; } catch (e) { return 'voice'; } })();
     function renderAnatomy() {
-      return '<div class="lrn-sec" id="lrnAnatomy">' + (window.VocalAnatomy ? '' : '<p class="mut">Anatomy module did not load. Reload the app.</p>') + '</div>';
+      const b = (m, t, sub) => '<button type="button" class="anat-m' + (anatMode === m ? ' on' : '') + '" data-am="' + m + '" role="tab" data-noic><b>' + t + '</b><span>' + sub + '</span></button>';
+      return '<div class="anat-mode" role="tablist">' + b('voice', 'VOICE', 'throat · mouth · folds') + b('breath', 'BREATH', 'lungs · ribs · diaphragm') + '</div>' +
+        '<div class="lrn-sec" id="lrnAnatomy">' + (window.VocalAnatomy ? '' : '<p class="mut">Anatomy module did not load. Reload the app.</p>') + '</div>';
+    }
+    function mountAnat() {
+      if (anatStop) { try { anatStop(); } catch (e) { } anatStop = null; }
+      const ael = box.querySelector('#lrnAnatomy'); if (!ael) return;
+      box.querySelectorAll('[data-am]').forEach(x => x.classList.toggle('on', x.dataset.am === anatMode));
+      if (anatMode === 'breath' && window.BreathAnatomy) anatStop = window.BreathAnatomy.mount(ael);
+      else if (window.VocalAnatomy) anatStop = window.VocalAnatomy.mount(ael);
+    }
+    function setAnatMode(m, pat) {
+      if (m === 'breath' && pat && window.BreathAnatomy) BreathAnatomy.pending = pat;
+      anatMode = m === 'breath' ? 'breath' : 'voice';
+      try { localStorage.setItem('rz_anat_mode', anatMode); } catch (e) { }
+      if (window.trackView) trackView('/learn/anatomy/' + anatMode);
+      mountAnat();
+      const mb = box.querySelector('.anat-mode'); if (mb) try { mb.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { }
     }
     let anatStop = null;
     function draw() {
@@ -1327,9 +1346,12 @@
         instBar() +
         '<div id="lrn-body">' + (soloLab ? renderLab() : renderers[tab]()) + '</div>';
       bindEvents();
+      window.AnatomyMode = null;
       if (!soloLab && tab === 8 && window.VocalAnatomy) {
-        const ael = box.querySelector('#lrnAnatomy');
-        if (ael) anatStop = window.VocalAnatomy.mount(ael);
+        if (window.VocalAnatomy.pending) anatMode = 'voice';
+        else if (window.BreathAnatomy && window.BreathAnatomy.pending) anatMode = 'breath';
+        window.AnatomyMode = setAnatMode;
+        mountAnat();
       }
     }
 
@@ -1432,6 +1454,8 @@
       });
 
       body.addEventListener('click', e => {
+        const am = e.target.closest('[data-am]');
+        if (am) { if (am.dataset.am !== anatMode) setAnatMode(am.dataset.am); return; }
         const an = e.target.closest('[data-anat]');
         if (an && window.VocalAnatomy) {
           VocalAnatomy.pending = an.dataset.anat;
@@ -1636,6 +1660,7 @@
 
     return () => {
       alive = false;
+      if (window.AnatomyMode === setAnatMode) window.AnatomyMode = null;
       if (anatStop) { try { anatStop(); } catch (e) { } anatStop = null; }
       document.removeEventListener('change', onSaChg);
       timers.forEach(clearTimeout);

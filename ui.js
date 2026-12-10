@@ -793,9 +793,11 @@ function stagePage(el, st) {
       '<h2>' + esc(st.short) + '</h2>' +
       '<div class="stats"><div><b>' + (r && r.on ? r.min : 0) + '</b><span>PLAN MIN</span></div><div><b id="hdLog">' + fmt(d.secs[st.id] || 0) + '</b><span>TODAY</span></div></div>' +
       '<div class="row"><button class="btn hot" id="doneBtn"></button><button class="btn" id="stTimerBtn" type="button" data-noic>' + ic('timer') + '<span>TIMER</span></button><button class="btn sm" id="stTimerRst" type="button" data-noic title="Reset today timer"' + ((d.secs[st.id] || 0) > 0 ? '' : ' hidden') + '>' + ic('sync') + '<span>RESET</span></button><button class="btn sm" id="stTimerOpt" type="button" data-noic title="Quick add or save to session">' + ic('settings') + '<span>LOG</span></button></div>' +
+      (st.id === 'breath' && window.BreathAnatomy ? '<div class="row"><button class="btn sm" id="stAnat" type="button" data-noic>' + ic('learn') + '<span>SEE IT INSIDE: BREATH ANATOMY</span></button></div>' : '') +
     '</section>' +
     '<section class="box" id="toolBox"></section>' +
     (st.id === 'sovt' || st.id === 'song' ? '' : '<section class="ex-fold" id="exBox"><button class="ex-open" id="exOpen" aria-expanded="false" data-noic></button><div class="box" id="exIn" hidden></div></section>');
+  { const ab = $('#stAnat', el); if (ab) ab.addEventListener('click', () => { if (window.BreathAnatomy) BreathAnatomy.pending = 'singer'; setTab('learn'); }); }
   { const eb = $('#exBox', el); if (eb) {   // your exercises for this stage: hidden until you open them
     const ob = $('#exOpen', eb), inn = $('#exIn', eb), n = (S.ex[st.id] || []).length;
     const lbl = () => { ob.textContent = 'Exercises \u00B7 ' + (S.ex[st.id] || []).length + (inn.hidden ? '  \u25B8' : '  \u25BE'); ob.setAttribute('aria-expanded', inn.hidden ? 'false' : 'true'); };

@@ -4261,3 +4261,10 @@ html body .logo span.logo-word{font-family:'Teko',system-ui,sans-serif;font-weig
   html body .dock .logo .logo-word{display:none}
   html body .dock .logo .logo-ic{width:30px;height:30px;border-radius:8px;margin:0}
 }
+/* LEARN → ANATOMY: VOICE | BREATH switch */
+.anat-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.anat-m{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:9px 14px;border-radius:12px;border:1px solid var(--line,rgba(128,128,128,.3));background:transparent;color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+.anat-m b{font-size:14px;letter-spacing:.08em}
+.anat-m span{font-size:11px;color:var(--mut);font-weight:600}
+.anat-m.on{background:var(--hot);border-color:var(--hot);color:var(--on-hot,#fff)}
+.anat-m.on span{color:inherit;opacity:.85}
