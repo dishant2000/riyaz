@@ -1,5 +1,5 @@
 # Riyaz Trainer — Agent Context File
-*Use this to onboard a new Claude agent when continuing this project. LAST UPDATED: v218 · 10 Dec 2026*
+*Use this to onboard a new Claude agent when continuing this project. LAST UPDATED: v219 · 10 Dec 2026*
 
 ---
 
@@ -28,9 +28,9 @@
 
 ## Current Version
 
-**v218 · 10 Dec 2026**  
-`sw.js`: `const V='riyaz-v218';`  
-`core.js`: `const APP_VER = 'v218 · 10 Dec 2026';`  
+**v219 · 10 Dec 2026**  
+`sw.js`: `const V='riyaz-v219';`  
+`core.js`: `const APP_VER = 'v219 · 10 Dec 2026';`  
 **Logo (v215, final — replaces the v214 speaker):** ORBIT KNOB, flat line art, no text in the icon: a knurled rotary knob (ring + 40 fine ticks + accent pointer at 12 o'clock) with an orbit ellipse (rotated -20°, passes behind the knob at the top and in front at the bottom) and an accent moon on the orbit; 4 corner screw dots. Dark: bg #121215, lines #ECE9E3, muted #3A3A42, accent #7A8CFF. Light: bg #F3F0E9, lines #18171B, muted #CFC9BE, accent #FF5A36. `icon.svg` + all PNGs = dark; `icon-light.svg` = light. Header has both imgs (`.ic-dk` / `.ic-lt`); `applyTheme()` measures the `.logo` text colour and adds `.logo-lt` when it is dark, which swaps to the light icon.  
 **App name (v213): SURLOK** ("world of notes": music as a universe + its library). **Logo (v214, final):** flat, minimal, no gradients: a speaker driver seen from the front (thick rubber surround, mesh over the cone, cone rings = orbits with a small moon, accent-blue planet as the dust cap), 4 corner screws, ONE knob centred at the bottom with an accent pointer. Colours: bg #121215, rim #2C2C33, cone #16161B, lines #ECE9E3, accent #7A8CFF. Icon and wordmark are separate: wordmark = Teko 600 "SURLOK" in ONE colour (header text colour, white on dark) — never two-tone. Teko ships in `fonts/teko-600.woff2` (in sw FILES), styled by `.logo span.logo-word` at the end of style.css. Files: `icon.svg`, `icon-192/512.png`, `icon-maskable-512.png` (80% safe zone, full-bleed), `apple-touch-icon.png`, cache-busted `?v=3`. Header markup `<span class="logo-word">SURLOK</span>`, title, manifest name/short_name, media-session title, README. **Internal ids were NOT renamed** (localStorage `riyaz-trainer-v1`, IndexedDB `riyaz`, sw cache `riyaz-vNNN`, Drive backup names, repo name) so nobody loses data. The word "riyaz" meaning practice stays in the UI.  
 **Default theme (v212): SOFT BENTO + AURORA** (`theme: 'soft~violet~dark'`, `mode: 'dark'`; settings `v: 10`). load() moves anyone still on an old default (`soft~led~dark` or v210's `paper~gold~light`) to it once; index.html pre-paint and ui.js fallbacks use it too.
@@ -245,6 +245,7 @@ git push origin main
 | v204 | LEARN → VOCAL tab (warmups, diagnosis, patterns, distortion, remedies, videos) |
 | v205 | CHORD LAB as own sidebar page (BPM, Legato/Staccato, 11/13 ext.); SONG big upgrade (Thaat/Scale, Mandra/Madhya, Sing View/Edit, Word/Letter+Notes layouts, transition symbols, Focus mode, shortcuts + help, MIDI input snap-to-scale, import/export); click-free audio envelopes + 3.4kHz NOTEBUS lowpass; MIDI smooth note-off (`window.onMidiNote` hook); stage hero minimize (`S.cfg.miniHero`); warmer soft theme; Google token persisted (`rz_gauth`), no reconnect modal on reload (dismissable thin bar only); app\tools.js synced to root |
 | v218 | ANATOMY phone fixes: Crack glide buttons were hidden under the sticky drawing (taps hit the graph) — switching panes now scrolls the tabs to just below the drawing (`revealBelowStage(el, always)`), Crack controls come before the explanation, glide chips use short labels on phones (`.gl-s` Crack/Strain/Mix) in one row, pane tabs wrap instead of side-scrolling. Folds view: ▲FRONT / ▼BACK labels (AAGE/PEECHE). ⓘ buttons (`data-help`) on the folds view and the resonance graph open simple-language explainers (`HELP` en/hg) in the card box. Tested with real-coordinate taps on iPhone SE, iPhone 13, Pixel 7 and desktop |
+| v219 | Cloudflare Web Analytics added (free, cookieless; dashboard in the owner's Cloudflare account, site `dishant2000.github.io`, token in `index.html`). The beacon loads only when `location.hostname==='dishant2000.github.io'`, so localhost isn't counted — **update that check if the app moves to a custom domain**. `sw.js` no longer intercepts `cloudflareinsights.com` requests |
 | v217 | Phone side-menu title is now icon + Teko "SURLOK" (`nav#tabs::before`, light icon on light themes). ANATOMY on phones: labels 18px with leader lines measured from real text width (`layoutView()`), drawing up to 31vh (26vh on short screens), Labels OFF = zoom on the head (viewBox 112 36 286 372). Sound fixes from a full offline test: head voice no longer louder than chest (makeup × (1-0.3·thick)); lip rounding lowers F2 less (0.2) and 'oo' preset tfb 0.12 so /u/ F2 ≈ 660–730 Hz. Tested: every slider moves the sound the right way, vowels match adult reference formants, nasal = +17 dB @200–330 Hz and −9 dB @800–1100 Hz, no clipping in 40 extreme combos (peak ≤ 0.72); every control clicked on phone + desktop with no errors |
 | v216 | Phones: header shows the Surlok icon (30px, no wordmark, no chip) right before the page title (rule at the end of style.css overrides the old `.logo{display:none}`) |
 | v215 | Logo switched to the ORBIT KNOB (dark + light versions); header picks the light/dark icon from the header text colour |

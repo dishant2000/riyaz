@@ -85,7 +85,7 @@
 <div id="toast" hidden></div>
 <div id="tracks" class="tracks"></div>
 
-<script src="core.js?v=218"></script>
+<script src="core.js?v=219"></script>
 <script src="icons.js?v=205"></script>
 <script src="info.js?v=181"></script>
 <script src="audio.js?v=213"></script>
@@ -123,5 +123,7 @@
 <script src="lang.js?v=209"></script>
 <script>boot();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function () { });</script>
+<!-- Cloudflare Web Analytics (free, cookieless). Loads only on the live site so local testing isn't counted. -->
+<script>if(location.hostname==='dishant2000.github.io'){var cfb=document.createElement('script');cfb.defer=true;cfb.src='https://static.cloudflareinsights.com/beacon.min.js';cfb.setAttribute('data-cf-beacon','{"token": "4d702e4ebcf642b3a0b1eaf31cae9233"}');document.body.appendChild(cfb);}</script>
 </body>
 </html>
