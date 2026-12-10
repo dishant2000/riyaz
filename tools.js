@@ -1,4 +1,6 @@
 'use strict';
+/* SOVT exercise name → ANATOMY practice id (works for renamed/custom ones too) */
+function sovtAnat(n) { n = String(n || '').toLowerCase(); return /straw/.test(n) ? 'straw' : /lip trill/.test(n) ? 'liptrill' : /tongue trill|rolled r/.test(n) ? 'ttrill' : /hum/.test(n) ? 'hum' : /fricative|v \/ z|vvv|zzz/.test(n) ? 'vz' : ''; }
 /* ============ shared widgets: pitch meter, recorder, checklist ============ */
 function makeMeter(box, opts) {
   opts = opts || {};
@@ -249,7 +251,7 @@ TOOLS.sovt = box => {
     '<div class="sv-track" id="svT">' + list.map(e => '<details class="gcard" data-id="' + e.id + '" open><summary><b>' + esc(e.name) + '</b> ' + '</summary>' +
       '<div class="sv2-top"><span class="sv2-time" data-tv="' + e.id + '">' + fmt(e.sec || 30) + '</span><div class="sv2-btns"><button class="btn hot" data-tm="' + e.id + '">▶ START</button><button class="btn" data-ps="' + e.id + '" data-noic hidden>❚❚ PAUSE</button>' +
       (e.ref != null ? '<button class="btn" data-rf="' + e.ref + '" data-sec="' + Math.min(8, e.sec || 5) + '" title="Play Sa to sing along">♪ Sa</button>' : '') +
-      (e.glide ? '<button class="btn" data-gl="' + e.glide + '" title="Play the glide">~ GLIDE</button>' : '') + '</div></div>' +
+      (e.glide ? '<button class="btn" data-gl="' + e.glide + '" title="Play the glide">~ GLIDE</button>' : '') + (sovtAnat(e.name) ? '<button class="btn" data-anat="' + sovtAnat(e.name) + '" title="See what happens inside your throat">ANATOMY</button>' : '') + '</div></div>' +
       '<p class="sv2-how">' + esc(e.how) + '</p>' + (e.tip ? '<p class="sv2-tip"><b>Tip</b> ' + esc(e.tip.replace(/^TIP:\s*/i, '')) + '</p>' : '') + '</details>').join('') + '</div>' +
     '<div class="sv-bar"><span class="sv-nav"><button class="btn sm" data-svn="-1" data-noic aria-label="Previous exercise">‹</button><b class="sv-pg">1 / 1</b><button class="btn sm" data-svn="1" data-noic aria-label="Next exercise">›</button></span><button class="btn sm sv-sil" data-g="s" data-noic>SILENCE</button></div>' +
     '<hr class="sv-hr"><h4 class="sv-mh">LIVE PITCH METER <small>retest: Sa hold</small></h4><div id="mt"></div>' +
@@ -277,6 +279,7 @@ TOOLS.sovt = box => {
   const stopT = id => { if (window.TipFlow && TipFlow.sub && TipFlow.sub.id === id) TipFlow.sub = null; if (tm[id]) { clearInterval(tm[id].iv); delete tm[id]; } const e = S.ex.sovt.find(x => x.id === id); const v = box.querySelector('[data-tv="' + id + '"]'); if (v && e) v.textContent = fmt(e.sec || 30); const b = box.querySelector('[data-tm="' + id + '"]'); if (b) b.textContent = '▶ START'; const pb = box.querySelector('[data-ps="' + id + '"]'); if (pb) { pb.hidden = true; pb.textContent = '❚❚ PAUSE'; } };
   box.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.anat) { killVoices(); if (window.VocalAnatomy) VocalAnatomy.pending = b.dataset.anat; setTab('learn'); return; }
     if (b.dataset.g === 's') { killVoices(); return; }
     if (b.dataset.svn) { goto(pg() + +b.dataset.svn); return; }
     if (b.dataset.rf != null) { refTone(+b.dataset.rf, +($('#rl').value) || 5); return; }

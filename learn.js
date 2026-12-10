@@ -280,37 +280,37 @@
     { open:1, title:'Daily Vocal Flow & Warmup / Cooldown', sub:'Morning to night pacing', items:[
       { t:'1 · Wake Up & Hydrate', d:'Drink 300–500 ml water right after waking up.' },
       { t:'2 · Breathing Warmups', d:'Gentle breath control & rib expansion before any sound.', url:'https://youtu.be/lNhnpCsoGdQ?si=Q71mGySY6BdG2MBI', lbl:'Watch Warmup' },
-      { t:'3 · Humming + Sirens with Tanpura', d:'Pick your comfortable key (C, A, A#, D...) and hum smoothly, then add gentle vocal sirens.', url:'https://youtu.be/gvgFhc3znTk?si=EZIp0_OitM3owzXk', lbl:'Tanpura Track' },
+      { t:'3 · Humming + Sirens with Tanpura', d:'Pick your comfortable key (C, A, A#, D...) and hum smoothly, then add gentle vocal sirens.', url:'https://youtu.be/gvgFhc3znTk?si=EZIp0_OitM3owzXk', lbl:'Tanpura Track', anat:['hum', 'siren'] },
       { t:'4 · Rest Window', d:'Give 2–3 hours of quiet / silence before heavy singing.' },
       { t:'5 · Higher Songs Warmup', d:'Use before singing high-range songs in noon / afternoon / evening.', url:'https://youtu.be/z_EYyWesCKQ?si=tbItYjbhDMkt1g5p', lbl:'High-Range Warmup' },
       { t:'6 · Sing / Scream Pacing', d:'1–2 min singing/screaming → 5 min break + hydration + silence → repeat. Extend only if zero pain & complete comfort.' },
       { t:'7 · Vocal Cooldowns', d:'Always wind down after heavy singing so cords reset smoothly.', url:'https://youtu.be/nS8OWDWD0MA?si=U2jh4giciGsuiReX', lbl:'Watch Cooldown' }
     ]},
     { open:0, title:'Voice Diagnosis & Register Check', sub:'Check readiness before pushing', items:[
-      { t:'Soft Hum Readiness Test', d:'Hum low to high (skipping a few notes) at the lowest volume possible. If it breaks or disappears at a spot, your voice is not prepared yet and needs rest.' },
-      { t:'Register Test', d:'Echo effect — test smooth connection across chest, mix, and head.' },
-      { t:'Approaches When Going Higher', d:'Use Yawning (open throat / relaxed larynx) or Crying (clean edge / cord closure) to ease upper notes.' }
+      { t:'Soft Hum Readiness Test', d:'Hum low to high (skipping a few notes) at the lowest volume possible. If it breaks or disappears at a spot, your voice is not prepared yet and needs rest.', anat:['hum'] },
+      { t:'Register Test', d:'Echo effect — test smooth connection across chest, mix, and head.', anat:['siren'] },
+      { t:'Approaches When Going Higher', d:'Use Yawning (open throat / relaxed larynx) or Crying (clean edge / cord closure) to ease upper notes.', anat:['yawn', 'cry'] }
     ]},
     { open:0, title:'Vocal Patterns & Mixed Voice', sub:'Playable exercises + guide', items:[
-      { t:'Pattern 1 · 1–3–5–8–5–3–1', d:'Lip rolls / Humming (3 segments across your range), Mums, Googs, and Lip rolls with sirens.', seq:[0,4,7,12,7,4,0], seqLbl:'Hear Pattern 1' },
+      { t:'Pattern 1 · 1–3–5–8–5–3–1', d:'Lip rolls / Humming (3 segments across your range), Mums, Googs, and Lip rolls with sirens.', seq:[0,4,7,12,7,4,0], seqLbl:'Hear Pattern 1', anat:['liptrill', 'hum'] },
       { t:'Pattern 2 · 1–3–5–8–8–8–8–5–3–1', d:'Top-note sustain on Mums, Googs, Nae, Buh, Boop.', seq:[0,4,7,12,12,12,12,7,4,0], seqLbl:'Hear Pattern 2' },
-      { t:'Mixed Voice Exercise', d:'Only do the exercise till 6 min 15 sec of the video.', note:'Till 6:15', url:'https://youtu.be/POy09B_r-34?si=qJoal3fwooVWEYPQ', lbl:'Mixed Voice (0:00–6:15)' }
+      { t:'Mixed Voice Exercise', d:'Only do the exercise till 6 min 15 sec of the video.', note:'Till 6:15', url:'https://youtu.be/POy09B_r-34?si=qJoal3fwooVWEYPQ', lbl:'Mixed Voice (0:00–6:15)', anat:['siren', 'cry'] }
     ]},
     { open:0, title:'Techniques & Style Library', sub:'6 curated YouTube lessons', items:[
       { t:'Riffs & Runs', d:'Full agility & run-building playlist.', url:'https://youtube.com/playlist?list=PLjumkJUG-60JprRB-mAee6T25PUhtoJ-9&si=D0HIgyLggqsiYKw8', lbl:'Open Playlist' },
       { t:'3rd Octave Power Development', d:'Building strength & resonance in upper octaves.', url:'https://youtu.be/9FaINJ7OzRY?si=daqfTqcU1mKNPTKp', lbl:'Watch Lesson' },
-      { t:'Vibrato', d:'Free, natural pitch oscillation.', url:'https://youtu.be/6pcwq2usV7Y?si=ubVdZFGap2ET3Rkc', lbl:'Watch Lesson' },
+      { t:'Vibrato', d:'Free, natural pitch oscillation.', url:'https://youtu.be/6pcwq2usV7Y?si=ubVdZFGap2ET3Rkc', lbl:'Watch Lesson', anat:['opera', 'jazz'] },
       { t:'Yodeling', d:'Clean register flip & agility.', url:'https://youtu.be/icVNYjXa2XA?si=S3Pl-cqxKigsunv2', lbl:'Watch Lesson' },
       { t:'Staccato', d:'Crisp, bouncy onset control.', url:'https://youtu.be/razzBeBLDG4?si=rXZhGmvxyk_9ap8S', lbl:'Watch Lesson' },
-      { t:'Belting', d:'Strong, healthy chest-mix projection.', url:'https://youtu.be/PVjiKRfKpPI?si=xih-bpQCRGtArmXz', lbl:'Watch Lesson' }
+      { t:'Belting', d:'Strong, healthy chest-mix projection.', url:'https://youtu.be/PVjiKRfKpPI?si=xih-bpQCRGtArmXz', lbl:'Watch Lesson', anat:['belt'] }
     ]},
     { open:0, title:'Distortion Methods (Low Effort)', sub:'4 methods + placement cues', items:[
-      { t:'Method 1 · Creek Warmup', d:'Creek warmup with gentle slides (best in the morning).' },
+      { t:'Method 1 · Creek Warmup', d:'Creek warmup with gentle slides (best in the morning).', anat:['grit'] },
       { t:'Method 2 · Creek + Air', d:'Add air to creek — chase a low-volume gurgling sensation.' },
       { t:'Method 3 · Bridge Break', d:'Break the vocal bridge and lead smoothly into creek + air.' },
       { t:'Method 4 · Clean Break', d:'Break a clean note and lead into creek + air.' },
       { t:'Vowel Modification & Fallback', d:'Once slight distortion engages, amplify with Ya-Ya-Ya or Ou-Ou. If creek feels stuck, chase a Dog Growl sensation and lead with a low-mid bark.' },
-      { t:'Support & Recovery Rules', d:'Stay slightly nasal (forward placement), keep solid breath support, and avoid heavy clean singing on distortion days.' }
+      { t:'Support & Recovery Rules', d:'Stay slightly nasal (forward placement), keep solid breath support, and avoid heavy clean singing on distortion days.', anat:['grit', 'nasal'] }
     ]},
     { open:0, title:'Throat Remedies & Care', sub:'Hydration & soothing recovery', items:[
       { t:'Daily Hydration', d:'Water (room temp) & warm water throughout the day.' },
@@ -320,14 +320,14 @@
   ];
 
   const GENRES = [
-    { name:'Hindustani Classical', era:'1200s–Present', place:'North India',
+    { name:'Hindustani Classical', anat:['classical'], era:'1200s–Present', place:'North India',
       feel:'Deeply meditative, improvised live — music as quiet spiritual focus.',
       history:'Grew from ancient Samaveda chants and temple Dhrupad, then blended with Persian courts (Amir Khusrau) into expressive Khyal and Thumri.',
       what:'Instead of chord changes, one note (Sa) stays constant on tanpura while a singer paints a Raag.',
       why:'Removing chord changes lets your ear notice tiny micro-bends (meend) and exact emotional shades of each swara.',
       how:'10 Thaats · Raag rules (Aaroh/Avaroh/Pakad) · Tabla cycles like Teentaal (16) & Ektaal (12) · Time-of-day moods.',
       listen:'Bhimsen Joshi · Rashid Khan · Hariprasad Chaurasia · Ravi Shankar' },
-    { name:'Carnatic Classical', era:'1500s–Present', place:'South India',
+    { name:'Carnatic Classical', anat:['classical'], era:'1500s–Present', place:'South India',
       feel:'Sparkling, devotional, rhythm-rich precision.',
       history:'Codified in the 16th century by Purandara Dasa ("father of Carnatic music") and shaped by the Trinity (Tyagaraja, Dikshitar, Syama Sastri).',
       what:'72 parent Melakarta scales give hundreds of Ragas sung with fast, wave-like ornaments (gamakas).',
@@ -341,21 +341,21 @@
       why:'Almost all Rock, Jazz, R&B, and modern Pop grew straight out of the Blues.',
       how:'Call-and-response lines · Shuffle triplet swing · Bent notes between piano keys.',
       listen:'Robert Johnson · Muddy Waters · B.B. King · Stevie Ray Vaughan' },
-    { name:'Jazz', era:'1910s–1920s', place:'New Orleans → NYC',
+    { name:'Jazz', anat:['jazz'], era:'1910s–1920s', place:'New Orleans → NYC',
       feel:'Playful, conversational, full of surprises — musicians talking live in real time.',
       history:'Started in New Orleans where African rhythms, Blues feeling, and brass marching bands collided, then evolved into Swing, Bebop, and Fusion.',
       what:'Swing feel + rich 7th/9th/13th chords + the ii–V–I turnaround.',
       why:'Treats a melody like a jumping-off point — players invent brand-new solos on the spot.',
       how:'Swung 8th notes · Walking upright bass · ii–V–I loops · Extended chords.',
       listen:'Miles Davis · John Coltrane · Ella Fitzgerald · Bill Evans' },
-    { name:'Rock', era:'1950s', place:'USA & UK',
+    { name:'Rock', anat:['belt', 'grit'], era:'1950s', place:'USA & UK',
       feel:'Loud, electric, physical — built to shake a room.',
       history:'Fused energetic Blues and Country with electric amplifiers (Chuck Berry, Elvis), then exploded with Beatles, Hendrix, and Led Zeppelin.',
       what:'Heavy backbeat (beats 2 & 4) + Power Chords (Sa + Pa only) on distorted electric guitar.',
       why:'Leaving out the 3rd (Ga) in power chords prevents muddy sound when guitar distortion is cranked high.',
       how:'Minor pentatonic riffs · Borrowed bVII / bVI chords · Quiet verse → loud chorus.',
       listen:'Jimi Hendrix · Led Zeppelin · Queen · Nirvana' },
-    { name:'Pop', era:'1950s–Today', place:'Global',
+    { name:'Pop', anat:['pop'], era:'1950s–Today', place:'Global',
       feel:'Catchy, bright, instant emotion — made for everyone to sing along.',
       history:'Grew from 1950s radio singles and Motown hit factories into modern studio production where hooks and rhythm rule.',
       what:'Simple 4-chord loops (I–V–vi–IV) + unforgettable vocal melody (the hook).',
@@ -369,7 +369,7 @@
       why:'What you DON\'T play (silence and ghost notes) creates the bounce.',
       how:'Dominant 9th chords · Slap bass · Staccato guitar scratches · Heavy Beat 1.',
       listen:'James Brown · Stevie Wonder · Prince · Vulfpeck' },
-    { name:'Folk / Country', era:'Traditional–Today', place:'Worldwide',
+    { name:'Folk / Country', anat:['folk', 'nasal'], era:'Traditional–Today', place:'Worldwide',
       feel:'Warm, acoustic, story-first — songs passed around campfires and towns.',
       history:'Community storytelling music from rural regions — passed down by ear long before recordings existed.',
       what:'Acoustic guitar/voice upfront with simple I–IV–V chords.',
@@ -904,6 +904,7 @@
             '<div class="lrn-genre-row"><span class="lrn-genre-label">Why</span><span>' + esc(g.why) + '</span></div>' +
             '<div class="lrn-genre-row"><span class="lrn-genre-label">How</span><span>' + esc(g.how) + '</span></div>' +
             '<div class="lrn-genre-row"><span class="lrn-genre-label">Listen</span><span>' + esc(g.listen) + '</span></div>' +
+            (g.anat ? '<div class="lrn-vact">' + anatBtns(g.anat) + '</div>' : '') +
             feelBar('genre', gi) +
           '</div>' +
         '</details>'
@@ -1269,13 +1270,19 @@
         (dur ? ' data-vdur="' + dur + '"' : '') + (step ? ' data-vstep="' + step + '"' : '') +
         ' data-noic>' + ic('play') + '<span>' + esc(lbl || 'Hear Pattern') + '</span></button>';
     }
+    /* open ANATOMY → Practice with this exercise/style */
+    function anatBtns(ids) {
+      if (!ids || !ids.length || !window.VocalAnatomy || !VocalAnatomy.PRAC) return '';
+      return ids.filter(id => VocalAnatomy.PRAC[id]).map(id => '<button type="button" class="lrn-yt lrn-anat" data-anat="' + id + '" data-noic>' + ic('learn') + '<span>Anatomy: ' + esc(VocalAnatomy.label(id)) + '</span></button>').join('');
+    }
     function lrnRow(it, id, fb) {
       return '<div class="lrn-vrow"' + (id ? ' id="' + id + '"' : '') + '>' +
         '<div class="lrn-vtop"><b>' + esc(it.t) + '</b>' + (it.note ? '<span class="lrn-era">' + esc(it.note) + '</span>' : '') + '</div>' +
         '<div class="lrn-feel">' + esc(it.d) + '</div>' +
-        (it.url || it.seq || it.demos ? '<div class="lrn-vact">' +
+        (it.url || it.seq || it.demos || it.anat ? '<div class="lrn-vact">' +
           (it.seq ? demoBtn(it.seq, it.seqLbl) : '') +
           (it.demos ? it.demos.map(d => demoBtn(d.seq, d.lbl, d.dur, d.step)).join('') : '') +
+          anatBtns(it.anat) +
           (it.url ? '<a class="lrn-yt" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + ic('tracks') + '<span>' + esc(it.lbl || 'Watch Video') + '</span></a>' : '') +
         '</div>' : '') +
         (fb || '') +
@@ -1425,6 +1432,15 @@
       });
 
       body.addEventListener('click', e => {
+        const an = e.target.closest('[data-anat]');
+        if (an && window.VocalAnatomy) {
+          VocalAnatomy.pending = an.dataset.anat;
+          stopPlay(); q = ''; tab = 8;
+          if (window.trackView) trackView('/learn/anatomy');
+          draw();
+          try { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (x) { }
+          return;
+        }
         if (e.target.closest('#lrnGenBtn')) {
           stopPlay();
           labPushHist();

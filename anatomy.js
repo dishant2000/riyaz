@@ -270,6 +270,143 @@
       why: 'Spread lips and a small jaw make the tube short and wide: bright and thin. Rounding plus a dropped jaw lengthens it: warmer and fuller.' }
   ];
 
+  /* ---------- PRACTICE: your exercises + singing styles, mapped onto the anatomy ----------
+     Each item: preset (s, optional s2 = second step after a beat, or glide), parts to highlight (first = main),
+     what happens inside, why it helps, an optional caution, and where it lives in the app (from). en + hg text. */
+  const PRACTICE = [
+    /* ===== exercises (SOVT stage, STABLE NOTE stage, LEARN → VOCAL) ===== */
+    { id: 'straw', grp: 'ex', lbl: 'Straw', s: { lips: 0, jaw: 0.12, tfb: 0.12, tht: 0.85, lar: 0.4, clos: 0.5, thick: 0.45, loud: 0.4, twang: 0, vib: false }, parts: ['lips', 'folds', 'pharynx'],
+      from: 'SOVT stage · exercises 1–4',
+      what: 'Lips seal around a narrow straw, so the mouth is almost closed. Air can\'t rush out, so pressure builds up in the mouth and throat and pushes gently back down on the vocal folds from above.',
+      why: 'With pressure on both sides, the folds can vibrate with less squeeze and less breath. Closure and airflow balance out by themselves. Good for warm-up, cool-down and a tired voice.',
+      watch: 'The synth can\'t play that back-pressure. You hear the soft, rounded "oo" shape; the real benefit is the easy feeling in the throat.',
+      hg: { lbl: 'Straw', from: 'SOVT stage · exercise 1–4',
+        what: 'Hoth patli straw ke around band, muh lagbhag band. Hawa bahar bhaag nahi paati, to muh aur gale mein pressure banta hai jo swar-tantu ko upar se halka sa wapas dabata hai.',
+        why: 'Dono taraf pressure hone se tantu kam squeeze aur kam saans mein vibrate karte hain. Closure aur hawa apne aap balance ho jaate hain. Warm-up, cool-down aur thaki awaaz ke liye badhiya.',
+        watch: 'Synth wo back-pressure nahi baja sakta. Tum naram, gol "oo" shape sunoge; asli fayda gale ki aasani mein mehsoos hota hai.' } },
+    { id: 'liptrill', grp: 'ex', lbl: 'Lip trill', s: { lips: 0.05, jaw: 0.2, tfb: 0.3, tht: 0.4, lar: 0.42, clos: 0.5, thick: 0.4, loud: 0.5, twang: 0, vib: false }, parts: ['lips', 'lungs', 'ct'],
+      from: 'SOVT stage · exercises 5, 6 · LEARN → VOCAL patterns',
+      what: 'Loose lips flap in the airstream, like a cork that keeps opening and closing at the mouth. That makes the same gentle back-pressure as a straw.',
+      why: 'It is an honest breath meter: if breath pressure dips or spikes, the trill stops. Because the voice stays light, it is the easiest way to slide through the TA → CT hand-over without cracking.',
+      hg: { lbl: 'Lip trill', from: 'SOVT stage · exercise 5, 6 · LEARN → VOCAL patterns',
+        what: 'Dheele hoth hawa mein phadphadaate hain, jaise muh par ek dhakkan jo khulta-band hota rahe. Isse straw jaisa hi halka back-pressure banta hai.',
+        why: 'Ye saans ka imaandaar meter hai: pressure gira ya badha to trill ruk jaata hai. Awaaz halki rehti hai, isliye TA → CT hand-over bina crack ke paar karne ka sabse aasan tareeka.' } },
+    { id: 'ttrill', grp: 'ex', lbl: 'Tongue trill', s: { tfb: 0.85, tht: 0.85, jaw: 0.3, lips: 0.5, lar: 0.42, clos: 0.5, thick: 0.4, loud: 0.5, twang: 0.05, vib: false }, parts: ['tongue', 'larynx'],
+      from: 'SOVT stage · exercise 7',
+      what: 'The tongue tip rolls ("rrr") just behind the upper teeth and partly blocks the mouth. It only rolls if the tongue body and root stay soft.',
+      why: 'A tight tongue root pulls the larynx up and squeezes the throat. The trill trains a loose tongue while the voice keeps going.',
+      hg: { lbl: 'Tongue trill', from: 'SOVT stage · exercise 7',
+        what: 'Jeebh ki nok upar ke daanton ke peeche "rrr" karti hai aur muh ko thoda rokti hai. Ye tabhi roll hota hai jab jeebh ka beech aur jad dheele hon.',
+        why: 'Jeebh ki jad tight ho to larynx upar khinchta hai aur gala dabta hai. Trill gaate-gaate jeebh ko dheela rakhna sikhata hai.' } },
+    { id: 'hum', grp: 'ex', lbl: 'Hum → aa', s: { vel: 0, lips: 0.3, jaw: 0.1, tfb: 0.35, tht: 0.5, clos: 0.5, thick: 0.4, loud: 0.45, twang: 0.1, vib: false }, s2: { vel: 1, jaw: 0.75, tht: 0.1, tfb: 0.3, lips: 0.5 }, parts: ['velum', 'nasal', 'lips'],
+      from: 'SOVT stage · exercise 8 · LEARN → VOCAL warm-up',
+      what: 'First the hum: lips closed and soft palate down, so all the sound leaves through the nose. Then "aa": the palate lifts and the mouth opens, while the vocal folds keep the same setting.',
+      why: 'The buzz you feel in lips, nose and face during the hum is a feedback signal for easy, forward resonance. Opening to "aa" teaches you to keep that buzz without pushing.',
+      hg: { lbl: 'Hum → aa', from: 'SOVT stage · exercise 8 · LEARN → VOCAL warm-up',
+        what: 'Pehle hum: hoth band aur taalu neeche, to saari awaaz naak se nikalti hai. Phir "aa": taalu upar uthta hai aur muh khulta hai, par swar-tantu ki setting wahi rehti hai.',
+        why: 'Hum mein hoth, naak aur chehre par jo buzz mehsoos hota hai, wo aasan aur aage waali resonance ka signal hai. "aa" par khulte waqt wahi buzz bina zor ke bachaana seekhte ho.' } },
+    { id: 'vz', grp: 'ex', lbl: 'V / Z buzz', s: { tfb: 0.75, tht: 0.9, jaw: 0.15, lips: 0.55, clos: 0.45, thick: 0.4, loud: 0.5, twang: 0.05, vib: false }, parts: ['tongue', 'lips', 'folds'],
+      from: 'SOVT stage · exercise 9',
+      what: 'Teeth on the lower lip (v) or the tongue close to the gum ridge (z) leave a narrow gap. Voice and a little hiss come out together.',
+      why: 'Another semi-occlusion: it keeps breath and voice working as a team. If you only hear hiss, the folds stopped vibrating; if you only hear tone, the gap opened.',
+      hg: { lbl: 'V / Z buzz', from: 'SOVT stage · exercise 9',
+        what: 'Daant neeche ke hoth par (v) ya jeebh masoodon ke paas (z) ek patla gap chhodte hain. Awaaz aur thodi si "sss" saath nikalti hai.',
+        why: 'Ye bhi semi-occlusion hai: saans aur awaaz ko ek team mein rakhta hai. Sirf sss sunaai de to tantu ruk gaye; sirf awaaz to gap khul gaya.' } },
+    { id: 'stable', grp: 'ex', lbl: 'Stable note', s: { lar: 0.42, tfb: 0.3, tht: 0.1, jaw: 0.75, lips: 0.5, clos: 0.58, thick: 0.35, loud: 0.55, twang: 0.15, vib: false }, parts: ['lungs', 'larynx', 'ct'],
+      from: 'STABLE NOTE stage · hold Sa',
+      what: 'A steady note needs three things to stay still: breath pressure, larynx height and fold closure. The CT muscle fine-tunes the pitch on top of that.',
+      why: 'Pitch drifts when one of them wobbles. Breath dropping makes the note go flat; squeezing or a rising larynx makes it go sharp. Find the setting that takes least effort, because that one repeats.',
+      hg: { lbl: 'Stable note', from: 'STABLE NOTE stage · Sa hold',
+        what: 'Sur tikne ke liye teen cheezein sthir rehni chahiye: saans ka pressure, larynx ki oonchaai aur tantu ka closure. Uske upar CT muscle sur ko fine-tune karta hai.',
+        why: 'Inme se ek bhi hila to sur khisakta hai. Saans giri to sur neeche (flat); squeeze ya larynx upar to sur upar (sharp). Sabse kam mehnat waali setting dhoondho, wahi baar-baar repeat hoti hai.' } },
+    { id: 'siren', grp: 'ex', lbl: 'Siren', glide: 'mix', parts: ['ta', 'ct'],
+      from: 'LEARN → VOCAL · sirens, register test, mixed voice',
+      what: 'A slow slide from low to high. TA (thick folds, chest) leads at the bottom; on the way up TA eases off while CT stretches the folds thinner, until CT leads at the top.',
+      why: 'The siren rehearses that hand-over again and again. Watch the TA ↔ CT bar in the Crack tab: a smooth siren is a smooth mix.',
+      hg: { lbl: 'Siren', from: 'LEARN → VOCAL · sirens, register test, mixed voice',
+        what: 'Neeche se upar dheemi slide. Neeche TA (mote tantu, chest) aage hota hai; upar jaate hue TA dheela padta hai aur CT tantu ko patla kheenchta hai, top par CT aage.',
+        why: 'Siren wahi hand-over baar-baar practice karwata hai. Crack tab mein TA ↔ CT bar dekho: smooth siren matlab smooth mix.' } },
+    { id: 'yawn', grp: 'ex', lbl: 'Yawn space', s: { lar: 0.15, vel: 1, tfb: 0.28, tht: 0.15, jaw: 0.75, lips: 0.4, clos: 0.52, thick: 0.4, twang: 0.05, vib: false }, parts: ['larynx', 'velum', 'pharynx'],
+      from: 'LEARN → VOCAL · approaches when going higher',
+      what: 'The start of a yawn lowers the larynx, lifts the soft palate and widens the throat. The tube gets longer and wider.',
+      why: 'That room lets higher notes come out without squeezing, and it darkens the tone a little. Use only the beginning of the yawn: a full yawn pushes the tongue back and sounds swallowed.',
+      hg: { lbl: 'Ubaasi space', from: 'LEARN → VOCAL · upar jaate waqt ke tareeke',
+        what: 'Ubaasi ki shuruaat mein larynx neeche, taalu upar aur gala chauda ho jaata hai. Nali lambi aur chaudi.',
+        why: 'Is jagah se upar ke sur bina squeeze ke nikalte hain, aur tone thoda gehra hota hai. Sirf ubaasi ki shuruaat lo: poori ubaasi jeebh ko peeche dhakelti hai aur awaaz "nigli hui" lagti hai.' } },
+    { id: 'cry', grp: 'ex', lbl: 'Cry / whimper', s: { thick: 0.6, clos: 0.62, lar: 0.5, twang: 0.45, loud: 0.45, tfb: 0.5, tht: 0.4, jaw: 0.45, lips: 0.5, pitch: 5, vib: false }, parts: ['ct', 'aes', 'folds'],
+      from: 'LEARN → VOCAL · approaches when going higher',
+      what: 'A small sob tilts the thyroid cartilage forward (CT on), thins the folds, and narrows the twanger just above them. Closure stays clean without pushing.',
+      why: 'High notes stay connected and bright with little effort, instead of flipping into a breathy falsetto or getting shouted.',
+      hg: { lbl: 'Rona / whimper', from: 'LEARN → VOCAL · upar jaate waqt ke tareeke',
+        what: 'Halki si siskee thyroid cartilage ko aage jhukaati hai (CT on), tantu patle hote hain, aur unke theek upar ka twanger sankara hota hai. Closure saaf rehta hai, bina dhakke ke.',
+        why: 'Upar ke sur jude hue aur chamakdaar rehte hain, kam mehnat mein. Na hawa waala falsetto, na chillana.' } },
+
+    /* ===== styles (LEARN → GENRES and general advice) ===== */
+    { id: 'classical', grp: 'style', lbl: 'Indian classical', s: { lar: 0.38, vel: 1, tfb: 0.3, tht: 0.12, jaw: 0.72, lips: 0.48, thick: 0.3, clos: 0.6, twang: 0.25, loud: 0.6, vib: false }, parts: ['folds', 'velum', 'jaw'],
+      from: 'LEARN → GENRES · Hindustani, Carnatic',
+      what: 'Open "aa" (akaar) with the soft palate up, mostly a chest-mix with steady closure, larynx near speech height. Vibrato is usually off: the note sits still against the tanpura.',
+      why: 'A still, clean note is what lets you hear the sur lock with Sa. Ornaments like meend and gamak come from smooth, controlled pitch movement, not from a wobble.',
+      hg: { lbl: 'Indian classical', from: 'LEARN → GENRES · Hindustani, Carnatic',
+        what: 'Khula "aa" (akaar), taalu upar, zyada-tar chest-mix aur sthir closure, larynx baat-cheet waali oonchaai par. Vibrato aam taur par band: sur tanpura ke saamne tika rehta hai.',
+        why: 'Tika hua saaf sur hi Sa ke saath "lock" sunaata hai. Meend aur gamak jaise alankaran control waale sur ke chalne se aate hain, kampan se nahi.' } },
+    { id: 'opera', grp: 'style', lbl: 'Opera', s: { lar: 0.1, vel: 1, tfb: 0.28, tht: 0.2, jaw: 0.65, lips: 0.3, thick: 0.45, clos: 0.62, twang: 0.5, loud: 0.75, pitch: 7, vib: true }, parts: ['larynx', 'pharynx', 'aes'],
+      from: 'Western classical',
+      what: 'Low larynx, wide throat and slightly rounded lips make a long, round tube. At the same time the narrow tube just above the folds adds a ring around 3 kHz (the "singer\'s formant"). Steady, even vibrato.',
+      why: 'Round and ringing at once: the ring carries over a whole orchestra without a microphone, and the low larynx keeps it warm instead of shrill.',
+      hg: { lbl: 'Opera', from: 'Western classical',
+        what: 'Neeche larynx, chauda gala aur thode gol hoth: lambi, gol nali. Saath hi tantu ke theek upar ki patli nali lagbhag 3 kHz par ring jodti hai ("singer\'s formant"). Sthir, barabar vibrato.',
+        why: 'Ek saath gol aur ring waali awaaz: ring bina mic ke poore orchestra ke upar pahunchti hai, aur neeche larynx use teekha nahi hone deta.' } },
+    { id: 'pop', grp: 'style', lbl: 'Pop', s: { lar: 0.55, vel: 1, tfb: 0.5, tht: 0.35, jaw: 0.45, lips: 0.7, thick: 0.55, clos: 0.45, twang: 0.3, loud: 0.45, pitch: 4, vib: false }, parts: ['ct', 'lips', 'folds'],
+      from: 'LEARN → GENRES · Pop',
+      what: 'Speech-like setting: larynx neutral to slightly high, a light mix of TA and CT, lighter closure (sometimes a touch of breath), lips a little spread.',
+      why: 'The microphone does the projecting, so the voice can stay conversational and close. Vibrato is used as an effect at the end of notes, not all the time.',
+      hg: { lbl: 'Pop', from: 'LEARN → GENRES · Pop',
+        what: 'Baat-cheet jaisi setting: larynx beech se thoda upar, TA aur CT ka halka mix, halka closure (kabhi thodi saans), hoth thode faile.',
+        why: 'Awaaz door tak pahunchane ka kaam mic karta hai, isliye awaaz baat-cheet jaisi paas ki reh sakti hai. Vibrato effect ki tarah, sur ke end mein, har waqt nahi.' } },
+    { id: 'belt', grp: 'style', lbl: 'Rock / belt', warn: 1, s: { thick: 0.12, clos: 0.78, lar: 0.68, twang: 0.6, loud: 0.88, jaw: 0.8, lips: 0.65, tfb: 0.35, tht: 0.1, pitch: 7, vib: false }, parts: ['ta', 'aes', 'larynx'],
+      from: 'LEARN → GENRES · Rock · LEARN → VOCAL · belting',
+      what: 'TA-heavy (thick folds) carried high, firm closure, larynx a bit raised, mouth wide open and twang on. Strong breath pressure against that firm closure.',
+      why: 'Loud, bright and speech-like up high: the sound rock and musical-theatre belting are built on. Twang adds a lot of the loudness, so you don\'t have to get it all from pushing.',
+      watch: 'Lots of pressure on the folds. Warm up first, keep phrases short, and follow the sing/scream pacing in LEARN → VOCAL. Pain or hoarseness means stop.',
+      hg: { lbl: 'Rock / belt', from: 'LEARN → GENRES · Rock · LEARN → VOCAL · belting',
+        what: 'TA-heavy (mote tantu) upar tak, mazboot closure, larynx thoda upar, muh poora khula aur twang on. Us mazboot closure ke against tez saans.',
+        why: 'Upar bhi zor-daar, chamakdaar, baat jaisi awaaz: rock aur musical-theatre belting ki neev. Twang se kaafi loudness milti hai, isliye saara zor dhakke se nahi lana padta.',
+        watch: 'Tantu par kaafi pressure. Pehle warm-up, chhote phrase, aur LEARN → VOCAL ki sing/scream pacing follow karo. Dard ya bhaari awaaz matlab ruko.' } },
+    { id: 'grit', grp: 'style', lbl: 'Rock grit', warn: 1, s: { thick: 0.1, clos: 0.82, lar: 0.65, twang: 0.55, loud: 0.85, jaw: 0.75, lips: 0.6, vel: 0.75, tfb: 0.35, tht: 0.12, pitch: 3, vib: false }, parts: ['aes', 'epi', 'velum'],
+      from: 'LEARN → VOCAL · distortion methods',
+      what: 'Under the grit is a supported belt. The rattle itself comes from tissue just above the vocal folds (false folds, arytenoids, around the epiglottis) vibrating along, while the true folds keep a clean tone underneath. A slightly lowered soft palate gives the "slightly nasal" forward feel.',
+      why: 'Because the rattle happens above the folds, healthy distortion can be low effort. Squeezing the true folds harder is what hurts.',
+      watch: 'The synth can\'t make the rattle: you hear the clean belt underneath, and the drawing highlights where the grit happens. Short sets, lots of rest, no heavy clean singing on distortion days.',
+      hg: { lbl: 'Rock grit', from: 'LEARN → VOCAL · distortion methods',
+        what: 'Grit ke neeche ek supported belt hota hai. Khurdurapan swar-tantu ke theek upar ke hisson se aata hai (false folds, arytenoids, epiglottis ke aas-paas) jo saath mein kaampte hain, aur asli tantu neeche saaf tone dete rehte hain. Thoda neeche taalu "thoda nasal" aage waala feel deta hai.',
+        why: 'Khurdurapan tantu ke upar banta hai, isliye sehatmand distortion kam mehnat mein ho sakta hai. Asli tantu ko aur zor se dabaana nuksaan karta hai.',
+        watch: 'Synth wo khurdurapan nahi bana sakta: tum neeche ka saaf belt sunoge, aur drawing dikhati hai grit kahan banta hai. Chhote set, khoob aaram, distortion waale din bhaari clean gaana nahi.' } },
+    { id: 'jazz', grp: 'style', lbl: 'Jazz / R&B', s: { clos: 0.3, thick: 0.55, loud: 0.4, lar: 0.45, twang: 0.1, jaw: 0.45, lips: 0.5, vib: true }, parts: ['folds', 'lungs'],
+      from: 'LEARN → GENRES · Jazz',
+      what: 'Lighter closure lets some air through with the tone, in a light mix close to speech. Fast, small fold adjustments for riffs and runs.',
+      why: 'Soft, intimate, close-mic sound. The breath is a colour you choose, not a leak.',
+      watch: 'Breathy all the time tires the voice and wastes air. Switch between breathy and clean on purpose.',
+      hg: { lbl: 'Jazz / R&B', from: 'LEARN → GENRES · Jazz',
+        what: 'Halka closure tone ke saath thodi hawa nikalne deta hai, baat jaisa halka mix. Riffs aur runs ke liye tantu mein tez, chhote badlaav.',
+        why: 'Naram, paas ki, close-mic awaaz. Saans ek rang hai jo tum chunte ho, leak nahi.',
+        watch: 'Har waqt breathy gaane se awaaz thakti hai aur hawa barbaad hoti hai. Breathy aur saaf ke beech jaan-boojh kar switch karo.' } },
+    { id: 'folk', grp: 'style', lbl: 'Folk / country', s: { twang: 0.8, lar: 0.6, vel: 0.7, lips: 0.65, clos: 0.62, thick: 0.25, tfb: 0.55, jaw: 0.5, loud: 0.6, vib: false }, parts: ['aes', 'velum', 'lips'],
+      from: 'LEARN → GENRES · Folk / Country',
+      what: 'Speech-like chest voice with strong twang, larynx a little high, and often a slightly lowered soft palate for a touch of nasal colour.',
+      why: 'Bright and direct, like someone telling a story. It cuts through an acoustic guitar without shouting.',
+      hg: { lbl: 'Folk / country', from: 'LEARN → GENRES · Folk / Country',
+        what: 'Baat jaisi chest voice, tez twang, larynx thoda upar, aur aksar thoda neeche taalu jisse halka nasal rang aata hai.',
+        why: 'Chamakdaar aur seedhi, jaise koi kahaani suna raha ho. Bina chillaaye acoustic guitar ke upar nikal jaati hai.' } },
+    { id: 'nasal', grp: 'style', lbl: 'Nasal colour', s: { vel: 0.25, twang: 0.45, lar: 0.55, lips: 0.6, tfb: 0.5, vib: false }, parts: ['velum', 'nasal'],
+      from: 'Style colour (folk, some film and pop singing)',
+      what: 'The soft palate is partly lowered, so part of the sound goes through the nose. Twang often comes with it.',
+      why: 'A little nasality is a style choice and helps the "forward" feeling. Too much sounds blocked and muffled, and it can hide poor support.',
+      hg: { lbl: 'Nasal rang', from: 'Style ka rang (folk, kuch film aur pop gaana)',
+        what: 'Taalu thoda neeche, to awaaz ka kuch hissa naak se jaata hai. Aksar twang bhi saath aata hai.',
+        why: 'Thoda nasal hona style ki choice hai aur "aage" waala feel deta hai. Zyada ho to awaaz band-band aur dabi lagti hai, aur kamzor support chhupa sakti hai.' } }
+  ];
+  const PRAC = {}; PRACTICE.forEach(p => { PRAC[p.id] = p; });
+
   const SWN = ['Sa', 'komal Re', 'Re', 'komal Ga', 'Ga', 'Ma', 'tivra Ma', 'Pa', 'komal Dha', 'Dha', 'komal Ni', 'Ni'];
   const swName = p => { const o = Math.floor(p / 12), n = SWN[((p % 12) + 12) % 12]; return n + (o < 0 ? ' (low)' : o > 0 ? ' (high)' : ''); };
 
@@ -330,6 +467,11 @@
     'VOWELS': 'VOWELS (SWAR)', 'SOURCE · VOCAL FOLDS': 'SOURCE · SWAR-TANTU', 'FILTER · THROAT, MOUTH, NOSE': 'FILTER · GALA, MUH, NAAK',
     'Tap a texture: the parts jump to that setting and it sings. Watch which sliders move.': 'Koi rang tap karo: hisse us setting pe chale jaate hain aur gaana shuru. Dekho kaunse sliders hile.',
     'Back to neutral.': 'Wapas neutral pe.',
+    'Practice': 'Practice', 'EXERCISES · FROM YOUR RIYAZ': 'EXERCISES · TUMHARE RIYAZ SE', 'SINGING STYLES': 'GAANE KE STYLE',
+    'Tap one: the drawing moves into that setting and sings. Below you see what happens inside, why it helps, and which sliders moved.': 'Ek tap karo: drawing us setting par jaati hai aur gaati hai. Neeche dikhega andar kya hota hai, kyun kaam aata hai, aur kaunse slider hile.',
+    'What happens inside': 'Andar kya hota hai', 'Why it helps': 'Kyun kaam aata hai', 'Careful': 'Dhyan do', 'What moved (vs neutral)': 'Kya hila (neutral ke muqable)', 'In the app:': 'App mein:',
+    'Vibrato off': 'Vibrato band', 'Vibrato on': 'Vibrato on', 'Pitch higher': 'Sur upar', 'Pitch lower': 'Sur neeche', 'Pitch slides low → high': 'Sur neeche → upar slide', 'Show': 'Dikhao',
+    'slightly toward {x}': 'thoda {x} ki taraf', 'Step 2: open to "aa", palate up': 'Step 2: "aa" par khulo, taalu upar',
     'Tap ✗ then ✓ and listen to the difference. "Which part?" shows the part in the drawing.': 'Pehle ✗ phir ✓ tap karo aur farak suno. "Kaunsa hissa?" drawing mein wo hissa dikhata hai.',
     'Which part?': 'Kaunsa hissa?', 'what is this?': 'ye kya hai?',
     'Tap a name (or any part of the drawing) to learn what it is and what it does to your sound.': 'Kisi naam pe (ya drawing ke kisi hisse pe) tap karo, jaano wo kya hai aur awaaz pe kya karta hai.',
@@ -452,6 +594,7 @@
   const T = s => (LANG === 'hg' && HG[s] != null) ? HG[s] : s;
   const PT = (p, k) => (LANG === 'hg' && PH[p.id] && PH[p.id][k] != null) ? PH[p.id][k] : p[k];
   const HT = k => (LANG === 'hg' ? HTML_HG : HTML_EN)[k];
+  const PR = (x, k) => (LANG === 'hg' && x.hg && x.hg[k] != null) ? x.hg[k] : x[k];
   /* hear-panel lines: [english, hinglish] */
   const HL = {
     larLo: ['<b>Larynx low</b> → longer tube → darker, rounder tone', '<b>Larynx neeche</b> → lambi nali → dark, gol awaaz'],
@@ -579,6 +722,15 @@
 .va-gst.crack{color:var(--hot);animation:va-shake .35s}
 @keyframes va-shake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 .va-tips{margin:0;padding-left:18px;font-size:12px;line-height:1.5}
+.va-prac:empty{display:none}
+.va-prac{border-radius:10px;border:1px solid var(--hot);background:color-mix(in srgb,var(--hot) 6%,var(--paper));padding:10px 12px;font-size:12.5px;line-height:1.5;display:flex;flex-direction:column;gap:7px}
+.va .va-prac h4{margin:0;font-size:14px}
+.va-prac p{margin:0}
+.va-prac p b{color:var(--hot);font-weight:750;margin-right:4px}
+.va-prac p.va-warn b{color:#c2453f}
+.va-prac .va-note{font-size:11px}
+.va-moved{margin:0;padding-left:18px;font-size:12px;line-height:1.5}
+.va-moved b{font-weight:750}
 .va .gl-s{display:none}
 .va:not(.graph) .va-mini{display:none}
 @media (max-width:780px){.va-top{grid-template-columns:1fr}}
@@ -609,9 +761,9 @@
 @media (max-width:780px) and (max-height:700px){.va .va-svg{max-height:26vh}.va .va-mini canvas{height:44px}}
 `;
   function injectCss() {
-    const old = document.getElementById('va-css'); if (old && old.dataset.v === '12') return;
+    const old = document.getElementById('va-css'); if (old && old.dataset.v === '13') return;
     if (old) old.remove();
-    const st = document.createElement('style'); st.id = 'va-css'; st.dataset.v = '12'; st.textContent = CSS; document.head.appendChild(st);
+    const st = document.createElement('style'); st.id = 'va-css'; st.dataset.v = '13'; st.textContent = CSS; document.head.appendChild(st);
   }
 
   /* ---------- static SVG skeleton ---------- */
@@ -695,7 +847,7 @@
     const ctrlHtml = c => '<div class="va-ctl"><div class="va-ctl-top"><b>' + E(T(c.name)) + '</b><button type="button" data-info="' + c.part + '" data-noic>' + E(T('what is this?')) + '</button></div>' +
       '<input type="range" min="0" max="1" step="0.01" data-k="' + c.k + '" aria-label="' + E(T(c.name)) + '">' +
       '<div class="va-ends"><span>' + E(T(c.lo)) + '</span><span>' + E(T(c.hi)) + '</span></div></div>';
-    const TABS_ = [['move', 'Move parts'], ['sounds', 'Sounds'], ['teacher', 'Teacher'], ['crack', 'Crack'], ['parts', 'All parts']];
+    const TABS_ = [['move', 'Move parts'], ['practice', 'Practice'], ['sounds', 'Sounds'], ['teacher', 'Teacher'], ['crack', 'Crack'], ['parts', 'All parts']];
 
     function build() {
       el.innerHTML = '<div class="va' + (singing ? ' sing' : '') + (graph ? ' graph' : '') + '" data-notr>' +
@@ -718,6 +870,15 @@
               '<div class="va-gh"><span>' + E(T('VOWELS')) + '</span></div><div class="va-row">' + VOWELS.map((v, i) => '<button type="button" class="va-chip" data-vow="' + i + '" data-noic>' + E(v.lbl) + '</button>').join('') + '</div>' +
               '<div class="va-gh"><span>' + E(T('SOURCE · VOCAL FOLDS')) + '</span></div>' + CTRLS.filter(c => c.grp === 'src').map(ctrlHtml).join('') +
               '<div class="va-gh"><span>' + E(T('FILTER · THROAT, MOUTH, NOSE')) + '</span></div>' + CTRLS.filter(c => c.grp === 'flt').map(ctrlHtml).join('') +
+            '</div>' +
+            /* PRACTICE: exercises + styles mapped onto the anatomy */
+            '<div class="va-pane' + (pane === 'practice' ? ' on' : '') + '" data-p="practice">' +
+              '<div class="va-note">' + E(T('Tap one: the drawing moves into that setting and sings. Below you see what happens inside, why it helps, and which sliders moved.')) + '</div>' +
+              '<div class="va-gh"><span>' + E(T('EXERCISES · FROM YOUR RIYAZ')) + '</span></div>' +
+              '<div class="va-row">' + PRACTICE.filter(x => x.grp === 'ex').map(x => '<button type="button" class="va-chip" data-prac="' + x.id + '" data-noic>' + E(PR(x, 'lbl')) + '</button>').join('') + '</div>' +
+              '<div class="va-gh"><span>' + E(T('SINGING STYLES')) + '</span></div>' +
+              '<div class="va-row">' + PRACTICE.filter(x => x.grp === 'style').map(x => '<button type="button" class="va-chip' + (x.warn ? ' warn' : '') + '" data-prac="' + x.id + '" data-noic>' + E(PR(x, 'lbl')) + '</button>').join('') + '</div>' +
+              '<div class="va-prac" id="vaPrTxt"></div>' +
             '</div>' +
             /* SOUNDS */
             '<div class="va-pane' + (pane === 'sounds' ? ' on' : '') + '" data-p="sounds">' +
@@ -1025,6 +1186,40 @@
       };
       tween = requestAnimationFrame(step);
     }
+    /* ---- PRACTICE: apply an exercise / style and explain it ---- */
+    let pracId = null, pracT = 0;
+    function pracHtml(x) {
+      const full = Object.assign({}, DEF, x.s || {}), moved = [];
+      if (x.glide) moved.push(E(T('Pitch slides low → high')) + ' · TA → CT');
+      else {
+        CTRLS.forEach(c => { const d = full[c.k] - DEF[c.k], end = T(d < 0 ? c.lo : c.hi); if (Math.abs(d) >= 0.15) moved.push('<b>' + E(T(c.name)) + '</b> → ' + E(Math.abs(d) >= 0.35 ? end : T('slightly toward {x}').replace('{x}', end))); });
+        if (full.pitch !== DEF.pitch) moved.push(E(T(full.pitch > DEF.pitch ? 'Pitch higher' : 'Pitch lower')));
+        if (full.vib !== DEF.vib) moved.push(E(T(full.vib ? 'Vibrato on' : 'Vibrato off')));
+        if (x.s2) moved.push(E(T('Step 2: open to "aa", palate up')));
+      }
+      return '<h4>' + E(PR(x, 'lbl')) + '</h4>' +
+        '<p><b>' + E(T('What happens inside')) + '</b> ' + E(PR(x, 'what')) + '</p>' +
+        '<p><b>' + E(T('Why it helps')) + '</b> ' + E(PR(x, 'why')) + '</p>' +
+        (PR(x, 'watch') ? '<p class="va-warn"><b>' + E(T('Careful')) + '</b> ' + E(PR(x, 'watch')) + '</p>' : '') +
+        '<div class="va-gh"><span>' + E(T('What moved (vs neutral)')) + '</span></div><ul class="va-moved">' + moved.map(m => '<li>' + m + '</li>').join('') + '</ul>' +
+        '<div class="va-row">' + x.parts.map(id => PART[id] ? '<button type="button" class="va-chip" data-info="' + id + '" data-noic>' + E(T('Show')) + ': ' + E(PT(PART[id], 'name')) + '</button>' : '').join('') + '</div>' +
+        '<p class="va-note">' + E(T('In the app:')) + ' ' + E(PR(x, 'from')) + '</p>';
+    }
+    function practice(id, quiet) {
+      const x = PRAC[id]; if (!x) return;
+      clearTimeout(pracT); pracId = id;
+      if (pane !== 'practice') { pane = 'practice'; root.querySelectorAll('[data-pane]').forEach(b => b.classList.toggle('on', b.dataset.pane === pane)); root.querySelectorAll('.va-pane').forEach(p => p.classList.toggle('on', p.dataset.p === pane)); }
+      root.querySelectorAll('[data-prac]').forEach(b => b.classList.toggle('on', b.dataset.prac === id));
+      const box = Q('#vaPrTxt'); if (box) box.innerHTML = pracHtml(x);
+      helpOpen = null; root.querySelectorAll('[data-help]').forEach(b => b.classList.remove('on')); const cb = Q('#vaCardBox'); if (cb) cb.innerHTML = '';
+      if (x.glide) glide(x.glide);
+      else {
+        goTo(Object.assign({}, DEF, x.s), true);
+        if (x.s2) pracT = setTimeout(() => { if (alive && pracId === id && !glideMode) goTo(x.s2, true); }, 1700);
+      }
+      sel = x.parts[0]; drawTract();
+      if (!quiet && root.offsetWidth < 560 && box) revealBelowStage(box);
+    }
     let helpOpen = null;
     function showHelp(key) {
       helpOpen = key; root.querySelectorAll('[data-help]').forEach(b => b.classList.toggle('on', b.dataset.help === key));
@@ -1062,10 +1257,11 @@
       if (t.id === 'vaVib') { st.vib = !st.vib; update(false); syncCtrls(); return; }
       if (t.id === 'vaLbls') { labels = !labels; svg.classList.toggle('nolbl', !labels); t.classList.toggle('on', labels); layoutView(); return; }
       if (t.id === 'vaGraph') { graph = !graph; root.classList.toggle('graph', graph); t.classList.toggle('on', graph); return; }
-      if (t.id === 'vaReset') { goTo(Object.assign({}, DEF)); showCard(null); const tx = Q('#vaTexTxt'); if (tx) tx.textContent = T('Back to neutral.'); return; }
+      if (t.id === 'vaReset') { clearTimeout(pracT); pracId = null; root.querySelectorAll('[data-prac]').forEach(b => b.classList.remove('on')); goTo(Object.assign({}, DEF)); showCard(null); const tx = Q('#vaTexTxt'); if (tx) tx.textContent = T('Back to neutral.'); return; }
       if (t.hasAttribute('data-close')) { helpOpen = null; root.querySelectorAll('[data-help]').forEach(b => b.classList.remove('on')); showCard(null); return; }
       if (t.dataset.glide) { if (glideMode === t.dataset.glide) { stopGlide(); return; } glide(t.dataset.glide); return; }
       if (t.dataset.vow != null) { goTo(VOWELS[+t.dataset.vow].s, true); return; }
+      if (t.dataset.prac) { practice(t.dataset.prac); return; }
       if (t.dataset.tex != null) {
         const x = TEXTURES[+t.dataset.tex]; goTo(Object.assign({}, DEF, x.s), true);
         Q('#vaTexTxt').textContent = T(x.txt);
@@ -1086,13 +1282,16 @@
 
     function stop() {
       if (!alive) return;
-      alive = false; glideMode = null; cancelAnimationFrame(raf); cancelAnimationFrame(tween); window.removeEventListener('resize', onResize);
+      alive = false; glideMode = null; clearTimeout(pracT); cancelAnimationFrame(raf); cancelAnimationFrame(tween); window.removeEventListener('resize', onResize);
       if (voice) { voice.dispose(); voice = null; }
     }
+    const pend = window.VocalAnatomy && window.VocalAnatomy.pending; if (pend && PRAC[pend]) pane = 'practice';
     build();
     raf = requestAnimationFrame(frame);
+    if (pend && PRAC[pend]) { window.VocalAnatomy.pending = null; setTimeout(() => { if (alive) { practice(pend, true); revealBelowStage(Q('.va-tabs'), true); } }, 60); }
     return stop;
   }
 
-  window.VocalAnatomy = { mount, acoustics, levelEst, makeVoice, DEF, TEXTURES, CUES, VOWELS, PARTS, HG, PH };
+  window.VocalAnatomy = { mount, acoustics, levelEst, makeVoice, DEF, TEXTURES, CUES, VOWELS, PARTS, HG, PH, PRACTICE, PRAC, pending: null,
+    label: id => { const x = PRAC[id]; return x ? PR(x, 'lbl') : id; } };
 })();
