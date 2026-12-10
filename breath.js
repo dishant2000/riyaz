@@ -657,7 +657,7 @@
     }
     function revealBelow(elm) {
       try {
-        const stg = Q('.br-stage'), sb = stg.getBoundingClientRect().bottom, r = elm.getBoundingClientRect();
+        const stg = Q('.br-stage'), sb = (parseFloat(getComputedStyle(stg).top) || 0) + stg.offsetHeight, r = elm.getBoundingClientRect();
         if (r.top < sb + 4 || r.top > innerHeight - 80) window.scrollBy({ top: r.top - sb - 8, behavior: 'smooth' });
       } catch (e) { }
     }

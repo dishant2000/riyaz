@@ -322,7 +322,7 @@
       hg: { lbl: 'V / Z buzz', from: 'SOVT stage · exercise 9',
         what: 'Daant neeche ke hoth par (v) ya jeebh masoodon ke paas (z) ek patla gap chhodte hain. Awaaz aur thodi si "sss" saath nikalti hai.',
         why: 'Ye bhi semi-occlusion hai: saans aur awaaz ko ek team mein rakhta hai. Sirf sss sunaai de to tantu ruk gaye; sirf awaaz to gap khul gaya.' } },
-    { id: 'stable', grp: 'ex', lbl: 'Stable note', breath: 'singer', s: { lar: 0.42, tfb: 0.3, tht: 0.1, jaw: 0.75, lips: 0.5, clos: 0.58, thick: 0.35, loud: 0.55, twang: 0.15, vib: false }, parts: ['lungs', 'larynx', 'ct'],
+    { id: 'stable', grp: 'ex', lbl: 'Stable note', breath: 'singer', s: { lar: 0.42, tfb: 0.3, tht: 0.1, jaw: 0.75, lips: 0.5, clos: 0.58, thick: 0.35, loud: 0.55, twang: 0.15, vib: false }, parts: ['larynx', 'ct', 'lungs'],
       from: 'STABLE NOTE stage · hold Sa',
       what: 'A steady note needs three things to stay still: breath pressure, larynx height and fold closure. The CT muscle fine-tunes the pitch on top of that.',
       why: 'Pitch drifts when one of them wobbles. Breath dropping makes the note go flat; squeezing or a rising larynx makes it go sharp. Find the setting that takes least effort, because that one repeats.',
@@ -332,10 +332,10 @@
     { id: 'siren', grp: 'ex', lbl: 'Siren', glide: 'mix', parts: ['ta', 'ct'],
       from: 'LEARN → VOCAL · sirens, register test, mixed voice',
       what: 'A slow slide from low to high. TA (thick folds, chest) leads at the bottom; on the way up TA eases off while CT stretches the folds thinner, until CT leads at the top.',
-      why: 'The siren rehearses that hand-over again and again. Watch the TA ↔ CT bar in the Crack tab: a smooth siren is a smooth mix.',
+      why: 'The siren rehearses that hand-over again and again. Watch the TA ↔ CT bar above and the glowing muscle in the drawing: a smooth siren is a smooth mix.',
       hg: { lbl: 'Siren', from: 'LEARN → VOCAL · sirens, register test, mixed voice',
         what: 'Neeche se upar dheemi slide. Neeche TA (mote tantu, chest) aage hota hai; upar jaate hue TA dheela padta hai aur CT tantu ko patla kheenchta hai, top par CT aage.',
-        why: 'Siren wahi hand-over baar-baar practice karwata hai. Crack tab mein TA ↔ CT bar dekho: smooth siren matlab smooth mix.' } },
+        why: 'Siren wahi hand-over baar-baar practice karwata hai. Upar ka TA ↔ CT bar aur drawing mein chamakti muscle dekho: smooth siren matlab smooth mix.' } },
     { id: 'yawn', grp: 'ex', lbl: 'Yawn space', s: { lar: 0.15, vel: 1, tfb: 0.28, tht: 0.15, jaw: 0.75, lips: 0.4, clos: 0.52, thick: 0.4, twang: 0.05, vib: false }, parts: ['larynx', 'velum', 'pharynx'],
       from: 'LEARN → VOCAL · approaches when going higher',
       what: 'The start of a yawn lowers the larynx, lifts the soft palate and widens the throat. The tube gets longer and wider.',
@@ -491,7 +491,7 @@
     'Tap one: the drawing moves into that setting. Press ▶ START to hear it. Below you see what happens inside, why it helps, and which sliders moved.': 'Ek tap karo: drawing us setting par jaati hai. Sunne ke liye ▶ SHURU dabao. Neeche dikhega andar kya hota hai, kyun kaam aata hai, aur kaunse slider hile.',
     'What happens inside': 'Andar kya hota hai', 'Why it helps': 'Kyun kaam aata hai', 'Careful': 'Dhyan do', 'What moved (vs neutral)': 'Kya hila (neutral ke muqable)', 'In the app:': 'App mein:',
     'Vibrato off': 'Vibrato band', 'Vibrato on': 'Vibrato on', 'Pitch higher': 'Sur upar', 'Pitch lower': 'Sur neeche', 'Pitch slides low → high': 'Sur neeche → upar slide', 'Show': 'Dikhao',
-    'slightly toward {x}': 'thoda {x} ki taraf', 'Breath section →': 'Saans section →', 'Open the BREATH section: diaphragm, ribs, support →': 'SAANS section kholo: diaphragm, pasliyaan, support →', '▶ START': '▶ SHURU', 'Vocal fry: slow, uneven pulses': 'Vocal fry: dheeme, ulte-seedhe pulses', 'Tap ▶ START to hear it. Tap another item any time.': '▶ SHURU dabao aur suno. Kabhi bhi doosra item tap kar sakte ho.', 'Step 2: open to "aa", palate up': 'Step 2: "aa" par khulo, taalu upar',
+    'slightly toward {x}': 'thoda {x} ki taraf', 'Press ▶ START: watch TA hand over to CT': '▶ SHURU dabao: dekho TA kaise CT ko kaam saunpta hai', 'Breath section →': 'Saans section →', 'Open the BREATH section: diaphragm, ribs, support →': 'SAANS section kholo: diaphragm, pasliyaan, support →', '▶ START': '▶ SHURU', 'Vocal fry: slow, uneven pulses': 'Vocal fry: dheeme, ulte-seedhe pulses', 'Tap ▶ START to hear it. Tap another item any time.': '▶ SHURU dabao aur suno. Kabhi bhi doosra item tap kar sakte ho.', 'Step 2: open to "aa", palate up': 'Step 2: "aa" par khulo, taalu upar',
     'Tap ✗ then ✓ and listen to the difference. "Which part?" shows the part in the drawing.': 'Pehle ✗ phir ✓ tap karo aur farak suno. "Kaunsa hissa?" drawing mein wo hissa dikhata hai.',
     'Which part?': 'Kaunsa hissa?', 'what is this?': 'ye kya hai?',
     'Tap a name (or any part of the drawing) to learn what it is and what it does to your sound.': 'Kisi naam pe (ya drawing ke kisi hisse pe) tap karo, jaano wo kya hai aur awaaz pe kya karta hai.',
@@ -947,7 +947,8 @@
     function revealBelowStage(elm, always) {
       try {
         const stg = Q('.va-stage'); if (!elm || !stg || root.offsetWidth >= 560) return;
-        const below = stg.getBoundingClientRect().bottom + 6, r = elm.getBoundingClientRect();
+        /* where the sticky stage's bottom WILL be once it is pinned (not where it is now) */
+        const below = (parseFloat(getComputedStyle(stg).top) || 0) + stg.offsetHeight + 6, r = elm.getBoundingClientRect();
         if (always || r.top < below || r.top > innerHeight - 120) window.scrollBy({ top: r.top - below, behavior: 'smooth' });
       } catch (e) { }
     }
@@ -1042,7 +1043,7 @@
       });
       svg.querySelectorAll('[data-part]').forEach(n => { if (!n.dataset.lb) n.classList.toggle('va-sel', n.dataset.part === sel || (sel === 'folds' && n.id === 'vaTA')); });
       /* TA ↔ CT bar */
-      const tug = Q('#vaTug'); if (tug) { const ta = Math.round(100 * (1 - st.thick)); tug.children[0].style.flexBasis = clamp(ta, 6, 94) + '%'; tug.children[1].style.flexBasis = clamp(100 - ta, 6, 94) + '%'; }
+      { const ta = Math.round(100 * (1 - st.thick)); root.querySelectorAll('.va-tug').forEach(tug => { tug.children[0].style.flexBasis = clamp(ta, 6, 94) + '%'; tug.children[1].style.flexBasis = clamp(100 - ta, 6, 94) + '%'; }); }
     }
     function nearestVowel() {
       let best = null, bd = 9;
@@ -1086,11 +1087,16 @@
       if (root && Q('.va-mini').offsetParent !== null) { drawFolds(dt); drawSpec(); }
       raf = requestAnimationFrame(frame);
     }
+    let fryT = 0, fryOpen = 0;
     function drawFolds(dt) {
       const A = acoustics(st);
       const len = lerp(66, 78, st.thick), w = lerp(15, 8, st.thick), ax = 60, ay = 20, py = ay + len;
       let gap;
-      if (singing) {
+      if (singing && st.fry > 0.3) {
+        fryT -= dt; if (fryT <= 0) { fryOpen = 0.13; fryT = 0.18 + Math.random() * 0.5; }
+        fryOpen = Math.max(0, fryOpen - dt);
+        gap = 0.8 + (fryOpen > 0 ? 9 * Math.sin(Math.PI * fryOpen / 0.13) : 0);
+      } else if (singing) {
         ph += dt * lerp(3.2, 6, clamp((st.pitch + 7) / 21, 0, 1)) * Math.PI * 2;
         const s = Math.sin(ph), openShape = Math.max(0, s) * (1 - 0.55 * A.press) + Math.max(0, -s) * 0.05;
         gap = 1.2 + 10 * A.breath + openShape * lerp(9, 5, st.thick) * (1 - 0.4 * A.press);
@@ -1169,7 +1175,7 @@
       if (sing) setSing(true);
     }
     /* ---- TA ↔ CT glides ---- */
-    function setGst(txt, crack) { const g = Q('#vaGst'); if (!g) return; g.textContent = T(txt); g.classList.remove('crack'); if (crack) { void g.offsetWidth; g.classList.add('crack'); } }
+    function setGst(txt, crack) { root.querySelectorAll('.va-gst').forEach(g => { g.textContent = T(txt); g.classList.remove('crack'); if (crack) { void g.offsetWidth; g.classList.add('crack'); } }); }
     function stopGlide() { if (glideMode) { glideMode = null; cancelAnimationFrame(tween); root.querySelectorAll('[data-glide]').forEach(b => b.classList.remove('on')); } }
     function glide(mode) {
       stopGlide(); cancelAnimationFrame(tween);
@@ -1204,6 +1210,7 @@
           say(m <= 0.02 ? 'TA leading (chest)' : m < 0.95 ? 'Hand-over: TA easing off, CT taking more (mix)' : 'CT leading (head / falsetto)');
         }
         update(imm); syncCtrls();
+        { const lead = st.thick < 0.5 ? 'ta' : 'ct'; if (sel !== lead) { sel = lead; drawTract(); } }
         if (k < 1) tween = requestAnimationFrame(step);
         else { glideMode = null; root.querySelectorAll('[data-glide]').forEach(b => b.classList.remove('on')); }
       };
@@ -1221,8 +1228,9 @@
         if (full.fry) moved.unshift('<b>' + E(T('Vocal fry: slow, uneven pulses')) + '</b>');
         if (x.s2) moved.push(E(T('Step 2: open to "aa", palate up')));
       }
+      const live = x.glide ? '<div class="va-tug"><span class="ta">' + E(T('TA · chest')) + '</span><span class="ct">' + E(T('CT · head')) + '</span></div><div class="va-gst">' + E(T('Press ▶ START: watch TA hand over to CT')) + '</div>' : '';
       return '<div class="va-prhead"><h4>' + E(PR(x, 'lbl')) + '</h4><button type="button" class="va-sing va-prgo" id="vaPrGo" data-noic>' + E(T(singing ? '■ STOP' : '▶ START')) + '</button></div>' +
-        '<p><b>' + E(T('What happens inside')) + '</b> ' + E(PR(x, 'what')) + '</p>' +
+        live + '<p><b>' + E(T('What happens inside')) + '</b> ' + E(PR(x, 'what')) + '</p>' +
         '<p><b>' + E(T('Why it helps')) + '</b> ' + E(PR(x, 'why')) + '</p>' +
         (PR(x, 'watch') ? '<p class="va-warn"><b>' + E(T('Careful')) + '</b> ' + E(PR(x, 'watch')) + '</p>' : '') +
         '<div class="va-gh"><span>' + E(T('What moved (vs neutral)')) + '</span></div><ul class="va-moved">' + moved.map(m => '<li>' + m + '</li>').join('') + '</ul>' +
