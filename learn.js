@@ -1,7 +1,7 @@
 'use strict';
 /* ============ 7 · LEARN — Friendly Music Theory & History ============ */
 (function () {
-  const LRN_TABS = ['NOTES', 'CHORDS', 'FUNCTIONS', 'PROGRESSIONS', 'RHYTHM', 'GENRES', 'VOCAL'];
+  const LRN_TABS = ['NOTES', 'CHORDS', 'FUNCTIONS', 'PROGRESSIONS', 'RHYTHM', 'GENRES', 'VOCAL', 'ELEMENTS', 'ANATOMY'];
   const LAB_INTRO = { what: 'Tap chords by how they FEEL to build your own chord story.', why: 'You do not need to memorise rules — hear the mood shift step by step as you experiment.' };
 
   const INTRO = [
@@ -11,7 +11,76 @@
     { what: 'A progression is a repeating path of chords.', why: 'Millions of songs — from Bollywood and Pop to Blues and Jazz — reuse these exact same paths.' },
     { what: 'Rhythm slices time into an even pulse grouped around Beat 1 (Sam).', why: 'Feel where Beat 1 lands and you lock in with any tabla player or drummer instantly.' },
     { what: 'Every style of music grew out of a real place, time, and human story.', why: 'Knowing the era and "secret trick" of each genre makes listening way deeper.' },
-    { what: 'Daily vocal routine, register diagnosis, arpeggio patterns, technique videos & throat care.', why: 'Smart warmups, hydration & pacing unlock high notes and distortion safely without straining.' }
+    { what: 'Daily vocal routine, register diagnosis, arpeggio patterns, technique videos & throat care.', why: 'Smart warmups, hydration & pacing unlock high notes and distortion safely without straining.' },
+    { what: 'Music is a language. Notes are only 1 of its 10 elements, and you could list a hundred more.', why: 'Most theory teaches only notes. Groove, feel and expression live in the other nine, and you pick them up the way you picked up speaking.' },
+    { what: 'An interactive side view of your voice: larynx, vocal folds, soft palate, tongue, jaw, lips. Move each part and hear it.', why: 'Teacher cues like "lift the palate" or "open the throat" make sense once you can see and hear what the part does.' }
+  ];
+
+  /* ---- NOTES tab: "No Wrong Notes" (from our Wooten / Music Lesson discussion) ---- */
+  const NO_WRONG = [
+    { t:'Right more than half the time', d:'A major scale (Bilawal) uses 7 of the 12 notes. Land on a random note and you are "in" about 58% of the time (a pentatonic uses 5 of 12, about 42%).' },
+    { t:'Never more than a half step away', d:'Every "out" note sits right next to an "in" note. Step one half step up or down and you are home again. You cannot really be lost.', seq:[1,0], seqLbl:'Hear Re♭ → Sa' },
+    { t:'Wrong → right is beautiful', d:'An out note creates tension, and stepping to an in note releases it. That pull is the same idea as RESOLVE in Ear Training. Played with confidence, it sounds intentional, not like a mistake.', seq:[0,4,7,6,7], seqLbl:'Hear tension → release' },
+    { t:'Massaging the note', note:'Wooten', d:'Go out → in, out → in, again and again. The "wrong" note slowly starts to sound right, because the ear learns where it is heading. It is a way to fix a mistake after it already happened.', seq:[3,4,3,4,3,4], seqLbl:'Hear massaging' },
+    { t:'Every note is usable', note:'Wooten', d:'With groove, tone and feel behind it, even a plain chromatic run through all 12 notes sounds musical. How you play a note matters more than which note it is.', seq:[0,1,2,3,4,5,6,7,8,9,10,11,12], seqLbl:'Hear all 12' },
+    { t:'Wrong octave, not wrong note', note:'Wooten', d:'Sa and komal Re played together, side by side, clash. Move Sa up an octave and the same two notes become a soft major 7th. Or leave them where they are and add other notes around them, and the clash sounds rich. The notes never changed, only their place and their company. The rule says a half step clashes, but context decides.', demos:[
+      { seq:['0+1'], lbl:'Side by side', dur:1.6, step:1800 },
+      { seq:['1+12'], lbl:'Sa up an octave', dur:1.6, step:1800 },
+      { seq:['-2+0+1+5+8'], lbl:'Inside a chord', dur:1.8, step:2000 }
+    ]},
+    { t:'Listen to the note', note:'Wooten', d:'Each note has its own pull against Sa, and the same note says something different when the chord or raag changes. Let the note tell you where it wants to go instead of forcing it.' },
+    { t:'Random note practice', note:'Wooten', d:'With the tanpura on, jump to any swara with no sargam pattern and sing it cleanly and confidently. It is harder than it sounds, because habits keep pulling you into patterns. It rehearses mistakes, so real ones stop scaring you. If a note feels out, slide a half step and settle. A kid playing air guitar never plays a wrong note.' }
+  ];
+
+  /* ---- ELEMENTS tab: music as a language + the 10 elements ---- */
+  const ELEM_PANELS = [
+    { open:1, title:'Music Is a Language', sub:'Learn it the way you learned to speak', items:[
+      { t:'Ingest, do not just study', d:'Nobody learns their mother tongue from a grammar book. You heard fluent speakers all day and it sank in. Music works the same way: listen a lot to people who already speak it well.' },
+      { t:'Jam with experts from day one', d:'A baby talks with fluent adults from the start, and nobody stops them to correct every word. Play and sing along with recordings, the tanpura and better musicians, even as a beginner.' },
+      { t:'Mistakes are part of talking', d:'Nobody says every word perfectly. A note you did not plan is not a failure. Keep the conversation going.' },
+      { t:'Theory comes later', d:'Grammar is useful once you can already talk. Music theory is the same: helpful, but not a gate you must pass before you are allowed to play.' },
+      { t:'Where this comes from', note:'Book', d:'Victor Wooten, "The Music Lesson" (2006), and his talk "Music as a Language".' }
+    ]},
+    { open:1, elems:1, title:'The 10 Elements', sub:'Music = talking · one analogy each', items:[
+      { t:'1 · Notes', d:'What you play: which swaras, in which order. In speech these are the words. Right notes alone are like right words with no expression yet.' },
+      { t:'2 · Articulation', d:'How each note starts and ends, and how long it lasts (duration): legato (joined, smooth), staccato (short, separate), accents, slides and bends, open vs closed tabla strokes. In speech this is pronunciation. More in "Articulation: The Life of a Note" below.' },
+      { t:'3 · Technique', d:'Physical control: breath, posture, fingers, and the speed and accuracy that riyaz builds. In speech this is control of your tongue. It is a tool, not the goal.' },
+      { t:'4 · Feel', d:'The emotional vibe and body sense: relaxed, urgent, laid-back, pushing. Slightly behind the beat feels chill, slightly ahead feels energetic. In speech this is your mood. Mostly learned by listening and playing.' },
+      { t:'5 · Dynamics', d:'How loud or soft: p (soft), f (loud), crescendo (growing louder), diminuendo (fading). In speech this is volume, from whispering a secret to stressing a point. Without dynamics music sounds flat.' },
+      { t:'6 · Rhythm', d:'When notes come and how long they last. In speech this is speed and pauses. Rhythm is the skeleton, groove is its life. Fun link: halve 440 Hz again and again and you reach beats per minute, so rhythm is pitch slowed down.' },
+      { t:'7 · Tone', d:'The colour of your sound: warm, bright, dark, breathy, gritty. Same note, different sound. In speech this is voice texture: one "hello" and you know Amitabh from Arijit.' },
+      { t:'8 · Phrasing', d:'Tying notes into sentences: where it starts, peaks, breathes and ends. In speech this is making sentences and pausing in the right place. Any element can be phrased, not only notes: dynamics, tone, rhythm too.' },
+      { t:'9 · Space', d:'What you do NOT play: rests, silence, gaps. It gives the listener a breath and makes the next note land harder. In speech this is the pause before a punchline. What you leave out matters as much as what you play.' },
+      { t:'10 · Listening', d:'The most important one. Hear yourself (tone, timing, dynamics), hear others (react and give space in a jugalbandi), and listen to lots of music, because feel, tone and phrasing come from there. In speech: a good talker also listens.' }
+    ]},
+    { open:0, title:'Articulation: The Life of a Note', sub:'The Music Lesson · Measure Three', items:[
+      { t:'Same notes, different life', d:'Play the same notes short and sharp, then long and joined. The pitch did not change, yet they feel like different notes, sometimes even a different pitch. How a note starts, how long it lasts and how it ends changes how the ear hears it.', demos:[
+        { seq:[0,4,7,4,0], lbl:'Short & sharp', dur:0.14, step:330 },
+        { seq:[0,4,7,4,0], lbl:'Long & joined', dur:0.95, step:640 }
+      ]},
+      { t:'Every note has a life', d:'Each note has a beginning (the attack), a middle (how it is held) and an end (how it is released). Listen for all three. If you listen closely, a whole world lives inside one note.' },
+      { t:'Sharp attack, short note', d:'A loose rule, not a law: the sharper the attack, the shorter the note tends to be, and a soft start usually goes with a longer note. Staccato sargam is a light push and let go. Aalaap is a soft start and a long hold.' },
+      { t:'Length decides the feel', d:'In a slow 3/4 song the bass held each note almost a full bar but cut it just before the next downbeat. A little shorter and the song bounces, a little longer and it drags. Same notes, same rhythm, different feel.', demos:[
+        { seq:[-12,-5,-7,-5], lbl:'Short: bouncy', dur:0.3, step:900 },
+        { seq:[-12,-5,-7,-5], lbl:'Cut before the beat', dur:0.8, step:900 },
+        { seq:[-12,-5,-7,-5], lbl:'Full: heavier', dur:1.15, step:900 }
+      ]},
+      { t:'Give your notes air', d:'Many players attack hard and fast and never let a note ring. Notes are alive and need to breathe. The song tells you how much air each one needs.' },
+      { t:'Breathe with the music', note:'Exercise', d:'Put on a song and take one breath with each note the bass or singer plays. Then sing along and breathe with your own notes: a longer note means a longer breath. Do it at least twice. It starts to feel like meditation, and you end up learning the song without trying.', demos:[
+        { seq:[0,2,4,2,0], lbl:'Breathe along', dur:2.4, step:2800 }
+      ]},
+      { t:'Listen to what you dislike', d:'"I hate this genre" says more about how you listen than about the music. Pick a style you find boring and follow only one thing, like where each note ends. You will hear skill you missed, and you may even start to enjoy it.' },
+      { t:'Notes are footprints', d:'Every step leaves a track and every note leaves a piece of you. A good tracker reads an animal\'s speed, direction and mood from its tracks: groups of four mean running, groups of two mean walking, just like four vs two notes in a bar. A good listener reads a player\'s mood from their notes the same way.' },
+      { t:'Tune your ear to one thing', d:'Think of the colour blue and every blue thing in the room jumps out. Ears work the same way. Listen to a song once for only the bass, once for only the note endings, once for only the breaths, and each layer appears.' },
+      { t:'Groove before key', d:'Before deciding where the notes go (the key), know why you are playing (the groove, the purpose). The why comes first, the where comes second.' }
+    ]},
+    { open:0, title:'Notes Are Just One Part', sub:'Why "music theory" is mostly note theory', items:[
+      { t:'Music theory = note theory', d:'Scales, chords, keys, modes, thaats and harmony all live inside the Notes element. That is 1 out of 10.' },
+      { t:'12 notes = 12 words', d:'Trying to say everything with notes alone is like speaking a language with only 12 words. You run out fast. The variety comes from the other nine elements.' },
+      { t:'Groove lives elsewhere', d:'Groove is built from rhythm, feel, dynamics, articulation and space, not from which note you pick.' },
+      { t:'Music without notes still exists', d:'A tabla theka or a clapping pattern is music with no melody at all. Notes without the other elements sound like a computer.' },
+      { t:'The list is not fixed', d:'Ten is just a handy number. You could split music into a hundred elements. The point is to think wider than notes, and to stop being afraid of them.' }
+    ]}
   ];
 
   const CHORDS = [
@@ -361,6 +430,11 @@
       tab: 5, tabName: 'GENRES', type: 'genre', idx: i, cardId: 'gen-' + i,
       title: g.name + ' (' + g.era + ')', summary: g.feel, why: g.history
     }));
+    const el = ELEM_PANELS.find(p => p.elems);
+    if (el) el.items.forEach((it, i) => out.push({
+      tab: 7, tabName: 'ELEMENTS', type: 'elem', idx: i, cardId: 'lrn-el-' + i,
+      title: it.t.replace(/^\d+\s·\s/, '') + ' (Element ' + (i + 1) + ' of 10)', summary: it.d, why: 'Music is a language: notes are only one of its parts.'
+    }));
     return out;
   }
   window.LearnDaily = {
@@ -677,6 +751,9 @@
       return '<div class="lrn-inst" role="group" aria-label="Octave range"><span>Octave</span>' +
         octs.map(o => '<button type="button" class="chip' + (noteOct === o[0] ? ' on' : '') + '" data-noct="' + o[0] + '" data-noic>' + o[1] + '</button>').join('') +
         '</div>' +
+        '<details class="lrn-more lrn-voc-fold" id="lrnNoWrong"><summary><b>NO WRONG NOTES</b><span>You are never more than a half step from a right note</span></summary>' +
+          '<div class="lrn-voc-list">' + NO_WRONG.map(it => lrnRow(it)).join('') + '</div>' +
+        '</details>' +
         '<div class="lrn-sec" id="lrnList">' + notesListHtml() + '</div>';
     }
 
@@ -1166,54 +1243,74 @@
       return searchBar('Search genres, eras, artists...') + timeline + '<div class="lrn-sec" id="lrnList">' + genreListHtml() + '</div>';
     }
 
-    async function playSeq(semis, btn) {
+    /* steps: array of arrays (one array = notes sounding together); dur = note length (s); stepMs = gap between steps */
+    async function playSeq(steps, btn, dur, stepMs) {
+      dur = dur || 0.48; stepMs = stepMs || 420;
       stopPlay();
       setOn(btn);
       const instId = curInst();
       await ensureInst(instId);
       if (!alive || !btn.classList.contains('on')) return;
       const a = ac ? ac() : null; if (!a) { stopPlay(); return; }
-      const stepMs = 420;
       playing = { stop: () => { if (typeof killVoices === 'function') killVoices(0.06); } };
-      semis.forEach((s, i) => {
+      steps.forEach((step, i) => {
         later(() => {
           if (!alive || !playing) return;
-          tone(semiFreq(s), a.currentTime + 0.02, 0.48, 0.22, instId);
+          const t = a.currentTime + 0.02, vol = 0.22 / Math.sqrt(step.length);
+          step.forEach(s => tone(semiFreq(s), t, dur, vol, instId));
         }, i * stepMs);
       });
-      later(() => { stopPlay(); }, semis.length * stepMs + 280);
+      later(() => { stopPlay(); }, (steps.length - 1) * stepMs + dur * 1000 + 320);
     }
-    function vocalListHtml() {
+    function demoBtn(seq, lbl, dur, step) {
+      return '<button type="button" class="lrn-demo-btn" data-vseq="' + esc(seq.join(',')) + '"' +
+        (dur ? ' data-vdur="' + dur + '"' : '') + (step ? ' data-vstep="' + step + '"' : '') +
+        ' data-noic>' + ic('play') + '<span>' + esc(lbl || 'Hear Pattern') + '</span></button>';
+    }
+    function lrnRow(it, id, fb) {
+      return '<div class="lrn-vrow"' + (id ? ' id="' + id + '"' : '') + '>' +
+        '<div class="lrn-vtop"><b>' + esc(it.t) + '</b>' + (it.note ? '<span class="lrn-era">' + esc(it.note) + '</span>' : '') + '</div>' +
+        '<div class="lrn-feel">' + esc(it.d) + '</div>' +
+        (it.url || it.seq || it.demos ? '<div class="lrn-vact">' +
+          (it.seq ? demoBtn(it.seq, it.seqLbl) : '') +
+          (it.demos ? it.demos.map(d => demoBtn(d.seq, d.lbl, d.dur, d.step)).join('') : '') +
+          (it.url ? '<a class="lrn-yt" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + ic('tracks') + '<span>' + esc(it.lbl || 'Watch Video') + '</span></a>' : '') +
+        '</div>' : '') +
+        (fb || '') +
+      '</div>';
+    }
+    function panelListHtml(src, emptyMsg) {
       const openAll = !!q.trim();
-      const panels = VOCAL_PANELS.map((p, pi) => {
-        const items = p.items.filter(it => matchQ([p.title, p.sub, it.t, it.d, it.note || ''].join(' ')));
+      const panels = src.map((p, pi) => {
+        const items = p.items.map((it, ii) => ({ it, ii })).filter(({ it }) => matchQ([p.title, p.sub, it.t, it.d, it.note || ''].join(' ')));
         return { p, pi, items };
       }).filter(x => x.items.length);
-      if (!panels.length) return '<p class="mut">No vocal notes match "' + esc(q.trim()) + '".</p>';
-      return panels.map(({ p, pi, items }) =>
+      if (!panels.length) return '<p class="mut">' + esc(emptyMsg) + ' "' + esc(q.trim()) + '".</p>';
+      return panels.map(({ p, items }) =>
         '<details class="lrn-more lrn-voc-fold"' + ((openAll || p.open) ? ' open' : '') + '>' +
           '<summary><b>' + esc(p.title) + '</b><span>' + esc(p.sub) + '</span></summary>' +
           '<div class="lrn-voc-list">' +
-            items.map(it =>
-              '<div class="lrn-vrow">' +
-                '<div class="lrn-vtop"><b>' + esc(it.t) + '</b>' + (it.note ? '<span class="lrn-era">' + esc(it.note) + '</span>' : '') + '</div>' +
-                '<div class="lrn-feel">' + esc(it.d) + '</div>' +
-                (it.url || it.seq ? '<div class="lrn-vact">' +
-                  (it.seq ? '<button type="button" class="lrn-demo-btn" data-vseq="' + esc(it.seq.join(',')) + '" data-noic>' + ic('play') + '<span>' + esc(it.seqLbl || 'Hear Pattern') + '</span></button>' : '') +
-                  (it.url ? '<a class="lrn-yt" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + ic('tracks') + '<span>' + esc(it.lbl || 'Watch Video') + '</span></a>' : '') +
-                '</div>' : '') +
-              '</div>'
-            ).join('') +
+            items.map(({ it, ii }) => p.elems ? lrnRow(it, 'lrn-el-' + ii, feelBar('elem', ii)) : lrnRow(it)).join('') +
           '</div>' +
         '</details>'
       ).join('');
     }
+    function vocalListHtml() { return panelListHtml(VOCAL_PANELS, 'No vocal notes match'); }
     function renderVocal() {
       return searchBar('Search vocal warmups, vibrato, belting, distortion, pattern...') + '<div class="lrn-sec" id="lrnList">' + vocalListHtml() + '</div>';
     }
+    function elemListHtml() { return panelListHtml(ELEM_PANELS, 'Nothing matches'); }
+    function renderElements() {
+      return searchBar('Search elements: feel, space, tone, language...') + '<div class="lrn-sec" id="lrnList">' + elemListHtml() + '</div>';
+    }
 
+    function renderAnatomy() {
+      return '<div class="lrn-sec" id="lrnAnatomy">' + (window.VocalAnatomy ? '' : '<p class="mut">Anatomy module did not load. Reload the app.</p>') + '</div>';
+    }
+    let anatStop = null;
     function draw() {
-      const renderers = [renderNotes, renderChords, renderFunctions, renderProgressions, renderRhythm, renderGenres, renderVocal];
+      const renderers = [renderNotes, renderChords, renderFunctions, renderProgressions, renderRhythm, renderGenres, renderVocal, renderElements, renderAnatomy];
+      if (anatStop) { try { anatStop(); } catch (e) { } anatStop = null; }
       box.innerHTML = (soloLab ? '' :
         '<div class="lrn-tabs" id="lrn-tabs" role="tablist">' +
           LRN_TABS.map((t, i) => '<button type="button" class="lrn-tab' + (i === tab ? ' on' : '') + '" data-tab="' + i + '" role="tab" data-noic>' + t + '</button>').join('') +
@@ -1221,6 +1318,10 @@
         instBar() +
         '<div id="lrn-body">' + (soloLab ? renderLab() : renderers[tab]()) + '</div>';
       bindEvents();
+      if (!soloLab && tab === 8 && window.VocalAnatomy) {
+        const ael = box.querySelector('#lrnAnatomy');
+        if (ael) anatStop = window.VocalAnatomy.mount(ael);
+      }
     }
 
     function focusCard(cardId) {
@@ -1245,6 +1346,7 @@
       else if (tab === 4) lst.innerHTML = rhyListHtml();
       else if (tab === 5) lst.innerHTML = genreListHtml();
       else if (tab === 6) lst.innerHTML = vocalListHtml();
+      else if (tab === 7) lst.innerHTML = elemListHtml();
     }
 
     function bindEvents() {
@@ -1443,8 +1545,8 @@
         const vs = e.target.closest('[data-vseq]');
         if (vs) {
           if (vs.classList.contains('on')) { stopPlay(); return; }
-          const semis = vs.dataset.vseq.split(',').map(Number);
-          if (semis.length) playSeq(semis, vs);
+          const steps = vs.dataset.vseq.split(',').map(s => s.split('+').map(Number)).filter(st => st.every(n => !isNaN(n)));
+          if (steps.length) playSeq(steps, vs, +vs.dataset.vdur || 0, +vs.dataset.vstep || 0);
           return;
         }
         const fd = e.target.closest('[data-fdemo]');
@@ -1515,6 +1617,7 @@
 
     return () => {
       alive = false;
+      if (anatStop) { try { anatStop(); } catch (e) { } anatStop = null; }
       document.removeEventListener('change', onSaChg);
       timers.forEach(clearTimeout);
       stopPlay();

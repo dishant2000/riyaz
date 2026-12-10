@@ -181,8 +181,8 @@ function readableOnHot(v) {
 let _tv = [];
 function applyTheme(t) {
   if (t === 'gta') { t = 'vice~gta~dark'; S.cfg.theme = t; }
-  if (/^hollow~/.test(t || '')) { t = 'soft~led~dark'; S.cfg.theme = t; }
-  if (!validTheme(t)) t = 'soft~led~dark';
+  if (/^hollow~/.test(t || '')) { t = 'paper~gold~light'; S.cfg.theme = t; }
+  if (!validTheme(t)) t = 'paper~gold~light';
   const r = document.documentElement, q = parseTheme(t);
   _tv.forEach(k => r.style.removeProperty(k)); _tv = [];
   if (t.indexOf('~') > 0) { const v = themeVars(q.style, q.pal, q.mode); readableOnHot(v); for (const k in v) { r.style.setProperty(k, v[k]); _tv.push(k); } }

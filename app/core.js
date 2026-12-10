@@ -1,5 +1,5 @@
 'use strict';
-const APP_VER = 'v205 · 8 Dec 2026';
+const APP_VER = 'v210 · 10 Dec 2026';
 /* ============ helpers ============ */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -246,7 +246,7 @@ function defaults() {
   return {
     v: 4,
     cfg: {
-      sa: 50, inst: 'harmonium', theme: 'soft~led~dark', mode: 'dark', drone: { vol: 0.5, tune: 'Pa', useFile: false, file: '', real: true }, lf: { on: false, auto: true, last: 0 }, look: { head: 'theme', body: 'theme', size: 1, motion: 'subtle' }, sync: { clientId: '', auto: false, consented: false, last: 0, lastRemote: 0 }, metro: { bpm: 80, sub: '1', bar: 4, taal: 'click' }, midi: { sound: true, answer: true, id: '' }, inv: false,
+      sa: 50, inst: 'harmonium', theme: 'paper~gold~light', mode: 'light', drone: { vol: 0.5, tune: 'Pa', useFile: false, file: '', real: true }, lf: { on: false, auto: true, last: 0 }, look: { head: 'theme', body: 'theme', size: 1, motion: 'subtle' }, sync: { clientId: '', auto: false, consented: false, last: 0, lastRemote: 0 }, metro: { bpm: 80, sub: '1', bar: 4, taal: 'click' }, midi: { sound: true, answer: true, id: '' }, inv: false,
       routine: STAGES.filter(s => s.id !== 'learn').map(s => ({ id: s.id, on: s.id !== 'ear', min: s.min }))
     },
     ex: {}, focus: {}, days: {}, best: { breath: 0 },
@@ -278,7 +278,8 @@ function load() {
   if (!j || (j.v || 1) < 5) { s.cfg.theme = 'studio~gold~dark'; s.cfg.mode = 'dark'; }   // v5: STUDIO rack is the new default look
   if (j && (j.v || 1) < 6 && s.cfg.theme === 'studio~amber~dark') s.cfg.theme = 'studio~gold~dark';   // v6: STUDIO + GOLD is the default
   if (!j || ((j.v || 1) < 8 && (s.cfg.theme === 'studio~gold~dark' || s.cfg.theme === 'soft-ink'))) { s.cfg.theme = 'soft~led~dark'; s.cfg.mode = 'dark'; }   // v8: BENTO + LED RED Dark is the default look
-  s.v = 8;
+  if (!j || ((j.v || 1) < 9 && s.cfg.theme === 'soft~led~dark')) { s.cfg.theme = 'paper~gold~light'; s.cfg.mode = 'light'; }   // v9: PAPER + GOLD (light) is the default look
+  s.v = 9;
   STAGES.forEach(st => {
     if (!Array.isArray(s.ex[st.id])) s.ex[st.id] = copyEx(st);
     if (!Array.isArray(s.focus[st.id])) s.focus[st.id] = st.focus.slice();

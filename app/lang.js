@@ -17,6 +17,38 @@
     'RHYTHM': 'RHYTHM (TAAL)',
     'GENRES': 'GENRES',
     'VOCAL': 'VOCAL CARE',
+    'ELEMENTS': 'ELEMENTS (ANG)',
+    'ANATOMY': 'ANATOMY (SHAREER)',
+    'SOURCE · VOCAL FOLDS': 'SOURCE · SWAR-TANTU',
+    'FILTER · THROAT, MOUTH, NOSE': 'FILTER · GALA, MUH, NAAK',
+    'SOUND TEXTURES': 'AWAAZ KE RANG',
+    'DECODE YOUR TEACHER': 'TEACHER KI BAAT SAMJHO',
+    'ALL PARTS': 'SAARE HISSE',
+    'what is this?': 'ye kya hai?',
+    'Which part?': 'Kaunsa hissa?',
+    'NO WRONG NOTES': 'KOI SUR GALAT NAHI',
+    'You are never more than a half step from a right note': 'Sahi sur hamesha bas ek half step door hai',
+    'Music Is a Language': 'Music Ek Bhasha Hai',
+    'Learn it the way you learned to speak': 'Waise seekho jaise bolna seekha tha',
+    'The 10 Elements': 'Music ke 10 Ang',
+    'Music = talking · one analogy each': 'Music = baat karna · har ang ki ek misaal',
+    'Notes Are Just One Part': 'Sur Bas Ek Hissa Hain',
+    'Why "music theory" is mostly note theory': '"Music theory" asal mein sur ki theory kyun hai',
+    'Hear Re♭ → Sa': 'Suno Re♭ → Sa',
+    'Hear tension → release': 'Suno tension → aaram',
+    'Hear massaging': 'Suno maalish',
+    'Hear all 12': 'Saare 12 suno',
+    'Articulation: The Life of a Note': 'Articulation: Sur Ki Zindagi',
+    'The Music Lesson · Measure Three': 'The Music Lesson · Adhyay 3',
+    'Side by side': 'Paas-paas',
+    'Sa up an octave': 'Sa ek saptak upar',
+    'Inside a chord': 'Chord ke andar',
+    'Short & sharp': 'Chhota aur tez',
+    'Long & joined': 'Lamba aur juda hua',
+    'Short: bouncy': 'Chhota: uchhalta',
+    'Cut before the beat': 'Beat se pehle kaata',
+    'Full: heavier': 'Poora: bhaari',
+    'Breathe along': 'Saath mein saans lo',
     'Daily Vocal Flow & Warmup / Cooldown': 'Rozana Vocal Flow · Warmup & Cooldown',
     'Voice Diagnosis & Register Check': 'Awaaz ki Jaanch & Register Test',
     'Vocal Patterns & Mixed Voice': 'Vocal Patterns & Mixed Voice',
@@ -389,9 +421,11 @@
   const tr = isEn ? trEn : trHi;
 
   const ATTR = ['placeholder', 'title', 'aria-label'];
+  /* sections that handle their own language (e.g. LEARN → ANATOMY) carry data-notr and are skipped */
   const fix = n => {
-    if (n.nodeType === 3) { const v = n.nodeValue, t = tr(v); if (t !== v) n.nodeValue = t; return; }
+    if (n.nodeType === 3) { const pe = n.parentElement; if (pe && pe.closest && pe.closest('[data-notr]')) return; const v = n.nodeValue, t = tr(v); if (t !== v) n.nodeValue = t; return; }
     if (n.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.tagName)) return;
+    if (n.hasAttribute && n.hasAttribute('data-notr')) return;
     ATTR.forEach(a => { const v = n.getAttribute && n.getAttribute(a); if (v) { const t = tr(v); if (t !== v) n.setAttribute(a, t); } });
     for (let c = n.firstChild; c; c = c.nextSibling) fix(c);
   };

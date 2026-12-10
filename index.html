@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>html.pre-dark,html.pre-dark body{background:#17181a!important;background-image:none!important;color:#eee}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script>try{var j=null;try{j=JSON.parse(localStorage.getItem("riyaz-trainer-v1"))}catch(e){}var t=(j&&j.cfg&&j.cfg.theme)||"soft~led~dark";if(t)document.documentElement.setAttribute("data-theme",t);if(/~dark$|^(night|terminal|gta|vice|glass|soft-ink)/.test(t)||/dark|night/.test(t))document.documentElement.className+=" pre-dark";if(/^studio/.test(t)){var l=document.createElement("link");l.id="studio-font";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Share+Tech+Mono&display=swap";document.head.appendChild(l)}}catch(e){}</script>
+<script>try{var j=null;try{j=JSON.parse(localStorage.getItem("riyaz-trainer-v1"))}catch(e){}var t=(j&&j.cfg&&j.cfg.theme)||"paper~gold~light";if(t==="soft~led~dark"&&(!j.v||j.v<9))t="paper~gold~light";if(t)document.documentElement.setAttribute("data-theme",t);if(/~dark$|^(night|terminal|gta|vice|glass|soft-ink)/.test(t)||/dark|night/.test(t))document.documentElement.className+=" pre-dark";if(/^studio/.test(t)){var l=document.createElement("link");l.id="studio-font";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Share+Tech+Mono&display=swap";document.head.appendChild(l)}}catch(e){}</script>
 </head>
 <body>
 <header class="dock" id="dock">
@@ -85,18 +85,19 @@
 <div id="toast" hidden></div>
 <div id="tracks" class="tracks"></div>
 
-<script src="core.js?v=205"></script>
+<script src="core.js?v=210"></script>
 <script src="icons.js?v=205"></script>
 <script src="info.js?v=181"></script>
 <script src="audio.js?v=205"></script>
 <script src="tabla.js?v=181"></script>
-<script src="ui.js?v=205"></script>
+<script src="ui.js?v=210"></script>
 <script src="tools.js?v=205"></script>
 <script src="alankar.js?v=198"></script>
 <script src="ear.js?v=203"></script>
 <script src="song.js?v=205"></script>
 <script src="guide.js?v=181"></script>
-<script src="learn.js?v=205"></script>
+<script src="anatomy.js?v=210"></script>
+<script src="learn.js?v=208"></script>
 <script src="tracks.js?v=181"></script>
 <script src="config.js?v=181"></script>
 <script src="sync.js?v=205"></script>
@@ -119,7 +120,7 @@
 <script src="tour.js?v=181"></script>
 <script src="audiosettings.js?v=181"></script>
 <script src="zen.js?v=181"></script>
-<script src="lang.js?v=205"></script>
+<script src="lang.js?v=209"></script>
 <script>boot();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function () { });</script>
 </body>

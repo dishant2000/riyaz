@@ -1,5 +1,5 @@
 # Riyaz Trainer — Agent Context File
-*Use this to onboard a new Claude agent when continuing this project. LAST UPDATED: v205 · 8 Dec 2026*
+*Use this to onboard a new Claude agent when continuing this project. LAST UPDATED: v210 · 10 Dec 2026*
 
 ---
 
@@ -28,9 +28,10 @@
 
 ## Current Version
 
-**v205 · 8 Dec 2026**  
-`sw.js`: `const V='riyaz-v205';`  
-`core.js`: `const APP_VER = 'v205 · 8 Dec 2026';`
+**v210 · 10 Dec 2026**  
+`sw.js`: `const V='riyaz-v210';`  
+`core.js`: `const APP_VER = 'v210 · 10 Dec 2026';`  
+**Default theme (v210): PAPER + GOLD** (`theme: 'paper~gold~light'`, `mode: 'light'`; settings `v: 9`). load() migrates anyone still on the old default `soft~led~dark` to paper~gold~light once; index.html pre-paint and ui.js fallbacks use it too.
 
 ### Two copies of the code — keep them identical
 Git tracks the **repo root** (`D:\cluade-projects\riyaz-trainer\*.js`) — that is what GitHub Pages serves.
@@ -116,7 +117,12 @@ TEND = {
 ## LEARN Section (v196)
 
 **File:** `learn.js` — PURE THEORY ONLY. No exercise targets, no routine, no "how to practice".  
-**7 tabs (v205):** NOTES · CHORDS · FUNCTIONS · PROGRESSIONS · RHYTHM · GENRES · VOCAL  
+**9 tabs (v208):** NOTES · CHORDS · FUNCTIONS · PROGRESSIONS · RHYTHM · GENRES · VOCAL · ELEMENTS · ANATOMY  
+**ANATOMY v209 changes:** UI is 5 tabs (Move parts · Sounds · Teacher · Crack · All parts); the stage (drawing + SING + pitch) is `position:sticky` so on phones it stays on screen while scrolling sliders (container query < 880px: one column, svg max 33vh, Graph/folds mini view hidden behind a 'Graph' chip). Info card lives at top of the side column (scroll-margin = sticky stage height). **TA ↔ CT:** new parts `ta` (thyroarytenoid) + `ct` (cricothyroid); drawing has cricoid ring, CT muscle, TA band under the fold, arytenoid, and the thyroid (`#vaThy`) tilts forward by `-9°×thick` around the cricothyroid joint (TP=[236,336]), stretching the fold. 'Crack' tab: glides from -3 to +14 semis — crack (TA holds then flips at +8.5 with a pitch blip), strain (TA dragged up: larynx↑, pressed), smooth mix (thickness smoothstep) — with a live TA/CT tug bar and status text. **Language:** own English/Hinglish switch (`rz_va_lang` in localStorage; default Hinglish when app lang is 'hi'). Strings: `HG` dict (short UI), `PH` (parts), `CUE_HG`, `HTML_HG/EN`, `HL` (hear lines). Root has `data-notr`; lang.js `fix()` now skips any element/text inside `[data-notr]`. **Sound:** highs cleaned (formant amps [1,.85,.42,.22,.11], wider upper bandwidths, tilt floor 0.6, twang peak 5 dB, high-shelf -4 dB @2.6k + lowpass 3.6k, breath noise band-passed @1.2k).  
+**ANATOMY tab (v208) = new file `anatomy.js`** (loaded before learn.js; in sw.js FILES). `window.VocalAnatomy.mount(el)` returns a stop fn; learn.js mounts it into `#lrnAnatomy` in `draw()` when tab===8 and calls the stop fn on every redraw/tab switch and on unmount (`anatStop`). Self-contained: injects its own CSS (`#va-css`, classes `va-*`, uses theme vars, container query stacks layout under 880px). Content: SVG side view of head (parts: nasal, hard palate, velum, tongue, pharynx, epiglottis, twanger/AES, vocal folds, larynx, trachea, lips, jaw; tap = info card with Hindi name, sound effect, how to feel it, teacher cue), vocal-tract interior shading + resonance glows + airflow animation, vocal folds top-view animation, formant curve + live FFT canvas, sliders (source: fold thickness, closure, breath; filter: larynx, soft palate, tongue front/back + height, jaw, lips, twang), pitch slider (swara names), 5 vowels, 10 sound textures, 10 'Decode your teacher' ✗/✓ A/B cues, all-parts list. Synth = source–filter: PeriodicWave buzz (spectral tilt from folds) + breath noise → 5 parallel bandpass formants + nasal formant/notch + 3 kHz twang peak → MASTER (bypasses NOTEBUS 3.4k lowpass). `acoustics(state)` maps sliders → formants; `levelEst()` evens out loudness (tuned offline with node-web-audio-api: all presets within ~±2 dB except breathy, which is softer on purpose).  
+**Music-as-a-language philosophy (v206, from user discussion + Victor Wooten's *The Music Lesson*):** Music is a language, learned by ingesting/jamming with experts, not drilling. Notes are 1 of 10 elements (Notes, Articulation, Technique, Feel, Dynamics, Rhythm, Tone, Phrasing, Space, Listening) — could be hundreds. No wrong notes: every out note is a half step from an in note; wrong→right = tension/release (beautiful, not bad); "massaging" notes; random-note practice. Data: `NO_WRONG` (fold `#lrnNoWrong` at top of NOTES tab, with `data-vseq` demos) and `ELEM_PANELS` (ELEMENTS tab, idx 7; the 10-element panel has `elems:1`, rows `#lrn-el-N` + status pills type `elem`, also fed into LearnDaily). Shared row renderer `lrnRow(it,id,fb)` + `panelListHtml(src,emptyMsg)` (VOCAL uses it too).  
+**Demo buttons (v207):** a row item can have `seq` (one button) or `demos:[{seq,lbl,dur,step}]` (several). `seq` steps may be chords written `'0+1'` (notes sound together; volume auto-scaled by 1/√n). `dur` = note length in s (default 0.48), `step` = ms between steps (default 420). Rendered by `demoBtn()` as `data-vseq/data-vdur/data-vstep`; played by `playSeq(steps, btn, dur, stepMs)`.  
+**Book chapters ingested so far:** Measure 2 Notes (v206 → NO_WRONG), Measure 3 Articulation/Duration (v207 → NO_WRONG 'Wrong octave, not wrong note' + ELEMENTS panel 'Articulation: The Life of a Note'). Next: Measure 4 Technique. Always paraphrase, never copy the book's text.  
 **CHORD LAB is its own sidebar page since v205** — `learn.js` exposes `mountLearn(box, soloLab)`; `TOOLS.learn = mountLearn(box,false)`, `TOOLS.chordlab = mountLearn(box,true)`, and it splices `{id:'chordlab', label:'CHORD LAB'}` into `TABS` right after `learn` + defines `PAGES.chordlab`. Tab indices: RHYTHM=4, GENRES=5, VOCAL=6 (LearnDaily deep links use these). Lab has BPM input (30–240, ±10, `labMs = 60000/bpm`), Legato/Staccato toggle (`labArt`), extended custom intervals (Oct, 11, #11, 13) + presets `13th`, `All 7`, chips show swara names.  
 *(Notes below about CHORD LAB as "tab 4" are pre-v205 history.)*
 
@@ -236,9 +242,14 @@ git push origin main
 | v203 | Unified stroke SVG icons (Timer, Pocket, Chord Lab) |
 | v204 | LEARN → VOCAL tab (warmups, diagnosis, patterns, distortion, remedies, videos) |
 | v205 | CHORD LAB as own sidebar page (BPM, Legato/Staccato, 11/13 ext.); SONG big upgrade (Thaat/Scale, Mandra/Madhya, Sing View/Edit, Word/Letter+Notes layouts, transition symbols, Focus mode, shortcuts + help, MIDI input snap-to-scale, import/export); click-free audio envelopes + 3.4kHz NOTEBUS lowpass; MIDI smooth note-off (`window.onMidiNote` hook); stage hero minimize (`S.cfg.miniHero`); warmer soft theme; Google token persisted (`rz_gauth`), no reconnect modal on reload (dismissable thin bar only); app\tools.js synced to root |
+| v210 | PAPER + GOLD theme is the new default (settings v9 migration from soft~led~dark; pre-paint + fallbacks updated). ANATOMY: Graph chip is a real toggle at every width (default on when section ≥ 880px wide, off on phones); drawing max 50vh in narrow desktop columns, 33vh on phones |
+| v209 | ANATOMY: TA/CT muscles + thyroid tilt + Crack tab (crack / strain / mix glides, TA↔CT bar, practice tips); English/Hinglish switch for the whole section (lang.js skips `[data-notr]`); mobile-first layout (sticky drawing, 5 tabs, Graph toggle); cleaner highs |
+| v208 | LEARN → new ANATOMY tab (anatomy.js): interactive vocal anatomy with real-time formant voice synth, animated tract/folds/airflow, formant spectrum, sliders for every part, vowels, sound textures, Decode-your-teacher A/B cues, parts glossary with Hindi names |
+| v207 | LEARN: Wooten Measure 3 (Articulation/Duration). NOTES → 'Wrong octave, not wrong note' (side-by-side clash vs octave vs inside B♭m9 chord demos). ELEMENTS → new panel 'Articulation: The Life of a Note' (same notes different life, note's life, sharp attack = short note, length decides feel with 3/4 bass demos, give notes air, breathe with the music, listen to what you dislike, notes are footprints, tune your ear to one thing, groove before key). playSeq now supports chords + custom note length/step |
+| v206 | LEARN: NOTES → "No Wrong Notes" fold (half-step rule, ~58%, tension→release, massaging, random-note practice, 4 audio demos); new ELEMENTS tab (Music Is a Language, The 10 Elements with analogies + status pills, Notes Are Just One Part); elements in TODAY spotlight; Hinglish headings in lang.js |
 | v196 | LEARN UX overhaul for beginners/kids: WHAT/WHY intro cards, Core vs Colour chords split, Play on Functions, Rhythm category+BPM controls, Genre Era Timeline + History/What/Why/How, emoji-free status pills, TODAY spotlight card (`#learnSpot`) redirecting to exact Learn card |
 
 ---
 
-*File updated: 8 Dec 2026 by Claude Opus 5.5*  
+*File updated: 10 Dec 2026 by Claude Opus 5.5*  
 *Session: https://claude.ai/code/session_015UokCSsWKMfkSc9mFrmxZS*
