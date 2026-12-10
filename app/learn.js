@@ -2,6 +2,8 @@
 /* ============ 7 · LEARN — Friendly Music Theory & History ============ */
 (function () {
   const LRN_TABS = ['NOTES', 'CHORDS', 'FUNCTIONS', 'PROGRESSIONS', 'RHYTHM', 'GENRES', 'VOCAL', 'ELEMENTS', 'ANATOMY'];
+  /* display order only: tab indices stay fixed (deep links + LearnDaily use them) */
+  const LRN_ORDER = [8, 0, 1, 2, 3, 4, 5, 6, 7];
   const LAB_INTRO = { what: 'Tap chords by how they FEEL to build your own chord story.', why: 'You do not need to memorise rules — hear the mood shift step by step as you experiment.' };
 
   const INTRO = [
@@ -457,7 +459,7 @@
     const timers = [];
     const later = (fn, ms) => { timers.push(setTimeout(() => { if (alive) fn(); }, ms)); };
 
-    let tab = 0;
+    let tab = 8;   /* ANATOMY opens first */
     let q = '';
     let noteOct = 0;
     let chordOct = (() => { try { const v = localStorage.getItem('lrn_coct'); return v == null ? -1 : (+v || 0); } catch (e) { return -1; } })();
@@ -1313,7 +1315,7 @@
       if (anatStop) { try { anatStop(); } catch (e) { } anatStop = null; }
       box.innerHTML = (soloLab ? '' :
         '<div class="lrn-tabs" id="lrn-tabs" role="tablist">' +
-          LRN_TABS.map((t, i) => '<button type="button" class="lrn-tab' + (i === tab ? ' on' : '') + '" data-tab="' + i + '" role="tab" data-noic>' + t + '</button>').join('') +
+          LRN_ORDER.map(i => '<button type="button" class="lrn-tab' + (i === tab ? ' on' : '') + '" data-tab="' + i + '" role="tab" data-noic>' + LRN_TABS[i] + '</button>').join('') +
         '</div>') +
         instBar() +
         '<div id="lrn-body">' + (soloLab ? renderLab() : renderers[tab]()) + '</div>';

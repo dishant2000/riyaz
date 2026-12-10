@@ -1,4 +1,4 @@
-# Riyaz Trainer
+# Surlok
 
 Roz ke 30 min ke vocal riyaz ke liye web app: breathing, stable note, SOVT (10 exercises), alankar generator, ear training, song of the week. Koi install ya build nahi chahiye.
 

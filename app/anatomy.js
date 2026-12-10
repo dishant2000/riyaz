@@ -543,18 +543,29 @@
 .va-tips{margin:0;padding-left:18px;font-size:12px;line-height:1.5}
 .va:not(.graph) .va-mini{display:none}
 @media (max-width:780px){.va-top{grid-template-columns:1fr}}
-@container (max-width:880px){
+@container (max-width:560px){
   .va-top{grid-template-columns:1fr}
   .va .va-stage{top:0;box-shadow:0 6px 14px -8px rgba(0,0,0,.35);background:var(--paper);gap:6px}
-  .va .va-svg{max-height:50vh;width:auto;max-width:100%;margin:0 auto}
+  .va .va-svg{max-height:36vh;width:auto;max-width:100%;margin:0 auto}
   .va .va-intro{font-size:12px;padding:8px 10px}
 }
-@media (max-width:780px){.va .va-svg{max-height:33vh}}
+@media (max-width:780px){
+  .va .va-svg{max-height:27vh}
+  .va .va-stage{padding:6px;gap:5px}
+  .va .va-stage .va-row{gap:5px}
+  .va .va-stage .va-chip{padding:4px 9px;font-size:11px}
+  .va .va-sing{padding:6px 13px;font-size:12px}
+  .va .va-mini{grid-template-columns:62px minmax(0,1fr);gap:6px}
+  .va .va-mini figure{padding:2px}
+  .va .va-mini canvas{height:54px}
+  .va .va-mini figcaption{display:none}
+}
+@media (max-width:780px) and (max-height:700px){.va .va-svg{max-height:23vh}.va .va-mini canvas{height:44px}}
 `;
   function injectCss() {
-    const old = document.getElementById('va-css'); if (old && old.dataset.v === '5') return;
+    const old = document.getElementById('va-css'); if (old && old.dataset.v === '7') return;
     if (old) old.remove();
-    const st = document.createElement('style'); st.id = 'va-css'; st.dataset.v = '5'; st.textContent = CSS; document.head.appendChild(st);
+    const st = document.createElement('style'); st.id = 'va-css'; st.dataset.v = '7'; st.textContent = CSS; document.head.appendChild(st);
   }
 
   /* ---------- static SVG skeleton ---------- */
@@ -695,12 +706,35 @@
       root = el.querySelector('.va'); Q = s => root.querySelector(s);
       svg = Q('.va-svg'); cv = Q('#vaSpec'); cx = cv.getContext ? cv.getContext('2d') : null;
       svg.classList.toggle('nolbl', !labels);
+      stickTop(); setTimeout(stickTop, 400);
       root.addEventListener('input', onInput);
       root.addEventListener('click', onClick);
       syncCtrls(); update(true);
       if (sel) showCard(sel, true);
     }
 
+    /* keep the sticky drawing just below a fixed app header (phones), not underneath it */
+    function stickTop() {
+      if (!root) return;
+      const stg = Q('.va-stage'); if (!stg) return;
+      let scroller = stg.parentElement;
+      while (scroller && scroller !== document.body) { const c = getComputedStyle(scroller); if (/(auto|scroll)/.test(c.overflowY) && scroller.scrollHeight > scroller.clientHeight) break; scroller = scroller.parentElement; }
+      if (scroller === document.body) scroller = null;
+      let head = 0;
+      [2, 10].forEach(y => (document.elementsFromPoint ? document.elementsFromPoint(innerWidth / 2, y) : []).forEach(e => {
+        for (let n = e; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+          if (root.contains(n) || n.contains(root)) break;
+          const ps = getComputedStyle(n).position;
+          if (ps === 'fixed' || ps === 'sticky') { const b = n.getBoundingClientRect(); if (b.top <= 2 && b.bottom < 160) head = Math.max(head, b.bottom); break; }
+        }
+      }));
+      const sTop = scroller ? scroller.getBoundingClientRect().top : 0;
+      const off = Math.max(0, Math.round(head - sTop));
+      const narrow = root.offsetWidth < 560;
+      stg.style.top = (off + (narrow ? 0 : 6)) + 'px';
+    }
+    const onResize = () => stickTop();
+    window.addEventListener('resize', onResize);
     /* ---- drawing ---- */
     function drawTract() {
       const g = geom(st), A = acoustics(st), ly = g.ly;
@@ -971,7 +1005,7 @@
 
     function stop() {
       if (!alive) return;
-      alive = false; glideMode = null; cancelAnimationFrame(raf); cancelAnimationFrame(tween);
+      alive = false; glideMode = null; cancelAnimationFrame(raf); cancelAnimationFrame(tween); window.removeEventListener('resize', onResize);
       if (voice) { voice.dispose(); voice = null; }
     }
     build();

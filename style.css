@@ -17,7 +17,7 @@ hr{border:0;border-top:4px solid var(--ink);margin:18px 0}
 .dock{position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:5px solid var(--ink)}
 .dock-row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:8px 12px}
 .logo{font-size:24px;background:var(--ink);color:var(--on);padding:2px 8px;margin-right:6px}
-.logo span{color:var(--hot);margin-left:4px}
+.logo span{color:var(--hot);margin-left:0}
 .dock label{font-weight:700;display:flex;gap:4px;align-items:center}
 .sep{flex:1 1 10px}
 .nowrap{white-space:nowrap;font-weight:700}
@@ -4247,3 +4247,10 @@ body.sg-focus .sg-jrn-ro{font-size:17px}
   .sg-nbox{width:42px;min-width:36px;font-size:12.5px!important;min-height:30px!important}
   .sg-ch{font-size:16px}
 }
+/* SURLOK wordmark (v214): Teko, one colour (the header's own text colour), never the accent */
+@font-face{font-family:'Teko';font-weight:600;font-display:swap;src:url(fonts/teko-600.woff2) format('woff2')}
+html body .logo span.logo-word{font-family:'Teko',system-ui,sans-serif;font-weight:600;font-size:1.3em;line-height:.9;letter-spacing:.05em;color:inherit;margin-left:0;display:inline-block;transform:translateY(.06em)}
+/* header icon follows the header's own text colour: light text -> dark icon, dark text -> light icon (v215) */
+.logo .logo-ic.ic-lt{display:none}
+.logo.logo-lt .logo-ic.ic-lt{display:inline-block}
+.logo.logo-lt .logo-ic.ic-dk{display:none}

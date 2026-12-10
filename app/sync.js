@@ -152,7 +152,7 @@ PAGES.data = el => {
     '<details><summary class="btn sm">SETUP GUIDE (ek baar, ~5 min)</summary><ol class="steps">' +
     '<li>Open console.cloud.google.com and create a new project.</li>' +
     '<li>APIs &amp; Services → Library: search for "Google Drive API" and Enable it.</li>' +
-    '<li>OAuth consent screen (Google Auth Platform) → External → app name "Riyaz Trainer" → add your own email as a Test user.</li>' +
+    '<li>OAuth consent screen (Google Auth Platform) → External → app name "Surlok" → add your own email as a Test user.</li>' +
     '<li>Credentials → Create credentials → OAuth client ID → Web application. Under <b>Authorized JavaScript origins</b> add this app\u2019s origin (e.g. <code>https://username.github.io</code>, without any path). Create it and copy the Client ID.</li>' +
     '<li>Paste the Client ID below (or, as a developer, put it once in <code>config.js</code> as <code>RIYAZ_GOOGLE_CLIENT_ID</code>, then every device only needs CONNECT) → CONNECT GOOGLE. Only the "drive.appdata" permission is requested.</li>' +
     '<li>On the other device open the same link, enter the same Client ID and press SYNC NOW.</li>' +

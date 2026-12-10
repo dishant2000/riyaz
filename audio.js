@@ -21,7 +21,7 @@ function ac() {
     AC.onstatechange = () => { if (AC.state !== 'running') { const go = () => { ['pointerdown', 'touchend', 'keydown'].forEach(t => removeEventListener(t, go, true)); try { AC.resume(); } catch (e) { /* ignore */ } }; ['pointerdown', 'touchend', 'keydown'].forEach(t => addEventListener(t, go, true)); } };
     MASTER.connect(comp); comp.connect(OUTVOL); OUTVOL.connect(lim); lim.connect(AC.destination); applySink();
     if (typeof applyVols === 'function') applyVols();
-    try { if ('mediaSession' in navigator && !navigator.mediaSession.metadata) navigator.mediaSession.metadata = new MediaMetadata({ title: 'Riyaz Trainer', artist: 'Tanpura & Practice' }); } catch (e) { /* ignore */ }
+    try { if ('mediaSession' in navigator && !navigator.mediaSession.metadata) navigator.mediaSession.metadata = new MediaMetadata({ title: 'Surlok', artist: 'Tanpura & Practice' }); } catch (e) { /* ignore */ }
     document.addEventListener('visibilitychange', () => { if (!document.hidden && AC && AC.state !== 'running') { try { AC.resume(); } catch (e) {} } });
   }
   if (AC.state !== 'running') { try { AC.resume(); } catch (e) { /* ignore */ } }   /* iOS reports 'interrupted' (not 'suspended') after a video / track starts */

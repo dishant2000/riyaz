@@ -181,8 +181,8 @@ function readableOnHot(v) {
 let _tv = [];
 function applyTheme(t) {
   if (t === 'gta') { t = 'vice~gta~dark'; S.cfg.theme = t; }
-  if (/^hollow~/.test(t || '')) { t = 'paper~gold~light'; S.cfg.theme = t; }
-  if (!validTheme(t)) t = 'paper~gold~light';
+  if (/^hollow~/.test(t || '')) { t = 'soft~violet~dark'; S.cfg.theme = t; }
+  if (!validTheme(t)) t = 'soft~violet~dark';
   const r = document.documentElement, q = parseTheme(t);
   _tv.forEach(k => r.style.removeProperty(k)); _tv = [];
   if (t.indexOf('~') > 0) { const v = themeVars(q.style, q.pal, q.mode); readableOnHot(v); for (const k in v) { r.style.setProperty(k, v[k]); _tv.push(k); } }
@@ -194,6 +194,7 @@ function applyTheme(t) {
   const m = document.querySelector('meta[name="theme-color"]'); if (m && bg) m.setAttribute('content', bg);
   let dark = q.mode === 'dark';
   if (dark) r.setAttribute('data-dark', ''); else r.removeAttribute('data-dark');
+  try { const lg = document.querySelector('.logo'); if (lg) { const m = getComputedStyle(lg).color.match(/\d+(\.\d+)?/g) || [255, 255, 255]; const lum = (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) / 255; lg.classList.toggle('logo-lt', lum < 0.5); } } catch (e) { /* ignore */ }   /* dark header text = light page: show the light logo */
   try { window.dispatchEvent(new Event('themechange')); } catch (e) { /* ignore */ }
 }
 /* two-level theme choice: STYLE, COLOUR, LIGHT/DARK. Used by dock, settings and the themes page. */
