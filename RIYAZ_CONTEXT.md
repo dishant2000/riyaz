@@ -1,5 +1,5 @@
 # Riyaz Trainer — Agent Context File
-*Use this to onboard a new Claude agent when continuing this project. LAST UPDATED: v210 · 10 Dec 2026*
+*Use this to onboard a new Claude agent when continuing this project. LAST UPDATED: v211 · 10 Dec 2026*
 
 ---
 
@@ -28,9 +28,9 @@
 
 ## Current Version
 
-**v210 · 10 Dec 2026**  
-`sw.js`: `const V='riyaz-v210';`  
-`core.js`: `const APP_VER = 'v210 · 10 Dec 2026';`  
+**v211 · 10 Dec 2026**  
+`sw.js`: `const V='riyaz-v211';`  
+`core.js`: `const APP_VER = 'v211 · 10 Dec 2026';`  
 **Default theme (v210): PAPER + GOLD** (`theme: 'paper~gold~light'`, `mode: 'light'`; settings `v: 9`). load() migrates anyone still on the old default `soft~led~dark` to paper~gold~light once; index.html pre-paint and ui.js fallbacks use it too.
 
 ### Two copies of the code — keep them identical
@@ -242,6 +242,7 @@ git push origin main
 | v203 | Unified stroke SVG icons (Timer, Pocket, Chord Lab) |
 | v204 | LEARN → VOCAL tab (warmups, diagnosis, patterns, distortion, remedies, videos) |
 | v205 | CHORD LAB as own sidebar page (BPM, Legato/Staccato, 11/13 ext.); SONG big upgrade (Thaat/Scale, Mandra/Madhya, Sing View/Edit, Word/Letter+Notes layouts, transition symbols, Focus mode, shortcuts + help, MIDI input snap-to-scale, import/export); click-free audio envelopes + 3.4kHz NOTEBUS lowpass; MIDI smooth note-off (`window.onMidiNote` hook); stage hero minimize (`S.cfg.miniHero`); warmer soft theme; Google token persisted (`rz_gauth`), no reconnect modal on reload (dismissable thin bar only); app\tools.js synced to root |
+| v211 | ANATOMY: Graph (folds + formant view) is ON by default at every screen size; the chip still hides it |
 | v210 | PAPER + GOLD theme is the new default (settings v9 migration from soft~led~dark; pre-paint + fallbacks updated). ANATOMY: Graph chip is a real toggle at every width (default on when section ≥ 880px wide, off on phones); drawing max 50vh in narrow desktop columns, 33vh on phones |
 | v209 | ANATOMY: TA/CT muscles + thyroid tilt + Crack tab (crack / strain / mix glides, TA↔CT bar, practice tips); English/Hinglish switch for the whole section (lang.js skips `[data-notr]`); mobile-first layout (sticky drawing, 5 tabs, Graph toggle); cleaner highs |
 | v208 | LEARN → new ANATOMY tab (anatomy.js): interactive vocal anatomy with real-time formant voice synth, animated tract/folds/airflow, formant spectrum, sliders for every part, vowels, sound textures, Decode-your-teacher A/B cues, parts glossary with Hindi names |

@@ -631,7 +631,7 @@
   /* ---------- mount ---------- */
   function mount(el) {
     injectCss();
-    let st = Object.assign({}, DEF), sel = null, voice = null, singing = false, alive = true, raf = 0, tween = 0, labels = true, graph = (el.clientWidth || 0) >= 880, pane = 'move';
+    let st = Object.assign({}, DEF), sel = null, voice = null, singing = false, alive = true, raf = 0, tween = 0, labels = true, graph = true, pane = 'move';
     let root, Q, svg, cv, cx, glideMode = null;
     const hz = p => (typeof semiFreq === 'function' ? semiFreq(p) : 155.56 * Math.pow(2, p / 12));
     const ctrlHtml = c => '<div class="va-ctl"><div class="va-ctl-top"><b>' + E(T(c.name)) + '</b><button type="button" data-info="' + c.part + '" data-noic>' + E(T('what is this?')) + '</button></div>' +
