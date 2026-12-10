@@ -1,4 +1,4 @@
-/* RIYAZ TRAINER — brutalist */
+/* SURLOK (formerly Riyaz Trainer) — brutalist */
 :root{--bg:#ffe600;--paper:#fff;--ink:#000;--on:#fff;--hot:#ff2e93;--blue:#2d3cff;--ok:#00c853;--bad:#ff3b30;--mut:#444;--grid:rgba(0,0,0,.09)}
 html.inv{--bg:#0d0d0d;--paper:#1a1a1a;--ink:#f2f2f2;--on:#000;--mut:#aaa;--grid:rgba(255,255,255,.07)}
 *{box-sizing:border-box;border-radius:0}
@@ -575,7 +575,8 @@ label>.info-i{margin-left:4px}
   /* drawer */
   nav#tabs{position:fixed;top:0;bottom:0;left:0;right:auto;width:min(80vw,300px);z-index:90;flex-direction:column;flex-wrap:nowrap;overflow-y:auto;overflow-x:hidden;gap:2px;padding:max(14px,env(safe-area-inset-top)) 10px 18px;background:var(--paper);border:0;border-right:1.5px solid var(--ink);transform:translateX(-105%);transition:transform .22s ease;box-shadow:none}
   body.nav-open nav#tabs{transform:none;box-shadow:6px 0 30px rgba(0,0,0,.25)}
-  nav#tabs::before{content:'RIYAZ TRAINER';font-family:var(--head);font-weight:800;font-size:18px;letter-spacing:.04em;padding:6px 10px 14px;opacity:.85}
+  nav#tabs::before{content:'SURLOK';font-family:'Teko',var(--head);font-weight:600;font-size:30px;line-height:1;letter-spacing:.05em;padding:8px 10px 14px 48px;opacity:1;background:url(icon.svg?v=4) no-repeat 10px 6px/30px 30px}
+  html:not([data-dark]) nav#tabs::before{background-image:url(icon-light.svg?v=4)}
   nav#tabs button{flex:0 0 auto;width:100%;min-width:0;flex-direction:row;justify-content:flex-start;align-items:center;gap:14px;min-height:48px;padding:8px 12px;font-size:15px;font-weight:600;letter-spacing:.02em;text-align:left;border-radius:10px}
   nav#tabs button .ic{width:22px;height:22px;margin:0;flex:none}
   nav#tabs button[data-t=notes]{margin-top:10px;border-top:1px solid var(--line,#ccc);border-radius:0 0 10px 10px;padding-top:12px}

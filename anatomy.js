@@ -23,7 +23,7 @@
     const round = Math.max(0, 0.5 - s.lips) * 2, spread = Math.max(0, s.lips - 0.5) * 2;
     const scale = (0.86 + 0.28 * s.lar) * (1 - 0.07 * round + 0.05 * spread);
     let F = [240 + 620 * open, 720 + 1550 * fr - 180 * open * fr, 2350 + 450 * fr, 3300 + 150 * fr, 3950];
-    F[1] *= 1 - 0.28 * round; F[2] *= 1 - 0.1 * round;
+    F[1] *= 1 - 0.2 * round; F[2] *= 1 - 0.1 * round;
     F = F.map(f => f * scale);
     F[1] = Math.max(F[1], F[0] + 200);
     const nasal = clamp(1 - s.vel, 0, 1);
@@ -107,7 +107,7 @@
       st(notch.gain, -11 * a.nasal);
       st(twP.gain, 5 * s.twang);
       /* makeup: keeps loudness roughly even across settings (tuned offline) */
-      const mkv = clamp(1.5 / levelEst(a, hzOf(s.pitch), s.twang) * Math.pow(0.86 / a.tilt, 0.8), 0.5, 40) * (0.55 + 0.6 * s.loud);
+      const mkv = clamp(1.5 / levelEst(a, hzOf(s.pitch), s.twang) * Math.pow(0.86 / a.tilt, 0.8), 0.5, 40) * (0.55 + 0.6 * s.loud) * (1 - 0.3 * s.thick);   /* thin folds (head voice) are lighter, not louder */
       st(mk.gain, mkv);
     }
     function start() { if (started) return; started = true; const t = ctx.currentTime; osc.start(t); noise.start(t); vibLfo.start(t); }
@@ -220,7 +220,7 @@
     { id: 'e', lbl: 'e', s: { tfb: 0.8, tht: 0.6, jaw: 0.4, lips: 0.6 } },
     { id: 'ee', lbl: 'ee', s: { tfb: 1, tht: 1, jaw: 0.15, lips: 0.75 } },
     { id: 'o', lbl: 'o', s: { tfb: 0.15, tht: 0.45, jaw: 0.45, lips: 0.2 } },
-    { id: 'oo', lbl: 'oo', s: { tfb: 0.05, tht: 0.85, jaw: 0.15, lips: 0 } }
+    { id: 'oo', lbl: 'oo', s: { tfb: 0.12, tht: 0.85, jaw: 0.15, lips: 0 } }
   ];
 
   const TEXTURES = [
@@ -337,7 +337,7 @@
     'Sound:': 'Awaaz:', 'Feel it:': 'Mehsoos karo:', 'Teacher says:': 'Teacher kehte hain:', 'Slider:': 'Slider:',
     'You are hearing:': 'Abhi sun rahe ho:', 'an in-between vowel': 'beech ka koi vowel', 'on': 'sur',
     'Everything near neutral. Move one slider at a time and hear one change.': 'Sab kuch neutral ke paas. Ek-ek slider hilao aur ek-ek badlaav suno.',
-    'front': 'aage',
+    'front': 'aage', 'FRONT': 'AAGE', 'BACK': 'PEECHE',
     /* svg labels */
     'Nasal cavity': 'Naak ki guha', 'Hard palate': 'Kathor taalu', 'Soft palate': 'Komal taalu', 'Tongue': 'Jeebh', 'Pharynx': 'Gala (pharynx)',
     'Epiglottis': 'Epiglottis', 'Twanger': 'Twanger', 'Vocal folds': 'Swar-tantu', 'Larynx': 'Larynx (kanth)', 'Trachea': 'Shwas-nali',
@@ -419,6 +419,36 @@
     'Register zyada-tar folds ki motaai ka khel hai. Mote folds (TA) = bhari chest sound; patle, khinche folds (CT) = halka head sound. Beech ka haath badalna "Crack" tab mein suno.',
     'Phaile honth aur chhota jabda nali ko chhota aur chauda karte hain: bright aur patla. Gol honth aur gira jabda use lamba karte hain: garam aur bhara.'
   ];
+  const HELP = {
+    spec: { en: ['The resonance graph, in simple words', [
+        'Your voice is not one note. It is a buzz made of many notes stacked on top of each other (harmonics).',
+        'Your mouth and throat make some of those notes louder and some softer. The curve shows which ones get louder.',
+        'Each hill is a resonance (a "formant"). Left side = low and deep, right side = high and bright.',
+        '<b>F1</b>, the first hill, follows the jaw and tongue height: open the jaw and F1 moves right.',
+        '<b>F2</b>, the second hill, follows the tongue going front or back: "ee" pushes it far right, "oo" pulls it left.',
+        'A hill around 3k is the "ring" (twang). A bigger hill there means the voice cuts through.',
+        'While you sing, the grey bars are the real sound coming out.',
+        '<b>Try it:</b> press SING, tap "aa" then "ee" and watch F2 jump to the right.']],
+      hg: ['Resonance graph, aasaan bhasha mein', [
+        'Tumhari awaaz ek akela sur nahi hai. Ye ek buzz hai jisme kai sur ek ke upar ek hote hain (harmonics).',
+        'Muh aur gala inme se kuch suron ko tez aur kuch ko dheema karte hain. Ye curve dikhata hai ki kaunse tez hue.',
+        'Har pahaadi ek resonance hai ("formant"). Baayan hissa = neecha aur gehra, daayan = uncha aur chamakdaar.',
+        '<b>F1</b>, pehli pahaadi, jabde aur jeebh ki oonchaai ke saath chalti hai: jabda kholo to F1 daayein jaati hai.',
+        '<b>F2</b>, doosri pahaadi, jeebh ke aage-peeche hone se chalti hai: "ee" use bahut daayein le jaata hai, "oo" baayein.',
+        '3k ke paas ki pahaadi "ring" (twang) hai. Wahan badi pahaadi = awaaz mix mein se nikal jaati hai.',
+        'Gaate waqt grey bars asli nikalti hui awaaz hain.',
+        '<b>Try karo:</b> GAAO dabao, phir "aa" aur "ee" tap karo, aur F2 ko daayein koodte dekho.']] },
+    folds: { en: ['Vocal folds from above', [
+        'Imagine a tiny camera looking straight down your throat at the vocal folds.',
+        '<b>Top = FRONT</b> (the Adam\'s apple side). <b>Bottom = BACK</b> (towards your neck and spine), where the two blue dots (arytenoids) sit.',
+        'When you sing, the two white folds open and close hundreds of times a second. Here it is slowed way down so you can see it.',
+        '<b>Breathy:</b> a gap stays open at the back. <b>Pressed:</b> the folds stay shut longer. <b>Head voice (thin):</b> the folds look longer and thinner.']],
+      hg: ['Swar-tantu upar se', [
+        'Socho ek chhota camera seedha gale ke andar neeche swar-tantu ko dekh raha hai.',
+        '<b>Upar = AAGE</b> (Adam\'s apple ki taraf). <b>Neeche = PEECHE</b> (gardan aur reedh ki taraf), jahan do neele gole (arytenoids) hain.',
+        'Gaate waqt do safed folds ek second mein saikdon baar khulte-band hote hain. Yahan bahut slow karke dikhaya hai taaki dikh sake.',
+        '<b>Breathy:</b> peeche ek gap khula rehta hai. <b>Pressed:</b> folds zyada der band rehte hain. <b>Head voice (patle):</b> folds lambe aur patle dikhte hain.']] }
+  };
   const T = s => (LANG === 'hg' && HG[s] != null) ? HG[s] : s;
   const PT = (p, k) => (LANG === 'hg' && PH[p.id] && PH[p.id][k] != null) ? PH[p.id][k] : p[k];
   const HT = k => (LANG === 'hg' ? HTML_HG : HTML_EN)[k];
@@ -480,6 +510,8 @@
 .va-svg .va-lbl circle{fill:var(--hot)}
 .va-svg .va-lbl g.on text{fill:var(--hot)}
 .va-svg.nolbl .va-lbl{display:none}
+.va-svg.va-phone .va-lbl text{font-size:18px}
+.va-svg.va-phone .va-lbl circle{r:3.4px}
 .va-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .va-sing{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:99px;border:1px solid var(--hot);background:var(--hot);color:var(--on-hot,#fff);font:inherit;font-weight:800;font-size:13px;letter-spacing:.04em;cursor:pointer;flex:none}
 .va.sing .va-sing{background:transparent;color:var(--hot)}
@@ -488,13 +520,19 @@
 .va-chip.warn{border-style:dashed}
 .va-pitch{flex:1;min-width:80px;accent-color:var(--hot)}
 .va-mini{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;align-items:stretch}
-.va-mini figure{margin:0;border-radius:10px;border:1px solid var(--line,rgba(128,128,128,.2));background:color-mix(in srgb,var(--ink) 4%,var(--paper));padding:4px;display:flex;flex-direction:column;align-items:center}
+.va-mini figure{position:relative;margin:0;border-radius:10px;border:1px solid var(--line,rgba(128,128,128,.2));background:color-mix(in srgb,var(--ink) 4%,var(--paper));padding:4px;display:flex;flex-direction:column;align-items:center}
 .va-mini figcaption{font-size:9.5px;color:var(--mut);text-align:center;line-height:1.25;padding:2px}
 .va-mini canvas{width:100%;height:96px;display:block}
 .va-folds{width:100%;height:auto}
 .va-folds .gl{fill:#2a1416}
 .va-folds .fd{fill:color-mix(in srgb,#f3efe6 80%,var(--paper));stroke:#c98d93;stroke-width:1}
 .va-folds .ar{fill:color-mix(in srgb,#8fb0dc 55%,var(--paper))}
+.va-folds .fb{font:800 10px system-ui,sans-serif;fill:var(--ink);letter-spacing:.06em}
+.va-i{position:absolute;top:4px;right:4px;z-index:2;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--hot);background:var(--paper);color:var(--hot);font:800 12px/1 Georgia,serif;font-style:italic;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.va-i[data-help=folds]{top:-8px;right:-8px;width:20px;height:20px;font-size:11px}
+.va-i:hover,.va-i.on{background:var(--hot);color:var(--on-hot,#fff)}
+.va-card ul{margin:2px 0 0;padding-left:18px}
+.va-card li{margin:2px 0}
 .va-folds .rim{fill:color-mix(in srgb,#e0727c 55%,var(--paper))}
 .va-side{display:flex;flex-direction:column;gap:10px;min-width:0}
 .va-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
@@ -541,6 +579,7 @@
 .va-gst.crack{color:var(--hot);animation:va-shake .35s}
 @keyframes va-shake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 .va-tips{margin:0;padding-left:18px;font-size:12px;line-height:1.5}
+.va .gl-s{display:none}
 .va:not(.graph) .va-mini{display:none}
 @media (max-width:780px){.va-top{grid-template-columns:1fr}}
 @container (max-width:560px){
@@ -548,24 +587,31 @@
   .va .va-stage{top:0;box-shadow:0 6px 14px -8px rgba(0,0,0,.35);background:var(--paper);gap:6px}
   .va .va-svg{max-height:36vh;width:auto;max-width:100%;margin:0 auto}
   .va .va-intro{font-size:12px;padding:8px 10px}
+  .va .va-tabs{flex-wrap:wrap;overflow:visible;gap:5px}
+  .va .va-glides{flex-wrap:nowrap}
+  .va .va-glides .va-chip{flex:1;text-align:center;padding:8px 6px}
+  .va .gl-l{display:none}
+  .va .gl-s{display:inline}
+  .va .va-tabs button{padding:7px 11px;font-size:12px}
 }
 @media (max-width:780px){
-  .va .va-svg{max-height:27vh}
+  .va .va-svg{max-height:31vh}
   .va .va-stage{padding:6px;gap:5px}
   .va .va-stage .va-row{gap:5px}
   .va .va-stage .va-chip{padding:4px 9px;font-size:11px}
   .va .va-sing{padding:6px 13px;font-size:12px}
-  .va .va-mini{grid-template-columns:62px minmax(0,1fr);gap:6px}
+  .va .va-mini{grid-template-columns:86px minmax(0,1fr);gap:6px}
+  .va .va-folds .fb{font-size:13px}
   .va .va-mini figure{padding:2px}
   .va .va-mini canvas{height:54px}
   .va .va-mini figcaption{display:none}
 }
-@media (max-width:780px) and (max-height:700px){.va .va-svg{max-height:23vh}.va .va-mini canvas{height:44px}}
+@media (max-width:780px) and (max-height:700px){.va .va-svg{max-height:26vh}.va .va-mini canvas{height:44px}}
 `;
   function injectCss() {
-    const old = document.getElementById('va-css'); if (old && old.dataset.v === '7') return;
+    const old = document.getElementById('va-css'); if (old && old.dataset.v === '12') return;
     if (old) old.remove();
-    const st = document.createElement('style'); st.id = 'va-css'; st.dataset.v = '7'; st.textContent = CSS; document.head.appendChild(st);
+    const st = document.createElement('style'); st.id = 'va-css'; st.dataset.v = '12'; st.textContent = CSS; document.head.appendChild(st);
   }
 
   /* ---------- static SVG skeleton ---------- */
@@ -615,7 +661,7 @@
       '<path class="va-air n" id="vaAirN"/>' +
       '<g class="va-lbl">' + LB.map(([id, t, x, y]) => {
         const tt = T(t), x1 = x < 100 ? x + tt.length * 6.7 + 4 : x - 6;
-        return '<g data-part="' + id + '" data-lb="' + id + '"><line x1="' + x1.toFixed(0) + '" y1="' + (y - 4) + '"/><circle r="2.4"/><text x="' + x + '" y="' + y + '">' + E(tt) + '</text></g>';
+        return '<g data-part="' + id + '" data-lb="' + id + '"><line x1="' + x1.toFixed(0) + '" y1="' + (y - 4) + '"/><circle r="2.4"/><text x="' + x + '" data-x0="' + x + '" y="' + y + '">' + E(tt) + '</text></g>';
       }).join('') +
       '</g>' +
     '</svg>';
@@ -631,11 +677,12 @@
     };
   }
   function foldsHtml() {
-    return '<svg class="va-folds" viewBox="0 0 120 120" aria-label="Vocal folds seen from above">' +
+    return '<svg class="va-folds" viewBox="0 -8 120 140" aria-label="Vocal folds seen from above">' +
       '<ellipse class="rim" cx="60" cy="62" rx="44" ry="50"/>' +
       '<path class="gl" id="vaGl"/><path class="fd" id="vaFL"/><path class="fd" id="vaFR"/>' +
       '<circle class="ar" id="vaArL" r="7"/><circle class="ar" id="vaArR" r="7"/>' +
-      '<text x="60" y="12" text-anchor="middle" font-size="8" fill="var(--mut)">' + E(T('front')) + '</text>' +
+      '<text class="fb" x="60" y="5" text-anchor="middle">▲ ' + E(T('FRONT')) + '</text>' +
+      '<text class="fb" x="60" y="128" text-anchor="middle">▼ ' + E(T('BACK')) + '</text>' +
     '</svg>';
   }
 
@@ -659,8 +706,8 @@
             '<div class="va-row"><button type="button" class="va-sing" id="vaSing" data-noic>' + E(T(singing ? '■ STOP' : '▶ SING')) + '</button>' +
               '<input type="range" class="va-pitch" min="-7" max="14" step="1" id="vaPitch" aria-label="' + E(T('Pitch')) + '"><b id="vaPitchL" style="font-size:12px;min-width:64px">Sa</b></div>' +
             '<div class="va-row"><button type="button" class="va-chip' + (st.vib ? ' on' : '') + '" id="vaVib" data-noic>' + E(T('Vibrato')) + '</button><button type="button" class="va-chip' + (labels ? ' on' : '') + '" id="vaLbls" data-noic>' + E(T('Labels')) + '</button><button type="button" class="va-chip' + (graph ? ' on' : '') + '" id="vaGraph" data-noic>' + E(T('Graph')) + '</button><button type="button" class="va-chip" id="vaReset" data-noic>' + E(T('Reset')) + '</button></div>' +
-            '<div class="va-mini"><figure>' + foldsHtml() + '<figcaption>' + E(T('Vocal folds from above (slowed way down)')) + '</figcaption></figure>' +
-              '<figure><canvas id="vaSpec" width="600" height="192"></canvas><figcaption>' + E(T('Resonance peaks (formants). F1 ≈ jaw & tongue height · F2 ≈ tongue front/back · ring ≈ twang')) + '</figcaption></figure></div>' +
+            '<div class="va-mini"><figure><button type="button" class="va-i" data-help="folds" aria-label="What is this?" data-noic>i</button>' + foldsHtml() + '<figcaption>' + E(T('Vocal folds from above (slowed way down)')) + '</figcaption></figure>' +
+              '<figure><button type="button" class="va-i" data-help="spec" aria-label="What is this graph?" data-noic>i</button><canvas id="vaSpec" width="600" height="192"></canvas><figcaption>' + E(T('Resonance peaks (formants). F1 ≈ jaw & tongue height · F2 ≈ tongue front/back · ring ≈ twang')) + '</figcaption></figure></div>' +
           '</div>' +
           '<div class="va-side">' +
             '<div id="vaCardBox"></div>' +
@@ -686,10 +733,10 @@
             /* CRACK */
             '<div class="va-pane' + (pane === 'crack' ? ' on' : '') + '" data-p="crack">' +
               '<div class="va-gh"><span>' + E(T('TA ↔ CT · WHY THE VOICE CRACKS')) + '</span></div>' +
-              '<div class="va-txt">' + HT('tacT') + '</div>' +
-              '<div class="va-row"><button type="button" class="va-chip warn" data-glide="crack" data-noic>' + E(T('Crack (TA lets go)')) + '</button><button type="button" class="va-chip warn" data-glide="strain" data-noic>' + E(T('Strain (chest pulled up)')) + '</button><button type="button" class="va-chip" data-glide="mix" data-noic>' + E(T('Smooth mix')) + '</button></div>' +
+              '<div class="va-row va-glides">' + [['crack', 'Crack (TA lets go)', 'Crack', ' warn'], ['strain', 'Strain (chest pulled up)', 'Strain', ' warn'], ['mix', 'Smooth mix', 'Mix', '']].map(([g, lng, sht, w]) => '<button type="button" class="va-chip' + w + '" data-glide="' + g + '" data-noic><span class="gl-l">' + E(T(lng)) + '</span><span class="gl-s">' + E(T(sht)) + '</span></button>').join('') + '</div>' +
               '<div class="va-tug" id="vaTug"><span class="ta">' + E(T('TA · chest')) + '</span><span class="ct">' + E(T('CT · head')) + '</span></div>' +
               '<div class="va-gst" id="vaGst">' + E(T('Press a glide to hear a slide from low to high.')) + '</div>' +
+              '<div class="va-txt">' + HT('tacT') + '</div>' +
               '<div class="va-row"><button type="button" class="va-chip" data-info="ta" data-noic>TA</button><button type="button" class="va-chip" data-info="ct" data-noic>CT</button></div>' +
               '<div class="va-gh"><span>' + E(T('Practice through the break')) + '</span></div>' +
               '<ul class="va-tips">' + TIPS.map(t => '<li>' + E(T(t)) + '</li>').join('') + '</ul>' +
@@ -705,7 +752,7 @@
       '</div>';
       root = el.querySelector('.va'); Q = s => root.querySelector(s);
       svg = Q('.va-svg'); cv = Q('#vaSpec'); cx = cv.getContext ? cv.getContext('2d') : null;
-      svg.classList.toggle('nolbl', !labels);
+      svg.classList.toggle('nolbl', !labels); layoutView();
       stickTop(); setTimeout(stickTop, 400);
       root.addEventListener('input', onInput);
       root.addEventListener('click', onClick);
@@ -713,6 +760,30 @@
       if (sel) showCard(sel, true);
     }
 
+    /* when the drawing is stuck on top (one-column / phones), bring an element up to just below it instead of hiding it underneath */
+    function revealBelowStage(elm, always) {
+      try {
+        const stg = Q('.va-stage'); if (!elm || !stg || root.offsetWidth >= 560) return;
+        const below = stg.getBoundingClientRect().bottom + 6, r = elm.getBoundingClientRect();
+        if (always || r.top < below || r.top > innerHeight - 120) window.scrollBy({ top: r.top - below, behavior: 'smooth' });
+      } catch (e) { }
+    }
+    /* phones: bigger label text (leader lines re-measured from the real text width); labels off = zoom on the head */
+    function layoutView() {
+      if (!root || !svg) return;
+      const phone = root.offsetWidth < 560;
+      svg.classList.toggle('va-phone', phone);
+      svg.setAttribute('viewBox', phone && !labels ? '112 36 286 372' : '0 0 548 424');
+      if (!labels) return;
+      svg.querySelectorAll('[data-lb]').forEach(g => {
+        const tx = g.querySelector('text'), ln = g.querySelector('line'), left = +tx.getAttribute('data-x0') < 100;
+        if (!tx.hasAttribute('data-x0')) return;
+        if (!left) tx.setAttribute('x', phone ? 404 : 418);
+        let w = 0; try { w = tx.getComputedTextLength(); } catch (e) { w = 0; }
+        const x = +tx.getAttribute('x');
+        ln.setAttribute('x1', (left ? x + w + 4 : x - 6).toFixed(0));
+      });
+    }
     /* keep the sticky drawing just below a fixed app header (phones), not underneath it */
     function stickTop() {
       if (!root) return;
@@ -733,7 +804,7 @@
       const narrow = root.offsetWidth < 560;
       stg.style.top = (off + (narrow ? 0 : 6)) + 'px';
     }
-    const onResize = () => stickTop();
+    const onResize = () => { stickTop(); layoutView(); };
     window.addEventListener('resize', onResize);
     /* ---- drawing ---- */
     function drawTract() {
@@ -954,8 +1025,17 @@
       };
       tween = requestAnimationFrame(step);
     }
+    let helpOpen = null;
+    function showHelp(key) {
+      helpOpen = key; root.querySelectorAll('[data-help]').forEach(b => b.classList.toggle('on', b.dataset.help === key));
+      const box = Q('#vaCardBox'); if (!key) { box.innerHTML = ''; return; }
+      sel = null; drawTract();
+      const h = HELP[key][LANG === 'hg' ? 'hg' : 'en'];
+      box.innerHTML = '<div class="va-card"><button type="button" class="va-chip x" data-close data-noic>✕</button><h4>' + E(h[0]) + '</h4><ul>' + h[1].map(x => '<li>' + x + '</li>').join('') + '</ul></div>';
+      if (root.offsetWidth < 560) revealBelowStage(box); else try { box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { }
+    }
     function showCard(id, quiet) {
-      sel = id; const p = PART[id], box = Q('#vaCardBox');
+      sel = id; helpOpen = null; root.querySelectorAll('[data-help]').forEach(b => b.classList.remove('on')); const p = PART[id], box = Q('#vaCardBox');
       if (!p) { box.innerHTML = ''; drawTract(); root.querySelectorAll('.va-parts [data-info]').forEach(b => b.classList.remove('on')); return; }
       const ctl = CTRLS.find(c => c.k === p.ctrl);
       box.innerHTML = '<div class="va-card"><button type="button" class="va-chip x" data-close data-noic>✕</button>' +
@@ -965,7 +1045,7 @@
         (ctl ? '<p class="va-note">' + E(T('Slider:')) + ' ' + E(T(ctl.name)) + '</p>' : '') + '</div>';
       root.querySelectorAll('.va-parts [data-info]').forEach(b => b.classList.toggle('on', b.dataset.info === id));
       drawTract();
-      if (!quiet) try { const stg = Q('.va-stage'), stuck = getComputedStyle(stg).position === 'sticky' && root.querySelector('.va-top').offsetWidth < stg.offsetWidth * 1.5; box.style.scrollMarginTop = stuck ? (stg.offsetHeight + 8) + 'px' : '8px'; box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { }
+      if (!quiet) { if (root.offsetWidth < 560) revealBelowStage(box); else try { box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { } }
     }
 
     /* ---- events ---- */
@@ -977,13 +1057,13 @@
     function onClick(e) {
       const t = e.target.closest('button,[data-part]'); if (!t || !root.contains(t)) return;
       if (t.dataset.lang) { if (t.dataset.lang !== LANG) { LANG = t.dataset.lang; try { localStorage.setItem('rz_va_lang', LANG); } catch (x) { } stopGlide(); build(); } return; }
-      if (t.dataset.pane) { pane = t.dataset.pane; root.querySelectorAll('[data-pane]').forEach(b => b.classList.toggle('on', b === t)); root.querySelectorAll('.va-pane').forEach(p => p.classList.toggle('on', p.dataset.p === pane)); return; }
+      if (t.dataset.pane) { pane = t.dataset.pane; root.querySelectorAll('[data-pane]').forEach(b => b.classList.toggle('on', b === t)); root.querySelectorAll('.va-pane').forEach(p => p.classList.toggle('on', p.dataset.p === pane)); revealBelowStage(Q('.va-tabs'), true); return; }
       if (t.id === 'vaSing') { setSing(!singing); return; }
       if (t.id === 'vaVib') { st.vib = !st.vib; update(false); syncCtrls(); return; }
-      if (t.id === 'vaLbls') { labels = !labels; svg.classList.toggle('nolbl', !labels); t.classList.toggle('on', labels); return; }
+      if (t.id === 'vaLbls') { labels = !labels; svg.classList.toggle('nolbl', !labels); t.classList.toggle('on', labels); layoutView(); return; }
       if (t.id === 'vaGraph') { graph = !graph; root.classList.toggle('graph', graph); t.classList.toggle('on', graph); return; }
       if (t.id === 'vaReset') { goTo(Object.assign({}, DEF)); showCard(null); const tx = Q('#vaTexTxt'); if (tx) tx.textContent = T('Back to neutral.'); return; }
-      if (t.hasAttribute('data-close')) { showCard(null); return; }
+      if (t.hasAttribute('data-close')) { helpOpen = null; root.querySelectorAll('[data-help]').forEach(b => b.classList.remove('on')); showCard(null); return; }
       if (t.dataset.glide) { if (glideMode === t.dataset.glide) { stopGlide(); return; } glide(t.dataset.glide); return; }
       if (t.dataset.vow != null) { goTo(VOWELS[+t.dataset.vow].s, true); return; }
       if (t.dataset.tex != null) {
@@ -999,6 +1079,7 @@
         sel = c.part; drawTract();
         return;
       }
+      if (t.dataset.help) { showHelp(t.dataset.help === helpOpen ? null : t.dataset.help); return; }
       if (t.dataset.info) { showCard(t.dataset.info === sel && t.closest('.va-parts') ? null : t.dataset.info); return; }
       if (t.dataset.part) { showCard(t.dataset.part === sel ? null : t.dataset.part); }
     }
