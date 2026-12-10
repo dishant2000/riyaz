@@ -284,7 +284,7 @@
       { t:'4 · Rest Window', d:'Give 2–3 hours of quiet / silence before heavy singing.' },
       { t:'5 · Higher Songs Warmup', d:'Use before singing high-range songs in noon / afternoon / evening.', url:'https://youtu.be/z_EYyWesCKQ?si=tbItYjbhDMkt1g5p', lbl:'High-Range Warmup' },
       { t:'6 · Sing / Scream Pacing', d:'1–2 min singing/screaming → 5 min break + hydration + silence → repeat. Extend only if zero pain & complete comfort.' },
-      { t:'7 · Vocal Cooldowns', d:'Always wind down after heavy singing so cords reset smoothly.', url:'https://youtu.be/nS8OWDWD0MA?si=U2jh4giciGsuiReX', lbl:'Watch Cooldown' }
+      { t:'7 · Vocal Cooldowns', d:'Always wind down after heavy singing so cords reset smoothly.', url:'https://youtu.be/nS8OWDWD0MA?si=U2jh4giciGsuiReX', lbl:'Watch Cooldown', anat:['straw', 'liptrill'] }
     ]},
     { open:0, title:'Voice Diagnosis & Register Check', sub:'Check readiness before pushing', items:[
       { t:'Soft Hum Readiness Test', d:'Hum low to high (skipping a few notes) at the lowest volume possible. If it breaks or disappears at a spot, your voice is not prepared yet and needs rest.', anat:['hum'] },
@@ -305,7 +305,7 @@
       { t:'Belting', d:'Strong, healthy chest-mix projection.', url:'https://youtu.be/PVjiKRfKpPI?si=xih-bpQCRGtArmXz', lbl:'Watch Lesson', anat:['belt'] }
     ]},
     { open:0, title:'Distortion Methods (Low Effort)', sub:'4 methods + placement cues', items:[
-      { t:'Method 1 · Creek Warmup', d:'Creek warmup with gentle slides (best in the morning).', anat:['grit'] },
+      { t:'Method 1 · Creek Warmup', d:'Creek warmup with gentle slides (best in the morning).', anat:['fry', 'grit'] },
       { t:'Method 2 · Creek + Air', d:'Add air to creek — chase a low-volume gurgling sensation.' },
       { t:'Method 3 · Bridge Break', d:'Break the vocal bridge and lead smoothly into creek + air.' },
       { t:'Method 4 · Clean Break', d:'Break a clean note and lead into creek + air.' },

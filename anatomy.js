@@ -13,8 +13,8 @@
      lar 0 low → 1 high · vel 0 lowered (nasal) → 1 raised · tfb 0 back → 1 front · tht 0 low → 1 high
      jaw 0 closed → 1 open · lips 0 rounded → 1 spread · thick 0 thick/chest → 1 thin/head
      clos 0 breathy → 1 pressed · twang 0 → 1 · loud 0 → 1 */
-  const DEF = { lar: 0.45, vel: 1, tfb: 0.35, tht: 0.3, jaw: 0.55, lips: 0.45, thick: 0.35, clos: 0.55, twang: 0.1, loud: 0.6, pitch: 0, vib: true };
-  const KEYS = ['lar', 'vel', 'tfb', 'tht', 'jaw', 'lips', 'thick', 'clos', 'twang', 'loud', 'pitch'];
+  const DEF = { lar: 0.45, vel: 1, tfb: 0.35, tht: 0.3, jaw: 0.55, lips: 0.45, thick: 0.35, clos: 0.55, twang: 0.1, loud: 0.6, pitch: 0, vib: true, fry: 0 };
+  const KEYS = ['lar', 'vel', 'tfb', 'tht', 'jaw', 'lips', 'thick', 'clos', 'twang', 'loud', 'pitch', 'fry'];
 
   /* ---------- acoustics: controls → formants + source settings ---------- */
   function acoustics(s) {
@@ -62,7 +62,15 @@
     const vibLfo = ctx.createOscillator(); vibLfo.frequency.value = 5.3;
     const vibG = ctx.createGain(); vibG.gain.value = 0;
     vibLfo.connect(vibG); vibG.connect(osc.detune);
-    const srcG = ctx.createGain(); osc.connect(srcG);
+    const srcG = ctx.createGain();
+    /* vocal fry: slow, uneven pulses gate the buzz (amG = (1-fry) + fry*pulse) */
+    const amG = ctx.createGain(); amG.gain.value = 1; osc.connect(amG); amG.connect(srcG);
+    const fryLfo = ctx.createOscillator(); fryLfo.frequency.value = 42;
+    { const N = 24, re = new Float32Array(N + 1), im = new Float32Array(N + 1); for (let n = 1; n <= N; n++) re[n] = Math.pow(0.8, n); fryLfo.setPeriodicWave(ctx.createPeriodicWave(re, im)); }
+    const fryDepth = ctx.createGain(); fryDepth.gain.value = 0; fryLfo.connect(fryDepth); fryDepth.connect(amG.gain);
+    const jit1 = ctx.createOscillator(); jit1.type = 'sawtooth'; jit1.frequency.value = 6.7;
+    const jit2 = ctx.createOscillator(); jit2.type = 'triangle'; jit2.frequency.value = 2.3;
+    const jitG = ctx.createGain(); jitG.gain.value = 0; jit1.connect(jitG); jit2.connect(jitG); jitG.connect(fryLfo.frequency);
     const len = Math.floor(ctx.sampleRate * 2), nb = ctx.createBuffer(1, len, ctx.sampleRate), nd = nb.getChannelData(0);
     for (let i = 0; i < len; i++) nd[i] = Math.random() * 2 - 1;
     const noise = ctx.createBufferSource(); noise.buffer = nb; noise.loop = true;
@@ -106,11 +114,13 @@
       st(nasG.gain, a.nasal * 0.4);
       st(notch.gain, -11 * a.nasal);
       st(twP.gain, 5 * s.twang);
+      const fr = clamp(s.fry || 0, 0, 1);
+      st(amG.gain, 1 - fr); st(fryDepth.gain, fr); st(jitG.gain, 14 * fr);
       /* makeup: keeps loudness roughly even across settings (tuned offline) */
       const mkv = clamp(1.5 / levelEst(a, hzOf(s.pitch), s.twang) * Math.pow(0.86 / a.tilt, 0.8), 0.5, 40) * (0.55 + 0.6 * s.loud) * (1 - 0.3 * s.thick);   /* thin folds (head voice) are lighter, not louder */
-      st(mk.gain, mkv);
+      st(mk.gain, mkv * (1 + 1.9 * clamp(s.fry || 0, 0, 1)));   /* pulses carry less energy: lift them back */
     }
-    function start() { if (started) return; started = true; const t = ctx.currentTime; osc.start(t); noise.start(t); vibLfo.start(t); }
+    function start() { if (started) return; started = true; const t = ctx.currentTime; osc.start(t); noise.start(t); vibLfo.start(t); fryLfo.start(t); jit1.start(t); jit2.start(t); }
     function gate(v, att) {
       start();
       const t = ctx.currentTime; on = v;
@@ -120,7 +130,7 @@
     }
     function dispose() {
       gate(false);
-      setTimeout(() => { try { osc.stop(); noise.stop(); vibLfo.stop(); } catch (e) { } try { out.disconnect(); } catch (e) { } }, 500);
+      setTimeout(() => { try { osc.stop(); noise.stop(); vibLfo.stop(); fryLfo.stop(); jit1.stop(); jit2.stop(); } catch (e) { } try { out.disconnect(); } catch (e) { } }, 500);
     }
     return { set, gate, dispose, analyser: an, out, isOn: () => on };
   }
@@ -341,6 +351,16 @@
         what: 'Halki si siskee thyroid cartilage ko aage jhukaati hai (CT on), tantu patle hote hain, aur unke theek upar ka twanger sankara hota hai. Closure saaf rehta hai, bina dhakke ke.',
         why: 'Upar ke sur jude hue aur chamakdaar rehte hain, kam mehnat mein. Na hawa waala falsetto, na chillana.' } },
 
+    { id: 'fry', grp: 'ex', lbl: 'Vocal fry', s: { fry: 1, pitch: -7, thick: 0, clos: 0.62, loud: 0.22, lar: 0.4, tfb: 0.3, tht: 0.3, jaw: 0.4, lips: 0.45, twang: 0, vib: false }, parts: ['folds', 'ta', 'lungs'],
+      from: 'LEARN → VOCAL · distortion methods (creek warmup)',
+      what: 'The lowest register. TA is relaxed, so the folds are short, thick and slack, and very little air flows. They stay closed most of the time and pop open in slow, uneven pulses, so you hear separate clicks or a rattle instead of a smooth tone.',
+      why: 'Gentle fry relaxes the folds and is the usual starting point for grit (the "creek" warmup in Distortion methods). A tiny, quiet fry before a note can also help an easy, clean start.',
+      watch: 'Keep it quiet with almost no air. Pushing fry loud, or talking in fry all day, tires the voice. The synth fakes the pulses with a slow, uneven flutter; a real fry is even lower.',
+      hg: { lbl: 'Vocal fry', from: 'LEARN → VOCAL · distortion methods (creek warmup)',
+        what: 'Sabse neeche ka register. TA dheela, to tantu chhote, mote aur dheele, aur hawa bahut kam. Wo zyada-tar band rehte hain aur dheeme, ulte-seedhe jhatkon mein khulte hain, isliye smooth tone ki jagah alag-alag "tik-tik" ya khadkhadahat sunaai deti hai.',
+        why: 'Halka fry tantu ko relax karta hai aur grit ki aam shuruaat hai (Distortion methods ka "creek" warmup). Sur se pehle zara sa, dheema fry aasan aur saaf shuruaat mein bhi madad karta hai.',
+        watch: 'Dheema rakho, lagbhag bina hawa ke. Fry ko zor se dhakelna, ya din bhar fry mein baat karna, awaaz thakata hai. Synth pulses ko dheeme, ulte-seedhe flutter se naqal karta hai; asli fry aur bhi neeche hota hai.' } },
+
     /* ===== styles (LEARN → GENRES and general advice) ===== */
     { id: 'classical', grp: 'style', lbl: 'Indian classical', s: { lar: 0.38, vel: 1, tfb: 0.3, tht: 0.12, jaw: 0.72, lips: 0.48, thick: 0.3, clos: 0.6, twang: 0.25, loud: 0.6, vib: false }, parts: ['folds', 'velum', 'jaw'],
       from: 'LEARN → GENRES · Hindustani, Carnatic',
@@ -468,10 +488,10 @@
     'Tap a texture: the parts jump to that setting and it sings. Watch which sliders move.': 'Koi rang tap karo: hisse us setting pe chale jaate hain aur gaana shuru. Dekho kaunse sliders hile.',
     'Back to neutral.': 'Wapas neutral pe.',
     'Practice': 'Practice', 'EXERCISES · FROM YOUR RIYAZ': 'EXERCISES · TUMHARE RIYAZ SE', 'SINGING STYLES': 'GAANE KE STYLE',
-    'Tap one: the drawing moves into that setting and sings. Below you see what happens inside, why it helps, and which sliders moved.': 'Ek tap karo: drawing us setting par jaati hai aur gaati hai. Neeche dikhega andar kya hota hai, kyun kaam aata hai, aur kaunse slider hile.',
+    'Tap one: the drawing moves into that setting. Press ▶ START to hear it. Below you see what happens inside, why it helps, and which sliders moved.': 'Ek tap karo: drawing us setting par jaati hai. Sunne ke liye ▶ SHURU dabao. Neeche dikhega andar kya hota hai, kyun kaam aata hai, aur kaunse slider hile.',
     'What happens inside': 'Andar kya hota hai', 'Why it helps': 'Kyun kaam aata hai', 'Careful': 'Dhyan do', 'What moved (vs neutral)': 'Kya hila (neutral ke muqable)', 'In the app:': 'App mein:',
     'Vibrato off': 'Vibrato band', 'Vibrato on': 'Vibrato on', 'Pitch higher': 'Sur upar', 'Pitch lower': 'Sur neeche', 'Pitch slides low → high': 'Sur neeche → upar slide', 'Show': 'Dikhao',
-    'slightly toward {x}': 'thoda {x} ki taraf', 'Step 2: open to "aa", palate up': 'Step 2: "aa" par khulo, taalu upar',
+    'slightly toward {x}': 'thoda {x} ki taraf', 'Lungs': 'Phephde', '▶ START': '▶ SHURU', 'Vocal fry: slow, uneven pulses': 'Vocal fry: dheeme, ulte-seedhe pulses', 'Tap ▶ START to hear it. Tap another item any time.': '▶ SHURU dabao aur suno. Kabhi bhi doosra item tap kar sakte ho.', 'Step 2: open to "aa", palate up': 'Step 2: "aa" par khulo, taalu upar',
     'Tap ✗ then ✓ and listen to the difference. "Which part?" shows the part in the drawing.': 'Pehle ✗ phir ✓ tap karo aur farak suno. "Kaunsa hissa?" drawing mein wo hissa dikhata hai.',
     'Which part?': 'Kaunsa hissa?', 'what is this?': 'ye kya hai?',
     'Tap a name (or any part of the drawing) to learn what it is and what it does to your sound.': 'Kisi naam pe (ya drawing ke kisi hisse pe) tap karo, jaano wo kya hai aur awaaz pe kya karta hai.',
@@ -647,6 +667,15 @@
 @keyframes va-flow{to{stroke-dashoffset:-24}}
 .va-svg [data-part]{cursor:pointer}
 .va-svg .va-sel{filter:drop-shadow(0 0 4px var(--hot))}
+.va-lungs .lobe{fill:color-mix(in srgb,#c2706f 50%,var(--paper));stroke:color-mix(in srgb,var(--ink) 35%,transparent);stroke-width:1;transform-box:fill-box;transform-origin:50% 0}
+.va-lungs .br{fill:none;stroke:color-mix(in srgb,#5a7fb5 80%,var(--paper));stroke-width:2.2;stroke-linecap:round}
+.va-lungs .air{fill:none;stroke:color-mix(in srgb,#5a7fb5 75%,transparent);stroke-width:1.6;stroke-dasharray:3 4}
+.va.sing .va-lungs .air{animation:va-flow .8s linear infinite}
+.va.sing .va-lungs .lobe{animation:va-breathe 3.4s ease-in-out infinite alternate}
+@keyframes va-flow{to{stroke-dashoffset:-14}}
+@keyframes va-breathe{to{transform:scale(.9)}}
+.va-svg .va-sel.va-lungs .lobe{stroke:var(--hot);stroke-width:2.4}
+.va-svg .va-sel.va-lungs .air{stroke:var(--hot)}
 .va-svg .va-sel.va-tis,.va-svg .va-sel.va-cart,.va-svg .va-sel.va-nasal,.va-svg .va-sel.va-mus{stroke:var(--hot);stroke-width:2.4}
 .va-svg .va-lbl text{font:600 13px system-ui,sans-serif;fill:var(--ink)}
 .va-svg .va-lbl line{stroke:color-mix(in srgb,var(--ink) 35%,transparent);stroke-width:.8}
@@ -725,6 +754,8 @@
 .va-prac:empty{display:none}
 .va-prac{border-radius:10px;border:1px solid var(--hot);background:color-mix(in srgb,var(--hot) 6%,var(--paper));padding:10px 12px;font-size:12.5px;line-height:1.5;display:flex;flex-direction:column;gap:7px}
 .va .va-prac h4{margin:0;font-size:14px}
+.va-prhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.va .va-prgo{flex:none;padding:7px 14px;font-size:12px}
 .va-prac p{margin:0}
 .va-prac p b{color:var(--hot);font-weight:750;margin-right:4px}
 .va-prac p.va-warn b{color:#c2453f}
@@ -761,9 +792,9 @@
 @media (max-width:780px) and (max-height:700px){.va .va-svg{max-height:26vh}.va .va-mini canvas{height:44px}}
 `;
   function injectCss() {
-    const old = document.getElementById('va-css'); if (old && old.dataset.v === '13') return;
+    const old = document.getElementById('va-css'); if (old && old.dataset.v === '15') return;
     if (old) old.remove();
-    const st = document.createElement('style'); st.id = 'va-css'; st.dataset.v = '13'; st.textContent = CSS; document.head.appendChild(st);
+    const st = document.createElement('style'); st.id = 'va-css'; st.dataset.v = '15'; st.textContent = CSS; document.head.appendChild(st);
   }
 
   /* ---------- static SVG skeleton ---------- */
@@ -774,7 +805,7 @@
       ['nasal', 'Nasal cavity', 418, 104], ['hard', 'Hard palate', 418, 136], ['velum', 'Soft palate', 418, 166],
       ['tongue', 'Tongue', 418, 198], ['pharynx', 'Pharynx', 418, 230], ['epi', 'Epiglottis', 418, 262],
       ['aes', 'Twanger', 418, 292], ['folds', 'Vocal folds', 418, 320], ['larynx', 'Larynx', 418, 350], ['trachea', 'Trachea', 418, 396],
-      ['lips', 'Lips', 6, 186], ['jaw', 'Jaw', 6, 256], ['ta', 'TA muscle', 6, 312], ['ct', 'CT muscle', 6, 346]
+      ['lips', 'Lips', 6, 186], ['jaw', 'Jaw', 6, 256], ['ta', 'TA muscle', 6, 312], ['ct', 'CT muscle', 6, 346], ['lungs', 'Lungs', 6, 388]
     ];
     const X = v => v + OX;
     return '<svg class="va-svg" viewBox="0 0 548 424" role="img" aria-label="Side view of the head and throat">' +
@@ -808,6 +839,7 @@
         '<line class="va-fold" id="vaFold" data-part="folds"/>' +
         '<ellipse cx="' + X(204) + '" cy="276" rx="12" ry="3.5" class="va-cart" opacity=".8"/>' +
       '</g>' +
+      '<g class="va-lungs" data-part="lungs"><path class="air" d="M150,344 C150,322 208,326 228,364 S250,410 257,420"/><path class="lobe" d="M144,360 C132,358 122,372 122,390 C122,400 132,404 142,398 C146,390 146,372 144,360 Z"/><path class="lobe" d="M156,360 C168,358 178,372 178,390 C178,400 168,404 158,398 C154,390 154,372 156,360 Z"/><path class="br" d="M150,344 L150,356 L144,362 M150,356 L156,362"/></g>' +
       '<path class="va-tis" id="vaTongue" data-part="tongue"/>' +
       '<path class="va-air" id="vaAir"/>' +
       '<path class="va-air n" id="vaAirN"/>' +
@@ -823,7 +855,7 @@
     const ly = g.ly;
     return {
       nasal: [200, 140], hard: [180, 168], velum: g.velMid, tongue: [g.peak[0] + 4, g.peak[1] + 10], pharynx: [g.root[0] + (248 - g.root[0]) / 2, 236],
-      epi: [236, 266 + ly], aes: [232, 304 + ly], folds: [g.Bf[0] - 2, 316 + ly], larynx: [237, 326 + ly], trachea: [236, 396],
+      epi: [236, 266 + ly], aes: [232, 304 + ly], folds: [g.Bf[0] - 2, 316 + ly], larynx: [237, 326 + ly], trachea: [236, 396], lungs: [80, 378],
       lips: g.R([104, 196]).map((v, i) => i ? v - 4 : v), jaw: g.R([118, 246]),
       ta: [(g.Ff[0] + g.Bf[0]) / 2 - 4, (g.Ff[1] + g.Bf[1]) / 2 + 3 + ly], ct: [198, 345 + ly]
     };
@@ -873,7 +905,7 @@
             '</div>' +
             /* PRACTICE: exercises + styles mapped onto the anatomy */
             '<div class="va-pane' + (pane === 'practice' ? ' on' : '') + '" data-p="practice">' +
-              '<div class="va-note">' + E(T('Tap one: the drawing moves into that setting and sings. Below you see what happens inside, why it helps, and which sliders moved.')) + '</div>' +
+              '<div class="va-note">' + E(T('Tap one: the drawing moves into that setting. Press ▶ START to hear it. Below you see what happens inside, why it helps, and which sliders moved.')) + '</div>' +
               '<div class="va-gh"><span>' + E(T('EXERCISES · FROM YOUR RIYAZ')) + '</span></div>' +
               '<div class="va-row">' + PRACTICE.filter(x => x.grp === 'ex').map(x => '<button type="button" class="va-chip" data-prac="' + x.id + '" data-noic>' + E(PR(x, 'lbl')) + '</button>').join('') + '</div>' +
               '<div class="va-gh"><span>' + E(T('SINGING STYLES')) + '</span></div>' +
@@ -1126,6 +1158,7 @@
       const vc = v ? ensureVoice() : voice; if (v && !vc) return;
       singing = v; root.classList.toggle('sing', v);
       Q('#vaSing').textContent = T(v ? '■ STOP' : '▶ SING');
+      { const pg = Q('#vaPrGo'); if (pg) pg.textContent = T(v ? '■ STOP' : '▶ START'); }
       if (vc) { if (v) vc.set(st, true); vc.gate(v); }
       if (!v) stopGlide();
     }
@@ -1195,9 +1228,10 @@
         CTRLS.forEach(c => { const d = full[c.k] - DEF[c.k], end = T(d < 0 ? c.lo : c.hi); if (Math.abs(d) >= 0.15) moved.push('<b>' + E(T(c.name)) + '</b> → ' + E(Math.abs(d) >= 0.35 ? end : T('slightly toward {x}').replace('{x}', end))); });
         if (full.pitch !== DEF.pitch) moved.push(E(T(full.pitch > DEF.pitch ? 'Pitch higher' : 'Pitch lower')));
         if (full.vib !== DEF.vib) moved.push(E(T(full.vib ? 'Vibrato on' : 'Vibrato off')));
+        if (full.fry) moved.unshift('<b>' + E(T('Vocal fry: slow, uneven pulses')) + '</b>');
         if (x.s2) moved.push(E(T('Step 2: open to "aa", palate up')));
       }
-      return '<h4>' + E(PR(x, 'lbl')) + '</h4>' +
+      return '<div class="va-prhead"><h4>' + E(PR(x, 'lbl')) + '</h4><button type="button" class="va-sing va-prgo" id="vaPrGo" data-noic>' + E(T(singing ? '■ STOP' : '▶ START')) + '</button></div>' +
         '<p><b>' + E(T('What happens inside')) + '</b> ' + E(PR(x, 'what')) + '</p>' +
         '<p><b>' + E(T('Why it helps')) + '</b> ' + E(PR(x, 'why')) + '</p>' +
         (PR(x, 'watch') ? '<p class="va-warn"><b>' + E(T('Careful')) + '</b> ' + E(PR(x, 'watch')) + '</p>' : '') +
@@ -1205,20 +1239,26 @@
         '<div class="va-row">' + x.parts.map(id => PART[id] ? '<button type="button" class="va-chip" data-info="' + id + '" data-noic>' + E(T('Show')) + ': ' + E(PT(PART[id], 'name')) + '</button>' : '').join('') + '</div>' +
         '<p class="va-note">' + E(T('In the app:')) + ' ' + E(PR(x, 'from')) + '</p>';
     }
+    function pracPose(x) { return x.glide ? Object.assign({}, DEF, { pitch: -3, thick: 0, vib: false }) : Object.assign({}, DEF, x.s); }
     function practice(id, quiet) {
       const x = PRAC[id]; if (!x) return;
       clearTimeout(pracT); pracId = id;
+      setSing(false); stopGlide();
       if (pane !== 'practice') { pane = 'practice'; root.querySelectorAll('[data-pane]').forEach(b => b.classList.toggle('on', b.dataset.pane === pane)); root.querySelectorAll('.va-pane').forEach(p => p.classList.toggle('on', p.dataset.p === pane)); }
       root.querySelectorAll('[data-prac]').forEach(b => b.classList.toggle('on', b.dataset.prac === id));
       const box = Q('#vaPrTxt'); if (box) box.innerHTML = pracHtml(x);
       helpOpen = null; root.querySelectorAll('[data-help]').forEach(b => b.classList.remove('on')); const cb = Q('#vaCardBox'); if (cb) cb.innerHTML = '';
-      if (x.glide) glide(x.glide);
-      else {
-        goTo(Object.assign({}, DEF, x.s), true);
-        if (x.s2) pracT = setTimeout(() => { if (alive && pracId === id && !glideMode) goTo(x.s2, true); }, 1700);
-      }
+      goTo(pracPose(x), false);              /* only the drawing moves; sound waits for ▶ START */
       sel = x.parts[0]; drawTract();
       if (!quiet && root.offsetWidth < 560 && box) revealBelowStage(box);
+    }
+    function practiceGo() {
+      const x = PRAC[pracId]; if (!x) return;
+      clearTimeout(pracT);
+      if (singing || glideMode) { setSing(false); stopGlide(); return; }
+      if (x.glide) { glide(x.glide); return; }
+      goTo(pracPose(x), true);
+      if (x.s2) pracT = setTimeout(() => { if (alive && pracId === x.id && singing && !glideMode) goTo(x.s2, true); }, 1700);
     }
     let helpOpen = null;
     function showHelp(key) {
@@ -1261,6 +1301,7 @@
       if (t.hasAttribute('data-close')) { helpOpen = null; root.querySelectorAll('[data-help]').forEach(b => b.classList.remove('on')); showCard(null); return; }
       if (t.dataset.glide) { if (glideMode === t.dataset.glide) { stopGlide(); return; } glide(t.dataset.glide); return; }
       if (t.dataset.vow != null) { goTo(VOWELS[+t.dataset.vow].s, true); return; }
+      if (t.id === 'vaPrGo') { practiceGo(); return; }
       if (t.dataset.prac) { practice(t.dataset.prac); return; }
       if (t.dataset.tex != null) {
         const x = TEXTURES[+t.dataset.tex]; goTo(Object.assign({}, DEF, x.s), true);
