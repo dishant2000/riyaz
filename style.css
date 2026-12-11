@@ -4322,3 +4322,21 @@ html[data-min] .stychip,html[data-min] .tcard{background:var(--bg)!important;bor
 html[data-min] .stats div,html[data-min] .hero .stats div{background:var(--bg)!important;border:1px solid var(--line)!important;color:var(--ink)!important}
 html[data-min] .kicker,html[data-min] .lrn-era{background:transparent!important;color:var(--mut)!important;border:1px solid var(--line)!important}
 html[data-min] .lrn-vact .lrn-yt,html[data-min] .lrn-demo{background:transparent!important;border:1px solid var(--line)!important;color:var(--ink)!important}
+/* MINIMAL: sidebar buttons never flood with colour on hover (beats soft's .on:hover fill) */
+html[data-min][data-style] nav#tabs button.on,html[data-min][data-style] nav#tabs button.on:hover,html[data-min][data-style] nav#tabs button.on:focus-visible{background:var(--hot2)!important;color:var(--hot)!important;border-color:var(--hot)!important}
+html[data-min][data-style] nav#tabs button.on *,html[data-min][data-style] nav#tabs button.on:hover *{color:var(--hot)!important}
+html[data-min]:not([data-style="_"]):not([data-style="studio"]) nav#tabs button:not(.on):hover,html[data-min]:not([data-style="_"]):not([data-style="studio"]) nav#tabs button:not(.on):focus-visible{background:color-mix(in srgb,var(--ink) 5%,transparent)!important;color:var(--ink)!important;border-color:var(--mut)!important}
+/* MINIMAL typography + hairlines: every border is a 1px warm line, weights calm, tracking tight */
+html[data-min] *{border-width:1px!important}
+html[data-min] *:not(.on):not([aria-selected="true"]):not(input[type=range]){border-color:var(--line)}
+html[data-min] body{font-weight:400;letter-spacing:0}
+html[data-min] *{letter-spacing:.01em!important}
+html[data-min] h1,html[data-min] h2,html[data-min] h3,html[data-min] h4,html[data-min] .page-title{font-weight:600!important;letter-spacing:.02em!important}
+html[data-min] b,html[data-min] strong,html[data-min] summary b,html[data-min] label,html[data-min] .btn,html[data-min] .chip,html[data-min] nav#tabs button,html[data-min] th{font-weight:600!important}
+html[data-min] .hero h1,html[data-min] .hero h2,html[data-min] .stats b,html[data-min] .stats div>*:first-child{font-weight:500!important}
+html[data-min] .kicker,html[data-min] .lrn-era,html[data-min] .tag,html[data-min] small,html[data-min] .mut,html[data-min] .fld,html[data-min] .lbl{font-weight:500!important}
+html[data-min] .btn.big,html[data-min] .btn.hot{letter-spacing:.06em!important}
+html[data-min] .logo,html[data-min] .logo span{letter-spacing:.04em!important}
+/* MINIMAL: stage-page header buttons (TIMER / LOG / SEE IT INSIDE) are outlines too */
+html[data-min] .hero.head .btn:not(.hot),html[data-min] .hero .btn:not(.hot){background:transparent!important;border:1px solid var(--line)!important;color:var(--ink)!important}
+html[data-min] .hero.head .btn:not(.hot):hover,html[data-min] .hero .btn:not(.hot):hover{background:color-mix(in srgb,var(--ink) 5%,transparent)!important;border-color:var(--mut)!important}
