@@ -4273,3 +4273,52 @@ html body .logo span.logo-word{font-family:'Teko',system-ui,sans-serif;font-weig
 .lrn-jump::-webkit-scrollbar{display:none}
 .lrn-jump .chip{flex:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .lrn-jump .chip svg{width:14px;height:14px}
+/* ================= MINIMAL style (data-min, built on SOFT): less, but better =================
+   flat surfaces, hairline borders, no shadows/gradients/glow, more breathing room,
+   greyscale UI with ONE accent used only for active state, links, highlights and selection */
+html[data-min] body{background:var(--bg)!important;background-image:none!important}
+html[data-min] *,html[data-min] *::before,html[data-min] *::after{box-shadow:none!important;text-shadow:none!important}
+html[data-min] *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-min] ::selection{background:color-mix(in srgb,var(--hot) 28%,transparent);color:inherit}
+html[data-min] a{color:var(--hot)}
+html[data-min] :focus-visible{outline:2px solid var(--hot)!important;outline-offset:2px}
+html[data-min] h1,html[data-min] h2,html[data-min] h3,html[data-min] .page-title{font-weight:650;letter-spacing:.02em}
+html[data-min] .mut,html[data-min] small{color:var(--mut)}
+/* surfaces */
+html[data-min] .box,html[data-min] section.box{background:var(--paper)!important;border:1px solid var(--line)!important;border-radius:12px!important;padding:22px!important;margin-bottom:18px}
+html[data-min] section.box.hero,html[data-min] .hero{background:var(--paper)!important;background-image:none!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+html[data-min] .hero *{color:inherit}
+html[data-min] .hero .mut,html[data-min] .hero small,html[data-min] .hero .kicker,html[data-min] .hero .tag{color:var(--mut)!important;background:transparent!important;border-color:var(--line)!important}
+html[data-min] .dock,html[data-min] #dock{background:var(--bg)!important;background-image:none!important;border-bottom:1px solid var(--line)!important}
+html[data-min] nav#tabs{background:var(--bg)!important;background-image:none!important;border-right:1px solid var(--line)!important}
+html[data-min] fieldset,html[data-min] .tcard,html[data-min] .tk-mini,html[data-min] .runbar{border:1px solid var(--line)!important;background:var(--paper)!important;background-image:none!important}
+/* controls: greyscale, flat */
+html[data-min] .btn,html[data-min] .chip,html[data-min] nav#tabs button,html[data-min] .tag{background:transparent!important;background-image:none!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:8px!important;font-weight:600}
+html[data-min] .btn:hover,html[data-min] .chip:hover,html[data-min] nav#tabs button:hover{border-color:var(--mut)!important;background:color-mix(in srgb,var(--ink) 4%,transparent)!important}
+html[data-min] .btn.hot,html[data-min] .hero .btn.hot,html[data-min] .btn.big{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
+html[data-min] .btn.hot *,html[data-min] .hero .btn.hot *{color:var(--bg)!important}
+html[data-min] .btn.on,html[data-min] .chip.on,html[data-min] nav#tabs button.on,html[data-min] [aria-selected="true"]{background:var(--hot2)!important;color:var(--hot)!important;border-color:var(--hot)!important}
+html[data-min] .btn.on *,html[data-min] .chip.on *,html[data-min] nav#tabs button.on *{color:var(--hot)!important}
+html[data-min] input,html[data-min] select,html[data-min] textarea{background:var(--bg)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:8px!important}
+html[data-min] input[type=range]{accent-color:var(--hot);background:transparent!important;border:0!important}
+html[data-min] #toast,html[data-min] #midiPill{background:var(--ink)!important;color:var(--bg)!important;border:0!important}
+/* LEARN + ANATOMY pieces that use their own pills */
+html[data-min] .anat-m{border-radius:10px}
+html[data-min] .anat-m.on{background:var(--hot2);border-color:var(--hot);color:var(--hot)}
+html[data-min] .anat-m.on span{color:var(--hot)}
+html[data-min] .va-chip.on,html[data-min] .va-tabs button.on,html[data-min] .br-chip.on,html[data-min] .br-tabs button.on,html[data-min] .br-lang button.on,html[data-min] .va-lang button.on{background:var(--hot2)!important;color:var(--hot)!important;border-color:var(--hot)!important}
+html[data-min] .va-sing,html[data-min] .br-go{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
+html[data-min] .va.sing .va-sing,html[data-min] .br.run .br-go{background:transparent!important;color:var(--ink)!important}
+html[data-min] .lrn-more,html[data-min] details.lrn-voc-fold{border-style:solid!important;border-color:var(--line)!important}
+html[data-min] .lrn-vrow,html[data-min] .va-card,html[data-min] .va-prac,html[data-min] .br-card,html[data-min] .br-pane,html[data-min] .br-stage,html[data-min] .va-stage{border-color:var(--line)!important}
+html[data-min] .va-prac,html[data-min] .br-card{background:var(--bg)!important;border-left:2px solid var(--hot)!important}
+/* theme picker preview cards */
+html[data-min] .stychip.on,html[data-min] .tcard.on{border-color:var(--hot)!important}
+/* MINIMAL refinements: no filled pills, quiet stat tiles and tags */
+html[data-min] .lrn-tab.on,html[data-min] .stychip.on,html[data-min] .tcard.on,html[data-min] .seg .on,html[data-min] .tabs .on{background:var(--hot2)!important;color:var(--hot)!important;border:1px solid var(--hot)!important}
+html[data-min] .lrn-tab.on *,html[data-min] .stychip.on *{color:var(--hot)!important}
+html[data-min] .lrn-tab{background:transparent!important;border:1px solid var(--line)!important;color:var(--ink)!important}
+html[data-min] .stychip,html[data-min] .tcard{background:var(--bg)!important;border:1px solid var(--line)!important;color:var(--ink)!important}
+html[data-min] .stats div,html[data-min] .hero .stats div{background:var(--bg)!important;border:1px solid var(--line)!important;color:var(--ink)!important}
+html[data-min] .kicker,html[data-min] .lrn-era{background:transparent!important;color:var(--mut)!important;border:1px solid var(--line)!important}
+html[data-min] .lrn-vact .lrn-yt,html[data-min] .lrn-demo{background:transparent!important;border:1px solid var(--line)!important;color:var(--ink)!important}

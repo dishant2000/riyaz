@@ -89,6 +89,7 @@ const STYLES = [
   { id: 'terminal', name: 'TERMINAL', desc: 'Retro monospace on black with a glow.', dark: 'dark' },
   { id: 'paper', name: 'PAPER', desc: 'Warm serif notebook feel.', dark: 'light' },
   { id: 'studio', name: 'STUDIO \u00B7 RACK', desc: 'Classic recording-studio hardware: faceplates, screws, LED meters, lit push-buttons (compressor / limiter look).', dark: 'dark' },
+  { id: 'minimal', name: 'MINIMAL', desc: 'Less, but better: warm greys, lots of space, flat surfaces, one quiet accent (pair it with SEPIA).', dark: 'both' },
   { id: 'vice', name: 'GTA 6 \u00B7 VICE', desc: 'Night-city dark with a violet-pink-orange gradient, pill buttons, heavy tight headings (PortWatch VI look).', dark: 'dark' }
 ];
 /* shared colour palettes: id, name, hue, accent, accent2, blue, dark-by-default */
@@ -102,7 +103,8 @@ const PALS = [
   ['midnight', 'MIDNIGHT', 225, '#7aa2ff', '#ffd166', '#8fd8ff', 1], ['violet', 'AURORA', 255, '#7a8cff', '#ff8ad8', '#5ee0ff', 1],
   ['lavender', 'LAVENDER', 265, '#9a78ee', '#ffe08a', '#6a5bd0'], ['night', 'NIGHT', 35, '#ff7fa1', '#e8c24a', '#8fa2ff', 1],
   ['amber', 'AMBER VU', 38, '#ffb02e', '#ff7a1a', '#7ad1ff', 1], ['teal', 'NEVE TEAL', 175, '#2ee6c8', '#9bf0a8', '#6fb8ff', 1], ['led', 'LED RED', 5, '#ff4b3a', '#ffb02e', '#7ad1ff', 1],
-  ['gta', 'VICE CITY', 330, '#ff2e7e', '#ff8a3d', '#7a5cff', 1], ['graphite', 'GRAPHITE', 220, '#8791a8', '#d5d9e3', '#3a4252', 0, 1]
+  ['gta', 'VICE CITY', 330, '#ff2e7e', '#ff8a3d', '#7a5cff', 1], ['graphite', 'GRAPHITE', 220, '#8791a8', '#d5d9e3', '#3a4252', 0, 1],
+  ['sepia', 'SEPIA', 28, '#8B5E3C', '#d9c3a8', '#8B5E3C']
 ];
 /* hand-tuned originals, kept where they exist: LEG[style][palette] = css theme id */
 const LEG = {
@@ -111,7 +113,8 @@ const LEG = {
   soft: { sky: 'soft-cloud', peach: 'soft-peach', mint: 'soft-mint', lavender: 'soft-lilac', midnight: 'soft-ink' },
   terminal: { green: 'terminal', gold: 'terminal-amber', ocean: 'terminal-cyan' },
   paper: { cream: 'paper' },
-  vice: {}
+  vice: {},
+  minimal: {}
 };
 const LEG_DARK = { night: 1, forest: 1, midnight: 1, 'soft-ink': 1 };
 const palOf = id => PALS.find(p => p[0] === id) || PALS[0];
@@ -150,6 +153,12 @@ function themeVars(style, pal, mode) {
     const gta = pal === 'gta';
     Object.assign(v, { '--bg': gta ? '#0b0c12' : hsl(h, 28, 6.5), '--paper': gta ? '#12131c' : hsl(h, 24, 10), '--ink': gta ? '#eceef3' : hsl(h, 20, 93), '--on': gta ? '#0b0c12' : hsl(h, 28, 6.5), '--on-hot': '#fff', '--mut': gta ? '#9297a7' : hsl(h, 10, 62), '--line': gta ? '#262838' : hsl(h, 20, 20), '--soft': gta ? '#161722' : hsl(h, 22, 12), '--grid': 'rgba(255,255,255,.03)', '--grad': 'linear-gradient(90deg,' + blue + ' 0%,' + hot + ' 55%,' + hot2 + ' 100%)' });
     if (mono) { v['--hot'] = '#e8ecf5'; v['--on-hot'] = '#111'; v['--blue'] = '#9aa3b8'; v['--hot2'] = '#cfd6e6'; v['--grad'] = 'linear-gradient(90deg,#9aa3b8,#e8ecf5)'; }
+  } else if (style === 'minimal') {
+    /* MINIMAL: fixed warm neutrals (no pure #fff / #000), only the accent comes from the colour; SEPIA is the native pair */
+    const sep = pal === 'sepia', acc = sep ? (dk ? '#C49A6C' : '#8B5E3C') : hot, sys = 'system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+    if (dk) Object.assign(v, { '--bg': '#141210', '--paper': '#1E1B18', '--ink': '#E8E2D8', '--on': '#141210', '--mut': '#8A8279', '--line': '#2E2A26', '--soft': 'transparent', '--grid': 'transparent' });
+    else Object.assign(v, { '--bg': '#F5F1EA', '--paper': '#EDE7DC', '--ink': '#2B2724', '--on': '#F5F1EA', '--mut': '#8A8279', '--line': '#D6CEC1', '--soft': 'transparent', '--grid': 'transparent' });
+    Object.assign(v, { '--hot': acc, '--heat': acc, '--blue': acc, '--hot2': 'color-mix(in srgb,' + acc + ' 16%,' + v['--paper'] + ')', '--head': sys, '--body': sys });
   } else if (style === 'soft') {
     if (dk) Object.assign(v, { '--bg': hsl(h, mono ? 5 : 22, 7), '--paper': hsl(h, mono ? 5 : 20, 12), '--ink': hsl(h, mono ? 5 : 40, 93), '--on': hsl(h, 22, 7), '--on-hot': hsl(h, 22, 7), '--hot2': hsl(h, 30, 22), '--blue': hot, '--mut': hsl(h, 12, 66), '--soft': 'rgba(0,0,0,.35)', '--line': 'rgba(255,255,255,.14)', '--grid': 'rgba(255,255,255,.03)' });
     else Object.assign(v, { '--bg': hsl(h, mono ? 6 : 50, 94), '--paper': '#fff', '--ink': ink(16, 38), '--on': '#fff', '--hot2': hsl(h, mono ? 6 : 85, 91), '--blue': blue, '--mut': hsl(h, 14, 40) });
@@ -187,7 +196,8 @@ function applyTheme(t) {
   const r = document.documentElement, q = parseTheme(t);
   _tv.forEach(k => r.style.removeProperty(k)); _tv = [];
   if (t.indexOf('~') > 0) { const v = themeVars(q.style, q.pal, q.mode); readableOnHot(v); for (const k in v) { r.style.setProperty(k, v[k]); _tv.push(k); } }
-  r.setAttribute('data-theme', t); r.setAttribute('data-style', q.style);
+  r.setAttribute('data-theme', t); r.setAttribute('data-style', q.style === 'minimal' ? 'soft' : q.style);
+  if (q.style === 'minimal') r.setAttribute('data-min', ''); else r.removeAttribute('data-min');
   if (t.indexOf('~') < 0) { const hv = getComputedStyle(r).getPropertyValue('--hot').trim(); if (hv) { const v = { '--hot': hv }; readableOnHot(v); delete v['--hot']; for (const k in v) { r.style.setProperty(k, v[k]); _tv.push(k); } } }
   if (q.style === 'studio' && !document.getElementById('studio-font')) { const l = document.createElement('link'); l.id = 'studio-font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Share+Tech+Mono&display=swap'; document.head.appendChild(l); }
   if (q.style === 'vice' && !document.getElementById('vice-font')) { const l = document.createElement('link'); l.id = 'vice-font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;0,900;1,800;1,900&family=Inter+Tight:wght@600;800;900&family=Inter:wght@400;500;600;700&display=swap'; document.head.appendChild(l); }
@@ -200,7 +210,8 @@ function applyTheme(t) {
 }
 /* two-level theme choice: STYLE, COLOUR, LIGHT/DARK. Used by dock, settings and the themes page. */
 function setTheme(style, pal, mode) {
-  const c = S.cfg; style = style || parseTheme(c.theme).style; pal = pal || parseTheme(c.theme).pal;
+  const c = S.cfg, cur = parseTheme(c.theme); if (style === 'minimal' && cur.style !== 'minimal' && (!pal || pal === cur.pal)) pal = 'sepia';
+  style = style || cur.style; pal = pal || cur.pal;
   if (!palsFor(style).some(p => p[0] === pal)) pal = 'cream';
   if (!(mode === 'light' || mode === 'dark')) mode = 'auto';
   c.mode = mode; const id = resolveTheme(style, pal, mode);
