@@ -4340,3 +4340,10 @@ html[data-min] .logo,html[data-min] .logo span{letter-spacing:.04em!important}
 /* MINIMAL: stage-page header buttons (TIMER / LOG / SEE IT INSIDE) are outlines too */
 html[data-min] .hero.head .btn:not(.hot),html[data-min] .hero .btn:not(.hot){background:transparent!important;border:1px solid var(--line)!important;color:var(--ink)!important}
 html[data-min] .hero.head .btn:not(.hot):hover,html[data-min] .hero .btn:not(.hot):hover{background:color-mix(in srgb,var(--ink) 5%,transparent)!important;border-color:var(--mut)!important}
+/* text boxes: room inside inputs, dropdown text never runs into the arrow (all styles) */
+select{padding-right:30px!important;text-overflow:ellipsis}
+html[data-min] input:not([type=range]):not([type=checkbox]):not([type=radio]),html[data-min] select,html[data-min] textarea{padding:9px 12px!important;min-height:40px;line-height:1.35}
+html[data-min] select{padding-right:32px!important}
+html[data-min] textarea{padding:12px 14px!important;line-height:1.5}
+html[data-min] .stats div{padding:12px 14px!important}
+html[data-min]{background:var(--bg)}

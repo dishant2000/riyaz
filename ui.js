@@ -136,7 +136,7 @@ const themeStyle = id => parseTheme(id).style;
 const THEMES = [].concat.apply([], Object.keys(LEG).map(s => Object.values(LEG[s]).map(id => [id, s])));
 function hsl(h, s, l, a) { return 'hsl(' + Math.round(h) + ' ' + Math.round(s) + '% ' + Math.round(l) + '%' + (a != null ? ' / ' + a : '') + ')'; }
 function themeVars(style, pal, mode) {
-  const p = palOf(pal), h = p[2], mono = p[7], hot = p[3], hot2 = p[4], blue = p[5], dk = mode === 'dark', sat = mono ? 6 : 1;
+  let p = palOf(pal), h = p[2], mono = p[7], hot = p[3], hot2 = p[4], blue = p[5], dk = mode === 'dark', sat = mono ? 6 : 1;
   const v = { '--hot': hot, '--hot2': hot2, '--blue': blue, '--heat': hot };
   const ink = (l, s) => hsl(h, mono ? 8 : s, l);
   if (style === 'glass') {
@@ -155,11 +155,15 @@ function themeVars(style, pal, mode) {
     if (mono) { v['--hot'] = '#e8ecf5'; v['--on-hot'] = '#111'; v['--blue'] = '#9aa3b8'; v['--hot2'] = '#cfd6e6'; v['--grad'] = 'linear-gradient(90deg,#9aa3b8,#e8ecf5)'; }
   } else if (style === 'minimal') {
     /* MINIMAL: fixed warm neutrals (no pure #fff / #000), only the accent comes from the colour; SEPIA is the native pair */
-    const sep = pal === 'sepia', acc = sep ? (dk ? '#C49A6C' : '#8B5E3C') : hot, sys = 'system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
-    if (dk) Object.assign(v, { '--bg': '#141210', '--paper': '#1E1B18', '--ink': '#E8E2D8', '--on': '#141210', '--mut': '#8A8279', '--line': '#2E2A26', '--soft': 'transparent', '--grid': 'transparent' });
+    const sep = pal === 'sepia', acc = sep ? (dk ? '#C49A6C' : '#8B5E3C') : mono ? (dk ? '#B9BFCB' : '#454C5A') : hot, sys = 'system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+    if (mono) {   /* GRAPHITE: cool, neutral greys instead of warm paper */
+      if (dk) Object.assign(v, { '--bg': '#121214', '--paper': '#1B1B1E', '--ink': '#E6E6E9', '--on': '#121214', '--mut': '#8A8A91', '--line': '#2C2C31', '--soft': 'transparent', '--grid': 'transparent' });
+      else Object.assign(v, { '--bg': '#F3F3F1', '--paper': '#EAEAE7', '--ink': '#232327', '--on': '#F3F3F1', '--mut': '#7F7F86', '--line': '#D3D3CF', '--soft': 'transparent', '--grid': 'transparent' });
+    } else if (dk) Object.assign(v, { '--bg': '#141210', '--paper': '#1E1B18', '--ink': '#E8E2D8', '--on': '#141210', '--mut': '#8A8279', '--line': '#2E2A26', '--soft': 'transparent', '--grid': 'transparent' });
     else Object.assign(v, { '--bg': '#F5F1EA', '--paper': '#EDE7DC', '--ink': '#2B2724', '--on': '#F5F1EA', '--mut': '#8A8279', '--line': '#D6CEC1', '--soft': 'transparent', '--grid': 'transparent' });
     Object.assign(v, { '--hot': acc, '--heat': acc, '--blue': acc, '--hot2': 'color-mix(in srgb,' + acc + ' 16%,' + v['--paper'] + ')', '--head': sys, '--body': sys });
   } else if (style === 'soft') {
+    if (mono) { v['--hot'] = v['--heat'] = dk ? '#A9B0BC' : '#3F4552'; hot = v['--hot']; }
     if (dk) Object.assign(v, { '--bg': hsl(h, mono ? 5 : 22, 7), '--paper': hsl(h, mono ? 5 : 20, 12), '--ink': hsl(h, mono ? 5 : 40, 93), '--on': hsl(h, 22, 7), '--on-hot': hsl(h, 22, 7), '--hot2': hsl(h, 30, 22), '--blue': hot, '--mut': hsl(h, 12, 66), '--soft': 'rgba(0,0,0,.35)', '--line': 'rgba(255,255,255,.14)', '--grid': 'rgba(255,255,255,.03)' });
     else Object.assign(v, { '--bg': hsl(h, mono ? 6 : 50, 94), '--paper': '#fff', '--ink': ink(16, 38), '--on': '#fff', '--hot2': hsl(h, mono ? 6 : 85, 91), '--blue': blue, '--mut': hsl(h, 14, 40) });
   } else if (style === 'paper') {
@@ -196,6 +200,7 @@ function applyTheme(t) {
   const r = document.documentElement, q = parseTheme(t);
   _tv.forEach(k => r.style.removeProperty(k)); _tv = [];
   if (t.indexOf('~') > 0) { const v = themeVars(q.style, q.pal, q.mode); readableOnHot(v); for (const k in v) { r.style.setProperty(k, v[k]); _tv.push(k); } }
+  r.style.removeProperty('background');   /* pre-paint colour from index.html: the theme's --bg takes over now */
   r.setAttribute('data-theme', t); r.setAttribute('data-style', q.style === 'minimal' ? 'soft' : q.style);
   if (q.style === 'minimal') r.setAttribute('data-min', ''); else r.removeAttribute('data-min');
   if (t.indexOf('~') < 0) { const hv = getComputedStyle(r).getPropertyValue('--hot').trim(); if (hv) { const v = { '--hot': hv }; readableOnHot(v); delete v['--hot']; for (const k in v) { r.style.setProperty(k, v[k]); _tv.push(k); } } }
