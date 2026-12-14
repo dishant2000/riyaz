@@ -380,6 +380,36 @@ TOOLS.ear = box => {
       u.onend = u.onerror = end; try { ss.cancel(); } catch (e) { /* ignore */ } ss.speak(u);
     } catch (x) { done(); }
   };
+  const IV_SPEAK = { 1: 'minor second', 2: 'major second', 3: 'minor third', 4: 'major third', 5: 'perfect fourth', 6: 'tritone', 7: 'perfect fifth', 8: 'minor sixth', 9: 'major sixth', 10: 'minor seventh', 11: 'major seventh', 12: 'octave' };
+  const pkSayInt = (q, done) => {
+    const mode = (E.pocket && E.pocket.ians) || 'name';
+    if (mode === 'off') { done(); return; }
+    try {
+      const ss = window.speechSynthesis; if (!ss) { done(); return; }
+      const voices = ss.getVoices() || [], lang = v => (v.lang || '').replace('_', '-');
+      const want = (E.pocket && E.pocket.voice) || '';
+      let text, v;
+      if (mode === 'sargam') {
+        v = voices.find(x => x.name === want) || voices.find(x => /^hi/i.test(lang(x))) || voices.find(x => /^en-IN/i.test(lang(x))) || voices.find(x => /^en/i.test(lang(x))) || null;
+        const hi = !!(v && /^hi/i.test(lang(v)));
+        const HI = ['सा', 'रे', 'रे', 'गा', 'गा', 'मा', 'मा', 'पा', 'धा', 'धा', 'नी', 'नी'];
+        const LA = ['Saa', 'Ray', 'Ray', 'Gaa', 'Gaa', 'Maa', 'Maa', 'Paa', 'Dhaa', 'Dhaa', 'Nee', 'Nee'];
+        const top = q.s % 12, w = SW[top];
+        const pre = w && w.k === 'komal' ? (hi ? 'कोमल ' : 'komal ') : w && w.k === 'tivra' ? (hi ? 'तीव्र ' : 'teevra ') : '';
+        const tgt = q.s === 12 ? (hi ? 'तार सा' : 'taar Saa') : pre + (hi ? HI[top] : LA[top]);
+        text = (hi ? 'सा से ' : 'Saa to ') + tgt;
+      } else {
+        v = voices.find(x => x.name === want && /^en/i.test(lang(x))) || voices.find(x => /^en-IN/i.test(lang(x))) || voices.find(x => /^en/i.test(lang(x))) || null;
+        text = IV_SPEAK[q.s] + (E.pocket.idirSay && q.dir !== 'both' ? (q.dir === 'down' ? ', down' : ', up') : '');
+      }
+      const u = new SpeechSynthesisUtterance(text);
+      if (v) { u.voice = v; u.lang = lang(v) || 'en-IN'; } else u.lang = 'en-IN';
+      u.rate = 0.82; u.volume = 0.85; u.pitch = 0.95;
+      let fin = false; const end = () => { if (fin) return; fin = true; clearTimeout(tm); done(); };
+      const tm = setTimeout(end, 5000);
+      u.onend = u.onerror = end; try { ss.cancel(); } catch (e) { /* ignore */ } ss.speak(u);
+    } catch (x) { done(); }
+  };
   const pkSay = (s, done) => {
     if (E.pocket && E.pocket.ans === 'off') { done(); return; }
     if (E.pocket && E.pocket.ans === 'num' && window.VoiceClips) {
@@ -409,14 +439,16 @@ TOOLS.ear = box => {
     const s = $('#p-st', box); if (s) s.textContent = 'Stopped';
   }
   function bodyPocket() {
-    E.pocket = Object.assign({ type: 'note', ans: 'num', gap: 5 }, E.pocket || {});
-    const isPhr = E.pocket.type === 'phrase', isNum = E.pocket.ans === 'num', isOff = E.pocket.ans === 'off';
-    const sumTxt = () => (E.pocket.gap || 5) + 's · ' + (isOff ? 'Silent' : isNum ? 'Numbers' : 'Swaras') + (E.pocket.type === 'phrase' ? ' · ' + E.len + ' notes · ' + E.ms + 'ms' : '');
+    E.pocket = Object.assign({ type: 'note', ans: 'num', gap: 5, ians: 'name' }, E.pocket || {});
+    const isPhr = E.pocket.type === 'phrase', isInt = E.pocket.type === 'int', isNum = !isInt && E.pocket.ans === 'num', isOff = isInt ? E.pocket.ians === 'off' : E.pocket.ans === 'off';
+    const ilvName = () => { const i = ILEVELS.findIndex(l => l[1].length === E.iset.length && l[1].every(x => E.iset.indexOf(x) >= 0)); return i < 0 ? 'Custom' : ILEVELS[i][0]; };
+    const sumTxt = () => (E.pocket.gap || 5) + 's · ' + (isInt ? ({ name: 'Names', sargam: 'Sa se…', off: 'Silent' }[E.pocket.ians] || 'Names') + ' · ' + ilvName() : (isOff ? 'Silent' : isNum ? 'Numbers' : 'Swaras') + (E.pocket.type === 'phrase' ? ' · ' + E.len + ' notes · ' + E.ms + 'ms' : ''));
     const updSum = () => { const s = $('#pk-sum', body); if (s) s.textContent = sumTxt(); };
     body.innerHTML = '<div class="pkx">' +
       '<div class="lrn-tabs" id="pk-type" role="tablist" style="border-bottom:0;padding-bottom:0">' +
-        '<button type="button" class="lrn-tab' + (!isPhr ? ' on' : '') + '" data-pktype="note" data-noic>' + ic('ear') + '<span>SINGLE NOTE</span></button>' +
+        '<button type="button" class="lrn-tab' + (!isPhr && !isInt ? ' on' : '') + '" data-pktype="note" data-noic>' + ic('ear') + '<span>SINGLE NOTE</span></button>' +
         '<button type="button" class="lrn-tab' + (isPhr ? ' on' : '') + '" data-pktype="phrase" data-noic>' + ic('list') + '<span>PHRASE</span></button>' +
+        '<button type="button" class="lrn-tab' + (isInt ? ' on' : '') + '" data-pktype="int" data-noic>' + ic('glide') + '<span>INTERVAL</span></button>' +
       '</div>' +
       '<div class="row"><button class="btn hot big" id="p-go" data-noic>' + ic('play') + '<span>START POCKET</span></button><button class="btn" id="p-pause" hidden data-noic>' + ic('pause') + '<span>PAUSE</span></button><button class="btn" id="p-rep" data-noic>' + ic('sync') + '<span>REPEAT</span></button></div>' +
       '<div class="pk-st" id="p-st">Ready</div>' +
@@ -424,10 +456,17 @@ TOOLS.ear = box => {
         '<div class="al-groups" style="margin-top:8px">' +
           '<fieldset><legend>1 · VOICE &amp; TIMING</legend><div class="ctl">' +
             '<label>WAIT BEFORE VOICE (SECONDS)<input type="number" id="p-gap" min="1" max="60" step="1" value="' + (E.pocket.gap || 5) + '"></label>' +
-            octSelHtml('pk-oct') +
-            '<label>ANSWER AS<select id="p-anstype"><option value="swar"' + (!isNum && !isOff ? ' selected' : '') + '>Swaras (Sa, Re, komal Re...)</option><option value="num"' + (isNum ? ' selected' : '') + '>Numbers (1, 2, flat 2...)</option><option value="off"' + (isOff ? ' selected' : '') + '>Off (Silent · text only)</option></select></label>' +
+            (isInt ? '<label>ANSWER AS<select id="p-ians"><option value="name"' + (E.pocket.ians === 'name' ? ' selected' : '') + '>Interval name (major third…)</option><option value="sargam"' + (E.pocket.ians === 'sargam' ? ' selected' : '') + '>From Sa (Sa se Ga…)</option><option value="off"' + (E.pocket.ians === 'off' ? ' selected' : '') + '>Off (screen only)</option></select></label>' : '') +
+            (isInt ? '' : octSelHtml('pk-oct')) +
+            (isInt ? '' : '<label>ANSWER AS<select id="p-anstype"><option value="swar"' + (!isNum && !isOff ? ' selected' : '') + '>Swaras (Sa, Re, komal Re...)</option><option value="num"' + (isNum ? ' selected' : '') + '>Numbers (1, 2, flat 2...)</option><option value="off"' + (isOff ? ' selected' : '') + '>Off (Silent · text only)</option></select></label>') +
             (isOff ? '' : '<label>VOICE<select id="p-voice"></select></label>') +
           '</div></fieldset>' +
+          (isInt ? '<fieldset><legend>2 · INTERVAL SETTINGS</legend><div class="ctl">' +
+            '<label>LEVEL<select id="pk-ilv">' + ILEVELS.map((l, i) => '<option value="' + i + '"' + (ilvName() === l[0] ? ' selected' : '') + '>' + l[0] + '</option>').join('') + (ilvName() === 'Custom' ? '<option selected value="-1">Custom (set in INTERVALS tab)</option>' : '') + '</select></label>' +
+            '<label>DIRECTION<select id="pk-idir">' + IDIRS.map(d => '<option value="' + d[0] + '"' + (E.idir === d[0] ? ' selected' : '') + '>' + d[1] + '</option>').join('') + '</select></label>' +
+            '<label>START NOTE<select id="pk-iroot"><option value="rand"' + (E.iroot === 'rand' ? ' selected' : '') + '>Any note</option><option value="sa"' + (E.iroot === 'sa' ? ' selected' : '') + '>Always from Sa</option></select></label>' +
+            '<label class="chkl"><input type="checkbox" id="pk-idsay" ' + (E.pocket.idirSay ? 'checked' : '') + '><span>SAY UP / DOWN<small>Voice adds the direction after the name.</small></span></label>' +
+          '</div></fieldset>' : '') +
           (isPhr ? '<fieldset><legend>2 · PHRASE SETTINGS</legend><div class="ctl">' +
             '<label>LENGTH<select id="pk-len">' + [2, 3, 4, 5, 6].map(n => '<option value="' + n + '"' + (E.len === n ? ' selected' : '') + '>' + n + ' notes</option>').join('') + '</select></label>' +
             '<label class="tempo"><span class="tl2">SPEED <b id="pk-msv">' + E.ms + '</b> ms/note</span><input type="range" id="pk-ms" min="150" max="1200" step="10" value="' + E.ms + '"></label>' +
@@ -442,8 +481,17 @@ TOOLS.ear = box => {
     };
     const gapEl = $('#p-gap', body);
     gapEl.onchange = gapEl.oninput = e => { const v = Math.max(1, Math.min(60, Math.round(+e.target.value) || 5)); E.pocket.gap = v; save(); updSum(); };
-    $('#p-anstype', body).onchange = e => { E.pocket.ans = e.target.value; save(); bodyPocket(); const po = $('#pk-opts', body); if (po) po.open = true; };
-    $('#pk-oct', body).onchange = e => { E.octMode = e.target.value; E.octave = E.octMode !== '1'; save(); };
+    const reopen = () => { bodyPocket(); const po = $('#pk-opts', body); if (po) po.open = true; };
+    if (isInt) {
+      $('#p-ians', body).onchange = e => { E.pocket.ians = e.target.value; save(); reopen(); };
+      $('#pk-ilv', body).onchange = e => { const i = +e.target.value; if (i < 0) return; E.iset = ILEVELS[i][1].slice(); save(); updSum(); };
+      $('#pk-idir', body).onchange = e => { E.idir = e.target.value; save(); };
+      $('#pk-iroot', body).onchange = e => { E.iroot = e.target.value; save(); };
+      $('#pk-idsay', body).onchange = e => { E.pocket.idirSay = e.target.checked; save(); };
+    } else {
+      $('#p-anstype', body).onchange = e => { E.pocket.ans = e.target.value; save(); reopen(); };
+      $('#pk-oct', body).onchange = e => { E.octMode = e.target.value; E.octave = E.octMode !== '1'; save(); };
+    }
     if (isPhr) {
       $('#pk-len', body).onchange = e => { E.len = +e.target.value; save(); updSum(); };
       $('#pk-sa', body).onchange = e => { E.startSa = e.target.checked; save(); };
@@ -451,7 +499,7 @@ TOOLS.ear = box => {
     }
     const fillVoices = () => {
       const sel = $('#p-voice', body); if (!sel) return;
-      if (E.pocket.ans === 'num' && window.VoiceClips) { sel.classList.add('vcSel'); VoiceClips.bind(sel); }
+      if (!isInt && E.pocket.ans === 'num' && window.VoiceClips) { sel.classList.add('vcSel'); VoiceClips.bind(sel); }
       else {
         sel.classList.remove('vcSel');
         const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
@@ -463,9 +511,10 @@ TOOLS.ear = box => {
     fillVoices();
     if (!isNum && !isOff && window.speechSynthesis && speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = fillVoices;
     $('#p-rep', body).onclick = () => {
-      if (!pkLast) { toast('Pehle ek note ya phrase chalao'); return; }
+      if (!pkLast) { toast('Pehle START dabao'); return; }
       ac(); plStop();
-      if (pkLast.type === 'phrase') plPlay(pkLast.phr.map((s, i) => ({ semi: s + (pkLast.offs[i] || 0), beat: i, dur: 1, amp: 0.22 })), 60000 / Math.max(150, +E.ms || 700), {});
+      if (pkLast.type === 'int') ivPlay(pkLast.notes, pkLast.dir);
+      else if (pkLast.type === 'phrase') plPlay(pkLast.phr.map((s, i) => ({ semi: s + (pkLast.offs[i] || 0), beat: i, dur: 1, amp: 0.22 })), 60000 / Math.max(150, +E.ms || 700), {});
       else refTone(pkLast.s + (pkLast.oct || 0), 2.2);
     };
     let pkStepFn = null;
@@ -508,7 +557,21 @@ TOOLS.ear = box => {
       };
       const step = first => {
         if (!pk || !pk.run || pk.paused) return; const set = E.set;
-        if (E.pocket.type === 'phrase') {
+        if (E.pocket.type === 'int') {
+          let s, g = 0;
+          do { s = rnd(E.iset); } while (E.iset.length > 1 && s === pk.last && g++ < 30);
+          const dir = E.idir === 'mix' ? rnd(['up', 'down', 'both']) : E.idir;
+          let root = null;
+          if (E.iroot !== 'sa') { const lo = -7, hi = Math.min(7, 12 - s); root = lo + Math.floor(Math.random() * (hi - lo + 1)); }
+          const q = { s, dir, notes: ivNotes(s, dir, root) };
+          pk.last = s; pkLast = { type: 'int', notes: q.notes, dir };
+          ivPlay(q.notes, dir);
+          const lead = dir === 'both' ? '≡ Kaunsa interval?' : dir === 'down' ? '▼ Kaunsa interval?' : '▲ Kaunsa interval?';
+          at(() => waitGap(lead, E.pocket.gap || 5, () => {
+            say(IV[s].n + ' · ' + IV[s].name + ' · ' + IV[s].sa);
+            pkSayInt(q, () => at(() => { ivPlay(q.notes, dir); at(() => step(false), 2600); }, 400));
+          }), 2300);
+        } else if (E.pocket.type === 'phrase') {
           const pool = octPool(), len = Math.max(2, +E.len || 3), ms = Math.max(150, +E.ms || 700);
           const phr = [], offs = [];
           for (let i = 0; i < len; i++) {
@@ -545,6 +608,6 @@ TOOLS.ear = box => {
     drawStats();
   }
 
-  drawTop(); setMode(E.mode in { find: 1, phrase: 1, resolve: 1, sing: 1, pocket: 1 } ? E.mode : 'find');
+  drawTop(); setMode(E.mode in { find: 1, int: 1, phrase: 1, resolve: 1, sing: 1, pocket: 1 } ? E.mode : 'find');
   return () => { alive = false; timers.forEach(clearTimeout); plStop(); pkStop(); if (meterClean) meterClean(); };
 };
