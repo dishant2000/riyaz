@@ -2,7 +2,8 @@
 /* ============ 5 · EAR TRAINING ============ */
 TOOLS.ear = box => {
   const E = S.ear;
-  const st = { cur: null, oct: 0, locked: false, last: -1, streak: 0, phrase: [], phraseOff: [], ans: [], done: false, tgt: null, rs: null };
+  E.iset = E.iset || [5, 7, 12]; E.idir = E.idir || 'up'; E.iroot = E.iroot || 'rand'; E.istats = E.istats || {}; E.ibest = E.ibest || 0;
+  const st = { iv: null, ilast: -1, istreak: 0, cur: null, oct: 0, locked: false, last: -1, streak: 0, phrase: [], phraseOff: [], ans: [], done: false, tgt: null, rs: null };
   if (!E.octMode) { E.octMode = E.octave ? '3' : '1'; }
   const OCT_OPTS = [
     ['1', '1 Octave (Middle)'],
@@ -15,9 +16,9 @@ TOOLS.ear = box => {
   let alive = true, meterClean = null; const timers = [];
   const later = (fn, ms) => { timers.push(setTimeout(() => { if (alive) fn(); }, ms)); };
   const LEVELS = [['1 · STABLE (Sa Ga Pa)', [0, 4, 7]], ['2 · + RE MA', [0, 2, 4, 5, 7]], ['3 · ALL 7', [0, 2, 4, 5, 7, 9, 11]], ['4 · ALL 12', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]]];
-  const MIC = { find: 'ear', phrase: 'list', resolve: 'check', sing: 'mic', pocket: 'timer' };
-  const MODES = [['find', 'FIND'], ['phrase', 'PHRASE'], ['resolve', 'RESOLVE'], ['sing', 'SING'], ['pocket', 'POCKET']];
-  const MODE_HELP = { find: 'Ek note bajega. Feel karo aur sahi sur chuno.', phrase: 'Chhota phrase sunke sahi order me sur chuno.', resolve: 'Tension wala sur sunke batao wo kahan resolve hoga.', sing: 'Target sur bina suney gao, phir mic se check karo.', pocket: 'Phone jeb me rakho. Note bajega, thodi der baad awaaz batayegi.' };
+  const MIC = { find: 'ear', int: 'glide', phrase: 'list', resolve: 'check', sing: 'mic', pocket: 'timer' };
+  const MODES = [['find', 'FIND'], ['int', 'INTERVALS'], ['phrase', 'PHRASE'], ['resolve', 'RESOLVE'], ['sing', 'SING'], ['pocket', 'POCKET']];
+  const MODE_HELP = { find: 'Ek note bajega. Feel karo aur sahi sur chuno.', int: 'Do sur bajenge. Unke beech ki doori (interval) ka rang feel karo aur naam chuno. FIND har sur ko Sa se sunta hai; INTERVALS kisi bhi sur se.', phrase: 'Chhota phrase sunke sahi order me sur chuno.', resolve: 'Tension wala sur sunke batao wo kahan resolve hoga.', sing: 'Target sur bina suney gao, phir mic se check karo.', pocket: 'Phone jeb me rakho. Note bajega, thodi der baad awaaz batayegi.' };
   const GROUPS = [['STABLE', ['stable', 'restful']], ['PULLING', ['pull']], ['KOMAL / TIVRA', ['komal', 'tivra']]];
   const saLbl = () => (typeof midiName === 'function' ? midiName(S.cfg.sa) + ' · ' + Math.round(midiHz(S.cfg.sa)) + 'Hz' : 'Sa');
   box.innerHTML = '<div class="lrn-tabs" id="e-modes" role="tablist"></div><p class="mut e-help" id="e-help"></p>' +
@@ -45,14 +46,18 @@ TOOLS.ear = box => {
     $('#e-set', box).innerHTML = SW.map(w => '<button class="chip ' + (E.set.indexOf(w.s) >= 0 ? 'sel' : 'off') + '" data-s="' + w.s + '">' + w.n + '</button>').join('');
   }
   /* every mode keeps its own stats: FIND = per-swara recognition, PHRASE = per-swara listening in order, RESOLVE = blind rounds, SING = voice accuracy; POCKET has none */
-  const MODE_NAME = { find: 'FIND', phrase: 'PHRASE', resolve: 'RESOLVE', sing: 'SING' };
+  const MODE_NAME = { find: 'FIND', int: 'INTERVALS', phrase: 'PHRASE', resolve: 'RESOLVE', sing: 'SING' };
   function drawStats() {
     E.singBy = E.singBy || {}; E.pstats = E.pstats || {}; E.phr = E.phr || { n: 0, p: 0 }; E.res = E.res || { n: 0, by: {} }; E.findBest = E.findBest || 0;
     const bar = (n, x, extra) => { const p = x.t ? Math.round(x.c / x.t * 100) : 0; return '<div class="sbar"><b>' + n + '</b><div class="tr"><i style="width:' + p + '%"></i></div><span>' + x.c + '/' + x.t + ' · ' + (x.t ? p + '%' : '--') + (extra || '') + '</span></div>'; };
     const tg = t => '<span class="tag">' + t + '</span>', rst = '<button class="btn sm" id="e-reset">RESET ' + (MODE_NAME[E.mode] || '') + ' STATS</button>';
     const sdo = box.querySelector('details.e-stats'); if (sdo) sdo.hidden = E.mode === 'pocket';
     let rows = '';
-    if (E.mode === 'sing') {
+    if (E.mode === 'int') {
+      const t = Object.keys(E.istats).reduce((a, k) => ({ c: a.c + E.istats[k].c, t: a.t + E.istats[k].t }), { c: 0, t: 0 });
+      rows = E.iset.slice().sort((a, b) => a - b).map(s => bar(IV[s].n, E.istats[s] || { c: 0, t: 0 })).join('');
+      rows += '<div class="row">' + tg('CORRECT ' + t.c + '/' + t.t + (t.t ? ' · ' + Math.round(t.c / t.t * 100) + '%' : '')) + tg('STREAK ' + st.istreak) + tg('BEST ' + (E.ibest || 0)) + rst + '</div>';
+    } else if (E.mode === 'sing') {
       rows = sorted().map(s => { const x = E.singBy[s] || { c: 0, t: 0, d: 0 }; return bar(SW[s].n, x, x.t ? ' · avg ' + Math.round(x.d / x.t) + '¢' : ''); }).join('');
       const tot = E.sing.t ? Math.round(E.sing.c / E.sing.t * 100) : 0, ad = Object.keys(E.singBy).reduce((a, k) => a + (E.singBy[k].d || 0), 0), at = Object.keys(E.singBy).reduce((a, k) => a + (E.singBy[k].t || 0), 0);
       rows += '<div class="row">' + tg('SUNG ' + E.sing.c + '/' + E.sing.t + (E.sing.t ? ' · ' + tot + '%' : '')) + (at ? tg('AVG OFF ' + Math.round(ad / at) + '¢') : '') + tg('BEST STREAK ' + (E.sing.best || 0)) + rst + '</div>';
@@ -68,14 +73,14 @@ TOOLS.ear = box => {
       rows += '<div class="row">' + tg('CORRECT ' + t.c + '/' + t.t + (t.t ? ' · ' + Math.round(t.c / t.t * 100) + '%' : '')) + tg('STREAK ' + st.streak) + tg('BEST ' + E.findBest) + rst + '</div>';
     }
     $('#e-stats', box).innerHTML = rows;
-    const sd = box.querySelector('details.e-stats > summary'); if (sd) sd.firstChild.nodeValue = { sing: 'SING ACCURACY & STATS', phrase: 'LISTENING STATS', resolve: 'RESOLVE PRACTICE', find: 'FIND ACCURACY & STATS' }[E.mode] || 'STATS';
+    const sd = box.querySelector('details.e-stats > summary'); if (sd) sd.firstChild.nodeValue = { sing: 'SING ACCURACY & STATS', int: 'INTERVAL STATS', phrase: 'LISTENING STATS', resolve: 'RESOLVE PRACTICE', find: 'FIND ACCURACY & STATS' }[E.mode] || 'STATS';
   }
   function setMode(m, keepOpen) {
     E.mode = m; save(); plStop(); pkStop();
     if (meterClean) { meterClean(); meterClean = null; }
     st.cur = null; st.locked = false; st.phrase = []; st.ans = []; st.done = false;
-    drawTop(); const nd = $('#e-det', box); if (nd) { if (!keepOpen) nd.open = false; const sm = nd.querySelector('summary span'); if (sm) sm.textContent = m === 'pocket' ? 'NOTES TO PLAY' : 'NOTES'; }
-    ({ find: bodyFind, phrase: bodyPhrase, resolve: bodyResolve, sing: bodySing, pocket: bodyPocket }[m])(); drawStats();
+    drawTop(); const nd = $('#e-det', box); if (nd) { nd.hidden = m === 'int'; if (!keepOpen) nd.open = false; const sm = nd.querySelector('summary span'); if (sm) sm.textContent = m === 'pocket' ? 'NOTES TO PLAY' : 'NOTES'; }
+    ({ find: bodyFind, int: bodyInt, phrase: bodyPhrase, resolve: bodyResolve, sing: bodySing, pocket: bodyPocket }[m])(); drawStats();
     const sdo = box.querySelector('details.e-stats'); if (sdo && m === 'sing') sdo.open = true;
   }
   $('#e-modes', box).onclick = e => { const b = e.target.closest('[data-mode]'); if (b) setMode(b.dataset.mode); };
@@ -89,7 +94,7 @@ TOOLS.ear = box => {
     else if (E.mode === 'sing') { if (st.tgt != null && E.set.indexOf(st.tgt) < 0) st.tgt = null; }
   };
   $('#e-stats', box).onclick = e => { if (e.target.id !== 'e-reset') return; const m = E.mode; uiAsk('Reset ' + (MODE_NAME[m] || '') + ' stats?', { ok: 'RESET', danger: 1 }).then(y => { if (!y) return;
-    if (m === 'find') { E.stats = {}; E.findBest = 0; st.streak = 0; } else if (m === 'phrase') { E.pstats = {}; E.phr = { n: 0, p: 0 }; E.hist = []; } else if (m === 'resolve') E.res = { n: 0, by: {} }; else if (m === 'sing') { E.singBy = {}; E.sing = { c: 0, t: 0 }; }
+    if (m === 'find') { E.stats = {}; E.findBest = 0; st.streak = 0; } else if (m === 'int') { E.istats = {}; E.ibest = 0; st.istreak = 0; } else if (m === 'phrase') { E.pstats = {}; E.phr = { n: 0, p: 0 }; E.hist = []; } else if (m === 'resolve') E.res = { n: 0, by: {} }; else if (m === 'sing') { E.singBy = {}; E.sing = { c: 0, t: 0 }; }
     save(); drawStats(); }); };
 
   /* ---- FIND THE SUR ---- */
@@ -119,6 +124,106 @@ TOOLS.ear = box => {
       st.streak = 0; fb.className = 'fb bad';
       fb.innerHTML = '✘ ' + SW[a].n + ' nahi, ' + sw.n + ' tha<small>' + esc(sw.feel) + (TEND[st.cur] ? ' · ' + TEND[st.cur].txt : '') + '<br>Pehle sahi note, phir tumhara jawab sunao...</small>';
       plPlay([{ semi: st.cur + st.oct, beat: 0, dur: 1, amp: 0.22 }, { semi: a + st.oct, beat: 1.3, dur: 1, amp: 0.22 }], 60);
+    }
+    save(); drawStats();
+  }
+
+  /* ---- INTERVALS: the feel of the distance between two notes (any root, not just Sa) ---- */
+  const IV = {
+    1: { n: 'm2', name: 'Minor 2nd', sa: 'Sa → komal Re', fam: 'step', feel: 'Tight and rubbing. The two notes almost touch and pull hard to settle. Suspense and horror music love it.', up: 'Jaws theme', dn: 'Für Elise (opening)' },
+    2: { n: 'M2', name: 'Major 2nd', sa: 'Sa → Re', fam: 'step', feel: 'A plain step: walking, neutral, the note next door. Most melodies move in 2nds.', up: 'Happy Birthday', dn: 'Mary Had a Little Lamb' },
+    3: { n: 'm3', name: 'Minor 3rd', sa: 'Sa → komal Ga', fam: 'sweet', feel: 'Soft, tender or sad. The colour of minor, and the bluesy call jump.', up: 'Greensleeves', dn: 'Hey Jude' },
+    4: { n: 'M3', name: 'Major 3rd', sa: 'Sa → Ga', fam: 'sweet', feel: 'Bright, happy and settled. The colour of major.', up: 'When the Saints Go Marching In', dn: 'Swing Low, Sweet Chariot' },
+    5: { n: 'P4', name: 'Perfect 4th', sa: 'Sa → Ma', fam: 'open', feel: 'Open and announcing, like a call or a beginning. Strong but a little unfinished.', up: 'Here Comes the Bride', dn: 'Eine kleine Nachtmusik' },
+    6: { n: 'TT', name: 'Tritone', sa: 'Sa → tivra Ma', fam: 'reach', feel: 'Eerie and unstable. It splits the octave exactly in half and badly wants to move.', up: 'The Simpsons theme', dn: '' },
+    7: { n: 'P5', name: 'Perfect 5th', sa: 'Sa → Pa', fam: 'open', feel: 'Strong, hollow and stable: the Sa–Pa of the tanpura, the power-chord sound.', up: 'Twinkle Twinkle Little Star', dn: 'The Flintstones theme' },
+    8: { n: 'm6', name: 'Minor 6th', sa: 'Sa → komal Dha', fam: 'sweet', feel: 'Bittersweet and longing. A big, dramatic emotional leap.', up: 'The Entertainer', dn: '' },
+    9: { n: 'M6', name: 'Major 6th', sa: 'Sa → Dha', fam: 'sweet', feel: 'Warm, open and sweet, a little nostalgic. Like a wide smile.', up: 'My Bonnie Lies over the Ocean', dn: 'Nobody Knows the Trouble I\'ve Seen' },
+    10: { n: 'm7', name: 'Minor 7th', sa: 'Sa → komal Ni', fam: 'reach', feel: 'Bluesy and soulful, a question left open. Wants to step down.', up: 'Somewhere (West Side Story)', dn: '' },
+    11: { n: 'M7', name: 'Major 7th', sa: 'Sa → Ni', fam: 'reach', feel: 'Dreamy but sharp. Almost an octave, aching to reach it.', up: 'Don\'t Know Why (Norah Jones)', dn: '' },
+    12: { n: '8ve', name: 'Octave', sa: 'Sa → Sa\'', fam: 'open', feel: 'The same note, higher. Pure and complete.', up: 'Somewhere Over the Rainbow', dn: '' }
+  };
+  const IFAM = [['open', 'OPEN · STRONG'], ['sweet', 'SWEET · COLOUR'], ['step', 'STEPS'], ['reach', 'REACH · TENSION']];
+  const ILEVELS = [['1 · P4 P5 8ve', [5, 7, 12]], ['2 · + 3rds', [3, 4, 5, 7, 12]], ['3 · + 2nds, 6ths', [1, 2, 3, 4, 5, 7, 8, 9, 12]], ['4 · ALL 12', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]];
+  const IDIRS = [['up', '▲ UP'], ['down', '▼ DOWN'], ['both', '≡ TOGETHER'], ['mix', 'MIXED']];
+  const istat = s => E.istats[s] || (E.istats[s] = { c: 0, t: 0 });
+  const iChips = () => IFAM.map(f => {
+    const items = E.iset.slice().sort((a, b) => a - b).filter(s => IV[s].fam === f[0]); if (!items.length) return '';
+    return '<div class="chipgrp" style="margin:6px 0"><span>' + f[1] + '</span>' + items.map(s => '<button class="chip" data-ia="' + s + '" title="' + esc(IV[s].name) + '">' + IV[s].n + '<small style="opacity:.6;margin-left:5px">' + esc(IV[s].sa.replace('Sa → ', '')) + '</small></button>').join('') + '</div>';
+  }).join('');
+  /* notes of an interval: pair [low, high] in semitones from Sa */
+  function ivNotes(s, dir, root) {
+    if (dir === 'down') return root == null ? [0, -s] : [root + s, root];
+    return root == null ? [0, s] : [root, root + s];
+  }
+  function ivPlay(notes, dir, slow) {
+    plStop(); const sp = slow ? 1.5 : 1;
+    if (dir === 'both') plPlay([{ semi: notes[0], beat: 0, dur: 2.2, amp: 0.17 }, { semi: notes[1], beat: 0, dur: 2.2, amp: 0.17 }], 60);
+    else plPlay([{ semi: notes[0], beat: 0, dur: 0.9 * sp, amp: 0.21 }, { semi: notes[1], beat: 1.05 * sp, dur: 1.3, amp: 0.21 }], 60);
+  }
+  function guideHtml() {
+    return '<details class="e-opts iv-guide"><summary>FEEL GUIDE · ALL 12 INTERVALS</summary><p class="mut" style="margin:6px 0 10px">Tap ▲ ▼ ≡ to hear each one from Sa. Read the feel, then hum it. Song hints are just memory hooks: the feel is what you are learning.</p>' +
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(s => { const v = IV[s];
+        return '<div class="iv-card"><div class="iv-h"><b>' + v.n + '</b><span>' + esc(v.name) + ' · ' + s + ' semitone' + (s > 1 ? 's' : '') + '</span><em>' + esc(v.sa) + '</em></div>' +
+          '<p>' + esc(v.feel) + '</p>' +
+          (v.up || v.dn ? '<p class="mut iv-song">' + (v.up ? '▲ ' + esc(v.up) : '') + (v.up && v.dn ? ' · ' : '') + (v.dn ? '▼ ' + esc(v.dn) : '') + '</p>' : '') +
+          '<div class="row"><button class="btn sm" data-ig="' + s + '" data-d="up">▲ UP</button><button class="btn sm" data-ig="' + s + '" data-d="down">▼ DOWN</button><button class="btn sm" data-ig="' + s + '" data-d="both">≡ TOGETHER</button></div></div>';
+      }).join('') + '</details>';
+  }
+  function bodyInt() {
+    const lv = ILEVELS.findIndex(l => l[1].length === E.iset.length && l[1].every(s => E.iset.indexOf(s) >= 0));
+    body.innerHTML = '<div class="row"><button class="btn hot" id="i-next">▶ NEXT INTERVAL</button><button class="btn" id="i-rep">↻ REPEAT</button><button class="btn" id="i-slow">SLOW</button></div>' +
+      '<details class="e-opts"><summary>OPTIONS</summary>' +
+        '<label>LEVEL <select id="i-lv">' + ILEVELS.map((l, i) => '<option value="' + i + '"' + (i === lv ? ' selected' : '') + '>' + l[0] + '</option>').join('') + (lv < 0 ? '<option selected value="-1">Custom</option>' : '') + '</select></label>' +
+        '<div class="chips" id="i-set" style="margin:8px 0">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(s => '<button class="chip ' + (E.iset.indexOf(s) >= 0 ? 'sel' : 'off') + '" data-is="' + s + '">' + IV[s].n + '</button>').join('') + '</div>' +
+        '<label>DIRECTION <select id="i-dir">' + IDIRS.map(d => '<option value="' + d[0] + '"' + (E.idir === d[0] ? ' selected' : '') + '>' + d[1] + '</option>').join('') + '</select></label>' +
+        '<label>START NOTE <select id="i-root"><option value="rand"' + (E.iroot === 'rand' ? ' selected' : '') + '>Any note (true interval training)</option><option value="sa"' + (E.iroot === 'sa' ? ' selected' : '') + '>Always from Sa</option></select></label>' +
+        '<label><input type="checkbox" id="i-auto" ' + (E.auto ? 'checked' : '') + '> AUTO-NEXT (when correct)</label>' +
+      '</details>' +
+      '<div id="i-fb" class="fb q">"NEXT INTERVAL" DABAO. DOORI KA RANG FEEL KARO: OPEN, SWEET, STEP YA TENSION?</div><div id="i-ans">' + iChips() + '</div>' + guideHtml();
+    body.onclick = e => {
+      const t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.ia) iAnswer(+t.dataset.ia);
+      else if (t.dataset.ig) { ac(); ivPlay(ivNotes(+t.dataset.ig, t.dataset.d, null), t.dataset.d); }
+      else if (t.dataset.is) {
+        const s = +t.dataset.is, i = E.iset.indexOf(s);
+        if (i >= 0) { if (E.iset.length <= 2) { toast('Kam se kam do interval chahiye'); return; } E.iset.splice(i, 1); } else E.iset.push(s);
+        save(); bodyInt(); const o = body.querySelector('details.e-opts'); if (o) o.open = true; drawStats();
+      }
+      else if (t.id === 'i-next') newInt(); else if (t.id === 'i-rep') { if (st.iv) ivPlay(st.iv.notes, st.iv.dir); } else if (t.id === 'i-slow') { if (st.iv) ivPlay(st.iv.notes, st.iv.dir === 'both' ? 'up' : st.iv.dir, true); }
+    };
+    body.onchange = e => {
+      const id = e.target.id;
+      if (id === 'i-lv') { const i = +e.target.value; if (i < 0) return; E.iset = ILEVELS[i][1].slice(); save(); bodyInt(); const o = body.querySelector('details.e-opts'); if (o) o.open = true; drawStats(); return; }
+      if (id === 'i-dir') E.idir = e.target.value; if (id === 'i-root') E.iroot = e.target.value; if (id === 'i-auto') E.auto = e.target.checked;
+      save();
+    };
+    drawStats();
+  }
+  function newInt() {
+    ac(); let s, g = 0;
+    do { s = rnd(E.iset); } while (E.iset.length > 1 && s === st.ilast && g++ < 30);
+    const dir = E.idir === 'mix' ? rnd(['up', 'down', 'both']) : E.idir;
+    let root = null;
+    if (E.iroot !== 'sa') { const lo = -7, hi = Math.min(7, 12 - s); root = lo + Math.floor(Math.random() * (hi - lo + 1)); }
+    st.ilast = s; st.iv = { s, dir, root, notes: ivNotes(s, dir, root), locked: false };
+    const fb = $('#i-fb', body); fb.className = 'fb q'; fb.textContent = dir === 'both' ? 'SAATH MEIN BAJE: KAUNSA INTERVAL?' : (dir === 'down' ? 'NEECHE GAYA: KAUNSA INTERVAL?' : 'UPAR GAYA: KAUNSA INTERVAL?');
+    ivPlay(st.iv.notes, dir);
+  }
+  function iAnswer(a) {
+    const q = st.iv; if (!q || q.locked) return; q.locked = true;
+    const ok = a === q.s, v = IV[q.s], x = istat(q.s), fb = $('#i-fb', body); x.t++; if (ok) x.c++;
+    const song = q.dir === 'down' ? v.dn : q.dir === 'up' ? v.up : '';
+    const more = '<small>' + esc(v.name) + ' · ' + esc(v.sa) + '<br>' + esc(v.feel) + (song ? '<br>Hook: ' + esc(song) : '') + '</small>';
+    if (ok) {
+      st.istreak++; if (st.istreak > (E.ibest || 0)) E.ibest = st.istreak;
+      fb.className = 'fb ok'; fb.innerHTML = '✔ ' + v.n + more; if (E.auto) later(newInt, 2200);
+    } else {
+      st.istreak = 0; fb.className = 'fb bad';
+      fb.innerHTML = '✘ ' + IV[a].n + ' nahi, ' + v.n + ' tha' + more + '<small>Pehle sahi interval, phir tumhara jawab…</small>';
+      const yours = ivNotes(a, q.dir, q.root == null ? null : (q.dir === 'down' ? q.root + q.s - a : q.root));
+      ivPlay(q.notes, q.dir);
+      later(() => ivPlay(yours, q.dir), q.dir === 'both' ? 2600 : 2700);
     }
     save(); drawStats();
   }
