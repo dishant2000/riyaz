@@ -2,7 +2,7 @@
 /* ============ 5 · EAR TRAINING ============ */
 TOOLS.ear = box => {
   const E = S.ear;
-  E.iset = E.iset || [5, 7, 12]; E.idir = E.idir || 'up'; E.iroot = E.iroot || 'rand'; E.istats = E.istats || {}; E.ibest = E.ibest || 0;
+  E.ihooks = E.ihooks || {}; E.iset = E.iset || [5, 7, 12]; E.idir = E.idir || 'up'; E.iroot = E.iroot || 'rand'; E.istats = E.istats || {}; E.ibest = E.ibest || 0;
   const st = { iv: null, ilast: -1, istreak: 0, cur: null, oct: 0, locked: false, last: -1, streak: 0, phrase: [], phraseOff: [], ans: [], done: false, tgt: null, rs: null };
   if (!E.octMode) { E.octMode = E.octave ? '3' : '1'; }
   const OCT_OPTS = [
@@ -15,6 +15,9 @@ TOOLS.ear = box => {
   const octSelHtml = id => '<label>OCTAVES <select id="' + id + '">' + OCT_OPTS.map(o => '<option value="' + o[0] + '"' + (E.octMode === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>';
   let alive = true, meterClean = null; const timers = [];
   const later = (fn, ms) => { timers.push(setTimeout(() => { if (alive) fn(); }, ms)); };
+  /* question-scoped timers (compare playback, auto-next): a new question or mode cancels them, so nothing old cuts in */
+  const qTimers = []; const qLater = (fn, ms) => { qTimers.push(setTimeout(() => { if (alive) fn(); }, ms)); }; const qClear = () => { qTimers.splice(0).forEach(clearTimeout); };
+  const nudgeNext = id => { toast('Agla sawaal: ▶ NEXT dabao'); const b = $('#' + id, body); if (b) { b.classList.remove('e-pulse'); void b.offsetWidth; b.classList.add('e-pulse'); } };
   const LEVELS = [['1 · STABLE (Sa Ga Pa)', [0, 4, 7]], ['2 · + RE MA', [0, 2, 4, 5, 7]], ['3 · ALL 7', [0, 2, 4, 5, 7, 9, 11]], ['4 · ALL 12', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]]];
   const MIC = { find: 'ear', int: 'glide', phrase: 'list', resolve: 'check', sing: 'mic', pocket: 'timer' };
   const MODES = [['find', 'FIND'], ['int', 'INTERVALS'], ['phrase', 'PHRASE'], ['resolve', 'RESOLVE'], ['sing', 'SING'], ['pocket', 'POCKET']];
@@ -76,7 +79,7 @@ TOOLS.ear = box => {
     const sd = box.querySelector('details.e-stats > summary'); if (sd) sd.firstChild.nodeValue = { sing: 'SING ACCURACY & STATS', int: 'INTERVAL STATS', phrase: 'LISTENING STATS', resolve: 'RESOLVE PRACTICE', find: 'FIND ACCURACY & STATS' }[E.mode] || 'STATS';
   }
   function setMode(m, keepOpen) {
-    E.mode = m; save(); plStop(); pkStop();
+    E.mode = m; save(); plStop(); pkStop(); qClear();
     if (meterClean) { meterClean(); meterClean = null; }
     st.cur = null; st.locked = false; st.phrase = []; st.ans = []; st.done = false;
     drawTop(); const nd = $('#e-det', box); if (nd) { nd.hidden = m === 'int'; if (!keepOpen) nd.open = false; const sm = nd.querySelector('summary span'); if (sm) sm.textContent = m === 'pocket' ? 'NOTES TO PLAY' : 'NOTES'; }
@@ -111,19 +114,20 @@ TOOLS.ear = box => {
   }
   function playCur() { if (st.cur == null) return; plStop(); refTone(st.cur + st.oct, 1.6); }
   function newNote() {
-    ac(); const set = E.set; let s, g = 0;
+    qClear(); ac(); const set = E.set; let s, g = 0;
     do { s = rnd(set); } while (set.length > 1 && s === st.last && g++ < 30);
     st.last = s; st.cur = s; st.oct = rnd(octPool()); st.locked = false;
     const fb = $('#f-fb', body); fb.className = 'fb q'; fb.textContent = 'KAUNSA SWAR?'; playCur();
   }
   function answer(a) {
-    if (st.cur == null || st.locked) return; st.locked = true;
+    if (st.cur == null) return; if (st.locked) { nudgeNext('f-next'); return; } st.locked = true;
     const ok = a === st.cur, sw = SW[st.cur], x = stat(st.cur), fb = $('#f-fb', body); x.t++; if (ok) x.c++;
-    if (ok) { st.streak++; if (st.streak > (E.findBest || 0)) E.findBest = st.streak; fb.className = 'fb ok'; fb.innerHTML = '✔ ' + sw.n + '<small>' + esc(sw.feel) + '</small>'; if (E.auto) later(newNote, 1400); }
+    if (ok) { st.streak++; if (st.streak > (E.findBest || 0)) E.findBest = st.streak; fb.className = 'fb ok'; fb.innerHTML = '✔ ' + sw.n + '<small>' + esc(sw.feel) + '</small>'; if (E.auto) qLater(newNote, 1400); }
     else {
       st.streak = 0; fb.className = 'fb bad';
-      fb.innerHTML = '✘ ' + SW[a].n + ' nahi, ' + sw.n + ' tha<small>' + esc(sw.feel) + (TEND[st.cur] ? ' · ' + TEND[st.cur].txt : '') + '<br>Pehle sahi note, phir tumhara jawab sunao...</small>';
+      fb.innerHTML = '✘ ' + SW[a].n + ' nahi, ' + sw.n + ' tha<small>' + esc(sw.feel) + (TEND[st.cur] ? ' · ' + TEND[st.cur].txt : '') + '<br>Pehle sahi note, phir tumhara jawab sunao…' + (E.auto ? ' Agla apne aap aayega.' : ' Phir ▶ NEXT dabao.') + '</small>';
       plPlay([{ semi: st.cur + st.oct, beat: 0, dur: 1, amp: 0.22 }, { semi: a + st.oct, beat: 1.3, dur: 1, amp: 0.22 }], 60);
+      if (E.auto) qLater(newNote, 3800);
     }
     save(); drawStats();
   }
@@ -131,7 +135,7 @@ TOOLS.ear = box => {
   /* ---- INTERVALS: the feel of the distance between two notes (any root, not just Sa) ---- */
   const IV = {
     1: { n: 'm2', name: 'Minor 2nd', sa: 'Sa → komal Re', fam: 'step', feel: 'Tight and rubbing. The two notes almost touch and pull hard to settle. Suspense and horror music love it.', up: 'Jaws theme', dn: 'Für Elise (opening)' },
-    2: { n: 'M2', name: 'Major 2nd', sa: 'Sa → Re', fam: 'step', feel: 'A plain step: walking, neutral, the note next door. Most melodies move in 2nds.', up: 'Happy Birthday', dn: 'Mary Had a Little Lamb' },
+    2: { n: 'M2', name: 'Major 2nd', sa: 'Sa → Re', fam: 'step', feel: 'A plain step: walking, neutral, the note next door. Most melodies move in 2nds.', up: 'Jana Gana Mana ("Ja-na") · Happy Birthday', dn: 'Mary Had a Little Lamb' },
     3: { n: 'm3', name: 'Minor 3rd', sa: 'Sa → komal Ga', fam: 'sweet', feel: 'Soft, tender or sad. The colour of minor, and the bluesy call jump.', up: 'Greensleeves', dn: 'Hey Jude' },
     4: { n: 'M3', name: 'Major 3rd', sa: 'Sa → Ga', fam: 'sweet', feel: 'Bright, happy and settled. The colour of major.', up: 'When the Saints Go Marching In', dn: 'Swing Low, Sweet Chariot' },
     5: { n: 'P4', name: 'Perfect 4th', sa: 'Sa → Ma', fam: 'open', feel: 'Open and announcing, like a call or a beginning. Strong but a little unfinished.', up: 'Here Comes the Bride', dn: 'Eine kleine Nachtmusik' },
@@ -162,11 +166,12 @@ TOOLS.ear = box => {
     else plPlay([{ semi: notes[0], beat: 0, dur: 0.9 * sp, amp: 0.21 }, { semi: notes[1], beat: 1.05 * sp, dur: 1.3, amp: 0.21 }], 60);
   }
   function guideHtml() {
-    return '<details class="e-opts iv-guide"><summary>FEEL GUIDE · ALL 12 INTERVALS</summary><p class="mut" style="margin:6px 0 10px">Tap ▲ ▼ ≡ to hear each one from Sa. Read the feel, then hum it. Song hints are just memory hooks: the feel is what you are learning.</p>' +
+    return '<details class="e-opts iv-guide"><summary>FEEL GUIDE · ALL 12 INTERVALS</summary><p class="mut" style="margin:6px 0 10px">Tap ▲ ▼ ≡ to hear each one from Sa. Read the feel, then hum it. Best memory hook = a song YOU know well: play ▲, then sing the start of a Bollywood song; if the first jump matches, write it in YOUR SONG. It will show up in answers and in Pocket.</p>' +
       [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(s => { const v = IV[s];
         return '<div class="iv-card"><div class="iv-h"><b>' + v.n + '</b><span>' + esc(v.name) + ' · ' + s + ' semitone' + (s > 1 ? 's' : '') + '</span><em>' + esc(v.sa) + '</em></div>' +
           '<p>' + esc(v.feel) + '</p>' +
           (v.up || v.dn ? '<p class="mut iv-song">' + (v.up ? '▲ ' + esc(v.up) : '') + (v.up && v.dn ? ' · ' : '') + (v.dn ? '▼ ' + esc(v.dn) : '') + '</p>' : '') +
+          '<label class="iv-my">♪ YOUR SONG <input type="text" data-imy="' + s + '" maxlength="80" placeholder="A Bollywood song that starts with this jump…" value="' + esc(E.ihooks[s] || '') + '"></label>' +
           '<div class="row"><button class="btn sm" data-ig="' + s + '" data-d="up">▲ UP</button><button class="btn sm" data-ig="' + s + '" data-d="down">▼ DOWN</button><button class="btn sm" data-ig="' + s + '" data-d="both">≡ TOGETHER</button></div></div>';
       }).join('') + '</details>';
   }
@@ -194,6 +199,7 @@ TOOLS.ear = box => {
     };
     body.onchange = e => {
       const id = e.target.id;
+      if (e.target.dataset && e.target.dataset.imy) { const k = +e.target.dataset.imy, val = e.target.value.trim(); if (val) E.ihooks[k] = val; else delete E.ihooks[k]; save(); toast(val ? 'Saved: ' + IV[k].n + ' = ' + val : 'Removed'); return; }
       if (id === 'i-lv') { const i = +e.target.value; if (i < 0) return; E.iset = ILEVELS[i][1].slice(); save(); bodyInt(); const o = body.querySelector('details.e-opts'); if (o) o.open = true; drawStats(); return; }
       if (id === 'i-dir') E.idir = e.target.value; if (id === 'i-root') E.iroot = e.target.value; if (id === 'i-auto') E.auto = e.target.checked;
       save();
@@ -201,7 +207,7 @@ TOOLS.ear = box => {
     drawStats();
   }
   function newInt() {
-    ac(); let s, g = 0;
+    qClear(); ac(); let s, g = 0;
     do { s = rnd(E.iset); } while (E.iset.length > 1 && s === st.ilast && g++ < 30);
     const dir = E.idir === 'mix' ? rnd(['up', 'down', 'both']) : E.idir;
     let root = null;
@@ -211,19 +217,20 @@ TOOLS.ear = box => {
     ivPlay(st.iv.notes, dir);
   }
   function iAnswer(a) {
-    const q = st.iv; if (!q || q.locked) return; q.locked = true;
+    const q = st.iv; if (!q) return; if (q.locked) { nudgeNext('i-next'); return; } q.locked = true;
     const ok = a === q.s, v = IV[q.s], x = istat(q.s), fb = $('#i-fb', body); x.t++; if (ok) x.c++;
-    const song = q.dir === 'down' ? v.dn : q.dir === 'up' ? v.up : '';
-    const more = '<small>' + esc(v.name) + ' · ' + esc(v.sa) + '<br>' + esc(v.feel) + (song ? '<br>Hook: ' + esc(song) : '') + '</small>';
+    const song = q.dir === 'down' ? v.dn : q.dir === 'up' ? v.up : '', mine = E.ihooks[q.s];
+    const more = '<small>' + esc(v.name) + ' · ' + esc(v.sa) + '<br>' + esc(v.feel) + (mine ? '<br>♪ Your song: ' + esc(mine) : '') + (song ? '<br>Hook: ' + esc(song) : '') + '</small>';
     if (ok) {
       st.istreak++; if (st.istreak > (E.ibest || 0)) E.ibest = st.istreak;
-      fb.className = 'fb ok'; fb.innerHTML = '✔ ' + v.n + more; if (E.auto) later(newInt, 2200);
+      fb.className = 'fb ok'; fb.innerHTML = '✔ ' + v.n + more; if (E.auto) qLater(newInt, 2400);
     } else {
       st.istreak = 0; fb.className = 'fb bad';
-      fb.innerHTML = '✘ ' + IV[a].n + ' nahi, ' + v.n + ' tha' + more + '<small>Pehle sahi interval, phir tumhara jawab…</small>';
+      fb.innerHTML = '✘ ' + IV[a].n + ' nahi, ' + v.n + ' tha' + more + '<small>Pehle sahi interval, phir tumhara jawab…' + (E.auto ? ' Agla apne aap aayega.' : ' Phir ▶ NEXT dabao.') + '</small>';
       const yours = ivNotes(a, q.dir, q.root == null ? null : (q.dir === 'down' ? q.root + q.s - a : q.root));
       ivPlay(q.notes, q.dir);
-      later(() => ivPlay(yours, q.dir), q.dir === 'both' ? 2600 : 2700);
+      qLater(() => ivPlay(yours, q.dir), q.dir === 'both' ? 2600 : 2700);
+      if (E.auto) qLater(newInt, q.dir === 'both' ? 5600 : 5800);
     }
     save(); drawStats();
   }
@@ -568,7 +575,7 @@ TOOLS.ear = box => {
           ivPlay(q.notes, dir);
           const lead = dir === 'both' ? '≡ Kaunsa interval?' : dir === 'down' ? '▼ Kaunsa interval?' : '▲ Kaunsa interval?';
           at(() => waitGap(lead, E.pocket.gap || 5, () => {
-            say(IV[s].n + ' · ' + IV[s].name + ' · ' + IV[s].sa);
+            say(IV[s].n + ' · ' + IV[s].name + ' · ' + IV[s].sa + (E.ihooks[s] ? ' · ♪ ' + E.ihooks[s] : ''));
             pkSayInt(q, () => at(() => { ivPlay(q.notes, dir); at(() => step(false), 2600); }, 400));
           }), 2300);
         } else if (E.pocket.type === 'phrase') {
@@ -609,5 +616,5 @@ TOOLS.ear = box => {
   }
 
   drawTop(); setMode(E.mode in { find: 1, int: 1, phrase: 1, resolve: 1, sing: 1, pocket: 1 } ? E.mode : 'find');
-  return () => { alive = false; timers.forEach(clearTimeout); plStop(); pkStop(); if (meterClean) meterClean(); };
+  return () => { alive = false; timers.forEach(clearTimeout); qClear(); plStop(); pkStop(); if (meterClean) meterClean(); };
 };

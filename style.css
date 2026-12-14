@@ -4358,3 +4358,7 @@ html[data-min]{background:var(--bg)}
 #i-ans .chip small{font-size:10.5px;font-weight:600}
 .iv-card .row{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;grid-template-columns:none!important}
 .iv-card .row .btn{flex:1 1 0!important;width:auto!important;min-width:0!important;min-height:34px!important;padding:6px 8px!important;font-size:12px!important}
+.iv-card .iv-my{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--mut)}
+.iv-card .iv-my input{font-size:13px;font-weight:500;letter-spacing:0;padding:8px 10px;width:100%;box-sizing:border-box}
+@keyframes e-pulse{0%,100%{transform:none}30%{transform:scale(1.05)}60%{transform:scale(.98)}}
+.e-pulse{animation:e-pulse .6s ease 2}
