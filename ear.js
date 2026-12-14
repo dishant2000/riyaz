@@ -149,7 +149,7 @@ TOOLS.ear = box => {
   };
   const IFAM = [['open', 'OPEN · STRONG'], ['sweet', 'SWEET · COLOUR'], ['step', 'STEPS'], ['reach', 'REACH · TENSION']];
   const ILEVELS = [['1 · P4 P5 8ve', [5, 7, 12]], ['2 · + 3rds', [3, 4, 5, 7, 12]], ['3 · + 2nds, 6ths', [1, 2, 3, 4, 5, 7, 8, 9, 12]], ['4 · ALL 12', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]];
-  const IDIRS = [['up', '▲ UP'], ['down', '▼ DOWN'], ['both', '≡ TOGETHER'], ['mix', 'MIXED']];
+  const IDIRS = [['up', '▲ UP'], ['down', '▼ DOWN'], ['updown', '▲▼ UP + DOWN'], ['both', '≡ TOGETHER'], ['mix', 'MIXED (all 3)']];
   const istat = s => E.istats[s] || (E.istats[s] = { c: 0, t: 0 });
   const iChips = () => IFAM.map(f => {
     const items = E.iset.slice().sort((a, b) => a - b).filter(s => IV[s].fam === f[0]); if (!items.length) return '';
@@ -209,7 +209,7 @@ TOOLS.ear = box => {
   function newInt() {
     qClear(); ac(); let s, g = 0;
     do { s = rnd(E.iset); } while (E.iset.length > 1 && s === st.ilast && g++ < 30);
-    const dir = E.idir === 'mix' ? rnd(['up', 'down', 'both']) : E.idir;
+    const dir = E.idir === 'mix' ? rnd(['up', 'down', 'both']) : E.idir === 'updown' ? rnd(['up', 'down']) : E.idir;
     let root = null;
     if (E.iroot !== 'sa') { const lo = -7, hi = Math.min(7, 12 - s); root = lo + Math.floor(Math.random() * (hi - lo + 1)); }
     st.ilast = s; st.iv = { s, dir, root, notes: ivNotes(s, dir, root), locked: false };
@@ -388,6 +388,10 @@ TOOLS.ear = box => {
     } catch (x) { done(); }
   };
   const IV_SPEAK = { 1: 'minor second', 2: 'major second', 3: 'minor third', 4: 'major third', 5: 'perfect fourth', 6: 'tritone', 7: 'perfect fifth', 8: 'minor sixth', 9: 'major sixth', 10: 'minor seventh', 11: 'major seventh', 12: 'octave' };
+  /* swara label for a semitone from Sa: .Pa = mandra (low), Sa' = taar (high) */
+  const swLbl = x => { const m = ((x % 12) + 12) % 12; return (x < 0 ? '.' : '') + SW[m].n + (x >= 12 ? "'" : ''); };
+  /* same interval told from Sa, matching the direction actually played */
+  const ivSaTxt = (s, dir) => dir === 'down' ? 'Sa → ' + swLbl(-s) + ' (neeche)' : dir === 'both' ? 'Sa + ' + swLbl(s) + ' (saath)' : 'Sa → ' + swLbl(s);
   const pkSayInt = (q, done) => {
     const mode = (E.pocket && E.pocket.ians) || 'name';
     if (mode === 'off') { done(); return; }
@@ -401,13 +405,15 @@ TOOLS.ear = box => {
         const hi = !!(v && /^hi/i.test(lang(v)));
         const HI = ['सा', 'रे', 'रे', 'गा', 'गा', 'मा', 'मा', 'पा', 'धा', 'धा', 'नी', 'नी'];
         const LA = ['Saa', 'Ray', 'Ray', 'Gaa', 'Gaa', 'Maa', 'Maa', 'Paa', 'Dhaa', 'Dhaa', 'Nee', 'Nee'];
-        const top = q.s % 12, w = SW[top];
+        const dn = q.dir === 'down', top = dn ? (12 - q.s) % 12 : q.s % 12, w = SW[top];
         const pre = w && w.k === 'komal' ? (hi ? 'कोमल ' : 'komal ') : w && w.k === 'tivra' ? (hi ? 'तीव्र ' : 'teevra ') : '';
-        const tgt = q.s === 12 ? (hi ? 'तार सा' : 'taar Saa') : pre + (hi ? HI[top] : LA[top]);
-        text = (hi ? 'सा से ' : 'Saa to ') + tgt;
+        const tgt = q.s === 12 ? (dn ? (hi ? 'मंद्र सा' : 'low Saa') : (hi ? 'तार सा' : 'high Saa')) : pre + (hi ? HI[top] : LA[top]);
+        const upW = E.pocket.idirSay ? (hi ? 'ऊपर ' : 'up ') : '';
+        text = q.dir === 'both' ? (hi ? 'सा और ' : 'Saa and ') + tgt : dn ? (hi ? 'सा से नीचे ' : 'Saa down to ') + tgt : (hi ? 'सा से ' + upW : 'Saa ' + upW + 'to ') + tgt;
       } else {
         v = voices.find(x => x.name === want && /^en/i.test(lang(x))) || voices.find(x => /^en-IN/i.test(lang(x))) || voices.find(x => /^en/i.test(lang(x))) || null;
-        text = IV_SPEAK[q.s] + (E.pocket.idirSay && q.dir !== 'both' ? (q.dir === 'down' ? ', down' : ', up') : '');
+        const dw = !E.pocket.idirSay ? '' : q.dir === 'down' ? 'Down. ' : q.dir === 'both' ? 'Together. ' : 'Up. ';
+        text = dw + IV_SPEAK[q.s];
       }
       const u = new SpeechSynthesisUtterance(text);
       if (v) { u.voice = v; u.lang = lang(v) || 'en-IN'; } else u.lang = 'en-IN';
@@ -472,7 +478,8 @@ TOOLS.ear = box => {
             '<label>LEVEL<select id="pk-ilv">' + ILEVELS.map((l, i) => '<option value="' + i + '"' + (ilvName() === l[0] ? ' selected' : '') + '>' + l[0] + '</option>').join('') + (ilvName() === 'Custom' ? '<option selected value="-1">Custom (set in INTERVALS tab)</option>' : '') + '</select></label>' +
             '<label>DIRECTION<select id="pk-idir">' + IDIRS.map(d => '<option value="' + d[0] + '"' + (E.idir === d[0] ? ' selected' : '') + '>' + d[1] + '</option>').join('') + '</select></label>' +
             '<label>START NOTE<select id="pk-iroot"><option value="rand"' + (E.iroot === 'rand' ? ' selected' : '') + '>Any note</option><option value="sa"' + (E.iroot === 'sa' ? ' selected' : '') + '>Always from Sa</option></select></label>' +
-            '<label class="chkl"><input type="checkbox" id="pk-idsay" ' + (E.pocket.idirSay ? 'checked' : '') + '><span>SAY UP / DOWN<small>Voice adds the direction after the name.</small></span></label>' +
+            '<label class="chkl"><input type="checkbox" id="pk-idsay" ' + (E.pocket.idirSay ? 'checked' : '') + '><span>SAY UP / DOWN<small>Voice says the direction first: "Down. Perfect fifth" / "सा से ऊपर पा".</small></span></label>' +
+            '<label class="chkl"><input type="checkbox" id="pk-irep" ' + (E.pocket.irep !== false ? 'checked' : '') + '><span>REPLAY AFTER ANSWER<small>Interval plays once more after the answer. Off = straight to the next one.</small></span></label>' +
           '</div></fieldset>' : '') +
           (isPhr ? '<fieldset><legend>2 · PHRASE SETTINGS</legend><div class="ctl">' +
             '<label>LENGTH<select id="pk-len">' + [2, 3, 4, 5, 6].map(n => '<option value="' + n + '"' + (E.len === n ? ' selected' : '') + '>' + n + ' notes</option>').join('') + '</select></label>' +
@@ -495,6 +502,7 @@ TOOLS.ear = box => {
       $('#pk-idir', body).onchange = e => { E.idir = e.target.value; save(); };
       $('#pk-iroot', body).onchange = e => { E.iroot = e.target.value; save(); };
       $('#pk-idsay', body).onchange = e => { E.pocket.idirSay = e.target.checked; save(); };
+      $('#pk-irep', body).onchange = e => { E.pocket.irep = e.target.checked; save(); };
     } else {
       $('#p-anstype', body).onchange = e => { E.pocket.ans = e.target.value; save(); reopen(); };
       $('#pk-oct', body).onchange = e => { E.octMode = e.target.value; E.octave = E.octMode !== '1'; save(); };
@@ -510,7 +518,7 @@ TOOLS.ear = box => {
       else {
         sel.classList.remove('vcSel');
         const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
-        const list = vs.filter(v => /^(hi|en)/i.test((v.lang || '').replace('_', '-')));
+        const list = vs.filter(v => (isInt && E.pocket.ians === 'name' ? /^en/i : /^(hi|en)/i).test((v.lang || '').replace('_', '-')));
         sel.innerHTML = '<option value="">Auto (Hindi / Indian)</option>' + list.map(v => '<option value="' + esc(v.name) + '"' + (E.pocket.voice === v.name ? ' selected' : '') + '>' + esc(v.name + ' (' + v.lang + ')') + '</option>').join('');
         sel.onchange = () => { E.pocket.voice = sel.value; save(); };
       }
@@ -531,7 +539,7 @@ TOOLS.ear = box => {
       if (pk.paused) {
         pk.paused = false;
         if (pa) { pa.innerHTML = ic('pause') + '<span>PAUSE</span>'; pa.classList.remove('on'); }
-        if (pkStepFn) pkStepFn(false);
+        if (pkStepFn) pkStepFn(false, pk.cur);
       } else {
         pk.paused = true;
         pk.timers.forEach(clearTimeout); pk.timers = [];
@@ -562,22 +570,31 @@ TOOLS.ear = box => {
         };
         tick();
       };
-      const step = first => {
+      const step = (first, again) => {
         if (!pk || !pk.run || pk.paused) return; const set = E.set;
         if (E.pocket.type === 'int') {
-          let s, g = 0;
-          do { s = rnd(E.iset); } while (E.iset.length > 1 && s === pk.last && g++ < 30);
-          const dir = E.idir === 'mix' ? rnd(['up', 'down', 'both']) : E.idir;
-          let root = null;
-          if (E.iroot !== 'sa') { const lo = -7, hi = Math.min(7, 12 - s); root = lo + Math.floor(Math.random() * (hi - lo + 1)); }
-          const q = { s, dir, notes: ivNotes(s, dir, root) };
+          let q = again && again.type === 'int' ? again : null;
+          if (!q) {
+            let s, g = 0;
+            do { s = rnd(E.iset); } while (E.iset.length > 1 && s === pk.last && g++ < 30);
+            const dir = E.idir === 'mix' ? rnd(['up', 'down', 'both']) : E.idir === 'updown' ? rnd(['up', 'down']) : E.idir;
+            let root = null;
+            if (E.iroot !== 'sa') { const lo = -7, hi = Math.min(7, 12 - s); root = lo + Math.floor(Math.random() * (hi - lo + 1)); }
+            q = { type: 'int', s, dir, notes: ivNotes(s, dir, root) };
+          }
+          const s = q.s, dir = q.dir; pk.cur = q;
           pk.last = s; pkLast = { type: 'int', notes: q.notes, dir };
-          ivPlay(q.notes, dir);
-          const lead = dir === 'both' ? '≡ Kaunsa interval?' : dir === 'down' ? '▼ Kaunsa interval?' : '▲ Kaunsa interval?';
+          const lead = dir === 'both' ? '≡ Saath bajaa: kaunsa interval?' : dir === 'down' ? '▼ Neeche gaya: kaunsa interval?' : '▲ Upar gaya: kaunsa interval?';
+          say(lead); ivPlay(q.notes, dir);
           at(() => waitGap(lead, E.pocket.gap || 5, () => {
-            say(IV[s].n + ' · ' + IV[s].name + ' · ' + IV[s].sa + (E.ihooks[s] ? ' · ♪ ' + E.ihooks[s] : ''));
-            pkSayInt(q, () => at(() => { ivPlay(q.notes, dir); at(() => step(false), 2600); }, 400));
-          }), 2300);
+            const v = IV[s], played = swLbl(q.notes[0]) + (dir === 'both' ? ' + ' : ' → ') + swLbl(q.notes[1]);
+            const st2 = $('#p-st', body);
+            if (st2) st2.innerHTML = '<b>' + esc(v.n) + ' · ' + esc(v.name) + (dir !== 'both' ? (dir === 'down' ? ' ▼' : ' ▲') : ' ≡') + '</b>' +
+              '<small style="display:block;opacity:.75;margin-top:4px">Bajaa: ' + esc(played) + (E.iroot !== 'sa' ? ' · Sa se: ' + esc(ivSaTxt(s, dir)) : '') + '</small>' +
+              (E.ihooks[s] ? '<small style="display:block;opacity:.75">♪ ' + esc(E.ihooks[s]) + '</small>' : '');
+            const nxt = () => { pk.cur = null; step(false); };
+            pkSayInt(q, () => E.pocket.irep === false ? at(nxt, 1600) : at(() => { ivPlay(q.notes, dir); at(nxt, dir === 'both' ? 3000 : 3200); }, 450));
+          }), dir === 'both' ? 2500 : 2600);
         } else if (E.pocket.type === 'phrase') {
           const pool = octPool(), len = Math.max(2, +E.len || 3), ms = Math.max(150, +E.ms || 700);
           const phr = [], offs = [];
