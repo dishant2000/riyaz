@@ -196,6 +196,7 @@
   ];
   const UI = {
     intro: { en: '<b>Breath is the power for your voice.</b> The folds make the buzz, but only if air pressure from below drives them. Pick a breath pattern and press START: watch the diaphragm, ribs and belly, and the pressure meter.', hg: '<b>Saans tumhari awaaz ki power hai.</b> Tantu buzz banate hain, par tabhi jab neeche se hawa ka pressure unhe chalaaye. Ek saans pattern chuno aur START dabao: diaphragm, pasliyaan, pet aur pressure meter dekho.' },
+    minShow: { en: '▾ Show drawing', hg: '▾ Drawing dikhao' }, minHide: { en: '▴ Hide drawing', hg: '▴ Drawing chhupao' },
     meter: { en: 'Breath pressure under the vocal folds', hg: 'Swar-tantu ke neeche saans ka pressure' },
     zone: { en: 'steady zone', hg: 'sthir zone' },
     air: { en: 'Air in lungs', hg: 'Phephdon mein hawa' },
@@ -303,6 +304,8 @@
 .br-lang button{border:0;background:transparent;color:var(--ink);font:inherit;font-size:12px;font-weight:750;padding:7px 12px;cursor:pointer}
 .br-lang button.on{background:var(--hot);color:var(--on-hot,#fff)}
 .br-top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;align-items:start}
+.br-minb{margin-left:auto;white-space:nowrap}
+.br.mini .br-views,.br.mini .br-mrow{display:none!important}
 .br-stage{position:sticky;top:var(--br-top,0px);z-index:3;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:14px;border:1px solid var(--line,rgba(128,128,128,.22));background:var(--paper)}
 .br-views{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:8px;align-items:end}
 .br-views figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -403,9 +406,9 @@
 @media (max-height:700px){.br-svg{max-height:23vh}.br-side{max-height:16vh}}
 `;
   function injectCss() {
-    const old = document.getElementById('br-css'); if (old && old.dataset.v === '3') return;
+    const old = document.getElementById('br-css'); if (old && old.dataset.v === '4') return;
     if (old) old.remove();
-    const st = document.createElement('style'); st.id = 'br-css'; st.dataset.v = '3'; st.textContent = CSS; document.head.appendChild(st);
+    const st = document.createElement('style'); st.id = 'br-css'; st.dataset.v = '4'; st.textContent = CSS; document.head.appendChild(st);
   }
 
   /* ---------- mount ---------- */
@@ -427,7 +430,8 @@
     }
     function html() {
       const chip = id => '<button type="button" class="br-chip' + (PAT[id].good ? '' : ' bad') + (pat === id ? ' on' : '') + '" data-pat="' + id + '" data-noic>' + E(L(PAT[id].lbl)) + '</button>';
-      return '<div class="br' + (running ? ' run' : '') + '" data-notr>' +
+      const mini = (() => { try { return localStorage.getItem('rz_anat_mini') === '1'; } catch (x) { return false; } })();
+      return '<div class="br' + (mini ? ' mini' : '') + (running ? ' run' : '') + '" data-notr>' +
         '<div class="br-head"><div class="br-intro">' + L(UI.intro) + '</div>' +
           '<div class="br-lang" role="group" aria-label="Language"><button type="button" data-lang="en" class="' + (LANG === 'en' ? 'on' : '') + '" data-noic>English</button><button type="button" data-lang="hg" class="' + (LANG === 'hg' ? 'on' : '') + '" data-noic>Hinglish</button></div></div>' +
         '<div class="br-top">' +
@@ -440,6 +444,7 @@
             '<div class="br-ctl"><button type="button" class="br-go" id="bGo" data-noic>' + E(L(running ? UI.stop : UI.start)) + '</button>' +
               '<button type="button" class="br-chip' + (soundOn ? ' on' : '') + '" id="bSnd" data-noic>' + E(L(UI.sound)) + '</button>' +
               '<span class="br-note br-plbl" style="margin-left:4px">' + E(L(UI.phrase)) + '</span>' + [6, 10, 15].map(s => '<button type="button" class="br-chip' + (X === s ? ' on' : '') + '" data-x="' + s + '" data-noic>' + s + 's</button>').join('') +
+              '<button type="button" class="br-chip br-minb" id="bMin" aria-expanded="' + !mini + '" data-noic>' + E(L(mini ? UI.minShow : UI.minHide)) + '</button>' +
             '</div>' +
           '</div>' +
           '<div class="br-side-col">' +
@@ -669,6 +674,7 @@
     function onClick(e) {
       const b = e.target.closest('button,[data-m]'); if (!b || !root.contains(b)) return;
       if (b.dataset.lang) { if (b.dataset.lang !== LANG) { LANG = b.dataset.lang; try { localStorage.setItem('rz_va_lang', LANG); } catch (x) { } setRun(false); render(); } return; }
+      if (b.id === 'bMin') { const m = !root.classList.contains('mini'); root.classList.toggle('mini', m); try { localStorage.setItem('rz_anat_mini', m ? '1' : '0'); } catch (x) { } b.textContent = L(m ? UI.minShow : UI.minHide); b.setAttribute('aria-expanded', String(!m)); return; }
       if (b.id === 'bGo') { if (running) setRun(false); else setRun(true); return; }
       if (b.id === 'bSnd') { soundOn = !soundOn; b.classList.toggle('on', soundOn); if (!soundOn && voice && voiceOn) { voice.gate(false); voiceOn = false; } return; }
       if (b.dataset.x) { X = +b.dataset.x; root.querySelectorAll('[data-x]').forEach(c => c.classList.toggle('on', c === b)); const wasRun = running; setRun(false); tl = build(pat, X); t = 0; drawTrace(); if (wasRun) setRun(true); return; }

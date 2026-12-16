@@ -481,7 +481,7 @@
   const HG = {
     /* ui */
     '▶ SING': '▶ GAAO', '■ STOP': '■ RUKO', 'Pitch': 'Sur', 'Vibrato': 'Vibrato', 'Labels': 'Naam', 'Graph': 'Graph', 'Reset': 'Reset',
-    'Move parts': 'Hisse hilao', 'Sounds': 'Awaaz ke rang', 'Teacher': 'Teacher', 'Crack': 'Crack', 'Belt & squeeze': 'Belt & gala dabna', 'All parts': 'Saare hisse',
+    'Move parts': 'Hisse hilao', 'Sounds': 'Awaaz ke rang', 'Teacher': 'Teacher', '▾ Show drawing': '▾ Drawing dikhao', '▴ Hide drawing': '▴ Drawing chhupao', 'Crack': 'Crack', 'Belt & squeeze': 'Belt & gala dabna', 'All parts': 'Saare hisse',
     'Vocal folds from above (slowed way down)': 'Swar-tantu upar se (bahut slow karke)',
     'Resonance peaks (formants). F1 ≈ jaw & tongue height · F2 ≈ tongue front/back · ring ≈ twang': 'Resonance ki chotiyaan (formants). F1 ≈ jabda & jeebh ki oonchaai · F2 ≈ jeebh aage/peeche · ring ≈ twang',
     'VOWELS': 'VOWELS (SWAR)', 'SOURCE · VOCAL FOLDS': 'SOURCE · SWAR-TANTU', 'FILTER · THROAT, MOUTH, NOSE': 'FILTER · GALA, MUH, NAAK',
@@ -863,6 +863,8 @@
 .va-gst.crack{color:var(--hot);animation:va-shake .35s}
 @keyframes va-shake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 .va-tips{margin:0;padding-left:18px;font-size:12px;line-height:1.5}
+.va-minb{margin-left:auto;white-space:nowrap}
+.va.mini .va-svg,.va.mini .va-mini,.va.mini .va-stage>.va-row+.va-row{display:none!important}
 .va-tips li{margin:3px 0}
 .va-sqkey{border-left:3px solid var(--acc,#6b7cff);padding:6px 10px;border-radius:6px;background:color-mix(in srgb,var(--acc,#6b7cff) 8%,transparent)}
 .va-sqex li{margin:6px 0}
@@ -910,9 +912,9 @@
 @media (max-width:780px) and (max-height:700px){.va .va-svg{max-height:26vh}.va .va-mini canvas{height:44px}}
 `;
   function injectCss() {
-    const old = document.getElementById('va-css'); if (old && old.dataset.v === '17') return;
+    const old = document.getElementById('va-css'); if (old && old.dataset.v === '18') return;
     if (old) old.remove();
-    const st = document.createElement('style'); st.id = 'va-css'; st.dataset.v = '17'; st.textContent = CSS; document.head.appendChild(st);
+    const st = document.createElement('style'); st.id = 'va-css'; st.dataset.v = '18'; st.textContent = CSS; document.head.appendChild(st);
   }
 
   /* ---------- static SVG skeleton ---------- */
@@ -999,13 +1001,14 @@
     const TABS_ = [['move', 'Move parts'], ['practice', 'Practice'], ['sounds', 'Sounds'], ['teacher', 'Teacher'], ['crack', 'Crack'], ['squeeze', 'Belt & squeeze'], ['parts', 'All parts']];
 
     function build() {
-      el.innerHTML = '<div class="va' + (singing ? ' sing' : '') + (graph ? ' graph' : '') + '" data-notr>' +
+      const mini = (() => { try { return localStorage.getItem('rz_anat_mini') === '1'; } catch (x) { return false; } })();
+      el.innerHTML = '<div class="va' + (mini ? ' mini' : '') + (singing ? ' sing' : '') + (graph ? ' graph' : '') + '" data-notr>' +
         '<div class="va-head"><div class="va-intro">' + HT('intro') + '</div>' +
           '<div class="va-lang" role="group" aria-label="Language"><button type="button" data-lang="en" class="' + (LANG === 'en' ? 'on' : '') + '" data-noic>English</button><button type="button" data-lang="hg" class="' + (LANG === 'hg' ? 'on' : '') + '" data-noic>Hinglish</button></div></div>' +
         '<div class="va-top">' +
           '<div class="va-stage">' + svgHtml() +
             '<div class="va-row"><button type="button" class="va-sing" id="vaSing" data-noic>' + E(T(singing ? '■ STOP' : '▶ SING')) + '</button>' +
-              '<input type="range" class="va-pitch" min="-7" max="14" step="1" id="vaPitch" aria-label="' + E(T('Pitch')) + '"><b id="vaPitchL" style="font-size:12px;min-width:64px">Sa</b></div>' +
+              '<input type="range" class="va-pitch" min="-7" max="14" step="1" id="vaPitch" aria-label="' + E(T('Pitch')) + '"><b id="vaPitchL" style="font-size:12px;min-width:64px">Sa</b><button type="button" class="va-chip va-minb" id="vaMin" aria-expanded="' + !mini + '" data-noic>' + E(T(mini ? '▾ Show drawing' : '▴ Hide drawing')) + '</button></div>' +
             '<div class="va-row"><button type="button" class="va-chip' + (st.vib ? ' on' : '') + '" id="vaVib" data-noic>' + E(T('Vibrato')) + '</button><button type="button" class="va-chip' + (labels ? ' on' : '') + '" id="vaLbls" data-noic>' + E(T('Labels')) + '</button><button type="button" class="va-chip' + (graph ? ' on' : '') + '" id="vaGraph" data-noic>' + E(T('Graph')) + '</button><button type="button" class="va-chip" id="vaReset" data-noic>' + E(T('Reset')) + '</button></div>' +
             '<div class="va-mini"><figure><button type="button" class="va-i" data-help="folds" aria-label="What is this?" data-noic>i</button>' + foldsHtml() + '<figcaption>' + E(T('Vocal folds from above (slowed way down)')) + '</figcaption></figure>' +
               '<figure><button type="button" class="va-i" data-help="spec" aria-label="What is this graph?" data-noic>i</button><canvas id="vaSpec" width="600" height="192"></canvas><figcaption>' + E(T('Resonance peaks (formants). F1 ≈ jaw & tongue height · F2 ≈ tongue front/back · ring ≈ twang')) + '</figcaption></figure></div>' +
@@ -1456,6 +1459,7 @@
       if (t.dataset.lang) { if (t.dataset.lang !== LANG) { LANG = t.dataset.lang; try { localStorage.setItem('rz_va_lang', LANG); } catch (x) { } stopGlide(); build(); } return; }
       if (t.dataset.pane) { pane = t.dataset.pane; root.querySelectorAll('[data-pane]').forEach(b => b.classList.toggle('on', b === t)); root.querySelectorAll('.va-pane').forEach(p => p.classList.toggle('on', p.dataset.p === pane)); revealBelowStage(Q('.va-tabs'), true); return; }
       if (t.id === 'vaSing') { setSing(!singing); return; }
+      if (t.id === 'vaMin') { const m = !root.classList.contains('mini'); root.classList.toggle('mini', m); try { localStorage.setItem('rz_anat_mini', m ? '1' : '0'); } catch (x) { } t.textContent = T(m ? '▾ Show drawing' : '▴ Hide drawing'); t.setAttribute('aria-expanded', String(!m)); if (!m) { layoutView(); try { Q('.va-stage').scrollIntoView({ block: 'nearest' }); } catch (x) { } } return; }
       if (t.id === 'vaVib') { st.vib = !st.vib; update(false); syncCtrls(); return; }
       if (t.id === 'vaLbls') { labels = !labels; svg.classList.toggle('nolbl', !labels); t.classList.toggle('on', labels); layoutView(); return; }
       if (t.id === 'vaGraph') { graph = !graph; root.classList.toggle('graph', graph); t.classList.toggle('on', graph); return; }
