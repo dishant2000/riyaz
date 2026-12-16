@@ -481,7 +481,7 @@
   const HG = {
     /* ui */
     '▶ SING': '▶ GAAO', '■ STOP': '■ RUKO', 'Pitch': 'Sur', 'Vibrato': 'Vibrato', 'Labels': 'Naam', 'Graph': 'Graph', 'Reset': 'Reset',
-    'Move parts': 'Hisse hilao', 'Sounds': 'Awaaz ke rang', 'Teacher': 'Teacher', 'Crack': 'Crack', 'All parts': 'Saare hisse',
+    'Move parts': 'Hisse hilao', 'Sounds': 'Awaaz ke rang', 'Teacher': 'Teacher', 'Crack': 'Crack', 'Belt & squeeze': 'Belt & gala dabna', 'All parts': 'Saare hisse',
     'Vocal folds from above (slowed way down)': 'Swar-tantu upar se (bahut slow karke)',
     'Resonance peaks (formants). F1 ≈ jaw & tongue height · F2 ≈ tongue front/back · ring ≈ twang': 'Resonance ki chotiyaan (formants). F1 ≈ jabda & jeebh ki oonchaai · F2 ≈ jeebh aage/peeche · ring ≈ twang',
     'VOWELS': 'VOWELS (SWAR)', 'SOURCE · VOCAL FOLDS': 'SOURCE · SWAR-TANTU', 'FILTER · THROAT, MOUTH, NOSE': 'FILTER · GALA, MUH, NAAK',
@@ -633,6 +633,127 @@
     tback: ['<b>Tongue pulled back</b> → narrower throat, darker', '<b>Jeebh peeche khinchi</b> → patla gala, dark']
   };
   const H = k => HL[k][LANG === 'hg' ? 1 : 0];
+  /* ---------- BELT & SQUEEZE: why the throat squeezes on belts, fixes, exercises, precautions ---------- */
+  const SQ_DEMO = [
+    { id: 'sqz', bad: 1, part: 'pharynx', s: { clos: 1, lar: 0.95, tfb: 0.12, tht: 0.5, jaw: 0.3, lips: 0.5, twang: 0.2, loud: 1, thick: 0, pitch: 7, vib: false },
+      en: ['✗ Squeezed belt', 'Folds crushed together, larynx shooting up, tongue pulled back, jaw tight. Thin, shouty and effortful. This is "gala daba ke".'],
+      hg: ['✗ Gala daba ke belt', 'Tantu zor se dabe hue, larynx upar bhaagta hua, jeebh peeche kheenchi hui, jaw tight. Patli, cheekhti, mehnat wali awaaz. Yahi hai "gala daba ke".'] },
+    { id: 'low', bad: 1, part: 'larynx', s: { lar: 0.02, tfb: 0.05, tht: 0.5, jaw: 0.4, lips: 0.2, twang: 0, clos: 0.88, loud: 0.95, thick: 0, pitch: 7, vib: false },
+      en: ['✗ Larynx forced down', 'Still pushing loud, but the larynx is shoved down with the tongue root. Dark, swallowed and stiff. The squeeze did not go away, it just moved to the tongue root.'],
+      hg: ['✗ Larynx zabardasti neeche', 'Zor se gaa rahe ho, par larynx ko jeebh ki jad se neeche dabaya hua hai. Dabi, nigli hui, akdi awaaz. Squeeze gaya nahi, bas jeebh ki jad pe shift ho gaya.'] },
+    { id: 'free', part: 'aes', s: { thick: 0.12, clos: 0.74, lar: 0.62, twang: 0.75, loud: 0.78, jaw: 0.85, lips: 0.62, tfb: 0.5, tht: 0.15, pitch: 7, vib: false },
+      en: ['✓ Free belt', 'Larynx a little up but steady, tongue forward, mouth open, twang on, firm (not crushed) closure, a bit less volume. Bright and strong without the grip.'],
+      hg: ['✓ Khuli belt', 'Larynx thoda upar par tika hua, jeebh aage, muh khula, twang on, closure mazboot par kuchla hua nahi, volume thoda kam. Bina pakad ke chamakdaar aur dum-daar.'] },
+    { id: 'call', part: 'folds', s: { thick: 0.15, clos: 0.7, lar: 0.58, twang: 0.5, loud: 0.72, jaw: 0.72, lips: 0.6, tfb: 0.5, tht: 0.25, pitch: 4, vib: false },
+      en: ['✓ Speech call "Hey!"', 'Calling a friend across the road. Belt is built from this: speech-like, bright, no extra effort in the neck.'],
+      hg: ['✓ Pukaar "Hey!"', 'Sadak ke us paar dost ko bulana. Belt isi se banti hai: baat jaisi, chamakdaar, gardan mein koi extra zor nahi.'] },
+    { id: 'nay', part: 'aes', s: { twang: 1, vel: 0.45, lar: 0.66, lips: 0.62, jaw: 0.45, tfb: 0.6, tht: 0.45, clos: 0.68, loud: 0.55, thick: 0.2, pitch: 4, vib: false },
+      en: ['"Nay" twang', 'Bratty, slightly nasal "nay". Narrows the twanger for a bright ring, so you get loudness without pressing.'],
+      hg: ['"Nay" twang', 'Chidhane wala, thoda naak-sa "nay". Twanger ko sankra karta hai, chamak aati hai, to bina dabaye awaaz tez lagti hai.'] },
+    { id: 'soft', part: 'aes', s: { thick: 0.12, clos: 0.72, lar: 0.6, twang: 0.75, loud: 0.62, jaw: 0.82, lips: 0.62, tfb: 0.5, tht: 0.15, pitch: 7, vib: false },
+      en: ['60% belt', 'Same free belt at lower volume. The colour stays bright. If you can do this, the belt is coordinated; if not, it was mostly push.'],
+      hg: ['60% belt', 'Wahi khuli belt, kam volume pe. Rang chamakdaar rehta hai. Ye ho jaaye to belt sahi bani hai; na ho to wo zyaadatar dhakka tha.'] }
+  ];
+  const SQ_TXT = {
+    en: {
+      tab: 'Belt & squeeze',
+      intro: '<b>Squeezing</b> (constriction) means extra muscles tighten to "help" a high or loud note: the tongue root, the jaw, the muscles that pull the larynx up, and the <b>false folds</b> just above the vocal folds. The note may still come out, but it costs more and sounds pinched. Belting is where it happens most, because belt is loud, high and TA-heavy.',
+      key: '<b>Free, not low.</b> In belting the larynx naturally sits a bit higher than in classical singing. Holding it down by force means pressing with the tongue root, and that is a squeeze too. The goal is a larynx that is steady and free: a little rise is fine, a sudden jump up is not.',
+      hear: 'HEAR THE DIFFERENCE', hearNote: 'Tap one to hear it and see the drawing change. Tap again to stop.',
+      glides: 'Slide from low to high:', strain: '✗ Chest dragged up', mix: '✓ Hand over to mix',
+      why: 'WHY IT HAPPENS', signs: 'SIGNS YOU ARE SQUEEZING', fix: 'FIXES', ex: 'EXERCISES · IN THIS ORDER', care: 'PRECAUTIONS',
+      whyL: [
+        '<b>Too much air.</b> Belt needs firm fold closure and fairly little airflow. Shoving a full breath against it makes the throat clamp shut to hold the air back.',
+        '<b>Larynx held down by force.</b> Trying to keep it low while belting presses the tongue root down and stiffens the whole throat.',
+        '<b>Chest (TA) dragged too high.</b> Above your belt ceiling the only way to stay heavy is to squeeze. See the Crack tab: "Strain".',
+        '<b>Closed vowels up high.</b> A wide "ee" or "oo" on a high belt leaves no room, so the throat narrows instead.',
+        '<b>Jaw, chin and neck.</b> Chin lifts or pokes forward, jaw clenches, the neck pulls.',
+        '<b>Bracing.</b> Fear of the note makes you brace before it, like lifting something heavy.',
+        '<b>"Belt = loud" myth.</b> Belt is a bright, speech-like quality, not just volume. Chasing volume leads to pushing.'
+      ],
+      signsL: ['Sound is thin, shouty or pinched', 'Neck veins stand out, face goes red', 'Chin lifts or pokes forward', 'Burning, tickle or a cough afterwards', 'Hand on your throat: the larynx jumps up on the high note', 'Voice is tired or hoarse after a short time', 'You cannot sing that same note softly at all'],
+      fixL: [
+        '<b>Let the larynx be free, not low.</b> Stop holding it down; just do not let it shoot up.',
+        '<b>Less air, more edge.</b> Think "call", not "push". The folds do the work, not the blast of air.',
+        '<b>Get loudness from twang.</b> A narrowed twanger gives a bright ring that sounds loud without pressing.',
+        '<b>Open, bright vowels up high.</b> aa → æ (as in "cat"), ee → eh, oo → aw or uh.',
+        '<b>Mouth open top to bottom, jaw loose, chin level.</b> Check in a mirror.',
+        '<b>Know your ceiling.</b> Belt up to it; above it, lighten into mix or head voice.',
+        '<b>Breath from below.</b> Ribs stay wide, the belly lets go slowly. See the BREATH section.',
+        '<b>Keep the silent-laugh width</b> inside the throat while you sing.'
+      ],
+      exL: [
+        ['<b>Silent laugh.</b> Laugh without sound three times and notice the wide, open feeling inside the throat (the false folds pulling apart). Keep that width and say "aa".', null],
+        ['<b>"Nay nay nay".</b> Bratty, slightly nasal, light volume, on Sa Re Ga Ma Pa Ma Ga Re Sa. Then open it: "nay" → "naa", keeping the same brightness.', 'nay'],
+        ['<b>Call, then sing.</b> Speak the phrase on its pitch as if calling someone ("Hey!", "Aaja!"). Then stretch the same call into a sung note. If speaking is easy but singing squeezes, you are adding something extra when you sing.', 'call'],
+        ['<b>Open the vowel.</b> Sing the high phrase on "æ" (as in "cat") first, then put the real words back, keeping the mouth just as open.', 'free'],
+        ['<b>60% belt.</b> Same phrase at about 60% volume. The colour must stay bright. Add volume only once this feels easy.', 'soft'],
+        ['<b>Find your ceiling.</b> Slide up on "hey" by semitones. Stop at the first note where the neck tightens. For now belt only 1–2 notes below it; above it, use mix (Crack tab → Smooth mix).', null],
+        ['<b>Record and check.</b> Listen back: open or shouty? Mirror: neck veins, chin? After singing: does the throat feel fine?', null]
+      ],
+      exNote: 'About 10–15 minutes of belt work inside a warmed-up session is plenty. Hear it:',
+      careL: [
+        'Warm up first: straw, lip trill, siren (Practice tab).',
+        'Short phrases, rests in between, sip water.',
+        '<b>Pain, burning or hoarseness = stop for the day.</b> That is damage, not practice.',
+        'Do not belt with a cold, a tired voice, or after a day of shouting or talking a lot.',
+        'Do not squeeze on purpose to "build strength". You only build the habit.',
+        'Grit and distortion only on top of a clean, free belt.',
+        '<b>Hoarse for more than about 2 weeks, losing your voice, or pain when speaking: see an ENT doctor (laryngologist).</b>',
+        'A good contemporary or pop voice coach can usually spot a squeeze in one session. It is hard to hear yourself from the inside.'
+      ],
+      link: 'Belt without squeezing →'
+    },
+    hg: {
+      tab: 'Belt & gala dabna',
+      intro: '<b>Gala dabna</b> (constriction) matlab high ya tez note ko "help" karne ke liye extra muscles kas jaati hain: jeebh ki jad, jaw, larynx ko upar kheenchne wali muscles, aur vocal folds ke theek upar ke <b>false folds</b>. Note shayad nikal jaaye, par mehnat zyada lagti hai aur awaaz dabi-si aati hai. Ye sabse zyada belt mein hota hai, kyunki belt tez, oonchi aur TA-heavy hoti hai.',
+      key: '<b>Free, neeche nahi.</b> Belt mein larynx classical gaane se thoda upar baithta hai, ye normal hai. Use zabardasti neeche rakhne ka matlab jeebh ki jad se dabana, aur wo bhi squeeze hi hai. Goal hai larynx tika hua aur free: thoda upar aaye to theek, achaanak jhatke se upar bhaage to nahi.',
+      hear: 'FARAK SUNO', hearNote: 'Tap karo: awaaz suno aur drawing badalte dekho. Dobara tap = ruko.',
+      glides: 'Neeche se upar slide:', strain: '✗ Chest upar ghaseeta', mix: '✓ Mix mein haath badlo',
+      why: 'KYUN HOTA HAI', signs: 'PEHCHAAN: TUM GALA DABA RAHE HO', fix: 'FIX', ex: 'EXERCISES · ISI ORDER MEIN', care: 'SAVDHAANI',
+      whyL: [
+        '<b>Zyada hawa.</b> Belt ko mazboot closure aur kaafi kam hawa chahiye. Uske against poori saans dhakeloge to gala hawa rokne ke liye band ho jaata hai.',
+        '<b>Larynx zabardasti neeche.</b> Belt karte waqt use neeche rakhne ki koshish jeebh ki jad ko dabati hai aur poora gala akad jaata hai.',
+        '<b>Chest (TA) bahut upar tak kheencha.</b> Apni belt ceiling ke upar bhaari rehne ka ek hi tareeka bachta hai: dabana. Crack tab mein "Strain" dekho.',
+        '<b>Upar band vowels.</b> High belt pe chauda "ee" ya "oo" jagah nahi chhodta, to gala sikud jaata hai.',
+        '<b>Jaw, thodi, gardan.</b> Thodi upar ya aage nikalti hai, jaw bhinchta hai, gardan khinchti hai.',
+        '<b>Taiyaari wala kasaav.</b> Note ke darr se note se pehle hi body kas lete ho, jaise bhaari cheez uthaate waqt.',
+        '<b>"Belt = loud" galatfahmi.</b> Belt chamakdaar, baat jaisi quality hai, sirf volume nahi. Volume ke peeche bhaagoge to dhakka lagaoge.'
+      ],
+      signsL: ['Awaaz patli, cheekhti ya dabi hui', 'Gardan ki naslein ubhar aayein, chehra laal', 'Thodi upar uthe ya aage nikle', 'Baad mein jalan, khujli ya khaansi', 'Gale pe haath: high note pe larynx upar uchhalta hai', 'Thodi der mein awaaz thak jaaye ya baith jaaye', 'Wahi note dheere bilkul na gaa pao'],
+      fixL: [
+        '<b>Larynx ko free chhodo, neeche nahi.</b> Dabana band karo; bas use jhatke se upar mat bhaagne do.',
+        '<b>Kam hawa, zyada "edge".</b> "Pukaaro" socho, "dhakelo" nahi. Kaam folds karte hain, hawa ka dhakka nahi.',
+        '<b>Loudness twang se lo.</b> Sankra twanger chamakdaar ring deta hai jo bina dabaye tez lagti hai.',
+        '<b>Upar khule, chamakdaar vowels.</b> aa → æ ("cat" jaisa), ee → eh, oo → aw ya uh.',
+        '<b>Muh upar-neeche khula, jaw dheela, thodi seedhi.</b> Mirror mein check karo.',
+        '<b>Apni ceiling jaano.</b> Wahan tak belt; uske upar halka karke mix ya head voice.',
+        '<b>Saans neeche se.</b> Pasliyan chaudi rahein, pet dheere chhode. BREATH section dekho.',
+        '<b>Silent laugh wali chaudaai</b> gaate waqt gale ke andar banaye rakho.'
+      ],
+      exL: [
+        ['<b>Silent laugh.</b> Teen baar bina awaaz ke haso aur gale ke andar khula, chauda feel notice karo (false folds alag hote hain). Wahi chaudaai rakh ke "aa" bolo.', null],
+        ['<b>"Nay nay nay".</b> Chidhane wala, thoda naak-sa, halke volume mein, Sa Re Ga Ma Pa Ma Ga Re Sa pe. Phir kholo: "nay" → "naa", chamak wahi rakho.', 'nay'],
+        ['<b>Pukaaro, phir gaao.</b> Phrase ko usi sur pe bolo jaise kisi ko bula rahe ho ("Hey!", "Aaja!"). Phir wahi pukaar lambi karke gaao. Bolna aasaan aur gaana dabta hai, to gaate waqt tum kuch extra kar rahe ho.', 'call'],
+        ['<b>Vowel kholo.</b> High phrase pehle "æ" ("cat" jaisa) pe gaao, phir asli shabd wapas lao, muh utna hi khula rakho.', 'free'],
+        ['<b>60% belt.</b> Wahi phrase lagbhag 60% volume pe. Rang chamakdaar rehna chahiye. Volume tabhi badhao jab ye aasaan lage.', 'soft'],
+        ['<b>Ceiling dhoondo.</b> "hey" pe ek-ek semitone upar jao. Jis pehle note pe gardan kase, wahan ruko. Abhi uske 1–2 note neeche tak hi belt; upar mix (Crack tab → Smooth mix).', null],
+        ['<b>Record karke check.</b> Wapas suno: khuli ya cheekh? Mirror: naslein, thodi? Gaane ke baad: gala theek lag raha hai?', null]
+      ],
+      exNote: 'Warm-up ke baad session mein 10–15 minute belt kaafi hai. Suno:',
+      careL: [
+        'Pehle warm-up: straw, lip trill, siren (Practice tab).',
+        'Chhote phrase, beech mein aaram, ghoont-ghoont paani.',
+        '<b>Dard, jalan ya awaaz baithna = us din ke liye ruko.</b> Wo nuksaan hai, practice nahi.',
+        'Zukaam, thaki awaaz, ya din bhar chillane/bahut bolne ke baad belt mat karo.',
+        '"Taakat banane" ke liye jaan boojh ke mat dabao. Usse bas aadat banti hai.',
+        'Grit aur distortion sirf saaf, khuli belt ke upar.',
+        '<b>Lagbhag 2 hafte se zyada awaaz baithi rahe, awaaz chali jaaye, ya bolne mein dard ho: ENT doctor (laryngologist) ko dikhao.</b>',
+        'Achha contemporary ya pop vocal coach aksar ek session mein squeeze pakad leta hai. Andar se khud ko sunna mushkil hota hai.'
+      ],
+      link: 'Bina gala dabaye belt →'
+    }
+  };
   const TIPS = ['Slide on "ng" or a lip trill from low to high, lightly. The small, easy sound lets CT take over without TA fighting.', 'Get a little quieter as you approach the break instead of pushing harder.', 'Let the vowel narrow slightly through the break (aa → uh, ee → ih).', 'Keep the larynx steady: in the drawing it should not shoot up.', 'A crack is not a failure. It shows exactly where the hand-over needs practice.'];
 
   /* ---------- CSS (injected once) ---------- */
@@ -742,6 +863,12 @@
 .va-gst.crack{color:var(--hot);animation:va-shake .35s}
 @keyframes va-shake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 .va-tips{margin:0;padding-left:18px;font-size:12px;line-height:1.5}
+.va-tips li{margin:3px 0}
+.va-sqkey{border-left:3px solid var(--acc,#6b7cff);padding:6px 10px;border-radius:6px;background:color-mix(in srgb,var(--acc,#6b7cff) 8%,transparent)}
+.va-sqex li{margin:6px 0}
+.va-sqex .va-chip.sm{display:inline-flex;margin:4px 0 0;padding:3px 9px;font-size:11px;min-height:0}
+.va-care li b{color:#c2453f}
+#vaSqTxt.bad{color:#c2453f}
 .va-prac:empty{display:none}
 .va-prac{border-radius:10px;border:1px solid var(--hot);background:color-mix(in srgb,var(--hot) 6%,var(--paper));padding:10px 12px;font-size:12.5px;line-height:1.5;display:flex;flex-direction:column;gap:7px}
 .va .va-prac h4{margin:0;font-size:14px}
@@ -783,9 +910,9 @@
 @media (max-width:780px) and (max-height:700px){.va .va-svg{max-height:26vh}.va .va-mini canvas{height:44px}}
 `;
   function injectCss() {
-    const old = document.getElementById('va-css'); if (old && old.dataset.v === '16') return;
+    const old = document.getElementById('va-css'); if (old && old.dataset.v === '17') return;
     if (old) old.remove();
-    const st = document.createElement('style'); st.id = 'va-css'; st.dataset.v = '16'; st.textContent = CSS; document.head.appendChild(st);
+    const st = document.createElement('style'); st.id = 'va-css'; st.dataset.v = '17'; st.textContent = CSS; document.head.appendChild(st);
   }
 
   /* ---------- static SVG skeleton ---------- */
@@ -869,7 +996,7 @@
     const ctrlHtml = c => '<div class="va-ctl"><div class="va-ctl-top"><b>' + E(T(c.name)) + '</b><button type="button" data-info="' + c.part + '" data-noic>' + E(T('what is this?')) + '</button></div>' +
       '<input type="range" min="0" max="1" step="0.01" data-k="' + c.k + '" aria-label="' + E(T(c.name)) + '">' +
       '<div class="va-ends"><span>' + E(T(c.lo)) + '</span><span>' + E(T(c.hi)) + '</span></div></div>';
-    const TABS_ = [['move', 'Move parts'], ['practice', 'Practice'], ['sounds', 'Sounds'], ['teacher', 'Teacher'], ['crack', 'Crack'], ['parts', 'All parts']];
+    const TABS_ = [['move', 'Move parts'], ['practice', 'Practice'], ['sounds', 'Sounds'], ['teacher', 'Teacher'], ['crack', 'Crack'], ['squeeze', 'Belt & squeeze'], ['parts', 'All parts']];
 
     function build() {
       el.innerHTML = '<div class="va' + (singing ? ' sing' : '') + (graph ? ' graph' : '') + '" data-notr>' +
@@ -924,6 +1051,8 @@
               '<div class="va-gh"><span>' + E(T('Practice through the break')) + '</span></div>' +
               '<ul class="va-tips">' + TIPS.map(t => '<li>' + E(T(t)) + '</li>').join('') + '</ul>' +
             '</div>' +
+            /* BELT & SQUEEZE */
+            '<div class="va-pane' + (pane === 'squeeze' ? ' on' : '') + '" data-p="squeeze">' + sqHtml() + '</div>' +
             /* PARTS */
             '<div class="va-pane' + (pane === 'parts' ? ' on' : '') + '" data-p="parts">' +
               '<div class="va-note">' + E(T('Tap a name (or any part of the drawing) to learn what it is and what it does to your sound.')) + '</div>' +
@@ -1156,7 +1285,7 @@
       Q('#vaSing').textContent = T(v ? '■ STOP' : '▶ SING');
       { const pg = Q('#vaPrGo'); if (pg) pg.textContent = T(v ? '■ STOP' : '▶ START'); }
       if (vc) { if (v) vc.set(st, true); vc.gate(v); }
-      if (!v) stopGlide();
+      if (!v) { stopGlide(); root.querySelectorAll('[data-sqd]').forEach(b => b.classList.remove('on')); }
     }
     /* ---- tween to presets ---- */
     function goTo(target, sing) {
@@ -1178,7 +1307,7 @@
     function setGst(txt, crack) { root.querySelectorAll('.va-gst').forEach(g => { g.textContent = T(txt); g.classList.remove('crack'); if (crack) { void g.offsetWidth; g.classList.add('crack'); } }); }
     function stopGlide() { if (glideMode) { glideMode = null; cancelAnimationFrame(tween); root.querySelectorAll('[data-glide]').forEach(b => b.classList.remove('on')); } }
     function glide(mode) {
-      stopGlide(); cancelAnimationFrame(tween);
+      stopGlide(); cancelAnimationFrame(tween); root.querySelectorAll('[data-sqd]').forEach(b => b.classList.remove('on')); { const g = Q('#vaSqTxt'); if (g) g.classList.remove('bad'); }
       Object.assign(st, DEF, { vib: false, tfb: 0.3, tht: 0.25, jaw: 0.6 });
       setSing(true);
       glideMode = mode;
@@ -1235,6 +1364,7 @@
         (PR(x, 'watch') ? '<p class="va-warn"><b>' + E(T('Careful')) + '</b> ' + E(PR(x, 'watch')) + '</p>' : '') +
         '<div class="va-gh"><span>' + E(T('What moved (vs neutral)')) + '</span></div><ul class="va-moved">' + moved.map(m => '<li>' + m + '</li>').join('') + '</ul>' +
         '<div class="va-row">' + x.parts.map(id => id === 'lungs' ? (window.AnatomyMode ? '<button type="button" class="va-chip" data-gobreath="' + (x.breath || 'singer') + '" data-noic>' + E(T('Breath section →')) + '</button>' : '') : PART[id] ? '<button type="button" class="va-chip" data-info="' + id + '" data-noic>' + E(T('Show')) + ': ' + E(PT(PART[id], 'name')) + '</button>' : '').join('') + '</div>' +
+        ((x.id === 'belt' || x.id === 'grit') ? '<div class="va-row"><button type="button" class="va-chip warn" data-gopane="squeeze" data-noic>' + E(SQ_TXT[LANG === 'hg' ? 'hg' : 'en'].link) + '</button></div>' : '') +
         '<p class="va-note">' + E(T('In the app:')) + ' ' + E(PR(x, 'from')) + '</p>';
     }
     function pracPose(x) { return x.glide ? Object.assign({}, DEF, { pitch: -3, thick: 0, vib: false }) : Object.assign({}, DEF, x.s); }
@@ -1258,6 +1388,39 @@
       goTo(pracPose(x), true);
       if (x.s2) pracT = setTimeout(() => { if (alive && pracId === x.id && singing && !glideMode) goTo(x.s2, true); }, 1700);
     }
+    function sqHtml() {
+      const L = SQ_TXT[LANG === 'hg' ? 'hg' : 'en'], D = id => SQ_DEMO.find(d => d.id === id), dl = d => d[LANG === 'hg' ? 'hg' : 'en'];
+      const chip = d => '<button type="button" class="va-chip' + (d.bad ? ' warn' : '') + '" data-sqd="' + d.id + '" data-noic>' + E(dl(d)[0]) + '</button>';
+      const ul = a => '<ul class="va-tips">' + a.map(x => '<li>' + x + '</li>').join('') + '</ul>';
+      return '<div class="va-txt">' + L.intro + '</div>' +
+        '<div class="va-note va-sqkey">' + L.key + '</div>' +
+        '<div class="va-gh"><span>' + E(L.hear) + '</span></div>' +
+        '<div class="va-note">' + E(L.hearNote) + '</div>' +
+        '<div class="va-row">' + ['sqz', 'low', 'free', 'call'].map(id => chip(D(id))).join('') + '</div>' +
+        '<div class="va-row"><span class="va-note" style="align-self:center">' + E(L.glides) + '</span><button type="button" class="va-chip warn" data-glide="strain" data-noic><span class="gl-l">' + E(L.strain) + '</span><span class="gl-s">' + E(L.strain) + '</span></button><button type="button" class="va-chip" data-glide="mix" data-noic><span class="gl-l">' + E(L.mix) + '</span><span class="gl-s">' + E(L.mix) + '</span></button></div>' +
+        '<div class="va-gst" id="vaSqTxt">' + E(T('Press a glide to hear a slide from low to high.')) + '</div>' +
+        '<div class="va-gh"><span>' + E(L.why) + '</span></div>' + ul(L.whyL) +
+        '<div class="va-gh"><span>' + E(L.signs) + '</span></div>' + ul(L.signsL.map(E)) +
+        '<div class="va-gh"><span>' + E(L.fix) + '</span></div>' + ul(L.fixL) +
+        '<div class="va-gh"><span>' + E(L.ex) + '</span></div>' +
+        '<ol class="va-tips va-sqex">' + L.exL.map(([t, d]) => '<li>' + t + (d ? ' <button type="button" class="va-chip sm" data-sqd="' + d + '" data-noic>▶ ' + E(dl(D(d))[0].replace(/^[✓✗] /, '')) + '</button>' : '') + '</li>').join('') + '</ol>' +
+        '<div class="va-note">' + E(L.exNote) + '</div>' +
+        '<div class="va-gh"><span>' + E(L.care) + '</span></div>' + '<ul class="va-tips va-care">' + L.careL.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+        '<div class="va-row"><button type="button" class="va-chip" data-gobreath="singer" data-noic>' + E(T('Breath section →')) + '</button><button type="button" class="va-chip" data-info="aes" data-noic>' + E(T('Show')) + ': ' + E(PT(PART.aes, 'name')) + '</button><button type="button" class="va-chip" data-info="larynx" data-noic>' + E(T('Show')) + ': ' + E(PT(PART.larynx, 'name')) + '</button></div>';
+    }
+    function sqPlay(t) {
+      const d = SQ_DEMO.find(x => x.id === t.dataset.sqd); if (!d) return;
+      const wasOn = t.classList.contains('on') && singing;
+      root.querySelectorAll('[data-sqd]').forEach(b => b.classList.remove('on'));
+      if (wasOn) { setSing(false); return; }
+      clearTimeout(pracT); stopGlide();
+      root.querySelectorAll('[data-sqd="' + d.id + '"]').forEach(b => b.classList.add('on'));
+      goTo(Object.assign({}, DEF, d.s), true);
+      const g = Q('#vaSqTxt'); if (g) { g.textContent = dl2(d)[0] + ' · ' + dl2(d)[1]; g.classList.toggle('bad', !!d.bad); }
+      sel = d.part; drawTract();
+    }
+    function dl2(d) { return d[LANG === 'hg' ? 'hg' : 'en']; }
+    function goPane(id) { pane = id; root.querySelectorAll('[data-pane]').forEach(b => b.classList.toggle('on', b.dataset.pane === id)); root.querySelectorAll('.va-pane').forEach(p => p.classList.toggle('on', p.dataset.p === id)); revealBelowStage(Q('.va-tabs'), true); }
     let helpOpen = null;
     function showHelp(key) {
       helpOpen = key; root.querySelectorAll('[data-help]').forEach(b => b.classList.toggle('on', b.dataset.help === key));
@@ -1302,6 +1465,8 @@
       if (t.dataset.vow != null) { goTo(VOWELS[+t.dataset.vow].s, true); return; }
       if (t.dataset.gobreath) { setSing(false); if (window.AnatomyMode) window.AnatomyMode('breath', t.dataset.gobreath); return; }
       if (t.id === 'vaPrGo') { practiceGo(); return; }
+      if (t.dataset.sqd) { sqPlay(t); return; }
+      if (t.dataset.gopane) { setSing(false); goPane(t.dataset.gopane); return; }
       if (t.dataset.prac) { practice(t.dataset.prac); return; }
       if (t.dataset.tex != null) {
         const x = TEXTURES[+t.dataset.tex]; goTo(Object.assign({}, DEF, x.s), true);
